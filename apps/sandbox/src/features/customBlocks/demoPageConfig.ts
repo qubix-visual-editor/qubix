@@ -1,24 +1,41 @@
 import { createQubixNodeFactory } from "@qubix-editor/editor/runtime";
 import type { PageConfigWithQubixNodes } from "@qubix-editor/editor/validation";
 
-import { customQubixNodesCatalog } from "./customBlocks.catalog";
-import type { CustomQubixNode } from "./types";
+import { appQubixNodesCatalog } from "./catalog";
+import type { AppQubixNode } from "./catalog";
 
-const createCustomQubixNode = createQubixNodeFactory(customQubixNodesCatalog);
+const createAppQubixNode = createQubixNodeFactory<AppQubixNode>(appQubixNodesCatalog);
 
-export const demoPageConfig: PageConfigWithQubixNodes<CustomQubixNode> = {
+export const QUOTE_MODAL_ID = "quote-modal";
+
+export const demoPageConfig: PageConfigWithQubixNodes<AppQubixNode> = {
   version: "1.0.0",
   blocks: [
-    createCustomQubixNode("docHeroSection"),
-    createCustomQubixNode("docFeatureGridSection"),
-    createCustomQubixNode("docSplitFeatureSection"),
-    createCustomQubixNode("docPricingSection"),
+    createAppQubixNode("docHeroSection", {
+      secondaryButtonHref: { href: `modal://${QUOTE_MODAL_ID}` },
+    }),
+    createAppQubixNode("docFeatureGridSection"),
+    createAppQubixNode("docSplitFeatureSection"),
+    createAppQubixNode("docPricingSection"),
   ],
-  modals: {},
-};
-
-export const emptyPageConfig: PageConfigWithQubixNodes<CustomQubixNode> = {
-  version: "1.0.0",
-  blocks: [],
-  modals: {},
+  modals: {
+    [QUOTE_MODAL_ID]: {
+      title: "Get a quote",
+      width: 600,
+      blocks: [
+        createAppQubixNode("text", {
+          text: "Tell us what you need",
+          variant: ["heading"],
+        }),
+        createAppQubixNode("text", {
+          text: "Share a few details and we will send plan options that match your cover, budget, and family.",
+          variant: ["body"],
+        }),
+        createAppQubixNode("docPrimaryButton", {
+          label: "Request a call",
+          href: { href: "#" },
+        }),
+      ],
+    },
+  },
 };

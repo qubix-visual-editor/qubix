@@ -44,7 +44,10 @@ export const heroSectionCatalogProps = {
   primaryButtonLabel: field.text({ label: "Hero green button text", default: "Find cover" }),
   primaryButtonHref: field.link({ label: "Hero green button URL", default: { href: "#" } }),
   secondaryButtonLabel: field.text({ label: "Hero outline button text", default: "Get a quote" }),
-  secondaryButtonHref: field.link({ label: "Hero outline button URL", default: { href: "#" } }),
+  secondaryButtonHref: field.link({
+    label: "Hero outline button URL",
+    default: { href: "modal://quote-modal" },
+  }),
 } as const;
 
 export type HeroSectionProps = InferPropsFromFieldDefinitions<typeof heroSectionCatalogProps>;

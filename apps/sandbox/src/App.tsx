@@ -1,77 +1,45 @@
-import { createEditorFromCatalog } from "@qubix-editor/editor/editor";
-import type { CreateEditorFromCatalogParams } from "@qubix-editor/editor/editor";
 import { setLocale } from "@qubix-editor/locale";
 import "@qubix-editor/locale/ru";
-import { createQubixNodeFactory } from "@qubix-editor/editor/runtime";
-
+import { createQubix } from "@qubix-editor/editor/runtime";
+import { DemoPage } from "../../shared/DemoPage";
+import { pageStorage } from "../../shared/pageStorage";
 import {
   appQubixNodesCatalogGroups,
-  customQubixNodesCatalog,
   demoPageConfig,
   type AppQubixNode,
 } from "./features/customBlocks";
-
+import { SandboxModalHost } from "./SandboxModalHost";
 import "./App.css";
 
 setLocale("ru");
 
-const createCustomQubixNode = createQubixNodeFactory(customQubixNodesCatalog);
+const runtime = createQubix<AppQubixNode>({
+  catalogGroups: appQubixNodesCatalogGroups,
+  actionNames: ["addToCart", "addToWishlist"],
+  loadEditorOptions: () => import("./editorOptions").then((module) => module.options),
+  renderModal: (params) => <SandboxModalHost {...params} />,
+});
 
-const appTemplates = [
-  {
-    id: "landing-sections",
-    title: "Landing sections",
-    description: "Feature grid + promo + footer",
-    kind: "section",
-    blocks: [
-      createCustomQubixNode("docFeatureGridSection"),
-      createCustomQubixNode("docSplitFeatureSection"),
-      createCustomQubixNode("docPricingSection"),
-    ],
-  },
-  {
-    id: "landing-page",
-    title: "Landing page",
-    description: "Complete hero-to-footer starter page",
-    kind: "page",
-    blocks: [
-      createCustomQubixNode("docHeroSection"),
-      createCustomQubixNode("docFeatureGridSection"),
-      createCustomQubixNode("docSplitFeatureSection"),
-      createCustomQubixNode("docPricingSection"),
-    ],
-  },
-] satisfies NonNullable<CreateEditorFromCatalogParams<AppQubixNode>["templates"]>;
+const initial = runtime.validateConfig(demoPageConfig);
 
-const { renderEditor: renderDocEditor, validateConfig: validateDocEditorConfig } =
-  createEditorFromCatalog<AppQubixNode>({
-    catalogGroups: appQubixNodesCatalogGroups,
-    actionNames: ["addToCart", "addToWishlist"],
-    providerData: {
-      products: {},
-    },
-    templates: appTemplates,
-  });
+const storage = pageStorage<typeof demoPageConfig>(
+  "qubix-sandbox-draft-v2",
+  "qubix-sandbox-published-v2",
+  runtime.validateConfig,
+);
 
-const docValidationResult = validateDocEditorConfig(demoPageConfig);
+export default function App() {
+  if (!initial.success) return <p role="alert">Ошибка конфигурации страницы</p>;
 
-// eslint-disable-next-line @typescript-eslint/ban-ts-comment
-// @ts-ignore
-window.disablebeforeunload = true;
-
-function App() {
-  if (!docValidationResult.success) {
-    return null;
-  }
-
-  const editor = renderDocEditor({
-    persistence: {
-      getConfig: async () => new Promise((rs) => setTimeout(() => rs(docValidationResult.data))),
-      uploadFile: async (file) => URL.createObjectURL(file),
-    },
-  });
-
-  return <div className="doc-editor">{editor}</div>;
+  return (
+    <DemoPage
+      canEdit
+      initial={initial.data}
+      storage={storage}
+      mode="desktop"
+      qubix={runtime}
+      className="sandbox-page"
+      providerData={{ products: {} }}
+    />
+  );
 }
-
-export default App;
