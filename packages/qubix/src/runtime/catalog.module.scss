@@ -6,5 +6,5 @@
   height: 100%;
   font-size: 0.75rem;
   font-weight: 500;
-  color: var(--muted);
+  color: var(--muted, currentColor);
 }

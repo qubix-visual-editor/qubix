@@ -1,5 +1,3 @@
-import type { QubixNode } from "@/validation";
-
 export type SlotCatalogMetadata = {
   /**
    * Prefix for fallback title of child slots.
@@ -8,34 +6,12 @@ export type SlotCatalogMetadata = {
   titlePrefix: string;
 };
 
-let slotMetadataByType: Partial<Record<QubixNode["type"], SlotCatalogMetadata>> = {};
-
-export function configureSlotMetadataFromCatalog(
-  metadataByType: Partial<Record<QubixNode["type"], SlotCatalogMetadata>>,
-): void {
-  slotMetadataByType = metadataByType;
-}
-
-export function getSlotCatalogMetadata(
-  blockType: QubixNode["type"],
-): SlotCatalogMetadata | undefined {
-  return slotMetadataByType[blockType];
-}
-
-export function getSlotChildTitlePrefix(blockType: QubixNode["type"]): string | undefined {
-  return slotMetadataByType[blockType]?.titlePrefix;
-}
-
-export function getSlotChildTitle(
-  child: QubixNode,
-  index: number,
-  parentType: QubixNode["type"],
-): string {
-  if (child.layerTitle) {
-    return child.layerTitle;
+export function slotTitles(
+  catalog: readonly { type: string; editor?: { slot?: SlotCatalogMetadata } }[],
+) {
+  const titles = new Map<string, string>();
+  for (const item of catalog) {
+    if (item.editor?.slot) titles.set(item.type, item.editor.slot.titlePrefix);
   }
-
-  const prefix = getSlotChildTitlePrefix(parentType);
-
-  return prefix ? `${prefix} ${index + 1}` : `Slot ${index + 1}`;
+  return titles;
 }

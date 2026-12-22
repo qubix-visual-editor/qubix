@@ -1,33 +1,31 @@
 import React, { type JSX, type ReactNode } from "react";
 import * as z from "zod/mini";
 
+import {
+  createQubixNodeFactory,
+  type DocumentCatalogItem,
+  type CreateQubixNodeFromCatalog,
+  type DefaultChildrenFactory,
+} from "../catalog/documentCatalog";
 import { type ComponentsMap } from "../integration";
-import { generateId } from "../integration/utils";
-import { applySlotChildLayerTitles } from "../lib/normalizeSlotChildLayerTitles";
-import { type SlotCatalogMetadata } from "../lib/slotChildTitles";
 import {
   createSchemaAndDefaultsFromFields,
   type FieldDefinitionsMap,
   type InferPropsFromFieldDefinitions,
 } from "../schema/editorFields";
+import { generateId } from "../shared/ids";
 import { type QubixNode } from "../validation";
-import { qubixNodeSchema } from "../validation";
 
 import catalogStyles from "./catalog.module.scss";
 
-export type CreateQubixNodeFromCatalog<Node extends QubixNode = QubixNode> = <
-  Type extends Node["type"],
->(
-  type: Type,
-  props?: Partial<Extract<Node, { type: Type }>["props"]>,
-  layout?: Node["layout"],
-  children?: Node[],
-) => Extract<Node, { type: Type }>;
+import type { SlotCatalogMetadata } from "../lib/slotChildTitles";
 
-export type DefaultChildrenFactory<Node extends QubixNode = QubixNode> = (
-  createQubixNode: CreateQubixNodeFromCatalog<Node>,
-) => Node[];
-
+export {
+  createQubixNodeFactory,
+  createQubixNodeSchemaFromCatalog,
+  type DefaultChildrenFactory,
+  type CreateQubixNodeFromCatalog,
+} from "../catalog/documentCatalog";
 export type CatalogTemplateDefinition<Node extends QubixNode = QubixNode> = {
   id: string;
   title: string;
@@ -47,14 +45,8 @@ type BlockEditorMetadata<Node extends QubixNode = QubixNode> = {
 export type QubixNodeCatalogItem<
   Node extends QubixNode = QubixNode,
   Type extends Node["type"] = Node["type"],
-> = {
-  type: Type;
+> = DocumentCatalogItem<Node, Type> & {
   component: ComponentsMap<Node>[Type];
-  schema: z.ZodMiniObject;
-  validateSchema?: z.ZodMiniType;
-  defaultProps: Partial<Extract<Node, { type: Type }>["props"]>;
-  createQubixNode?: () => Extract<Node, { type: Type }>;
-  defaultChildren?: DefaultChildrenFactory<Node>;
   editor: BlockEditorMetadata<Node>;
 };
 
@@ -166,11 +158,6 @@ export function mergeQubixNodeCatalogs<const TCatalogs extends readonly (readonl
   ...catalogs: TCatalogs
 ): QubixNodeCatalogItem<InferMergedCatalogBlock<TCatalogs>>[] {
   const flat = catalogs.flat() as QubixNodeCatalogItem[];
-  const byType = new Map<string, QubixNodeCatalogItem>();
-  for (const item of flat) {
-    byType.set(item.type, item);
-  }
-
   const added = new Set<string>();
   const merged: QubixNodeCatalogItem[] = [];
   for (let index = flat.length - 1; index >= 0; index -= 1) {
@@ -179,10 +166,10 @@ export function mergeQubixNodeCatalogs<const TCatalogs extends readonly (readonl
       continue;
     }
     added.add(item.type);
-    merged.unshift(byType.get(item.type)!);
+    merged.push(item);
   }
 
-  return merged as QubixNodeCatalogItem<InferMergedCatalogBlock<TCatalogs>>[];
+  return merged.reverse() as QubixNodeCatalogItem<InferMergedCatalogBlock<TCatalogs>>[];
 }
 
 export function defineQubixNodes<const TDefinitions extends BlockDefinitionsMap>(
@@ -221,101 +208,6 @@ export function defineQubixNodes<const TDefinitions extends BlockDefinitionsMap>
       },
     });
   }) as QubixNodeCatalogItem<InferBlocks<TDefinitions>>[];
-}
-
-export function createQubixNodeFactory<Node extends QubixNode = QubixNode>(
-  catalog: QubixNodeCatalogItem<Node>[],
-): CreateQubixNodeFromCatalog<Node> {
-  const catalogByType = Object.fromEntries(catalog.map((item) => [item.type, item])) as Record<
-    Node["type"],
-    QubixNodeCatalogItem<Node>
-  >;
-  const creatingWithCustom = new Set<Node["type"]>();
-
-  const createQubixNode = <Type extends Node["type"]>(
-    type: Type,
-    props: Partial<Extract<Node, { type: Type }>["props"]> = {},
-    layout: Node["layout"] = {},
-    children?: Node[],
-  ): Extract<Node, { type: Type }> => {
-    const item = catalogByType[type];
-    const defaultProps =
-      (item?.defaultProps as Partial<Extract<Node, { type: Type }>["props"]>) ?? {};
-    const canUseCustomCreate = item?.createQubixNode && !creatingWithCustom.has(type);
-    let customBlock: Extract<Node, { type: Type }> | undefined;
-    if (canUseCustomCreate) {
-      creatingWithCustom.add(type);
-      try {
-        customBlock = item.createQubixNode?.() as Extract<Node, { type: Type }> | undefined;
-      } finally {
-        creatingWithCustom.delete(type);
-      }
-    }
-    const propsWithChildren = props as Partial<Extract<Node, { type: Type }>["props"]> & {
-      children?: Node[];
-    };
-
-    const baseProps =
-      (customBlock?.props as Partial<Extract<Node, { type: Type }>["props"]> | undefined) ?? {};
-    let resolvedChildren = children ?? propsWithChildren.children ?? customBlock?.children;
-    if (resolvedChildren === undefined && item?.defaultChildren) {
-      resolvedChildren = item.defaultChildren(createQubixNode);
-    } else if (resolvedChildren === undefined && item?.editor.slot) {
-      resolvedChildren = [createQubixNode("box" as Node["type"])];
-    }
-
-    const block = applySlotChildLayerTitles({
-      ...(customBlock ?? {}),
-      id: customBlock?.id ?? generateId(),
-      type,
-      props: { ...defaultProps, ...baseProps, ...props },
-      layout: { ...(customBlock?.layout ?? {}), ...layout },
-      children: resolvedChildren,
-    } as Extract<Node, { type: Type }>);
-    if (block.children === undefined) {
-      delete block.children;
-    }
-
-    return block;
-  };
-
-  return createQubixNode;
-}
-
-export function createQubixNodeSchemaFromCatalog<Node extends QubixNode>(
-  catalog: QubixNodeCatalogItem<Node>[],
-): z.ZodMiniType<Node> {
-  if (catalog.length === 0) {
-    throw new Error("Catalog must include at least one block type");
-  }
-
-  let blockSchema!: z.ZodMiniType<Node>;
-
-  if (catalog.length === 1) {
-    const [singleItem] = catalog;
-    blockSchema = z.extend(qubixNodeSchema, {
-      type: z.literal(singleItem.type),
-      props: singleItem.validateSchema ?? singleItem.schema,
-      children: z.optional(z.lazy(() => z.array(blockSchema))),
-    }) as z.ZodMiniType<Node>;
-
-    return blockSchema;
-  }
-
-  const blockVariants = catalog.map((item) =>
-    z.extend(qubixNodeSchema, {
-      type: z.literal(item.type),
-      props: item.validateSchema ?? item.schema,
-      children: z.optional(z.lazy(() => z.array(blockSchema))),
-    }),
-  );
-
-  blockSchema = z.discriminatedUnion(
-    "type",
-    blockVariants as unknown as [z.ZodMiniObject, z.ZodMiniObject, ...z.ZodMiniObject[]],
-  ) as z.ZodMiniType<Node>;
-
-  return blockSchema;
 }
 
 export function createCatalogTemplates<Node extends QubixNode = QubixNode>(
