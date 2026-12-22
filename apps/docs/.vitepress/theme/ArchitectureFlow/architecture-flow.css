@@ -51,10 +51,10 @@
   width: 100%;
   min-height: 3.25rem;
   padding: 0.55rem 0.75rem;
-  border: 1.25px solid color-mix(in oklch, var(--qubix-foreground) 14%, transparent);
+  border: 1.25px solid var(--qubix-border);
   border-radius: 0.5rem;
   background: var(--qubix-surface);
-  box-shadow: 0 1px 2px color-mix(in oklch, var(--qubix-foreground) 4%, transparent);
+  box-shadow: 0 1px 2px #09090b0a;
   text-align: center;
 }
 

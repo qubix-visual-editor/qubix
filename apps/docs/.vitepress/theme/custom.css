@@ -1,55 +1,51 @@
 /**
- * Qubix docs theme — same palette as apps/website / packages/qubix
- * (accent ≈ green, hue ~131; neutrals olive hue ~107).
- * Help-center chrome: unified surface header/sidebar + soft active pills.
+ * Qubix docs theme — same light Frame Player palette as apps/website.
+ * Neutral canvas, indigo accent for links, black primary actions.
  */
 :root {
   color-scheme: light;
 
-  /* Brand — green accent (darker for contrast on light canvas) */
-  --qubix-accent: oklch(0.55 0.18 131);
-  --qubix-accent-foreground: oklch(0.99 0.02 131);
-  --qubix-accent-hover: oklch(0.48 0.17 131);
-  --qubix-accent-active: oklch(0.42 0.15 131);
+  --qubix-accent: #4f46e5;
+  --qubix-accent-foreground: #ffffff;
+  --qubix-accent-hover: #4338ca;
+  --qubix-btn: #09090b;
+  --qubix-btn-fg: #ffffff;
+  --qubix-btn-hover: #27272a;
 
-  /* Canvas & ink — olive neutrals */
-  --qubix-background: oklch(1 0 0);
-  --qubix-background-secondary: oklch(0.966 0.005 106.5);
-  --qubix-foreground: oklch(0.153 0.006 107.1);
-  --qubix-muted: oklch(0.58 0.031 107.3);
+  --qubix-background: #ffffff;
+  --qubix-background-secondary: #f6f7f9;
+  --qubix-foreground: #09090b;
+  --qubix-muted: #52525b;
 
-  /* Surfaces */
-  --qubix-surface: oklch(1 0 0);
-  --qubix-surface-secondary: oklch(0.966 0.005 106.5);
-  --qubix-surface-tertiary: oklch(0.93 0.007 106.5);
-  --qubix-default: oklch(0.967 0.001 286.375);
-  --qubix-border: oklch(0.93 0.007 106.5);
-  --qubix-radius: 0.625rem;
+  --qubix-surface: #ffffff;
+  --qubix-surface-secondary: #f6f7f9;
+  --qubix-surface-tertiary: #eceef2;
+  --qubix-default: #f6f7f9;
+  --qubix-border: #09090b14;
+  --qubix-radius: 0.8125rem;
 
-  /* Derived */
-  --qubix-foreground-muted: color-mix(in oklch, var(--qubix-foreground) 58%, transparent);
-  --qubix-border-subtle: color-mix(in oklch, var(--qubix-foreground) 8%, transparent);
-  --qubix-hover-bg: color-mix(in oklch, var(--qubix-foreground) 5%, transparent);
-  --qubix-brand-soft: color-mix(in oklch, var(--qubix-accent) 9%, var(--qubix-background));
-  --qubix-accent-border: color-mix(in oklch, var(--qubix-accent) 30%, transparent);
+  --qubix-foreground-muted: #6b6b74;
+  --qubix-border-subtle: #09090b14;
+  --qubix-hover-bg: #09090b0a;
+  --qubix-brand-soft: #4f46e514;
+  --qubix-accent-border: #4f46e55c;
 
-  /* VitePress mapping — cool canvas sidebar, surface content */
   --vp-c-bg: var(--qubix-surface);
   --vp-c-bg-alt: var(--qubix-surface-secondary);
   --vp-c-bg-elv: var(--qubix-surface);
-  --vp-c-bg-soft: color-mix(in oklch, var(--qubix-foreground) 3%, var(--qubix-surface));
+  --vp-c-bg-soft: var(--qubix-surface-secondary);
 
   --vp-c-text-1: var(--qubix-foreground);
-  --vp-c-text-2: color-mix(in oklch, var(--qubix-foreground) 78%, transparent);
-  --vp-c-text-3: var(--qubix-muted);
+  --vp-c-text-2: var(--qubix-muted);
+  --vp-c-text-3: var(--qubix-foreground-muted);
 
-  --vp-c-border: color-mix(in oklch, var(--qubix-foreground) 10%, transparent);
-  --vp-c-divider: color-mix(in oklch, var(--qubix-foreground) 12%, transparent);
+  --vp-c-border: var(--qubix-border);
+  --vp-c-divider: #09090b1f;
   --vp-c-gutter: var(--qubix-border);
 
   --vp-c-brand-1: var(--qubix-accent);
   --vp-c-brand-2: var(--qubix-accent-hover);
-  --vp-c-brand-3: var(--qubix-accent-active);
+  --vp-c-brand-3: #3730a3;
   --vp-c-brand-soft: var(--qubix-brand-soft);
   --vp-c-brand-alt: var(--qubix-brand-soft);
 
@@ -62,13 +58,18 @@
 
   --vp-c-tip-1: var(--qubix-accent);
   --vp-c-tip-2: var(--qubix-accent-hover);
-  --vp-c-tip-3: var(--qubix-accent-active);
+  --vp-c-tip-3: #3730a3;
   --vp-c-tip-soft: var(--qubix-brand-soft);
 
-  --vp-button-brand-bg: var(--qubix-accent);
-  --vp-button-brand-hover-bg: var(--qubix-accent-hover);
-  --vp-button-brand-active-bg: var(--qubix-accent-active);
-  --vp-button-brand-text: var(--qubix-accent-foreground);
+  --vp-button-brand-bg: var(--qubix-btn);
+  --vp-button-brand-hover-bg: var(--qubix-btn-hover);
+  --vp-button-brand-active-bg: var(--qubix-btn-hover);
+  --vp-button-brand-border: transparent;
+  --vp-button-brand-hover-border: transparent;
+  --vp-button-brand-active-border: transparent;
+  --vp-button-brand-text: var(--qubix-btn-fg);
+  --vp-button-brand-hover-text: var(--qubix-btn-fg);
+  --vp-button-brand-active-text: var(--qubix-btn-fg);
 
   --vp-button-alt-bg: var(--qubix-surface);
   --vp-button-alt-hover-bg: var(--qubix-hover-bg);
@@ -80,31 +81,26 @@
   --vp-nav-screen-bg-color: var(--qubix-surface);
 
   --vp-local-nav-bg-color: var(--qubix-surface);
-  /* Help-center: sidebar matches surface (not grey canvas) */
   --vp-sidebar-bg-color: var(--qubix-surface);
 
   --vp-code-block-bg: var(--qubix-surface-secondary);
   --vp-code-tab-divider: var(--qubix-border);
 
   --vp-custom-block-tip-border: var(--qubix-accent-border);
-  --vp-custom-block-tip-bg: color-mix(in oklch, var(--qubix-accent) 8%, var(--qubix-surface));
+  --vp-custom-block-tip-bg: var(--qubix-brand-soft);
   --vp-custom-block-tip-text: var(--qubix-foreground);
 
-  --vp-font-family-base: "Public Sans", ui-sans-serif, system-ui, sans-serif;
-  --vp-font-family-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --vp-font-family-base: "Onest Variable", ui-sans-serif, system-ui, sans-serif;
+  --vp-font-family-mono: "JetBrains Mono Variable", ui-monospace, monospace;
 
-  --vp-home-hero-name-color: transparent;
-  --vp-home-hero-name-background: linear-gradient(
-    120deg,
-    var(--qubix-foreground) 20%,
-    var(--qubix-muted)
-  );
+  --vp-home-hero-name-color: var(--qubix-foreground);
+  --vp-home-hero-name-background: none;
   --vp-home-hero-image-background-image: none;
   --vp-home-hero-image-filter: none;
 
   --vp-c-indigo-1: var(--qubix-accent);
   --vp-c-indigo-2: var(--qubix-accent-hover);
-  --vp-c-indigo-3: var(--qubix-accent-active);
+  --vp-c-indigo-3: #3730a3;
   --vp-c-indigo-soft: var(--qubix-brand-soft);
 }
 
@@ -115,18 +111,24 @@ body {
 }
 
 ::selection {
-  background: color-mix(in oklch, var(--qubix-accent) 22%, transparent);
+  background: #4f46e52e;
+  color: var(--qubix-foreground);
 }
 
 .VPHero .VPImage {
-  filter: drop-shadow(0 1px 3px oklch(0 0 0 / 0.1), 0 4px 6px -1px oklch(0 0 0 / 0.1));
+  filter: drop-shadow(0 1px 2px #09090b0f);
+}
+
+.VPHero .name,
+.VPHero .text {
+  letter-spacing: -0.038em;
 }
 
 .VPNavBar .title {
   font-weight: 600;
+  letter-spacing: -0.02em;
 }
 
-/* Unified white/surface header (no sidebar-colored title strip) */
 @media (min-width: 960px) {
   .VPNavBar.has-sidebar:not(.home),
   .VPNavBar.has-sidebar:not(.home) .title,
@@ -139,7 +141,6 @@ body {
   }
 }
 
-/* Logo | Docs subtitle */
 .nav-title-divider {
   display: inline-block;
   width: 1px;
@@ -153,22 +154,22 @@ body {
   font-size: 0.9375rem;
   font-weight: 500;
   color: var(--qubix-muted);
-  letter-spacing: 0.01em;
+  letter-spacing: -0.01em;
 }
 
-/* Header CTA */
 .nav-cta {
   display: none;
   align-items: center;
   justify-content: center;
   margin-left: 0.5rem;
   padding: 0 0.875rem;
-  height: 2rem;
-  border-radius: 0.375rem;
-  background: var(--qubix-accent);
-  color: var(--qubix-accent-foreground) !important;
-  font-size: 0.8125rem;
-  font-weight: 600;
+  height: 2.25rem;
+  border-radius: 9px;
+  background: var(--qubix-btn);
+  color: var(--qubix-btn-fg) !important;
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
   line-height: 1;
   text-decoration: none !important;
   white-space: nowrap;
@@ -176,8 +177,8 @@ body {
 }
 
 .nav-cta:hover {
-  background: var(--qubix-accent-hover);
-  color: var(--qubix-accent-foreground) !important;
+  background: var(--qubix-btn-hover);
+  color: var(--qubix-btn-fg) !important;
 }
 
 @media (min-width: 768px) {
@@ -197,27 +198,40 @@ body {
   margin-left: 0;
 }
 
-/* Search — bordered help-center pill */
 @media (min-width: 768px) {
   .DocSearch-Button {
-    border: 1px solid var(--qubix-border-subtle);
-    border-radius: 0.5rem;
+    border: 1px solid var(--qubix-border);
+    border-radius: 10px;
     background-color: var(--qubix-surface);
     max-width: 14rem;
   }
 
   .DocSearch-Button:hover {
-    border-color: color-mix(in oklch, var(--qubix-foreground) 18%, transparent);
+    border-color: #09090b47;
     background-color: var(--qubix-surface);
   }
 }
 
-.VPButton.brand {
-  border-radius: var(--qubix-radius);
+.VPButton {
+  font-weight: 500;
+  letter-spacing: -0.01em;
 }
 
+.VPButton.brand,
 .VPButton.alt {
-  border-radius: var(--qubix-radius);
+  border-radius: 10px;
+}
+
+.VPButton.brand {
+  background: var(--qubix-btn);
+  border-color: transparent;
+  color: var(--qubix-btn-fg);
+}
+
+.VPButton.brand:hover {
+  background: var(--qubix-btn-hover);
+  border-color: transparent;
+  color: var(--qubix-btn-fg);
 }
 
 .vp-doc a {
@@ -228,7 +242,6 @@ body {
   color: var(--qubix-accent-hover);
 }
 
-/* Sidebar — uppercase section labels */
 .VPSidebarItem.level-0:not(.is-link) > .item .text {
   padding: 0.35rem 0.5rem 0.5rem;
   font-size: 0.6875rem;
@@ -247,7 +260,7 @@ body {
 .VPSidebarItem.level-2 > .item,
 .VPSidebarItem.level-3 > .item {
   margin: 0.1rem 0;
-  border-radius: 0.375rem;
+  border-radius: 8px;
   padding-inline: 0.5rem;
   transition: background-color 0.15s;
 }
@@ -258,10 +271,9 @@ body {
   background: var(--qubix-hover-bg);
 }
 
-/* Active sidebar pill (soft brand, not left bar) */
 .VPSidebarItem.is-active > .item {
   background: var(--qubix-brand-soft);
-  border-radius: 0.375rem;
+  border-radius: 8px;
 }
 
 .VPSidebarItem.level-0.is-active > .item .link > .text,
@@ -271,7 +283,6 @@ body {
 .VPSidebarItem.level-4.is-active > .item .link > .text,
 .VPSidebarItem.level-5.is-active > .item .link > .text,
 .VPSidebarItem.is-active > .item .text {
-  /* beat VitePress scoped brand color on active links */
   color: var(--qubix-foreground) !important;
   font-weight: 600;
 }
@@ -284,7 +295,6 @@ body {
   background: transparent;
 }
 
-/* Right TOC — micro-label */
 .VPDocAsideOutline .outline-title {
   font-size: 0.6875rem;
   font-weight: 600;
@@ -313,45 +323,5 @@ body {
 .VPButton:focus-visible,
 .VPLocalSearchBox input:focus-visible,
 .VPDocAsideOutline .outline-link:focus-visible {
-  border-radius: var(--qubix-radius);
+  border-radius: 8px;
 }
-
-/**
- * Dark — olive neutrals (hue ~107) + green accent (aligned with apps/website).
- */
-.dark {
-  color-scheme: dark;
-
-  --qubix-accent: oklch(0.62 0.18 131);
-  --qubix-accent-foreground: oklch(0.18 0.05 131);
-  --qubix-accent-hover: oklch(0.56 0.17 131);
-  --qubix-accent-active: oklch(0.5 0.15 131);
-
-  --qubix-background: oklch(0.153 0.006 107.1);
-  --qubix-background-secondary: oklch(0.228 0.013 107.4);
-  --qubix-foreground: oklch(0.988 0.003 106.5);
-  --qubix-muted: oklch(0.737 0.021 106.9);
-
-  --qubix-surface: oklch(0.228 0.013 107.4);
-  --qubix-surface-secondary: oklch(0.286 0.016 107.4);
-  --qubix-surface-tertiary: oklch(0.32 0.018 107.4);
-  --qubix-default: oklch(0.274 0.006 286.033);
-  --qubix-border: oklch(1 0 0 / 10%);
-
-  --qubix-foreground-muted: color-mix(in oklch, var(--qubix-foreground) 58%, transparent);
-  --qubix-border-subtle: color-mix(in oklch, var(--qubix-foreground) 14%, transparent);
-  --qubix-hover-bg: color-mix(in oklch, var(--qubix-foreground) 7%, transparent);
-  --qubix-brand-soft: color-mix(in oklch, var(--qubix-accent) 10%, var(--qubix-background));
-  --qubix-accent-border: color-mix(in oklch, var(--qubix-accent) 42%, transparent);
-
-  --vp-home-hero-name-background: linear-gradient(
-    120deg,
-    var(--qubix-foreground) 20%,
-    var(--qubix-muted)
-  );
-}
-
-.dark .VPHero .VPImage {
-  filter: drop-shadow(0 1px 3px oklch(0 0 0 / 0.1), 0 4px 6px -1px oklch(0 0 0 / 0.1));
-}
-

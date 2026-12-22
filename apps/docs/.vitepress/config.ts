@@ -48,6 +48,7 @@ const unifiedSidebar = [
         items: [
           { text: "Editor runtime", link: "/guides/editor-runtime" },
           { text: "Page runtime", link: "/guides/page-runtime" },
+          { text: "Server-side automation", link: "/guides/server-automation" },
         ],
       },
       {
@@ -83,6 +84,7 @@ const unifiedSidebar = [
   {
     text: "API Reference",
     items: [
+      { text: "@qubix-editor/editor/core", link: "/api/core" },
       { text: "@qubix-editor/editor/editor", link: "/api/editor" },
       { text: "@qubix-editor/editor/catalog", link: "/api/catalog" },
       { text: "@qubix-editor/editor/runtime", link: "/api/runtime" },
@@ -108,7 +110,7 @@ export default withMermaid(
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
     lang: "en-US",
-    appearance: true,
+    appearance: false,
     vite: {
       plugins: [react()],
       optimizeDeps: {
@@ -130,16 +132,7 @@ export default withMermaid(
     },
     head: [
       ["link", { rel: "icon", href: "/logo.svg" }],
-      ["link", { rel: "preconnect", href: "https://fonts.googleapis.com" }],
-      ["link", { rel: "preconnect", href: "https://fonts.gstatic.com", crossorigin: "" }],
-      [
-        "link",
-        {
-          rel: "stylesheet",
-          href: "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Public+Sans:wght@400;500;600;700&display=swap",
-        },
-      ],
-      ["meta", { name: "theme-color", content: "#498400" }],
+      ["meta", { name: "theme-color", content: "#FFFFFF" }],
       ["meta", { property: "og:site_name", content: SITE_TITLE }],
       ["meta", { property: "og:type", content: "website" }],
       ["meta", { property: "og:title", content: SITE_TITLE }],
