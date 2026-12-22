@@ -1,0 +1,106 @@
+.gap[data-drop-gap] {
+  --slot-size: 52px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 100%;
+  height: var(--slot-size);
+  flex: 0 0 var(--slot-size);
+  min-width: 0;
+  overflow: hidden;
+  pointer-events: auto;
+  user-select: none;
+  overflow-anchor: none;
+  background: #eff6ff;
+  color: #1d4ed8;
+  font:
+    650 12px/1.3 system-ui,
+    sans-serif;
+  isolation: isolate;
+}
+.gap[data-drop-gap]::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border: 1.5px dashed #2563eb;
+  border-radius: 8px;
+  background: repeating-linear-gradient(135deg, #2563eb0d 0 3px, transparent 3px 9px), #dbeafe;
+  z-index: -1;
+}
+.gap[data-surface="tree"] {
+  --slot-size: 32px;
+  font-size: 11px;
+}
+.gap[data-surface="tree"]::before {
+  inset: 2px;
+  border-radius: 6px;
+}
+.gap[data-nested="true"] {
+  margin-inline-start: 18px;
+  width: calc(100% - 18px);
+}
+.gap[data-direction="row"] {
+  --slot-size: clamp(36px, 14%, 94px);
+  width: var(--slot-size);
+  height: auto;
+  align-self: stretch;
+  min-height: 36px;
+}
+.gap span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  max-width: 85%;
+  pointer-events: none;
+}
+.gap span::before {
+  content: "+";
+  margin-inline-end: 6px;
+  font-size: 15px;
+  vertical-align: -1px;
+}
+.gap[data-direction="row"] span {
+  font-size: 0;
+}
+.gap[data-direction="row"] span::before {
+  margin: 0;
+  font-size: 18px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .gap[data-direction="column"] {
+    animation: openGap 0.12s ease-out;
+  }
+  @keyframes openGap {
+    from {
+      height: 0;
+      flex-basis: 0;
+      opacity: 0.5;
+    }
+  }
+}
+.ghost {
+  position: fixed;
+  display: grid;
+  gap: 3px;
+  max-width: min(220px, 70vw);
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  padding: 7px 12px;
+  border-radius: 8px;
+  z-index: 6;
+  box-shadow: var(--shadow);
+  pointer-events: none;
+}
+.ghost span,
+.ghost small {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.ghost small {
+  color: var(--muted);
+  font-size: 11px;
+}

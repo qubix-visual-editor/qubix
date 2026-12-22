@@ -1,0 +1,24 @@
+[data-qubix-embedded-ui],
+[data-qubix-launcher],
+[data-qubix-popover] {
+  --surface: #ffffff;
+  --surface-muted: #f4f4f5;
+  --surface-hover: #ececee;
+  --ink: #18181b;
+  --muted: #71717a;
+  --line: #e4e4e7;
+  --field: #f4f4f5;
+  --accent: #2563eb;
+  --accent-foreground: #ffffff;
+  --tint: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  --danger: #dc2626;
+  --shadow: 0 16px 46px #18181b14, 0 2px 6px #18181b0f;
+  --editor-field-bg: var(--field);
+  --editor-hover-bg: color-mix(in srgb, var(--ink) 6%, transparent);
+  --background: var(--surface);
+  --foreground: var(--ink);
+  --border: var(--line);
+  --separator: var(--line);
+  --background-secondary: var(--surface-muted);
+  --default: var(--surface-hover);
+}

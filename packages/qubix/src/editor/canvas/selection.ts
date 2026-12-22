@@ -1,0 +1,154 @@
+import { useLayoutEffect, type RefObject } from "react";
+
+const marker = "[data-qubix-node-id][data-qubix-node-scope]";
+
+export function findTarget(scope: string, id: string): HTMLElement | null {
+  return document.querySelector<HTMLElement>(
+    `[data-qubix-node-scope="${CSS.escape(scope)}"][data-qubix-node-id="${CSS.escape(id)}"]`,
+  );
+}
+
+export function targetAt(element: Element, scope: string) {
+  const target = element.closest<HTMLElement>(marker);
+  return target?.dataset.qubixNodeScope === scope ? target : null;
+}
+
+function renderedBoxes(element: Element): Element[] {
+  return getComputedStyle(element).display === "contents"
+    ? Array.from(element.children).flatMap(renderedBoxes)
+    : [element];
+}
+
+export function scrollTargetIntoView(target: HTMLElement) {
+  const rect = targetRect(target);
+  if (!rect || !(rect.top < 78 || rect.bottom > window.innerHeight)) {
+    return;
+  }
+
+  const surface = target.getClientRects().length ? target : target.querySelector("*");
+  surface?.scrollIntoView({ block: "center", inline: "nearest" });
+}
+
+export function targetRect(target: HTMLElement) {
+  const boxes = renderedBoxes(target);
+  const rects = boxes
+    .filter((box) => getComputedStyle(box).visibility === "visible")
+    .map((box) => box.getBoundingClientRect())
+    .filter((rect) => rect.width && rect.height);
+  if (!rects.length) return null;
+
+  const left = Math.min(...rects.map((rect) => rect.left));
+  const top = Math.min(...rects.map((rect) => rect.top));
+  const right = Math.max(...rects.map((rect) => rect.right));
+  const bottom = Math.max(...rects.map((rect) => rect.bottom));
+  return new DOMRect(left, top, right - left, bottom - top);
+}
+
+function placeOverlay(frame: HTMLElement, rect: DOMRect | null) {
+  const visible =
+    rect && rect.bottom > 0 && rect.top < innerHeight && rect.right > 0 && rect.left < innerWidth;
+  frame.style.visibility = visible ? "visible" : "hidden";
+  if (!rect || !visible) return;
+  frame.style.transform = `translate(${rect.x}px,${rect.y}px)`;
+  frame.style.width = rect.width + "px";
+  frame.style.height = rect.height + "px";
+  const above = rect.top >= 40;
+  const below = !above && rect.bottom + 40 <= innerHeight;
+  const beside = !above && !below && rect.left >= 320;
+  const inset = Math.max(6, 6 - rect.top);
+  const top = above ? -40 : below ? rect.height + 3 : inset;
+  if (frame.hasAttribute("data-selected-frame")) {
+    const width = beside
+      ? Math.min(390, rect.left - 16)
+      : Math.min(innerWidth - 16, Math.max(300, rect.width));
+    const left = beside ? rect.left - 8 : Math.max(6, Math.min(rect.left, innerWidth - width - 8));
+    frame.style.setProperty("--tools-shift", beside ? "-100%" : "0px");
+    frame.style.setProperty("--tools-width", width + "px");
+    frame.style.setProperty("--tools-top", top + "px");
+    frame.style.setProperty("--tools-left", left - rect.left - 2 + "px");
+  } else {
+    const offset = frame.dataset.selected === "true" && !above && !below && !beside ? 41 : 0;
+    frame.style.setProperty(
+      "--badge-top",
+      Math.max(0, Math.min(rect.height - 25, inset + offset)) + "px",
+    );
+  }
+}
+
+// A single observer and animation frame serve the selection and all visibility badges.
+export function useOverlayPositions(scope: string, rootRef: RefObject<HTMLDivElement | null>) {
+  useLayoutEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    let request = 0;
+    let observed: Element[] = [];
+    const schedule = () => {
+      if (!request) request = requestAnimationFrame(measure);
+    };
+    const resize = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(schedule);
+    const measure = () => {
+      request = 0;
+      const frames = Array.from(root.querySelectorAll<HTMLElement>("[data-overlay-for]"));
+      if (!frames.length) {
+        resize?.disconnect();
+        observed = [];
+        return;
+      }
+      const targets = new Map<string, HTMLElement>();
+      document
+        .querySelectorAll<HTMLElement>(
+          `[data-qubix-node-scope="${CSS.escape(scope)}"][data-qubix-node-id]`,
+        )
+        .forEach((target) => targets.set(target.dataset.qubixNodeId!, target));
+      const selected = root.querySelector<HTMLElement>("[data-selected-frame]")?.dataset.overlayFor;
+      const boxes: Element[] = [document.body];
+      const positions = frames.map((frame) => {
+        const target = targets.get(frame.dataset.overlayFor!);
+        if (target) boxes.push(...renderedBoxes(target));
+        return { frame, rect: target ? targetRect(target) : null };
+      });
+      if (boxes.length !== observed.length || boxes.some((el, i) => observed[i] !== el)) {
+        resize?.disconnect();
+        boxes.forEach((el) => resize?.observe(el));
+        observed = boxes;
+      }
+      for (const { frame, rect } of positions) {
+        frame.dataset.selected = String(
+          frame.dataset.overlayFor === selected || frame.hasAttribute("data-selected-extra"),
+        );
+        placeOverlay(frame, rect);
+      }
+    };
+    const mutation = new MutationObserver((records) => {
+      if (
+        records.some(
+          (r) =>
+            r.type === "childList" ||
+            r.attributeName === "data-overlay-for" ||
+            !(r.target instanceof Element && r.target.closest("[data-qubix-embedded-ui]")),
+        )
+      )
+        schedule();
+    });
+    mutation.observe(document.body, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeFilter: ["style", "class", "hidden", "data-overlay-for"],
+    });
+    measure();
+    window.addEventListener("scroll", schedule, true);
+    window.addEventListener("resize", schedule);
+    window.visualViewport?.addEventListener("resize", schedule);
+    window.visualViewport?.addEventListener("scroll", schedule);
+    return () => {
+      mutation.disconnect();
+      resize?.disconnect();
+      cancelAnimationFrame(request);
+      window.removeEventListener("scroll", schedule, true);
+      window.removeEventListener("resize", schedule);
+      window.visualViewport?.removeEventListener("resize", schedule);
+      window.visualViewport?.removeEventListener("scroll", schedule);
+    };
+  }, [scope, rootRef]);
+}

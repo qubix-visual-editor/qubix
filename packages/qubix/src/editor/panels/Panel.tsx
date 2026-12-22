@@ -1,0 +1,243 @@
+import { t } from "@qubix-editor/locale";
+import {
+  AppWindow,
+  Box,
+  GripHorizontal,
+  Keyboard,
+  Layers,
+  LayoutGrid,
+  Minus,
+  Plus,
+  X,
+} from "lucide-react";
+import { Suspense } from "react";
+
+import { activeCanvas, ancestorChain } from "../../document/canvas";
+import { editableSelectedIds } from "../core/selection/selection";
+import { useLazyPanel } from "../react/useLazyPanel";
+import { ModalMark } from "../ui/ModalMark";
+
+import { InspectorPath } from "./InspectorPath";
+import { ShortcutsHelp } from "./ShortcutsHelp";
+import { Toolbar } from "./Toolbar";
+import { usePlacement } from "./usePlacement";
+
+import styles from "./panel.module.css";
+
+import type { Session } from "../api/useSession";
+import type { useDrag } from "../dnd/useDrag";
+import type { useCanvasEditing } from "../inline-editing/useCanvasEditing";
+import type { Commands } from "../react/useCommands";
+import type { UseEditorOptions } from "../types";
+
+type Props = {
+  session: Session;
+  commands: Commands;
+  options: UseEditorOptions;
+  onClose?: () => void;
+  drag: ReturnType<typeof useDrag>;
+  editing: ReturnType<typeof useCanvasEditing>;
+};
+
+export function Panel({ session, commands, options, onClose, drag, editing }: Props) {
+  const LayersPanel = useLazyPanel(() => import("../layers/LayersPanel"));
+  const Catalog = useLazyPanel(() => import("../catalog/CatalogPanel"));
+  const ModalsPanel = useLazyPanel(() => import("../modals/ModalsPanel"));
+  const Properties = useLazyPanel(() => import("../inspector/PropertiesPanel"));
+  const ModalSettings = useLazyPanel(() => import("../inspector/ModalSettings"));
+  const { ref, style, handle } = usePlacement(options);
+  const {
+    environment,
+    api,
+    selected,
+    selectedIds,
+    collapsed,
+    collapse,
+    helpOpen,
+    toggleHelp,
+    closeHelp,
+    notice,
+    setNotice,
+    revision,
+  } = session;
+  const { block, duplicate, remove } = commands;
+  const { selectBlock, selectFromEvent } = session;
+  const tab = drag.dragging ? "layers" : session.tab;
+  const canvas = activeCanvas(environment.pageConfig, environment.openedModalId);
+  const canEditSelection =
+    editableSelectedIds(environment.pageConfig, selectedIds, selected).length > 0;
+
+  return (
+    <aside
+      ref={ref}
+      style={style}
+      className={styles.panel}
+      data-panel=""
+      data-collapsed={collapsed && !drag.dragging}
+    >
+      <header {...handle} className={styles.header} data-movable={options.draggable !== false}>
+        <Box />
+        <nav className={styles.tabs} aria-label={t("embedded.edit")}>
+          <button
+            type="button"
+            title={t("embedded.layers")}
+            aria-label={t("embedded.layers")}
+            aria-current={tab === "layers" ? true : undefined}
+            onClick={() => api.openTab("layers")}
+          >
+            <Layers />
+          </button>
+          <button
+            type="button"
+            title={t("embedded.components")}
+            aria-label={t("embedded.components")}
+            aria-current={tab === "components" ? true : undefined}
+            onClick={() => api.openTab("components")}
+          >
+            <LayoutGrid />
+          </button>
+          <button
+            type="button"
+            title={t("embedded.modals")}
+            aria-label={t("embedded.modals")}
+            aria-current={tab === "modals" ? true : undefined}
+            onClick={() => api.openTab("modals")}
+          >
+            <AppWindow />
+          </button>
+        </nav>
+        {options.draggable !== false ? <GripHorizontal /> : null}
+        <button
+          type="button"
+          title={t("sidebar.keyboardShortcuts")}
+          aria-label={t("sidebar.keyboardShortcuts")}
+          aria-pressed={helpOpen}
+          onClick={() => toggleHelp()}
+        >
+          <Keyboard />
+        </button>
+        <button
+          type="button"
+          title={collapsed ? t("embedded.expand") : t("embedded.collapse")}
+          onClick={() => collapse(!collapsed)}
+        >
+          {collapsed ? <Plus /> : <Minus />}
+        </button>
+        {onClose ? (
+          <button
+            type="button"
+            title={t("embedded.close")}
+            aria-label={t("embedded.close")}
+            onClick={onClose}
+          >
+            <X />
+          </button>
+        ) : null}
+      </header>
+      <div className={styles.contents}>
+        <Toolbar session={session} />
+        {notice ? (
+          <div role="status" className={styles.notice}>
+            {notice}
+            <button type="button" title={t("embedded.close")} onClick={() => setNotice("")}>
+              <X />
+            </button>
+          </div>
+        ) : null}
+        {canvas.modalId && canvas.title ? (
+          <button
+            type="button"
+            className={styles.modalContext}
+            title={t("properties.modalSettingsAria")}
+            onClick={commands.openModalSettings}
+          >
+            <ModalMark title={canvas.title} />
+          </button>
+        ) : null}
+        <div
+          className={styles.body}
+          data-layer-scroll={!helpOpen && tab === "layers" ? "" : undefined}
+          key={helpOpen ? "help" : tab}
+        >
+          {helpOpen ? (
+            <ShortcutsHelp onClose={closeHelp} />
+          ) : (
+            <Suspense fallback={t("embedded.loading")}>
+              {tab === "layers" ? (
+                <LayersPanel
+                  environment={environment}
+                  selected={selected}
+                  selectedIds={selectedIds}
+                  hover={editing.hover}
+                  onHover={editing.onHover}
+                  start={drag.start}
+                  onSelect={selectFromEvent}
+                  rename={commands.rename}
+                  duplicate={duplicate}
+                  remove={remove}
+                />
+              ) : tab === "components" ? (
+                <Catalog
+                  environment={environment}
+                  start={drag.start}
+                  onInsert={commands.insert}
+                  onTemplate={commands.insertTemplate}
+                />
+              ) : tab === "modals" ? (
+                <ModalsPanel
+                  environment={environment}
+                  addModal={commands.addModal}
+                  removeModal={commands.removeModal}
+                  openModal={commands.openModalCanvas}
+                  openPage={commands.openPageCanvas}
+                />
+              ) : canvas.modalId && !block ? (
+                <ModalSettings
+                  key={canvas.modalId}
+                  modalId={canvas.modalId}
+                  title={environment.pageConfig.modals[canvas.modalId]?.title ?? ""}
+                  onRename={(title) => {
+                    if (canvas.modalId) commands.renameModal(canvas.modalId, title);
+                  }}
+                />
+              ) : block ? (
+                <>
+                  {selectedIds.length > 1 ? (
+                    <p className={styles.modalContext}>
+                      {t("embedded.selectedCount", { count: selectedIds.length })}
+                    </p>
+                  ) : null}
+                  {selectedIds.length > 1 && !canEditSelection ? (
+                    <p className={styles.muted}>{t("properties.mixedTypes")}</p>
+                  ) : (
+                    <>
+                      {selectedIds.length === 1 ? (
+                        <InspectorPath
+                          chain={ancestorChain(environment.pageConfig, selected)}
+                          environment={environment}
+                          onSelect={selectBlock}
+                        />
+                      ) : null}
+                      <Properties
+                        key={[block.id, selectedIds.join(","), environment.mode, revision].join(
+                          ":",
+                        )}
+                        block={block}
+                        environment={environment}
+                        onPatch={commands.patch}
+                      />
+                    </>
+                  )}
+                </>
+              ) : (
+                <p className={styles.empty}>
+                  {canvas.modalId ? t("embedded.pickModal") : t("embedded.pick")}
+                </p>
+              )}
+            </Suspense>
+          )}
+        </div>
+      </div>
+    </aside>
+  );
+}

@@ -1,0 +1,125 @@
+.visibility {
+  position: absolute;
+  inset: 0 auto auto 0;
+  visibility: hidden;
+  pointer-events: none;
+  border-radius: 4px;
+}
+.visibility[data-hatched="true"] {
+  outline: 1.5px dashed var(--muted);
+  outline-offset: -2px;
+  background: repeating-linear-gradient(135deg, #18181b14 0 2px, transparent 2px 9px), #f4f4f588;
+}
+.visibility > [data-hidden-on] {
+  position: absolute;
+  top: var(--badge-top, 5px);
+  left: 6px;
+  color: var(--accent-foreground);
+  background: #18181bf0;
+  border: 1px solid #ffffff44;
+  box-shadow: 0 2px 6px #18181b25;
+  padding: 4px 8px;
+  border-radius: 6px;
+}
+.visibility[data-hatched="false"] > [data-hidden-on] {
+  color: var(--ink);
+  background: var(--surface-muted);
+  border: 1px solid var(--line);
+}
+.toolbar {
+  position: absolute;
+  left: var(--tools-left, 0);
+  transform: translateX(var(--tools-shift, 0px));
+  top: var(--tools-top, 0);
+  display: flex;
+  align-items: center;
+  width: max-content;
+  max-width: var(--tools-width, calc(100vw - 12px));
+  background: var(--surface);
+  color: var(--ink);
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+  pointer-events: auto;
+  user-select: none;
+  white-space: nowrap;
+}
+.toolbar.toolbar button {
+  padding: 0 6px;
+  height: 27px;
+  min-height: 0;
+  border-radius: 6px;
+  gap: 4px;
+  flex-shrink: 0;
+  color: var(--ink);
+}
+.toolbar.toolbar button:hover:not(:disabled) {
+  background: var(--surface-muted);
+}
+.toolbar.toolbar button:last-child:hover {
+  background: color-mix(in srgb, var(--danger) 12%, var(--surface));
+  color: var(--danger);
+}
+.toolbar.toolbar button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.toolbar.toolbar button svg {
+  width: 15px;
+  height: 15px;
+  stroke-width: 2;
+}
+.toolbar.toolbar .grip {
+  cursor: grab;
+  touch-action: none;
+}
+.toolbar.toolbar .parent,
+.toolbar.toolbar .name,
+.toolbar .modal {
+  flex-shrink: 1;
+  min-width: 0;
+  font-size: 12px;
+  font-weight: 650;
+  max-width: 190px;
+}
+.toolbar .modal {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 27px;
+  padding: 0 7px;
+  border-radius: 6px;
+  color: var(--muted);
+  background: var(--surface-muted);
+  max-width: 168px;
+}
+.toolbar .modal svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  stroke-width: 2;
+}
+.toolbar.toolbar .parent {
+  color: var(--muted);
+  max-width: 132px;
+  font-weight: 500;
+  background: var(--surface-muted);
+}
+.toolbar span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.toolbar.toolbar .name {
+  flex-grow: 1;
+  margin-right: 3px;
+}
+@media (max-width: 500px) {
+  .toolbar.toolbar .parent span,
+  .toolbar .modal span {
+    display: none;
+  }
+  .toolbar.toolbar button {
+    padding-inline: 5px;
+  }
+}

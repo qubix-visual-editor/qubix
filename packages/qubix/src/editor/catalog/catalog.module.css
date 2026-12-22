@@ -1,0 +1,66 @@
+.catalog {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+.catalog button {
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+  min-height: 90px;
+  background: var(--surface-muted);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  gap: 5px;
+  padding: 10px;
+  overflow-wrap: anywhere;
+}
+.catalog button:hover {
+  border-color: var(--line);
+  background: var(--surface-hover);
+}
+.catalog button .itemIcon {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+}
+.catalog button .itemIcon svg {
+  width: 20px;
+  height: 20px;
+}
+.catalog small {
+  font-size: 11px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.catalog button {
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+  white-space: normal;
+  width: 100%;
+}
+.catalog button strong {
+  font-size: 12px;
+  font-weight: 600;
+  display: block;
+}
+.catalog button small {
+  color: var(--muted);
+  line-height: 1.3;
+}
+.catalog img {
+  width: 100%;
+  aspect-ratio: 16/9;
+  object-fit: cover;
+  border-radius: 6px;
+}
+.itemIcon {
+  display: grid;
+  place-items: center;
+  background: var(--surface);
+  color: var(--muted);
+}

@@ -1,0 +1,374 @@
+.root {
+  all: initial;
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  pointer-events: none;
+  color: var(--ink);
+  font:
+    500 13px/1.45 system-ui,
+    sans-serif;
+  color-scheme: light;
+  direction: ltr;
+}
+
+.root *,
+.root *::before,
+.root *::after {
+  box-sizing: border-box;
+}
+.root :where(button:not([data-inspector] button):not([data-rich-text-format-toolbar] button)) {
+  all: unset;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 6px 10px;
+  border-radius: 7px;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  white-space: nowrap;
+}
+.root
+  :where(button:not([data-inspector] button):not([data-rich-text-format-toolbar] button)):hover {
+  background: var(--surface-muted);
+}
+.root
+  :where(
+    button:not([data-inspector] button):not([data-rich-text-format-toolbar] button)
+  ):focus-visible,
+.root
+  :where(
+    :is(input, select, textarea):not([data-inspector] :is(input, select, textarea)):not(
+        [data-rich-text-format-toolbar] :is(input, select, textarea)
+      )
+  ):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.root
+  :where(button:not([data-inspector] button):not([data-rich-text-format-toolbar] button)):disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+.root
+  :where(
+    button:not([data-inspector] button):not([data-rich-text-format-toolbar] button)
+  )[aria-pressed="true"],
+.root
+  :where(
+    button:not([data-inspector] button):not([data-rich-text-format-toolbar] button)
+  )[aria-current="true"] {
+  background: var(--tint);
+  color: var(--accent);
+}
+.root
+  :where(
+    :is(input, select, textarea):not([data-inspector] :is(input, select, textarea)):not(
+        [data-rich-text-format-toolbar] :is(input, select, textarea)
+      )
+  ) {
+  all: unset;
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  border: 1px solid var(--line);
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--surface);
+  font: inherit;
+  color: var(--ink);
+}
+.root
+  :where(
+    input[type="checkbox"]:not([data-inspector] input):not([data-rich-text-format-toolbar] input)
+  ) {
+  all: revert;
+  accent-color: var(--accent);
+  justify-self: start;
+}
+.root :where(select:not([data-inspector] select):not([data-rich-text-format-toolbar] select)) {
+  appearance: auto;
+}
+.root
+  :where(textarea:not([data-inspector] textarea):not([data-rich-text-format-toolbar] textarea)) {
+  resize: vertical;
+}
+.root h2,
+.root h3,
+.root p {
+  margin: 0;
+}
+
+.separator {
+  width: 1px;
+  height: 21px;
+  margin: 0 3px;
+  background: var(--line);
+}
+.root .toolbar .save,
+.root .toolbar .publish {
+  min-height: 30px;
+  padding: 0 9px;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 650;
+}
+.root .toolbar .publish {
+  padding: 0;
+  width: 30px;
+}
+.root .toolbar .save:hover,
+.root .toolbar .publish:hover {
+  background: var(--surface-muted);
+}
+
+.frame {
+  position: absolute;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+  border: 2px solid var(--accent);
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px #fff8;
+  pointer-events: none;
+}
+.sectionTitle {
+  padding: 13px 4px 5px;
+  font-size: 11px;
+  font-weight: 740;
+  color: var(--muted);
+}
+.fields,
+.field {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.fields {
+  gap: 8px;
+}
+.field > span {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.fieldHint {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+.list {
+  display: grid;
+  gap: 5px;
+}
+.list details {
+  padding: 5px 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.list summary {
+  padding: 3px 0;
+  cursor: pointer;
+}
+.list details[open] summary {
+  margin-bottom: 5px;
+}
+.listActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 2px;
+  margin-top: 5px;
+}
+:global([data-qubix-hover]),
+:global([data-qubix-hover][style*="contents"] > *) {
+  outline: 1px solid #2563eb;
+  outline-offset: -1px;
+}
+.root :where(button:not([data-inspector] button)) svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  stroke-width: 1.75;
+}
+.root summary {
+  cursor: pointer;
+  user-select: none;
+}
+.searchField {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding: 0 10px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--field);
+  color: var(--muted);
+}
+.searchField svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  stroke-width: 1.75;
+}
+.root .searchField:focus-within {
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+.root .searchField .search,
+.root .searchField .search:focus-visible {
+  flex: 1;
+  min-width: 0;
+  width: auto;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  font-size: 12px;
+  outline: none;
+}
+.inspector > details {
+  border-bottom: 1px solid var(--separator, var(--line));
+  padding-bottom: 10px;
+}
+.inspector > details:last-child {
+  border-bottom: 0;
+}
+.inspector > details > summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  list-style: none;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--foreground, var(--ink));
+  padding: 8px 0;
+}
+.inspector > details > summary::-webkit-details-marker {
+  display: none;
+}
+.inspector > details > summary::before {
+  content: "";
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 4px 0 4px 5px;
+  border-color: transparent transparent transparent var(--muted);
+}
+.inspector > details[open] > summary::before {
+  border-width: 5px 4px 0 4px;
+  border-color: var(--muted) transparent transparent transparent;
+}
+.inspector > details > .fields {
+  padding: 2px 0 4px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  font-size: 12px;
+}
+.grid input {
+  margin-top: 4px;
+}
+.field [role="alert"] {
+  color: var(--danger);
+}
+.root
+  :where(
+    input[type="color"]:not([data-inspector] input):not([data-rich-text-format-toolbar] input)
+  ) {
+  height: 32px;
+  padding: 3px;
+}
+.root :where(input[type="file"]:not([data-inspector] input)) {
+  font-size: 11px;
+}
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px 4px;
+  flex-wrap: wrap;
+}
+.toolbarGroup,
+.toolbarActions,
+.segment {
+  display: flex;
+  align-items: center;
+}
+.toolbarGroup {
+  gap: 1px;
+}
+.toolbarActions {
+  margin-left: auto;
+  gap: 4px;
+}
+.toolbar button {
+  min-height: 30px;
+  padding: 6px;
+  border-radius: 8px;
+}
+.segment {
+  padding: 0;
+  gap: 1px;
+  border-radius: 8px;
+  background: transparent;
+}
+.toolbar .segment button {
+  width: 28px;
+  min-height: 26px;
+  padding: 0;
+  border-radius: 8px;
+  color: var(--muted);
+}
+.toolbar .segment button:hover {
+  background: var(--surface-muted);
+  color: var(--ink);
+}
+.root .toolbar .segment button[aria-pressed="true"],
+.root .toolbar .segment button[aria-pressed="true"]:hover {
+  background: var(--tint);
+  color: var(--accent);
+}
+:global([data-qubix-canvas][data-editor-editing]) {
+  --qubix-link-accent: #2563eb;
+  --qubix-link-success: #138752;
+  --qubix-link-warning: #d17a00;
+  min-height: 70px;
+}
+:global([data-qubix-canvas][data-editor-editing] [data-editable-text]) {
+  cursor: text;
+}
+:global([data-qubix-canvas][data-editor-editing] [data-inline-source]) {
+  display: none !important;
+}
+:global([data-qubix-canvas][data-editor-editing] [data-inline-input]),
+:global([data-qubix-canvas][data-editor-editing] .ProseMirror) {
+  outline: 2px solid #2563eb66;
+  white-space: pre-wrap;
+  min-width: 1ch;
+  min-height: 1em;
+}
+
+:global(
+  [data-qubix-canvas][data-editor-editing]
+    [data-qubix-root][data-type="box"]:not(:has([data-qubix-node-scope]))
+) {
+  min-height: 44px;
+  outline: 1px dashed #2563eb66;
+  outline-offset: -1px;
+}
+
+.root [data-dragging="true"] [data-selected-frame] * {
+  pointer-events: none;
+}

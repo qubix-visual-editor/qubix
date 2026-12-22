@@ -1,0 +1,33 @@
+.launcher {
+  all: initial;
+  box-sizing: border-box;
+  position: fixed;
+  z-index: 2147483000;
+  top: 16px;
+  right: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 15px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  font:
+    600 13px/1.35 system-ui,
+    sans-serif;
+}
+.launcher svg {
+  width: 17px;
+  height: 17px;
+  color: var(--ink);
+}
+.launcher:hover {
+  background: var(--surface-muted);
+}
+.launcher:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}

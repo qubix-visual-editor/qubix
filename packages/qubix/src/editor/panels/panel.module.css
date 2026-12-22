@@ -1,0 +1,227 @@
+.panel {
+  position: fixed;
+  pointer-events: auto;
+  background: var(--surface);
+  width: min(360px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 12px;
+}
+.panel[data-collapsed="true"] {
+  width: max-content;
+  max-width: calc(100vw - 32px);
+}
+.panel[data-collapsed="true"] .contents {
+  display: none;
+}
+.contents {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.header,
+.notice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px 8px 14px;
+}
+.header {
+  background: var(--surface);
+  color: var(--ink);
+  border-bottom: 1px solid var(--line);
+  user-select: none;
+  min-height: 46px;
+}
+.header[data-movable="true"] {
+  cursor: move;
+  touch-action: none;
+}
+.header > svg {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  color: var(--muted);
+}
+.tabs {
+  display: flex;
+  gap: 4px;
+  margin-right: auto;
+  flex-shrink: 0;
+}
+.header .tabs button,
+.header > button {
+  color: var(--muted);
+  min-height: 30px;
+  padding: 5px;
+  flex-shrink: 0;
+}
+.header .tabs button:hover,
+.header > button:hover {
+  background: var(--surface-muted);
+  color: var(--ink);
+}
+.header .tabs button[aria-current="true"],
+.header > button[aria-pressed="true"] {
+  background: var(--tint);
+  color: var(--accent);
+}
+.body {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 8px 12px 14px;
+  scrollbar-width: thin;
+}
+.path {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 6px;
+  margin: 0 0 8px;
+  min-width: 0;
+  max-height: calc(1.45em * 3 + 4px);
+  align-content: flex-end;
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.path .pathCrumb {
+  min-height: 0;
+  max-width: 11em;
+  padding: 0;
+  justify-content: flex-start;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+.path .pathCrumb:hover {
+  background: transparent;
+  color: var(--ink);
+}
+.pathSep {
+  flex: 0 0 auto;
+  font-weight: 500;
+}
+.blockTitle {
+  margin: 0;
+  max-width: 11em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: inherit;
+  font-weight: inherit;
+  color: var(--ink);
+}
+.modalContext {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
+  width: 100%;
+  min-height: 0;
+  padding: 8px 12px 0;
+  border-radius: 0;
+  background: transparent;
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--ink);
+}
+button.modalContext:hover {
+  background: transparent;
+  color: var(--accent);
+}
+.modalContext svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+.modalContext span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.empty {
+  padding: 30px 12px;
+  text-align: center;
+  color: var(--muted);
+}
+.muted {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+.help {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.helpHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.helpHeader h2,
+.helpSection h3 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+}
+.helpNote {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+.helpSection ul {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.helpSection li {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+}
+.helpKeys {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px;
+  flex: 0 0 auto;
+  color: var(--muted);
+}
+.helpKeys kbd {
+  min-width: 1.4em;
+  padding: 1px 5px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--field);
+  color: var(--ink);
+  font: inherit;
+  font-size: 11px;
+}
+.notice {
+  background: var(--surface-muted);
+  justify-content: space-between;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 600px) {
+  .panel {
+    max-height: min(65dvh, calc(100dvh - 32px));
+  }
+}
