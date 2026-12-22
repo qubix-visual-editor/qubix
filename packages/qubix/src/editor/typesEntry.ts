@@ -1,20 +1,16 @@
-import type {
-  CreateEditorFromCatalogParams,
-  PublicEditorRuntimeFromCatalog,
-} from "../runtime/publicCatalogTypes";
+import type { CreateEditorFromCatalogResult } from "./createEditorFromCatalog";
+import type { CreateEditorFromCatalogParams } from "../runtime/publicCatalogTypes";
 import type { QubixNode } from "../validation";
 
 export type {
   CreateEditorFromCatalogParams,
-  PublicEditorRuntimeFromCatalog,
   QubixCatalogGroup,
-  RenderEditorFromCatalog,
-  RenderEditorFromCatalogParams,
-  RenderModalParams,
   SupportsHeightFn,
   UploadFileHandler,
   ValidateConfigFn,
   ValidateConfigInput,
+  CatalogTemplate,
+  RenderModalParams,
 } from "../runtime/publicCatalogTypes";
 
 export type { QubixNodeCatalogItem, CreateQubixNodeFromCatalog } from "../catalog";
@@ -25,10 +21,19 @@ export type {
   ListSearchContextOption,
   ListSearchParams,
 } from "../shared/searchAdapters";
+export type { CreateEditorFromCatalogResult } from "./createEditorFromCatalog";
+export type {
+  EditorControlsProps,
+  EditorProviderProps,
+  EditorPersistenceHandlers,
+  EditorTab,
+  UseEditorOptions,
+} from "./types";
 
 export { LIST_SEARCH_REFRESH_CONTEXT, registerListSearchAdapter } from "../shared/searchAdapters";
-export { EditableRichText } from "../features/Editor/RichTextEditing";
+export { useEditor } from "./useEditor";
 
-export declare function createEditorFromCatalog<Node extends QubixNode = QubixNode>(
-  params: CreateEditorFromCatalogParams<Node>,
-): PublicEditorRuntimeFromCatalog<Node>;
+export declare function createEditorFromCatalog<
+  Node extends QubixNode = QubixNode,
+  TData extends Record<string, unknown> = Record<string, unknown>,
+>(params: CreateEditorFromCatalogParams<Node, TData>): CreateEditorFromCatalogResult<Node, TData>;
