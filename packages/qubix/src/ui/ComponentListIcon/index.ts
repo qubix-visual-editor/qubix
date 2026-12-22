@@ -1,1 +1,0 @@
-export { ComponentListIcon } from "./ComponentListIcon";

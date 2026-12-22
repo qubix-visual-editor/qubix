@@ -1,1 +1,0 @@
-export { CharacteristicsSidebar } from "./CharacteristicsSidebar";
