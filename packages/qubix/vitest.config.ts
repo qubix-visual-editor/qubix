@@ -28,8 +28,6 @@ export default defineConfig({
     alias: {
       "@": path.resolve(__dirname, "./src"),
       "@/lib": path.resolve(__dirname, "./src/lib"),
-      "@/features": path.resolve(__dirname, "./src/features"),
-      "@/ui": path.resolve(__dirname, "./src/ui"),
     },
   },
   // eslint-disable-next-line @typescript-eslint/no-explicit-any

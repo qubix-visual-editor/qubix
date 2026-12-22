@@ -5,6 +5,7 @@ import { Extractor, ExtractorConfig, ExtractorLogLevel } from "@microsoft/api-ex
 import ts from "typescript";
 
 const standaloneRolledTypeEntries = [
+  "core/index.d.ts",
   "catalog/index.d.ts",
   "integration/index.d.ts",
   "validation/index.d.ts",
@@ -23,12 +24,24 @@ const compositeTypeEntries = {
     rollupSource: "runtime/typesEntry.d.ts",
   },
   "editor.d.ts": {
-    reexports: [] as string[],
+    reexports: [
+      "export * from './catalog/index';",
+      "export type {",
+      "  CatalogTemplate,",
+      "  QubixCatalogGroup,",
+      "  RenderModalParams,",
+      "  SupportsHeightFn,",
+      "  UploadFileHandler,",
+      "  ValidateConfigFn,",
+      "  ValidateConfigInput,",
+      "} from './runtime/index';",
+    ],
     rollupSource: "editor/typesEntry.d.ts",
   },
 } as const;
 
 const publicTypeEntryFiles = [
+  "core/index.d.ts",
   "catalog/index.d.ts",
   "integration/index.d.ts",
   "validation/index.d.ts",
@@ -116,6 +129,86 @@ const rollupEntry = (options: {
   }
 };
 
+const editorSharedTypeNames = [
+  "CatalogTemplate",
+  "CreateQubixNodeFromCatalog",
+  "QubixCatalogGroup",
+  "QubixNodeCatalogItem",
+  "RenderModalParams",
+  "SupportsHeightFn",
+  "UploadFileHandler",
+  "ValidateConfigFn",
+  "ValidateConfigInput",
+] as const;
+
+const editorSharedTypeImports = [
+  "import type { CreateQubixNodeFromCatalog, QubixNodeCatalogItem } from './catalog/index';",
+  "import type {",
+  "  CatalogTemplate,",
+  "  QubixCatalogGroup,",
+  "  RenderModalParams,",
+  "  SupportsHeightFn,",
+  "  UploadFileHandler,",
+  "  ValidateConfigFn,",
+  "  ValidateConfigInput,",
+  "} from './runtime/index';",
+].join("\n");
+
+const findDeclarationEnd = (content: string, start: number): number => {
+  let depth = 0;
+
+  for (let index = start; index < content.length; index += 1) {
+    const char = content[index];
+
+    if (char === "{" || char === "(" || char === "[") {
+      depth += 1;
+      continue;
+    }
+
+    if (char === "}" || char === ")" || char === "]") {
+      depth = Math.max(0, depth - 1);
+      continue;
+    }
+
+    if (char === ";" && depth === 0) {
+      return index + 1;
+    }
+  }
+
+  throw new Error(`[rollup-public-api-types] Unterminated declaration at ${start}`);
+};
+
+const removeTypeDeclaration = (content: string, name: string, prefix = "export "): string => {
+  const markers = [`${prefix}declare type ${name}`, `${prefix}declare interface ${name}`];
+
+  for (const marker of markers) {
+    const start = content.indexOf(marker);
+    if (start === -1) {
+      continue;
+    }
+
+    const nextChar = content[start + marker.length];
+    if (nextChar && ![" ", "<", "="].includes(nextChar)) {
+      continue;
+    }
+
+    const end = findDeclarationEnd(content, start);
+    const trailingNewlines = content.slice(end).match(/^\n+/)?.[0].length ?? 0;
+    return `${content.slice(0, start)}${content.slice(end + trailingNewlines)}`;
+  }
+
+  throw new Error(`[rollup-public-api-types] Missing type ${name} in rollup`);
+};
+
+const rewriteEditorRolledTypes = (rolledContent: string): string => {
+  const withoutSharedExports = editorSharedTypeNames.reduce(
+    (content, name) => removeTypeDeclaration(content, name),
+    rolledContent,
+  );
+
+  return `${editorSharedTypeImports}\n\n${withoutSharedExports}`;
+};
+
 const mergeCompositeEntry = (
   typesDir: string,
   targetRelativePath: string,
@@ -125,8 +218,22 @@ const mergeCompositeEntry = (
   const rolledPath = path.join(typesDir, rollupSourceRelativePath);
   const targetPath = path.join(typesDir, targetRelativePath);
   const rolledContent = stripApiExtractorBanner(readFileSync(rolledPath, "utf-8"));
+  let rewrittenContent = rolledContent;
+  if (targetRelativePath === "editor.d.ts")
+    rewrittenContent = rewriteEditorRolledTypes(rolledContent);
+  if (targetRelativePath === "runtime/index.d.ts") {
+    // Use the same generic factory and catalog types at every package entry point.
+    const shared = ["CreateQubixNodeFromCatalog", "QubixNodeCatalogItem"];
+    const body = shared.reduce(
+      (text, name) => removeTypeDeclaration(text, name, ""),
+      rolledContent,
+    );
+    rewrittenContent = `import type { ${shared.join(", ")} } from '../catalog/index';\n\n${body}`;
+  }
   const mergedContent =
-    reexports.length > 0 ? `${reexports.join("\n")}\n\n${rolledContent}\n` : `${rolledContent}\n`;
+    reexports.length > 0
+      ? `${reexports.join("\n")}\n\n${rewrittenContent}\n`
+      : `${rewrittenContent}\n`;
 
   writeFileSync(targetPath, mergedContent);
 };

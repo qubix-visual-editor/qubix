@@ -29,8 +29,6 @@
     "paths": {
       "@/*": ["./src/*"],
       "@/lib/*": ["./src/lib/*"],
-      "@/features/*": ["./src/features/*"],
-      "@/ui/*": ["./src/ui/*"],
       "@/catalog": ["./src/catalog/index.ts"]
     }
   },

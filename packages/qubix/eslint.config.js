@@ -7,7 +7,6 @@ import reactCompiler from "eslint-plugin-react-compiler";
 import reactRefresh from "eslint-plugin-react-refresh";
 import tseslint from "typescript-eslint";
 import importPlugin from "eslint-plugin-import";
-import effectorPlugin from "eslint-plugin-effector";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -29,7 +28,6 @@ export default tseslint.config(
       "react-compiler": reactCompiler,
       "react-refresh": reactRefresh,
       import: importPlugin,
-      effector: effectorPlugin,
     },
     settings: {
       "import/resolver": {
@@ -42,13 +40,7 @@ export default tseslint.config(
     rules: {
       ...reactHooks.configs.recommended.rules,
       ...reactCompiler.configs.recommended.rules,
-      ...effectorPlugin.configs.recommended.rules,
-      // Отключаем проблемное правило effector, несовместимое с ESLint 9
-      "effector/no-duplicate-on": "off",
-      "react-refresh/only-export-components": [
-        "warn",
-        { allowConstantExport: true },
-      ],
+      "react-refresh/only-export-components": ["warn", { allowConstantExport: true }],
       // Правила для неиспользуемых переменных
       "@typescript-eslint/no-unused-vars": [
         "error",
@@ -78,28 +70,16 @@ export default tseslint.config(
               position: "before",
             },
             {
-              pattern: "@/features/**",
-              group: "internal",
-              position: "before",
-            },
-            {
-              pattern: "@/ui/**",
-              group: "internal",
-              position: "before",
-            },
-            {
               pattern: "@/**",
               group: "internal",
             },
             {
-              pattern:
-                "./*.{css,scss,sass,less,module.css,module.scss,module.sass}",
+              pattern: "./*.{css,scss,sass,less,module.css,module.scss,module.sass}",
               group: "index",
               position: "after",
             },
             {
-              pattern:
-                "../*.{css,scss,sass,less,module.css,module.scss,module.sass}",
+              pattern: "../*.{css,scss,sass,less,module.css,module.scss,module.sass}",
               group: "index",
               position: "after",
             },
@@ -113,5 +93,71 @@ export default tseslint.config(
         },
       ],
     },
-  }
+  },
+  {
+    files: [
+      "src/editor/core/**/*.ts",
+      "src/core/**/*.ts",
+      "src/document/**/*.ts",
+      "src/catalog/{documentCatalog,validate}.ts",
+      "src/validation/**/*.ts",
+      "src/schema/**/*.ts",
+    ],
+    ignores: ["**/*.test.*"],
+    rules: {
+      "no-restricted-globals": ["error", "window", "document", "navigator"],
+      "@typescript-eslint/no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            {
+              name: "react",
+              allowTypeImports: true,
+              message: "Only type imports are allowed in field metadata.",
+            },
+          ],
+          patterns: [
+            {
+              group: [
+                "react/*",
+                "react-dom",
+                "react-dom/*",
+                "**/integration",
+                "**/integration/**",
+                "**/runtime/**",
+                "**/provider/**",
+                "**/react/**",
+                "**/*.css",
+                "**/*.scss",
+              ],
+              message: "Keep document and headless modules independent of UI and rendering.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ["src/runtime/**/*.{ts,tsx}", "src/integration/**/*.{ts,tsx}", "src/catalog/**/*.ts"],
+    ignores: ["**/*.test.*", "src/catalog/{documentCatalog,validate}.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: [
+                "**/editor/core/**",
+                "**/editor/inspector/**",
+                "**/editor/panels/**",
+                "@heroui/*",
+                "@tiptap/*",
+              ],
+              message: "Keep editor code behind the lazy import.",
+            },
+          ],
+        },
+      ],
+    },
+  },
 );
