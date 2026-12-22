@@ -1,32 +1,32 @@
 ---
 title: "@qubix-editor/editor/editor"
-description: API reference for createEditorFromCatalog and registerListSearchAdapter — the main entry point for embedding the Qubix visual editor.
+description: API reference for createEditorFromCatalog and registerListSearchAdapter — embed the on-page Qubix editor that writes JSON.
 ---
 
 # @qubix-editor/editor/editor
 
-Editor UI factory and list search adapter registration.
+On-page editor factory. The host owns page JSON. Published pages render separately with [`createRendererFromCatalog`](/api/runtime).
 
 ## Functions
 
 | Export | Description |
 | --- | --- |
-| `createEditorFromCatalog(params)` | Returns `{ renderEditor, validateConfig }` |
+| `createEditorFromCatalog(params)` | Returns `{ Provider, Controls, validateConfig }` |
+| `useEditor()` | Optional hook for `open` / `undo` / `save` |
 | `registerListSearchAdapter(adapter)` | Register a global list search adapter |
 | `LIST_SEARCH_REFRESH_CONTEXT` | Constant `"refresh"` — special search context that forces a reload |
-| `EditableRichText` | TipTap canvas editor for `type: "richText"` (used automatically by `createEditorFromCatalog`) |
 
 ## createEditorFromCatalog
 
 ```tsx
 import { createEditorFromCatalog } from "@qubix-editor/editor/editor";
 
-const { renderEditor, validateConfig } = createEditorFromCatalog({
+const editor = createEditorFromCatalog({
   catalogGroups,
   actionNames: ["addToCart", "addToWishlist"],
   listSearchAdapters: [npmSearchAdapter],
-  providerData: { products: {} },
   templates: appTemplates,
+  colorPresets,
 });
 ```
 
@@ -35,7 +35,7 @@ const { renderEditor, validateConfig } = createEditorFromCatalog({
 | Param | Type | Description |
 | --- | --- | --- |
 | `catalog` | `QubixNodeCatalogItem[]` | Flat catalog (alternative to `catalogGroups`) |
-| `catalogGroups` | `QubixCatalogGroup[]` | Grouped catalog for sidebar sections |
+| `catalogGroups` | `QubixCatalogGroup[]` | Grouped catalog for the insert panel |
 | `listSearchAdapters` | `ListSearchAdapter[]` | External search for list fields |
 | `providerData` | `Record<string, unknown>` | Default context data |
 | `actionNames` | `string[]` | Action-link names in the editor link picker (`action://…`); authoring only |
@@ -48,56 +48,80 @@ const { renderEditor, validateConfig } = createEditorFromCatalog({
 
 | Property | Type | Description |
 | --- | --- | --- |
-| `renderEditor` | `RenderEditorFromCatalog` | Mount editor UI (async load via `persistence.getConfig`) |
+| `Provider` | component | Renders the page with the same catalog renderer and mounts the editing overlay |
+| `Controls` | component | Launcher and floating panel |
 | `validateConfig` | `ValidateConfigFn` | Safe-parse page config |
 
-## renderEditor
+## Provider
+
+The host owns JSON and receives validated updates through `onChange`.
 
 ```tsx
-renderEditor({
-  persistence: {
-    getConfig: () => fetchPageConfig(pageId),
+const [pageConfig, setPageConfig] = useState(initialPageConfig);
+
+<editor.Provider
+  config={pageConfig}
+  onChange={setPageConfig}
+  persistence={{
     uploadFile: async (file) => URL.createObjectURL(file),
-    onSaveDraft: (config) => saveDraft(pageId, config),
-    onPublish: (config) => publish(pageId, config),
-  },
-  providerData: { user },
-  renderModal: (params) => <ModalHost {...params} />,
-  renderLoading: () => <div>Loading…</div>,
-  renderError: (error) => <div>{String(error)}</div>,
-});
+    onSaveDraft: saveDraft,
+    onPublish: publish,
+  }}
+  providerData={{ products }}
+  actions={runtimeActions}
+>
+  <editor.Controls placement="top-right" draggable />
+</editor.Provider>
 ```
 
-`getConfig` may return `null` (treated as an error). The host validates the loaded config before mounting. `uploadFile` is required and must resolve file URLs for editor fields that accept uploads.
+| Prop | Description |
+| --- | --- |
+| `config` | Current page JSON |
+| `onChange` | Called with the next validated config |
+| `persistence.uploadFile` | Optional. Without it, image fields stay URL-only. With it, the field shows a preview and file upload |
+| `persistence.onSaveDraft` | Shows Save in the panel |
+| `persistence.onPublish` | Shows Publish in the panel |
+| `providerData` | Context data for blocks |
+| `actions` | Runtime `action://` handlers |
+| `mode` | `"desktop"` or `"mobile"` |
 
-Requires `@qubix-editor/editor/editor.css` imported in the host app.
+`Provider` renders the page with `createRendererFromCatalog`. Overlay styles and built-in Box CSS ship with `@qubix-editor/editor/editor`.
 
-For catalog items with `type: "richText"`, the editor canvas always uses TipTap-backed `EditableRichText` instead of the component you bound for page runtime. Bind public `RichText` (or your own HTML renderer) in the catalog; do not import TipTap on public routes. See [Built-in components — RichText](/guides/built-in-components#richtext).
+## Controls
+
+`Controls` shows the launcher. Opening it reveals the floating panel.
+
+| Option | Description |
+| --- | --- |
+| `placement` | `"top-right"` (default) or `"top-left"` |
+| `draggable` | Move the panel by its header. Default `true` |
+| `defaultActive` | Start with the panel open |
+| `active` / `onActiveChange` | Controlled visibility |
+
+The panel header has Layers, Components, and Modals. Clicking a block on the page opens its properties. Reorder, duplicate and delete live on the canvas toolbar.
+
+## useEditor
+
+```tsx
+const { open, undo, save, canUndo } = useEditor();
+```
+
+Call it under `Provider` when the host needs imperative controls. Saving uses `persistence.onSaveDraft`.
 
 ## Types
 
 | Type | Description |
 | --- | --- |
 | `CreateEditorFromCatalogParams` | Factory params |
-| `PublicEditorRuntimeFromCatalog` | Factory return type |
-| `RenderEditorFromCatalog` | Render function type |
-| `RenderEditorFromCatalogParams` | Per-render options |
-| `EditorPersistence` | `{ getConfig, uploadFile, onSaveDraft?, onPublish? }` |
-| `NormalizedEditorPersistence` | Alias of `EditorPersistence` |
-| `CatalogTemplate` | Insert-menu template (`id`, `title`, `blocks`, optional `kind`) |
-| `RenderModalParams` | Modal host params |
-| `SupportsHeightFn` | `(type: string) => boolean` |
+| `CreateEditorFromCatalogResult` | `{ Provider, Controls, validateConfig }` |
+| `EditorProviderProps` | Provider props |
+| `EditorControlsProps` | Controls options |
+| `EditorPersistenceHandlers` | `{ uploadFile?, onSaveDraft?, onPublish? }` |
+| `CatalogTemplate` | Insert-menu template |
+| `RenderModalParams` | Modal host params shared with the page runtime |
 | `UploadFileHandler` | `(file: File) => Promise<string>` |
 | `ValidateConfigFn` | Validation function type |
-| `ValidateConfigInput` | Partial page config input |
-| `QubixCatalogGroup` | `{ title, catalog }` |
-| `QubixNodeCatalogItem` | Single catalog entry |
-| `CreateQubixNodeFromCatalog` | Node factory function type |
-| `ListSearchAdapter` | External list search adapter (`key`, `hint?`, `search`, `contexts?`, `mapResultToListItem`, …) |
-| `ListSearchAdapterRegistryEntry` | Type-erased adapter for global registry |
-| `ListSearchContextOption` | Search context option (`{ id, label }`) for adapter `contexts` |
-| `ListSearchParams` | Args passed to adapter `search` |
-| `SlotCatalogMetadata` | Slot configuration |
+| `ListSearchAdapter` | External list search adapter |
 
 Build templates with `createCatalogTemplates` from [`@qubix-editor/editor/catalog`](/api/catalog). Wire real `action://` handlers on publish via [`renderPage({ actions })`](/guides/page-runtime).
 
@@ -105,5 +129,4 @@ Build templates with `createCatalogTemplates` from [`@qubix-editor/editor/catalo
 
 - [Editor runtime](/guides/editor-runtime)
 - [List search adapters](/guides/list-search-adapters)
-- [Modals & modal links](/guides/modals)
 - [Getting Started](/overview/getting-started)

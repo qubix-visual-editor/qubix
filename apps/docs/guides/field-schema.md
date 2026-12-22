@@ -41,8 +41,8 @@ export type HeroSectionProps = InferPropsFromFieldDefinitions<typeof heroSection
 
 | Builder | Editor control | Typical use |
 | --- | --- | --- |
-| `field.text` | Single-line input | Headings, labels |
-| `field.textarea` | Multi-line input | Descriptions, body copy |
+| `field.text` | Auto-height text field | Headings, labels |
+| `field.textarea` | Multi-line input with auto height | Descriptions, body copy |
 | `field.url` | URL input | External links |
 | `field.number` | Number input | Counts, sizes |
 | `field.boolean` | Switch | Feature toggles |

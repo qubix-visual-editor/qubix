@@ -210,3 +210,4 @@ Guides: [qubix create block](/cli/create-block).
 - [Website demo walkthrough](/examples/website-demo) — live editor on the marketing site
 - [Catalog & custom blocks](/guides/catalog) — register recipe blocks
 - [Field schema](/guides/field-schema) — list and text field patterns
+- [Server-side automation](/guides/server-automation) — update page JSON on the server

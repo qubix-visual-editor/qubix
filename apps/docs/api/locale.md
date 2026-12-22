@@ -30,7 +30,7 @@ import "@qubix-editor/locale/ru";
 
 setLocale("ru");
 
-t("persistence.save"); // "Сохранить"
+t("embedded.save"); // "Сохранить черновик"
 getLocale(); // "ru"
 ```
 
@@ -55,8 +55,8 @@ Stores a message map for `code`. Built-in `ru` does this on import; use this for
 Resolves a typed message key for the active locale. Missing keys fall back to English, then to the key string itself.
 
 ```ts
-t("persistence.save");
-t("preview.zoomAria", { percent: 150 }); // "Zoom 150%"
+t("embedded.save");
+t("embedded.selectedCount", { count: 2 }); // "2 selected"
 ```
 
 Placeholders in messages use `{name}` syntax.

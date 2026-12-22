@@ -22,7 +22,7 @@ features:
   - title: Catalog-driven blocks
     details: Declare blocks with field.* schemas. The editor sidebar, validation, and defaults are generated automatically.
   - title: Editor + runtime
-    details: createEditorFromCatalog for the visual editor. createRendererFromCatalog for headless published pages.
+    details: Render JSON with qubix.Page. Add qubix.Editor to enable visual editing on demand.
   - title: First-class React blocks
     details: Custom blocks are plain React components. Use SCSS modules, Tailwind, or CSS — your host app owns block styling.
   - title: Typed page config
@@ -39,40 +39,38 @@ features:
 | **API lookup** | [API Reference](/api/editor) — exports, types, and params |
 | **See it in action** | [Sandbox walkthrough](/examples/sandbox) — minimal reference app |
 | **Mental model** | [Architecture](/overview/architecture) — catalog, config, runtimes |
+| **Server jobs** | [Server-side automation](/guides/server-automation) — update the same JSON on the server |
 
 ## Quick install
 
 ::: code-group
 
 ```bash [npm]
-npm install @qubix-editor/editor zod effector effector-react
+npm install @qubix-editor/editor zod
 ```
 
 ```bash [pnpm]
-pnpm add @qubix-editor/editor zod effector effector-react
+pnpm add @qubix-editor/editor zod
 ```
 
 ```bash [yarn]
-yarn add @qubix-editor/editor zod effector effector-react
+yarn add @qubix-editor/editor zod
 ```
 
 :::
 
 ```tsx
-import "@qubix-editor/editor/editor.css";
-import { createEditorFromCatalog } from "@qubix-editor/editor/editor";
+import { createQubix } from "@qubix-editor/editor/runtime";
 
-const { renderEditor, validateConfig } = createEditorFromCatalog({ catalog });
+const qubix = createQubix({ catalog });
 
-const result = validateConfig(pageConfig);
-
-if (result.success) {
-  renderEditor({
-    persistence: {
-      getConfig: async () => result.data,
-      uploadFile: async (file) => URL.createObjectURL(file),
-    },
-  });
+function Page() {
+  const { page, update, canEdit } = usePage("home");
+  return (
+    <qubix.Page config={page} onChange={update}>
+      {canEdit && <qubix.Editor />}
+    </qubix.Page>
+  );
 }
 ```
 

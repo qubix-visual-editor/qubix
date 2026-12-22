@@ -5,14 +5,14 @@ Qubix is a React SDK for embedding a visual page editor in your application. You
 - **Editor runtime** — drag-and-drop UI for content authors
 - **Page runtime** — headless renderer for published pages
 
-Unlike monolithic page builders, Qubix keeps block rendering in your React app. The SDK owns editor chrome (sidebar, canvas, characteristics panel); your catalog owns block markup and styles.
+Unlike monolithic page builders, Qubix keeps block rendering in your React app. The SDK owns the on-page editor overlay; your catalog owns block markup and styles. The host keeps page JSON. The same JSON can be updated on the server with `createEditorCore` — see [Server-side automation](/guides/server-automation).
 
 ## What you build
 
 1. **Catalog** — React components + `field.*` prop schemas
 2. **Page config** — JSON describing blocks, layout, and modals
-3. **Editor page** — mounts `createEditorFromCatalog` with your catalog
-4. **Published page** — mounts `createRendererFromCatalog` with the same catalog
+3. **Published page** renders JSON through `qubix.Page`
+4. **Editable page** adds `onChange` and a lazy `qubix.Editor` for authorized users
 
 ## Package
 

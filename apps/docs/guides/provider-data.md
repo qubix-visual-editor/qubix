@@ -7,13 +7,13 @@ Pass arbitrary data from your app into block components via **provider data** an
 Set at render time:
 
 ```tsx
-renderEditor({
-  persistence: {
-    getConfig: async () => pageConfig,
-    uploadFile: async (file) => URL.createObjectURL(file),
-  },
-  providerData: { products: productCatalog, user: currentUser },
-});
+<editor.Provider
+  config={pageConfig}
+  onChange={setPageConfig}
+  providerData={{ products: productCatalog, user: currentUser }}
+>
+  <editor.Controls />
+</editor.Provider>
 ```
 
 ```tsx

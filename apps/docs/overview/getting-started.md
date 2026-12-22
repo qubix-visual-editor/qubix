@@ -1,11 +1,11 @@
 ---
 title: Getting Started
-description: Install @qubix-editor/editor and embed the visual editor in a React + Vite app. Import editor CSS, mount createEditorFromCatalog, and validate page config.
+description: Install @qubix-editor/editor and embed the on-page editor in a React + Vite app. The host owns JSON; published pages render separately.
 ---
 
 # Getting Started
 
-Embed the Qubix editor in a React + Vite app. This guide follows the minimal pattern from the sandbox reference app.
+Embed the Qubix editor on a React page. This guide follows the sandbox reference app.
 
 ## Installation
 
@@ -14,42 +14,28 @@ Install the editor and its required peer dependencies:
 ::: code-group
 
 ```bash [npm]
-npm install @qubix-editor/editor zod effector effector-react
+npm install @qubix-editor/editor zod
 ```
 
 ```bash [pnpm]
-pnpm add @qubix-editor/editor zod effector effector-react
+pnpm add @qubix-editor/editor zod
 ```
 
 ```bash [yarn]
-yarn add @qubix-editor/editor zod effector effector-react
+yarn add @qubix-editor/editor zod
 ```
 
 :::
 
 See [Packages & peer dependencies](/installation/packages) for version requirements.
 
-Try the [live editor demo](https://qubix-editor.dev/demo) on qubix-editor.dev before you integrate locally.
-
-## Import editor styles
-
-Import `@qubix-editor/editor/editor.css` **only on pages that mount the editor** — not on public marketing pages.
-
-```tsx
-// main.tsx
-import "@qubix-editor/editor/editor.css";
-```
-
-See [Editor CSS](/installation/editor-css) for host shell layout tips.
+Try the [live editor](https://qubix-editor.dev) on qubix-editor.dev before you integrate locally.
 
 ## Setup a React project
 
-::: code-group
-
-```tsx [React]
+```tsx
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import "@qubix-editor/editor/editor.css";
 import App from "./App";
 
 createRoot(document.getElementById("root")!).render(
@@ -59,17 +45,17 @@ createRoot(document.getElementById("root")!).render(
 );
 ```
 
-:::
+Overlay styles ship with `@qubix-editor/editor/editor`. Public pages that only call `renderPage` do not load editor chrome.
 
 ## Minimal working example
 
-Wire a catalog, validate page config, and render the editor:
+Wire a catalog, keep JSON in the host, and mount the editor:
 
 ```tsx
+import { useState } from "react";
 import { coreQubixNodesCatalog } from "@qubix-editor/editor/catalog";
-import { createEditorFromCatalog } from "@qubix-editor/editor/editor";
 import { Box, Image, RichText, Text } from "@qubix-editor/editor/integration";
-import { withCatalogComponents } from "@qubix-editor/editor/runtime";
+import { createQubix, withCatalogComponents } from "@qubix-editor/editor/runtime";
 
 const catalog = withCatalogComponents(coreQubixNodesCatalog, {
   box: Box,
@@ -78,63 +64,27 @@ const catalog = withCatalogComponents(coreQubixNodesCatalog, {
   image: Image,
 });
 
-const { renderEditor, validateConfig } = createEditorFromCatalog({ catalog });
-
-const pageConfig = {
-  version: "1.0.0",
-  blocks: [],
-  modals: {},
-};
-
-const result = validateConfig(pageConfig);
+const qubix = createQubix({ catalog });
+const initial = qubix.validateConfig({ blocks: [qubix.createBlock("text")] });
 
 function App() {
-  if (!result.success) {
-    return null;
-  }
-
-  const editor = renderEditor({
-    persistence: {
-      getConfig: async () => result.data,
-      uploadFile: async (file) => URL.createObjectURL(file),
-    },
-  });
-
-  return <div className="doc-editor">{editor}</div>;
-}
-```
-
-Host CSS for a flex shell:
-
-```css
-.doc-editor {
-  display: flex;
-  flex-direction: column;
-  height: 100svh;
-}
-
-.doc-editor [data-qubix-editor] {
-  flex: 1 1 0;
-  min-height: 0;
+  const [page, update] = useState(initial.success ? initial.data : undefined);
+  if (!page) return null;
+  return (
+    <qubix.Page config={page} onChange={update}>
+      <qubix.Editor />
+    </qubix.Page>
+  );
 }
 ```
 
 ## Render a published page
 
-For production pages (no editor chrome), use the page runtime:
-
 ```tsx
-import { createRendererFromCatalog } from "@qubix-editor/editor/runtime";
-
-const { renderPage, validateConfig } = createRendererFromCatalog({ catalog });
-
-const result = validateConfig(savedPageConfig);
-if (result.success) {
-  renderPage(result.data, { mode: "desktop" });
+function PublishedPage() {
+  return initial.success ? <qubix.Page config={initial.data} /> : null;
 }
 ```
-
-See [Page runtime](/guides/page-runtime) for details.
 
 ## Next steps
 
@@ -147,5 +97,4 @@ See the full [Learning path](/overview/learning-path) for a recommended reading 
 | Page JSON shape | [Page config](/guides/page-config) |
 | Editor embedding | [Editor runtime](/guides/editor-runtime) |
 | Editor language | [Locales](/guides/locales) |
-| Styling integration | [Editor styles](/guides/editor-styles) |
 | Scaffold a block | [qubix create block](/cli/create-block) |

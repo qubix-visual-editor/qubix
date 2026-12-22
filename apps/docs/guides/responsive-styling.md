@@ -23,7 +23,7 @@ CSS custom properties inherit down the DOM tree. Without the reset, a nested Box
 | Component type | Root layout styles | Container sizing |
 | --- | --- | --- |
 | Custom blocks, Text, RichText, Image | `@include qubix-layout-root()` in SCSS module + `getQubixRootProps()` | `@include qubix-layout-container(...)` |
-| Built-in Box | `.qubix-layout-root` class (in `editor.css`) + `getQubixRootProps()` | `.qubix-layout-container` class |
+| Built-in Box | `.qubix-layout-root` class (injected by `/runtime` and `/editor`) + `getQubixRootProps()` | `.qubix-layout-container` class |
 
 ```tsx
 import { getQubixRootProps } from "@qubix-editor/editor/integration";
@@ -187,6 +187,6 @@ Sandbox custom blocks under `apps/sandbox/src/features/customBlocks/blocks/`:
 
 ## Related
 
-- [Editor styles](/guides/editor-styles) — editor chrome vs block CSS
+- [Editor styles](/guides/editor-styles) — overlay chrome vs block CSS
 - [Built-in components](/guides/built-in-components) — Box layout classes
 - [@qubix-editor/editor/integration](/api/integration) — `getQubixRootProps`, `getValueForMode`, responsive helpers

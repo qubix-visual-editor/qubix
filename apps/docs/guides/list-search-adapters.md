@@ -8,13 +8,13 @@ List fields can connect to external search APIs via **list search adapters**. Th
 import { createEditorFromCatalog } from "@qubix-editor/editor/editor";
 import { npmSearchAdapter } from "./npmSearchAdapter";
 
-const { renderEditor } = createEditorFromCatalog({
+const editor = createEditorFromCatalog({
   catalog,
   listSearchAdapters: [npmSearchAdapter],
 });
 ```
 
-Or register globally:
+Adapters supplied to a factory stay local to that editor. They take precedence over a global adapter with the same key. To share an adapter across all editors, register it explicitly.
 
 ```tsx
 import { registerListSearchAdapter } from "@qubix-editor/editor/editor";

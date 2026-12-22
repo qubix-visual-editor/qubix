@@ -19,7 +19,7 @@ const basicCatalog = withCatalogComponents(coreQubixNodesCatalog, {
 
 ## Box
 
-Layout container with flex/grid support and an optional `link` field. Uses `.qubix-*` classes from `editor.css`.
+Layout container with flex/grid support and an optional `link` field. Uses `.qubix-*` classes injected by `@qubix-editor/editor/runtime` and `@qubix-editor/editor/editor`.
 
 ```tsx
 import { Box, BoxCell } from "@qubix-editor/editor/integration";
@@ -77,13 +77,13 @@ Formatted HTML block (`type: "richText"`). Catalog props: `content`, `color`, `t
 
 Bind the public `RichText` component with the rest of the core catalog (see [Wiring core blocks](#wiring-core-blocks)).
 
-`createEditorFromCatalog` always swaps `type: "richText"` to TipTap-backed `EditableRichText` on the canvas (lazy-loaded, one active instance). `createRendererFromCatalog` keeps your catalog component — usually the public `RichText`, which renders sanitized HTML via `dangerouslySetInnerHTML`.
+The catalog component stays the public `RichText` on the canvas. When the author starts editing a `richText` block, the on-page editor mounts a TipTap field over it (lazy-loaded, one active instance). `createRendererFromCatalog` keeps your catalog component — usually the public `RichText`, which renders sanitized HTML via `dangerouslySetInnerHTML`.
 
-Do not import TipTap/`EditableRichText` on public routes; keep editor-only code behind `@qubix-editor/editor/editor`.
+Keep TipTap editor code behind `@qubix-editor/editor/editor`. Published routes only need the catalog component.
 
 ### Style
 
-`RichText` ships default prose styles for allowed tags (`p`, `h1`–`h3`, lists, tables, links). You do **not** need to reimplement those for a basic look. The editor canvas uses a parallel module on `EditableRichText` so WYSIWYG matches the runtime defaults.
+`RichText` ships default prose styles for allowed tags (`p`, `h1`–`h3`, lists, tables, links). You do **not** need to reimplement those for a basic look. The editor canvas uses TipTap (`.ProseMirror`) while a rich-text block is being edited, and those defaults stay aligned with the published `RichText` styles.
 
 - **Color / align** — catalog props (`color`, `textAlign`); layout via shared CSS vars from `getQubixRootProps`.
 - **`className` / `style`** — apply only to the **root** layout node, not the prose container. To restyle HTML inside the block, use selectors on `[data-rich-text]` (and nested tags), not the catalog `className`.
@@ -116,7 +116,7 @@ Do not import TipTap/`EditableRichText` on public routes; keep editor-only code 
 }
 ```
 
-Keep the built-in `RichText` / `Text` or swap a custom published component — as long as publish DOM keeps `data-rich-text` / `data-text` and `data-variant`. The editor still uses TipTap/`EditableRichText` for `type: "richText"`; your public component does not replace canvas prose styles.
+Keep the built-in `RichText` / `Text` or swap a custom published component — as long as publish DOM keeps `data-rich-text` / `data-text` and `data-variant`. The editor mounts TipTap over `type: "richText"` while editing; your public component still renders the block when idle.
 
 Sandbox reference: [`App.css`](https://github.com/dmitryshelomanov/qubix-editor/blob/master/apps/sandbox/src/App.css) and [`textCatalogOverride.ts`](https://github.com/dmitryshelomanov/qubix-editor/blob/master/apps/sandbox/src/features/customBlocks/textCatalogOverride.ts).
 
@@ -208,6 +208,6 @@ For labeled slots (tabs, panels), use `useLabeledSlotItems` — see [Slots & com
 - [Catalog & custom blocks](/guides/catalog) — register components
 - [Slots & composition](/guides/slots) — `RenderBlockChildren`, labeled slots
 - [Responsive styling](/guides/responsive-styling) — layout mixins
-- [Editor styles](/guides/editor-styles) — Box vs custom block styling
+- [Editor styles](/guides/editor-styles) — overlay chrome and Box CSS
 - [Inline text editing](/guides/inline-editing) — plain-text canvas editing (vs RichText)
 - [@qubix-editor/editor/integration](/api/integration) — Box, Text, RichText, Image, `RenderBlockChildren`

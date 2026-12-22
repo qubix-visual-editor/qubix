@@ -6,8 +6,8 @@ Field builders for catalog prop definitions and schema helpers.
 
 | Builder | Editor control |
 | --- | --- |
-| `field.text(options)` | Single-line input |
-| `field.textarea(options)` | Multi-line input |
+| `field.text(options)` | Auto-height text field |
+| `field.textarea(options)` | Multi-line input with auto height |
 | `field.url(options)` | URL input (add `accept: ["image/*"]` for image upload) |
 | `field.number(options)` | Number input |
 | `field.boolean(options)` | Switch |

@@ -2,21 +2,13 @@
 
 Static style assets exported from `@qubix-editor/editor`.
 
-## editor.css
+## Auto-injected CSS
 
-```
-@qubix-editor/editor/editor.css
-```
+`@qubix-editor/editor/editor` injects overlay styles and built-in Box classes (`.qubix-layout-root`, `.qubix-layout-container`, empty-slot placeholder).
 
-Editor chrome styles: HeroUI components, SCSS modules, built-in Box classes, React Flow canvas rules.
+`@qubix-editor/editor/runtime` injects the same built-in Box classes for published pages.
 
-**Import only on editor pages.** Do not import on public marketing pages.
-
-```tsx
-import "@qubix-editor/editor/editor.css";
-```
-
-See [Editor styles](/guides/editor-styles).
+Hosts do not import a separate editor CSS file. See [Editor CSS](/installation/editor-css) and [Editor styles](/guides/editor-styles).
 
 ## qubix-layout.scss
 
@@ -75,7 +67,6 @@ Default breakpoint: `1025px`. Override with `$qubix-breakpoint-md` before `@use`
 
 | Import path | File |
 | --- | --- |
-| `@qubix-editor/editor/editor.css` | `dist/lib/editor.css` |
 | `@qubix-editor/editor/integration/qubix-layout.scss` | `dist/lib/integration/theme/qubix-layout.scss` |
 | `@qubix-editor/editor/integration/qubix-responsive.scss` | `dist/lib/integration/theme/qubix-responsive.scss` |
 
@@ -86,6 +77,6 @@ Default breakpoint: `1025px`. Override with `$qubix-breakpoint-md` before `@use`
 
 ## Guides
 
-- [Editor CSS](/installation/editor-css) — import and host shell
-- [Editor styles](/guides/editor-styles) — brand / token overrides
+- [Editor CSS](/installation/editor-css) — auto-injected styles
+- [Editor styles](/guides/editor-styles) — overlay chrome tokens
 - [Responsive styling](/guides/responsive-styling)

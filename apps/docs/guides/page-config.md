@@ -90,16 +90,13 @@ Open modals via link props with `modal://{modalId}` hrefs. See [Modals & modal l
 Always validate before render:
 
 ```tsx
-const { validateConfig, renderEditor } = createEditorFromCatalog({ catalog });
+const editor = createEditorFromCatalog({ catalog });
 
-const result = validateConfig(unknownInput);
+const result = editor.validateConfig(unknownInput);
 if (result.success) {
-  renderEditor({
-    persistence: {
-      getConfig: async () => result.data,
-      uploadFile: async (file) => URL.createObjectURL(file),
-    },
-  });
+  <editor.Provider config={result.data} onChange={setPageConfig}>
+    <editor.Controls />
+  </editor.Provider>;
 } else {
   console.error(result.error);
 }
@@ -134,19 +131,24 @@ export const demoPageConfig = {
 };
 ```
 
+To mutate stored pages on the server after they exist, use `createEditorCore` and the recipes in [Server-side automation](/guides/server-automation). `createQubixNodeFactory` remains the helper for seed JSON.
+
 ## Persistence
 
-Qubix does not include storage. Pass an `EditorPersistence` object when mounting the editor — your app implements load, save, publish, and asset upload:
+Qubix does not include storage. The host owns JSON and may pass persistence handlers for upload, save, and publish:
 
 ```tsx
-renderEditor({
-  persistence: {
-    getConfig: () => cms.pages.getDraft(pageId).then((r) => r.json),
+<editor.Provider
+  config={pageConfig}
+  onChange={setPageConfig}
+  persistence={{
     uploadFile: (file) => cms.assets.upload(file).then((a) => a.url),
     onSaveDraft: (config) => cms.pages.saveDraft(pageId, config),
     onPublish: (config) => cms.pages.publish(pageId, config),
-  },
-});
+  }}
+>
+  <editor.Controls />
+</editor.Provider>
 ```
 
 When `onSaveDraft` / `onPublish` are set, the editor toolbar shows **Save** and **Publish**. On publish, load the saved config and pass it to `renderPage` on your public site.
@@ -156,4 +158,5 @@ When `onSaveDraft` / `onPublish` are set, the editor toolbar shows **Save** and 
 - [Validation & typing](/guides/validation) — typed unions and safe-parse
 - [Editor runtime](/guides/editor-runtime) — load config into the editor
 - [Page runtime](/guides/page-runtime) — render saved config
+- [Server-side automation](/guides/server-automation) — mutate stored JSON on the server
 - [@qubix-editor/editor/validation](/api/validation) — page config types and schemas

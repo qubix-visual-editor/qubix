@@ -11,12 +11,34 @@
 ## Quick start
 
 ```bash
-npm install @qubix-editor/editor zod effector
+npm install @qubix-editor/editor zod
 ```
 
 ```tsx
-import { createEditorFromCatalog } from "@qubix-editor/editor";
+import { createQubix } from "@qubix-editor/editor/runtime";
+
+const qubix = createQubix({ catalogGroups, renderModal });
+
+function PublishedPage() {
+  const { page } = usePage("home");
+  return <qubix.Page config={page} />;
+}
+
+function HomePage({ canEdit }: { canEdit: boolean }) {
+  const { page, update, save, publish, uploadFile } = usePage("home");
+  return (
+    <qubix.Page config={page} onChange={update}>
+      {canEdit && (
+        <qubix.Editor onSave={save} onPublish={publish} uploadFile={uploadFile} />
+      )}
+    </qubix.Page>
+  );
+}
 ```
+
+Your application supplies `usePage`, the catalog and any modal renderer. Keep the factory outside React components. The host checks permissions and stores validated JSON. Opening the editor loads its code and styles on demand.
+
+Use [Editor Core](./apps/docs/api/core.md) for commands in Node.js. The [React guide](./apps/docs/guides/editor-runtime.md) shows multiple independent editors and lazy options.
 
 See the [getting started guide](https://docs.qubix-editor.dev/overview/getting-started) for a full walkthrough.
 

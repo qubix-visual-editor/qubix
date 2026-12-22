@@ -55,17 +55,16 @@ Without `setLocale`, the editor stays on English even if you imported `ru`.
 
 ```tsx
 import { createEditorFromCatalog } from "@qubix-editor/editor/editor";
-import "@qubix-editor/editor/editor.css";
 import { setLocale } from "@qubix-editor/locale";
 import "@qubix-editor/locale/ru";
 
 setLocale("ru");
 
-const { renderEditor, validateConfig } = createEditorFromCatalog({
+const editor = createEditorFromCatalog({
   catalogGroups: appQubixNodesCatalogGroups,
 });
 
-// … validate and renderEditor as usual
+// Mount editor.Provider and editor.Controls with host-owned JSON.
 ```
 
 ## Built-in locales
@@ -83,8 +82,8 @@ Register any dictionary that covers the English keys (missing keys fall back to 
 import { registerLocale, setLocale, type Messages } from "@qubix-editor/locale";
 
 const de: Messages = {
-  "persistence.save": "Speichern",
-  "persistence.publish": "Veröffentlichen",
+  "embedded.save": "Entwurf speichern",
+  "embedded.publish": "Veröffentlichen",
   // …remaining keys, or rely on English fallback
 };
 
@@ -98,7 +97,7 @@ setLocale("de");
 import { t, getLocale } from "@qubix-editor/locale";
 
 getLocale(); // "en" | "ru" | …
-t("persistence.save");
+t("embedded.save");
 t("context.confirmDelete", { title: "Promo" });
 ```
 
@@ -106,7 +105,7 @@ Keys are typed from the English dictionary (`MessageKey`). Interpolation uses `{
 
 ## When to call `setLocale`
 
-Call it once at app bootstrap, before the first editor render. Locale is a module singleton — there is no `locale` option on `createEditorFromCatalog` / `renderEditor`.
+Call it once at app bootstrap, before the first editor render. Locale is a module singleton — there is no `locale` option on `createEditorFromCatalog`.
 
 Changing locale after mount does not automatically re-render existing UI; set the locale before mount for predictable results.
 

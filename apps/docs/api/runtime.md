@@ -6,6 +6,7 @@ Page renderer, validators, and catalog re-exports.
 
 | Export | Description |
 | --- | --- |
+| `createQubix(options)` | Returns `Page`, `Editor`, `validateConfig` and `createBlock` |
 | `createRendererFromCatalog(params)` | Returns `{ renderPage, validateConfig }` |
 | `createPageConfigValidatorFromCatalog(params)` | Standalone validator factory |
 | `parseModalIdFromHref(href)` | Extract modal id from `modal://` href |
@@ -21,7 +22,20 @@ Everything from `@qubix-editor/editor/catalog` is re-exported:
 
 Prefer `@qubix-editor/editor/catalog` when defining blocks. Use `@qubix-editor/editor/runtime` when rendering published pages.
 
+## createQubix
+
+Pass `catalog` or `catalogGroups` and optionally `renderModal` and `loadEditorOptions`. See [the React examples](/guides/editor-runtime).
+
+| Component | Props |
+| --- | --- |
+| `qubix.Page` | `config`, `onChange`, `mode`, `providerData`, `actions`, `className`, `children` |
+| `qubix.Editor` | `onSave`, `onPublish`, `uploadFile`, `placement`, `draggable`, `active`, `defaultActive`, `onActiveChange`, `defaultTab` |
+
+Without `onChange` the page is read-only. Reflect the emitted object back into `config` to retain undo history. Use `qubix.validateConfig(input)` before rendering external documents and `qubix.createBlock(type, props?, layout?, children?)` for typed defaults. `onSave` and `onPublish` receive the current page. `uploadFile(file)` returns a promise for the file URL.
+
 ## createRendererFromCatalog
+
+Importing `@qubix-editor/editor/runtime` injects built-in Box CSS. Host apps do not import a separate editor stylesheet.
 
 ```tsx
 import { createRendererFromCatalog } from "@qubix-editor/editor/runtime";
@@ -46,7 +60,7 @@ renderPage(pageConfig, {
 | `catalog` | `QubixNodeCatalogItem[]` | Merged catalog |
 | `mode` | `"mobile"` \| `"desktop"` | Default device mode |
 | `className` | `string` | Wrapper class on page root |
-| `renderModal` | `(params) => ReactNode` | Custom modal host |
+| `renderModal` | `(params: RenderModalParams) => ReactNode` | Custom modal host |
 
 ### `renderPage` options
 
@@ -56,7 +70,7 @@ renderPage(pageConfig, {
 | `providerData` | `Record<string, unknown>` | Context data for blocks |
 | `actions` | `QubixActionsMap` | Handlers for `action://` links |
 
-Authoring-side action names for the editor link picker come from `createEditorFromCatalog({ actionNames })` — see [Editor runtime](/guides/editor-runtime).
+Authoring-side action names for the editor link picker come from `createEditorFromCatalog({ actionNames })` — see [Editor runtime](/guides/editor-runtime). Published `renderPage` options are `mode`, `providerData`, and `actions`.
 
 ## Types
 
@@ -66,7 +80,8 @@ Authoring-side action names for the editor link picker come from `createEditorFr
 | `PublicPageRuntimeFromCatalog` | Factory return type |
 | `RenderPageFromCatalog` | Render function type |
 | `RenderPageFromCatalogParams` | Per-render options |
-| `RenderRendererModalParams` | Published modal params |
+| `RenderModalParams` | Modal host params (`isOpen`, `modalId`, `onClose`, `mode`, `blocks`, `content`, `modals`) |
+| `RenderRendererModalParams` | Alias of `RenderModalParams` |
 | `QubixCatalogGroup` | Catalog group shape |
 | `CatalogTemplate` | Insert-menu template shape |
 | `QubixProviderData` | Provider data bag |

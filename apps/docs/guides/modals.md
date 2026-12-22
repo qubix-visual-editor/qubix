@@ -26,7 +26,7 @@ Modals live in the page config alongside root blocks:
 | `blocks` | Block tree rendered inside the modal |
 | `title` | Optional modal title (used by the default modal host) |
 
-Authors create modals in the editor and link to them from button or link fields.
+Authors create and delete modals from the Modals tab in the editor panel header, then link to them from button or link fields. Open a modal and click its title in the panel to edit the modal title.
 
 ## Modal link format
 
@@ -40,7 +40,7 @@ modal://contact-modal
 
 ## Automatic handling
 
-`createRendererFromCatalog` and the editor wrap output in `QubixProvider`, which captures clicks on `modal://` and `action://` links automatically when `previewEnabled` is `true` (the default).
+`createRendererFromCatalog` and the editor wrap output in `QubixProvider`, which captures clicks on `modal://` and `action://` links automatically when `previewEnabled` is `true` (the default). In the embed editor, a `modal://` click opens the modal even while authoring; Layers then shows that modal’s blocks, and canvas clicks edit those blocks.
 
 Block components only need a normal anchor — no local click handler:
 
@@ -50,23 +50,39 @@ Block components only need a normal anchor — no local click handler:
 
 `parseModalIdFromHref("modal://contact-modal")` is available from `@qubix-editor/editor/runtime` when you need the modal id outside click handling.
 
-Set `previewEnabled: false` in the editor canvas to disable modal navigation during authoring.
+Authors edit modal content by opening the modal from the Modals tab, a `modal://` link, or Layers, then clicking its blocks. Click the modal title in the panel to change it. Close the modal or choose Page in the Modals tab to return Layers to the page tree.
 
 ## Custom modal host
 
-Override modal rendering in the editor or on published pages:
+Override modal rendering in the editor or on published pages. Both factories receive the same `RenderModalParams`:
+
+| Param | Description |
+| --- | --- |
+| `isOpen` | Whether a modal is open |
+| `modalId` | Open modal id, or `null` |
+| `onClose` | Close the modal |
+| `mode` | `"desktop"` or `"mobile"` |
+| `blocks` | Visible blocks of the open modal |
+| `content` | Rendered modal block tree |
+| `modals` | All modal configs from the page |
 
 ```tsx
-const { renderEditor } = createEditorFromCatalog({
+const editor = createEditorFromCatalog({
   catalog,
-  renderModal: (params) => <MyModalHost {...params} />,
+  renderModal: ({ isOpen, content, onClose }) =>
+    isOpen ? (
+      <MyModalHost onClose={onClose}>{content}</MyModalHost>
+    ) : null,
 });
 ```
 
 ```tsx
 createRendererFromCatalog({
   catalog,
-  renderModal: (params) => <MyModalHost {...params} />,
+  renderModal: ({ isOpen, content, onClose }) =>
+    isOpen ? (
+      <MyModalHost onClose={onClose}>{content}</MyModalHost>
+    ) : null,
 });
 ```
 

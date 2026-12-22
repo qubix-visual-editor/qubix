@@ -7,18 +7,17 @@ Qubix works with any React 18+ setup. Vite is the recommended bundler — it mat
 ```bash
 npm create vite@latest my-qubix-app -- --template react-ts
 cd my-qubix-app
-npm install @qubix-editor/editor zod effector effector-react
+npm install @qubix-editor/editor zod
 ```
 
 ## Entry point
 
-Import editor CSS once at the app entry (editor routes only):
+The on-page editor ships overlay styles with `@qubix-editor/editor/editor`. Built-in Box CSS ships with both `/editor` and `/runtime`. Public pages do not load editor chrome.
 
 ```tsx
 // src/main.tsx
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import "@qubix-editor/editor/editor.css";
 import "./index.css";
 import App from "./App";
 
@@ -29,25 +28,9 @@ createRoot(document.getElementById("root")!).render(
 );
 ```
 
-## Editor host shell
+## Editor host
 
-Give the editor a flex column with bounded height:
-
-```css
-/* App.css */
-.doc-editor {
-  display: flex;
-  flex-direction: column;
-  height: 100svh;
-}
-
-.doc-editor [data-qubix-editor] {
-  flex: 1 1 0;
-  min-height: 0;
-}
-```
-
-Do **not** set `height: auto` on `[data-qubix-editor]` inside a flex host — it collapses the editor to zero height.
+`Provider` renders the page in place. `Controls` mounts a floating overlay — the host page does not need a fullscreen editor shell.
 
 ## SCSS in custom blocks
 

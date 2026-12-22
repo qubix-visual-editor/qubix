@@ -1,13 +1,16 @@
 ---
 title: Architecture
-description: How Qubix separates catalog definitions, page config JSON, and two runtimes — the editor for authoring and the page runtime for published pages.
+description: How Qubix separates catalog definitions, page config JSON, an on-page editor, and a headless renderer for published pages.
 ---
 
 # Architecture
 
-Qubix separates **block definitions** (catalog), **page data** (JSON config), and **two runtimes** (editor vs published page).
+Qubix separates **block definitions** (catalog), **page data** (JSON config), and **two runtimes** (on-page editor vs published page).
 
 <ArchitectureFlow />
+
+`createQubix` prepares the catalog and validator once. Every `Page` provides its own document, display settings, catalog and selection. Its optional `Editor` loads React bindings, commands and panels on activation. React subscribes to the document store with `useSyncExternalStore`. The [Node.js API](/api/core) uses the same document operations, validator and history.
+
 
 ## Catalog
 
@@ -17,7 +20,7 @@ A catalog item describes one block type:
 | --- | --- |
 | `type` | Stable id, e.g. `"docHeroSection"` |
 | `component` | React component that renders the block |
-| `props` | `field.*` definitions → Zod schema + sidebar UI |
+| `props` | `field.*` definitions → Zod schema + inspector UI |
 | `editor` | Name, description, layer icon for the block picker |
 
 Catalog items are assembled with `defineQubixNodes`, `withCatalogComponents`, or `mergeQubixNodeCatalogs`. See [Catalog & custom blocks](/guides/catalog).
@@ -48,19 +51,18 @@ Each block has `id`, `type`, `props`, `layout` (may be `{}`), and optional `chil
 | Term | Meaning |
 | --- | --- |
 | **block** / `QubixNode` | A node in the page config tree (`id`, `type`, `props`, …) |
-| **frame** | Editor chrome around a selected block (selection overlay, `frame*` events). Not a separate persisted entity |
-| **canvas** | The active editing surface: page `blocks`, or the block list of the open modal |
-
-In [Responsive styling](/guides/responsive-styling), **frame width** means the preview canvas width (375 / 1200, …), not “frame” as selection chrome.
+| **frame** | Editor chrome around a selected block (selection overlay). Not a separate persisted entity |
+| **canvas** | The live page: `blocks`, or the block list of an open modal |
 
 ## Editor runtime
 
-`createEditorFromCatalog` returns:
+`createEditorFromCatalog` from `@qubix-editor/editor/editor` returns:
 
-- `renderEditor({ persistence, ... })` — mounts the full editor UI (loads config via `persistence.getConfig`)
+- `Provider` — renders the page and the editing overlay. The host owns JSON and receives updates in `onChange`
+- `Controls` — launcher and properties panel
 - `validateConfig(input)` — safe-parse page JSON against your catalog
 
-The editor manages block tree state, device preview, characteristics sidebar, and inline text editing. Authors persist JSON through `EditorPersistence` (`onSaveDraft` / `onPublish`).
+Authors persist JSON through `persistence.onSaveDraft` / `onPublish`. File fields use `persistence.uploadFile` when the host supplies it.
 
 ## Page runtime
 
@@ -69,7 +71,7 @@ The editor manages block tree state, device preview, characteristics sidebar, an
 - `renderPage(pageConfig, options)` — renders blocks without editor chrome
 - `validateConfig(input)` — same validation as the editor path
 
-Use this on public-facing routes. Wrap output in `QubixProvider` context automatically.
+Use this on public-facing routes.
 
 ## Import paths
 
@@ -77,41 +79,32 @@ Use this on public-facing routes. Wrap output in `QubixProvider` context automat
 | --- | --- |
 | `@qubix-editor/editor/catalog` | Core catalog, `defineQubixNodes`, `withCatalogComponents` |
 | `@qubix-editor/editor/editor` | `createEditorFromCatalog`, list search adapters |
-| `@qubix-editor/editor/runtime` | `createRendererFromCatalog`, re-exports catalog helpers |
+| `@qubix-editor/editor/core` | `createEditorCore` for headless commands |
+| `@qubix-editor/editor/runtime` | `createQubix`, `createRendererFromCatalog`, re-exports catalog helpers |
 | `@qubix-editor/editor/schema` | `field.*` builders, `InferPropsFromFieldDefinitions` |
 | `@qubix-editor/editor/validation` | Page config types and base schemas |
 | `@qubix-editor/editor/integration` | Block components, layout helpers, context hooks |
-| `@qubix-editor/editor/editor.css` | Editor chrome styles (editor pages only) |
 | `@qubix-editor/locale` | Editor chrome translations (default English) |
 | `@qubix-editor/locale/ru` | Registers Russian locale (side-effect import) |
 
 `@qubix-editor/editor/runtime` re-exports everything from `@qubix-editor/editor/catalog`. Prefer `catalog` when defining blocks and `runtime` when rendering published pages.
 
-## Styling zones
-
-```
-Host page
-└── [data-qubix-editor]          ← editor root
-      ├── Editor chrome          ← @qubix-editor/editor/editor.css
-      └── [data-preview-area]
-            └── [data-qubix-root]  ← each block root
-                  └── host markup  ← your catalog CSS
-```
-
-Editor chrome is isolated via SCSS modules. Block styling is owned by your host app. See [Editor styles](/guides/editor-styles).
-
 ## Data flow summary
 
 1. Define catalog → generates schemas and editor metadata
-2. Author edits in editor → produces/updates page config JSON
-3. Persist JSON → your storage (API, CMS, file)
-4. Publish → validate + `renderPage` with the same catalog
+2. Host stores page config JSON
+3. Author edits on the site → editor writes JSON through `onChange`
+4. Persist JSON → your storage (API, CMS, file)
+5. Server jobs can load that JSON, run `createEditorCore`, and write it back
+6. Publish → validate + `renderPage` with the same catalog
 
 ## Related
 
 - [Catalog & custom blocks](/guides/catalog) — define block types
-- [Editor runtime](/guides/editor-runtime) — embed the visual editor
+- [Editor runtime](/guides/editor-runtime) — embed the on-page editor
 - [Page runtime](/guides/page-runtime) — render published pages
+- [Server-side automation](/guides/server-automation) — update page JSON on the server
 - [Locales](/guides/locales) — translate editor chrome
+- [@qubix-editor/editor/core](/api/core) — headless commands
 - [@qubix-editor/editor/editor](/api/editor) — editor factory API
 - [@qubix-editor/locale](/api/locale) — locale API

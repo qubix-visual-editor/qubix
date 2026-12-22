@@ -7,17 +7,14 @@ Qubix validates page config JSON against catalog-derived Zod schemas. TypeScript
 The recommended path — validation knows your block types and prop schemas:
 
 ```tsx
-const { validateConfig } = createEditorFromCatalog<AppQubixNode>({ catalogGroups });
+const editor = createEditorFromCatalog<AppQubixNode>({ catalogGroups });
 
-const result = validateConfig(unknownInput);
+const result = editor.validateConfig(unknownInput);
 
 if (result.success) {
-  renderEditor({
-    persistence: {
-      getConfig: async () => result.data,
-      uploadFile: async (file) => URL.createObjectURL(file),
-    },
-  });
+  <editor.Provider config={result.data} onChange={setPageConfig}>
+    <editor.Controls />
+  </editor.Provider>;
 }
 ```
 
@@ -90,8 +87,8 @@ From `@qubix-editor/editor/validation`:
 ## Validation workflow
 
 1. Load JSON from API or storage
-2. `validateConfig(input)` — safe-parse with defaults applied (or rely on the editor host, which validates after `persistence.getConfig`)
-3. On success, pass `result.data` to `renderPage`, or return it from `persistence.getConfig` for `renderEditor`
+2. `validateConfig(input)` — safe-parse with defaults applied
+3. On success, pass `result.data` to `editor.Provider` or `renderPage`
 4. On failure, surface `result.error` to the user or log
 
 Never render unvalidated config in production.

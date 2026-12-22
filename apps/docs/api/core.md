@@ -1,0 +1,47 @@
+# @qubix-editor/editor/core
+
+Use `createEditorCore` in Node.js or client code. It requires no DOM, React or CSS. Pass the data portion of your catalog. A React catalog also works when already available in the browser.
+
+```ts
+import { createEditorCore } from "@qubix-editor/editor/core";
+import * as z from "zod/mini";
+
+const catalog = [{
+  type: "hero",
+  schema: z.object({ title: z.string() }),
+  defaultProps: { title: "Welcome" },
+}];
+const editor = createEditorCore({ catalog, config: { blocks: [] } });
+const unsubscribe = editor.subscribe(() => console.log(editor.getSnapshot()));
+const hero = editor.insert("hero");
+if ("error" in hero) throw new Error(hero.error.message);
+editor.update(hero.id, { title: "New title" }, "typing-1");
+editor.duplicate(hero.id);
+editor.undo();
+editor.redo();
+const json = editor.getConfig();
+unsubscribe();
+editor.dispose();
+```
+
+Pass `createEditorCore<MyNode>` for a typed block union. The initial document must be valid. Construction throws on invalid input. `validateConfig(input)` returns a safe-parse result. Failed commands return `{ error: { code, message } }` and leave the document unchanged.
+
+| Method | Behavior |
+| --- | --- |
+| `insert(type, props?, { after?, modalId? }?)` | Returns the validated block. Omit the position to append to the page. |
+| `update(id, props, operationId?)` | Merges props. Consecutive changes with the same operation ID share one undo step. |
+| `patch(id, changes, operationId?)` | Changes props, layout, layerTitle or attrs. |
+| `duplicate(id)`, `remove(id)`, `move(id, -1 or 1)` | Clone a subtree, delete it or move it among siblings. Duplicate returns the copy. |
+| `createModal(title?)`, `renameModal(id, title)`, `removeModal(id)` | Create returns the modal ID. |
+| `undo()`, `redo()`, `canUndo()`, `canRedo()`, `clearHistory()` | History holds the last 50 steps. |
+| `getConfig()`, `setConfig(config)` | Replacing the document clears history. Passing the current object back preserves it. |
+| `subscribe(listener)`, `getSnapshot()` | Subscribe returns an unsubscribe function. The snapshot reference stays stable until the next change. Treat snapshots and JSON as immutable. |
+| `dispose()` | Release subscriptions and history. |
+
+Keep data-only catalog definitions in a module that imports no React components. Attach component and inspector metadata when building your browser catalog.
+
+## Related
+
+- [Server-side automation](/guides/server-automation) — cron, webhooks, AI pages, and bulk edits
+- [Architecture](/overview/architecture) — catalog, JSON, and runtimes
+- [Page config JSON](/guides/page-config) — document shape

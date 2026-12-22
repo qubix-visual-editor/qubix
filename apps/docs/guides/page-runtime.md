@@ -59,8 +59,8 @@ When a block link is configured as `action://addToCart`, the matching handler fr
 | --- | --- | --- |
 | Factory | `createEditorFromCatalog` | `createRendererFromCatalog` |
 | Import | `@qubix-editor/editor/editor` | `@qubix-editor/editor/runtime` |
-| Output | Full editor UI | Block tree only |
-| CSS | Requires `editor.css` | Block styles only (host catalog CSS) |
+| Output | On-page editor overlay | Block tree only |
+| CSS | Overlay + Box styles ship with `/editor` | Built-in Box CSS ships with `/runtime`; host catalog CSS stays in the app |
 | `action://` | Preview stub (alert) — pass `actionNames` for the link picker only | Real handlers via `renderPage({ actions })` |
 | Use case | Content authoring | Public routes |
 
