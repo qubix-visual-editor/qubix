@@ -6,18 +6,20 @@ import {
   createQubixNodeRegistry,
   filterHiddenQubixNodes,
   useQubixModalRuntime,
-  useRenderQubixNode,
   type ComponentsMap,
   type RenderQubixNodeFn,
   type QubixDevice,
 } from "../integration";
+import { SlotTitlesContext } from "../integration/slotTitlesContext";
+import { slotTitles } from "../lib/slotChildTitles";
 import { type QubixNode, type PageConfigWithQubixNodes } from "../validation";
 
 import {
   type CreateRendererFromCatalogParams,
-  type PublicPageRuntimeFromCatalog,
+  type QubixProviderData,
   type RenderPageFromCatalogParams,
   type RenderRendererModalParams,
+  type ValidateConfigFn,
 } from "./publicCatalogTypes";
 import { createPageConfigValidatorFromCatalog } from "./validatePageConfigFromCatalog";
 
@@ -53,22 +55,55 @@ function indexBlocksById<Node extends QubixNode = QubixNode>(
   });
 }
 
-function createRenderPageFromCatalog<Node extends QubixNode = QubixNode>({
-  catalog,
-  mode = "desktop",
-  className = "catalog-renderer",
-  renderModal,
-}: CreateRendererFromCatalogParams<Node>) {
+export type EditorRenderPageParams<TData extends QubixProviderData = QubixProviderData> =
+  RenderPageFromCatalogParams<TData> & {
+    className?: string;
+    openedModalId?: string | null;
+    openModal?: (modalId: string) => void;
+    closeModal?: () => void;
+  };
+
+export function createRenderPageFromCatalog<Node extends QubixNode = QubixNode>(
+  {
+    catalog,
+    mode = "desktop",
+    className = "catalog-renderer",
+    renderModal,
+  }: CreateRendererFromCatalogParams<Node>,
+  titles = slotTitles(catalog),
+) {
   const { renderQubixNode } = createQubixNodeRegistry<Node>(createCatalogComponents(catalog));
 
   type RenderPageHostProps = {
     pageConfig: PageConfigWithQubixNodes<Node>;
-    params?: RenderPageFromCatalogParams;
+    params?: EditorRenderPageParams;
   };
 
   function RenderPageHost({ pageConfig, params }: RenderPageHostProps): JSX.Element {
     const currentMode = params?.mode ?? mode;
     const actions = params?.actions;
+    const nodeScope = params?.nodeScope;
+    const openedModalId = params?.openedModalId;
+    const openModal = params?.openModal;
+    const closeModal = params?.closeModal;
+    const renderChild = useCallback<RenderQubixNodeFn>(
+      (block, options) => {
+        const content = renderQubixNode(block as Node, options);
+        return nodeScope && content ? (
+          <div
+            key={block.id}
+            style={{ display: "contents" }}
+            data-qubix-node-id={block.id}
+            data-qubix-node-scope={nodeScope}
+          >
+            {content}
+          </div>
+        ) : (
+          content
+        );
+      },
+      [nodeScope],
+    );
     const rawProviderData = params?.providerData;
 
     const data = useMemo(() => {
@@ -97,26 +132,33 @@ function createRenderPageFromCatalog<Node extends QubixNode = QubixNode>({
     const resolveNodeById = useCallback((nodeId: string) => nodeById.get(nodeId), [nodeById]);
 
     return (
-      <QubixProvider
-        data={data}
-        device={currentMode}
-        renderQubixNode={renderQubixNode as RenderQubixNodeFn}
-        resolveNodeById={resolveNodeById}
-      >
-        <RendererContent
-          blocks={pageConfig.blocks}
-          modals={pageConfig.modals}
-          mode={currentMode}
-          className={className}
-          renderModal={renderModal}
-        />
-      </QubixProvider>
+      <SlotTitlesContext.Provider value={titles}>
+        <QubixProvider
+          data={data}
+          device={currentMode}
+          renderQubixNode={renderChild}
+          resolveNodeById={resolveNodeById}
+          openedModalId={openedModalId}
+          openModal={openModal}
+          closeModal={closeModal}
+        >
+          <RendererContent
+            blocks={pageConfig.blocks}
+            modals={pageConfig.modals}
+            mode={currentMode}
+            className={params?.className ?? className}
+            renderModal={renderModal}
+            renderNode={renderQubixNode}
+            nodeScope={nodeScope}
+          />
+        </QubixProvider>
+      </SlotTitlesContext.Provider>
     );
   }
 
   return (
     pageConfig: PageConfigWithQubixNodes<Node>,
-    params?: RenderPageFromCatalogParams,
+    params?: EditorRenderPageParams,
   ): JSX.Element | null => {
     return <RenderPageHost pageConfig={pageConfig} params={params} />;
   };
@@ -127,6 +169,8 @@ type RendererContentProps<Node extends QubixNode = QubixNode> = {
   modals: PageConfigWithQubixNodes<Node>["modals"];
   mode: QubixDevice;
   className: string;
+  renderNode: (block: Node, options: { mode: QubixDevice }) => ReactNode;
+  nodeScope?: string;
   renderModal?: (params: RenderRendererModalParams<Node>) => ReactNode;
 };
 
@@ -137,15 +181,19 @@ function RendererContent<Node extends QubixNode = QubixNode>({
   mode,
   className,
   renderModal,
+  renderNode,
+  nodeScope,
 }: RendererContentProps<Node>): JSX.Element {
-  const renderQubixNode = useRenderQubixNode();
   const { openedModalId, closeModal } = useQubixModalRuntime();
-  const modalBlocks = (openedModalId ? modals[openedModalId]?.blocks : []) ?? [];
+  const modalBlocks = filterHiddenQubixNodes(
+    (openedModalId ? modals[openedModalId]?.blocks : []) ?? [],
+    mode,
+  );
   const modalContent = (
     <>
       {modalBlocks.map((block) => (
-        <div key={block.id} data-qubix-node-id={block.id}>
-          {renderQubixNode(block as Node, { mode })}
+        <div key={block.id} data-qubix-node-id={block.id} data-qubix-node-scope={nodeScope}>
+          {renderNode(block, { mode })}
         </div>
       ))}
     </>
@@ -155,8 +203,8 @@ function RendererContent<Node extends QubixNode = QubixNode>({
     <>
       <div className={className}>
         {filterHiddenQubixNodes(blocks, mode).map((block) => (
-          <div key={block.id} data-qubix-node-id={block.id}>
-            {renderQubixNode(block, { mode })}
+          <div key={block.id} data-qubix-node-id={block.id} data-qubix-node-scope={nodeScope}>
+            {renderNode(block, { mode })}
           </div>
         ))}
       </div>
@@ -182,7 +230,13 @@ export function createRendererFromCatalog<
   mode = "desktop",
   className = "catalog-renderer",
   renderModal,
-}: CreateRendererFromCatalogParams<Node>): PublicPageRuntimeFromCatalog<Node, TData> {
+}: CreateRendererFromCatalogParams<Node>): {
+  renderPage: (
+    pageConfig: PageConfigWithQubixNodes<Node>,
+    params?: EditorRenderPageParams<TData>,
+  ) => JSX.Element | null;
+  validateConfig: ValidateConfigFn<Node>;
+} {
   const validateConfig = createPageConfigValidatorFromCatalog({ catalog });
   const renderPage = createRenderPageFromCatalog({
     catalog,

@@ -1,8 +1,14 @@
+import "../integration/theme/qubix-blocks.css";
+
 export * from "../catalog";
 export * from "./modalLinkHref";
 export { createRendererFromCatalog } from "./createRendererFromCatalog";
 export { createPageConfigValidatorFromCatalog } from "./validatePageConfigFromCatalog";
 export type {
+  CreateRendererFromCatalogParams,
+  RenderPageFromCatalogParams,
+  RenderModalParams,
+  RenderRendererModalParams,
   QubixCatalogGroup,
   CatalogTemplate,
   QubixActionHandler,
@@ -12,3 +18,11 @@ export type {
   QubixRuntimeActionHandlers,
   RuntimeActionContext,
 } from "./publicCatalogTypes";
+export {
+  createQubix,
+  type CreateQubixOptions,
+  type Qubix,
+  type QubixPageProps,
+  type QubixEditorProps,
+  type LazyEditorOptions,
+} from "./createQubix";

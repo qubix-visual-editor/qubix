@@ -1,0 +1,97 @@
+import { launcherText } from "@qubix-editor/locale";
+import { Component, Suspense, useState, type ComponentType, type ReactNode } from "react";
+
+import type { UseEditorOptions } from "../editor/types";
+import type { QubixNode } from "../validation";
+import type { QubixEditorProps } from "./createQubix";
+
+class OverlayBoundary extends Component<{ children: ReactNode; onFailure: () => void }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  componentDidCatch() {
+    this.props.onFailure();
+  }
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
+
+export function Launcher({
+  placement,
+  loading,
+  retry,
+  onClick,
+}: {
+  placement?: UseEditorOptions["placement"];
+  loading?: boolean;
+  retry?: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      data-qubix-launcher=""
+      disabled={loading}
+      onClick={onClick}
+      style={{
+        position: "fixed",
+        top: 16,
+        [placement === "top-left" ? "left" : "right"]: 16,
+        zIndex: 2147483000,
+        background: "#ffffff",
+        color: "#18181b",
+        border: "1px solid #e4e4e7",
+        borderRadius: 12,
+        padding: "10px 15px",
+        cursor: loading ? "progress" : "pointer",
+        font: "600 14px system-ui",
+        boxShadow: "0 16px 46px #18181b14, 0 2px 6px #18181b0f",
+      }}
+    >
+      {loading
+        ? launcherText("embedded.loading")
+        : retry
+          ? launcherText("embedded.retry")
+          : launcherText("embedded.edit")}
+    </button>
+  );
+}
+
+// Mount once on demand. Closing releases the overlay and keeps its history.
+export function EditorMount<Node extends QubixNode>({
+  View,
+  active,
+  options,
+  change,
+  onFailure,
+}: {
+  View: ComponentType<QubixEditorProps<Node>>;
+  active: boolean;
+  options: QubixEditorProps<Node>;
+  change?: (active: boolean) => void;
+  onFailure: () => void;
+}) {
+  const [started, setStarted] = useState(active);
+  if (active && !started) setStarted(true);
+  const launcher =
+    !active && change ? (
+      <Launcher placement={options.placement} onClick={() => change(true)} />
+    ) : null;
+  if (!started) return launcher;
+  return (
+    <>
+      {launcher}
+      <OverlayBoundary onFailure={onFailure}>
+        <Suspense
+          fallback={
+            active ? <Launcher placement={options.placement} loading onClick={() => {}} /> : null
+          }
+        >
+          <View {...options} active={active} onActiveChange={active ? change : undefined} />
+        </Suspense>
+      </OverlayBoundary>
+    </>
+  );
+}

@@ -3,6 +3,7 @@ export { createPageConfigValidatorFromCatalog } from "./validatePageConfigFromCa
 export { parseActionNameFromHref, parseModalIdFromHref } from "./modalLinkHref";
 
 export type {
+  CatalogTemplate,
   CreateRendererFromCatalogParams,
   PublicPageRuntimeFromCatalog,
   QubixActionHandler,
@@ -14,7 +15,16 @@ export type {
   RuntimeActionContext,
   RenderPageFromCatalog,
   RenderPageFromCatalogParams,
+  RenderModalParams,
   RenderRendererModalParams,
   ValidateConfigFn,
   ValidateConfigInput,
 } from "./publicCatalogTypes";
+export {
+  createQubix,
+  type CreateQubixOptions,
+  type Qubix,
+  type QubixPageProps,
+  type QubixEditorProps,
+  type LazyEditorOptions,
+} from "./createQubix";

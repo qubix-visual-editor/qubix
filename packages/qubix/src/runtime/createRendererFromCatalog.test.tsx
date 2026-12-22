@@ -74,6 +74,89 @@ describe("createRendererFromCatalog", () => {
     expect(document.querySelector('[data-qubix-node-id="hero-2"]')).toBeTruthy();
   });
 
+  it("renders a controlled open modal without a link click", () => {
+    const runtime = createRendererFromCatalog({
+      catalog,
+      renderModal: ({ isOpen, content }) =>
+        isOpen ? <div data-testid="modal-host">{content}</div> : null,
+    });
+
+    render(
+      runtime.renderPage(
+        {
+          version: "1.0.0",
+          blocks: [
+            {
+              id: "cta-1",
+              type: "cta",
+              props: { href: "modal://promo", label: "Open modal" },
+              layout: {},
+            },
+          ],
+          modals: {
+            promo: {
+              title: "Promo",
+              blocks: [
+                { id: "hero-2", type: "hero", props: { title: "Inside modal" }, layout: {} },
+              ],
+            },
+          },
+        },
+        { openedModalId: "promo", openModal: vi.fn(), closeModal: vi.fn() },
+      ),
+    );
+
+    expect(screen.getByTestId("modal-host")).toBeTruthy();
+    expect(screen.getByText("Inside modal")).toBeTruthy();
+  });
+
+  it("passes the published modal contract to renderModal", () => {
+    const renderModal = vi.fn(({ isOpen, content }) =>
+      isOpen ? <div data-testid="modal-host">{content}</div> : null,
+    );
+    const runtime = createRendererFromCatalog({ catalog, renderModal });
+
+    render(
+      runtime.renderPage({
+        version: "1.0.0",
+        blocks: [
+          {
+            id: "cta-1",
+            type: "cta",
+            props: { href: "modal://promo", label: "Open modal" },
+            layout: {},
+          },
+        ],
+        modals: {
+          promo: {
+            title: "Promo",
+            blocks: [{ id: "hero-2", type: "hero", props: { title: "Inside modal" }, layout: {} }],
+          },
+        },
+      }),
+    );
+    fireEvent.click(screen.getByText("Open modal"));
+
+    expect(renderModal).toHaveBeenCalledWith(
+      expect.objectContaining({
+        isOpen: true,
+        modalId: "promo",
+        mode: "desktop",
+        blocks: [expect.objectContaining({ id: "hero-2", type: "hero" })],
+        modals: expect.objectContaining({
+          promo: expect.objectContaining({ title: "Promo" }),
+        }),
+      }),
+    );
+    expect(renderModal.mock.calls.at(-1)?.[0]).toEqual(
+      expect.objectContaining({
+        onClose: expect.any(Function),
+        content: expect.anything(),
+      }),
+    );
+    expect(renderModal.mock.calls.at(-1)?.[0]).not.toHaveProperty("width");
+  });
+
   it("resolves clicked node and passes it to runtime action context", () => {
     const runtime = createRendererFromCatalog({ catalog });
     const actionContextSpy = vi.fn();
