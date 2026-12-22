@@ -6,9 +6,9 @@ import { spawnSync } from "child_process";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const qubixPackageDir = path.resolve(__dirname, "../../../packages/qubix");
 const editorJsPath = path.resolve(qubixPackageDir, "dist/lib/editor.js");
-const editorCssPath = path.resolve(qubixPackageDir, "dist/lib/editor.css");
+const runtimeJsPath = path.resolve(qubixPackageDir, "dist/lib/runtime/index.js");
 
-if (existsSync(editorJsPath) && existsSync(editorCssPath)) {
+if (existsSync(editorJsPath) && existsSync(runtimeJsPath)) {
   process.exit(0);
 }
 
@@ -20,7 +20,7 @@ const result = spawnSync("yarn", ["build"], {
   shell: true,
 });
 
-if (result.status !== 0 || !existsSync(editorJsPath) || !existsSync(editorCssPath)) {
+if (result.status !== 0 || !existsSync(editorJsPath) || !existsSync(runtimeJsPath)) {
   console.error(
     "[website] Failed to build @qubix-editor/editor. Run `yarn build` in packages/qubix and retry.",
   );

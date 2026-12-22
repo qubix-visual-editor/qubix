@@ -1,10 +1,9 @@
-import { createQubixNodeFactory } from "@qubix-editor/editor/runtime";
 import type { PageConfigWithQubixNodes } from "@qubix-editor/editor/validation";
 
 import type { WebsiteAppQubixNode } from "./types";
-import { fullWebsiteCatalog } from "./websiteRuntime";
+import { qubix } from "./websiteRuntime";
 
-const createWebsiteAppQubixNode = createQubixNodeFactory(fullWebsiteCatalog);
+const createWebsiteAppQubixNode = qubix.createBlock;
 
 export const websiteDemoPageConfig: PageConfigWithQubixNodes<WebsiteAppQubixNode> = {
   version: "1.0.0",
@@ -20,11 +19,5 @@ export const websiteDemoPageConfig: PageConfigWithQubixNodes<WebsiteAppQubixNode
     createWebsiteAppQubixNode("docCTASection"),
     createWebsiteAppQubixNode("docFooterSection"),
   ],
-  modals: {},
-};
-
-export const emptyWebsitePageConfig: PageConfigWithQubixNodes<WebsiteAppQubixNode> = {
-  version: "1.0.0",
-  blocks: [],
   modals: {},
 };

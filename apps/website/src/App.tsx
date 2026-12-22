@@ -1,12 +1,7 @@
-import { Suspense, lazy } from "react";
-import { HashRouter, Route, Routes } from "react-router-dom";
+import { useEffect } from "react";
+import { HashRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 
-import { DemoModeSwitch } from "./components/DemoModeSwitch";
 import { LandingPage } from "./views/LandingPage";
-
-const EditorDemo = lazy(() =>
-  import("./views/EditorDemo").then((m) => ({ default: m.EditorDemo })),
-);
 
 if (import.meta.env.DEV) {
   // eslint-disable-next-line @typescript-eslint/ban-ts-comment
@@ -14,30 +9,32 @@ if (import.meta.env.DEV) {
   window.disablebeforeunload = true;
 }
 
+function HashSectionScroll() {
+  const location = useLocation();
+
+  useEffect(() => {
+    const id = decodeURIComponent(location.pathname.replace(/^\//, ""));
+    if (!id) return;
+
+    const frame = window.requestAnimationFrame(() => {
+      document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+    return () => window.cancelAnimationFrame(frame);
+  }, [location.pathname]);
+
+  return null;
+}
+
 export default function App() {
+  const landing = <LandingPage canEdit={import.meta.env.VITE_DEMO_EDITABLE !== "false"} />;
+
   return (
     <HashRouter>
+      <HashSectionScroll />
       <Routes>
-        <Route
-          path="/"
-          element={
-            <>
-              <DemoModeSwitch />
-              <LandingPage />
-            </>
-          }
-        />
-        <Route
-          path="/demo"
-          element={
-            <>
-              <DemoModeSwitch />
-              <Suspense fallback={null}>
-                <EditorDemo />
-              </Suspense>
-            </>
-          }
-        />
+        <Route path="/demo" element={<Navigate to="/" replace />} />
+        <Route path="*" element={landing} />
       </Routes>
     </HashRouter>
   );

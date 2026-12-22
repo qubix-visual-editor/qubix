@@ -12,20 +12,18 @@
     "preview": "vite preview",
     "test:lint": "eslint .",
     "test:tsc": "tsc --noEmit --project tsconfig.app.json",
-    "test:code": "echo \"No code tests yet\"",
+    "test:code": "vitest run",
     "format": "prettier --write \"src/**/*.{ts,tsx,js,jsx,json,css}\""
   },
   "dependencies": {
-    "@fontsource/ibm-plex-mono": "^5.2.10",
-    "@fontsource/space-grotesk": "^5.2.10",
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
+    "@fontsource-variable/onest": "^5.3.2",
     "@qubix-editor/brand": "*",
     "@qubix-editor/editor": "*",
     "@qubix-editor/locale": "*",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "cn": "^0.5.2",
-    "effector": "^23.4.4",
-    "effector-react": "^23.3.0",
     "lucide-react": "^1.17.0",
     "radix-ui": "^1.8.1",
     "react": "^19.2.0",
@@ -52,6 +50,7 @@
     "typescript": "~6.0.2",
     "typescript-eslint": "^8.59.2",
     "vite": "^8.0.12",
-    "vite-plugin-singlefile": "^2.3.0"
+    "vite-plugin-singlefile": "^2.3.0",
+    "vitest": "^4.0.16"
   }
 }

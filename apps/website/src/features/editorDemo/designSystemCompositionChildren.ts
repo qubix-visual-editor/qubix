@@ -90,35 +90,28 @@ export function createDesignSystemCompositionChildren(
   );
 
   const faqAccordion = withLayerTitle(
-    c(
-      "shadcnAccordion",
-      { type: "single" },
-      {},
-      [
-        withLayerTitle(
-          c("box", { gap: ["8"] }, {}, [
-            c("text", {
-              text: "Wrap each UI primitive as a catalog node. Slots compose them into pages.",
-            }),
-            c("shadcnBadge", { label: "Catalog", variant: "secondary" }),
-          ]),
-          "Why not one big component?",
-        ),
-        withLayerTitle(
-          c("box", { gap: ["8"] }, {}, [
-            c("text", {
-              text: "Editors reorder and nest the same tree you ship — no parallel page models.",
-            }),
-            c("shadcnBadge", { label: "Slots", variant: "outline" }),
-          ]),
-          "How do slots help?",
-        ),
-      ],
-    ),
+    c("shadcnAccordion", { type: "single" }, {}, [
+      withLayerTitle(
+        c("box", { gap: ["8"] }, {}, [
+          c("text", {
+            text: "Wrap each UI primitive as a catalog node. Slots compose them into pages.",
+          }),
+          c("shadcnBadge", { label: "Catalog", variant: "secondary" }),
+        ]),
+        "Why not one big component?",
+      ),
+      withLayerTitle(
+        c("box", { gap: ["8"] }, {}, [
+          c("text", {
+            text: "Editors reorder and nest the same tree you ship — no parallel page models.",
+          }),
+          c("shadcnBadge", { label: "Slots", variant: "outline" }),
+        ]),
+        "How do slots help?",
+      ),
+    ]),
     "FAQ",
   );
 
-  return [
-    c("box", { gap: ["24"] }, {}, [settingsCard, faqAccordion]),
-  ];
+  return [c("box", { gap: ["24"] }, {}, [settingsCard, faqAccordion])];
 }
