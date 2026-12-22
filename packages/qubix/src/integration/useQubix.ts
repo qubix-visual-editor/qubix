@@ -1,7 +1,7 @@
 import { useContext } from "react";
 
+import { QubixDeviceContext } from "./deviceContext";
 import { QubixContext, type QubixContextValue, type QubixContextData } from "./qubixContext";
-import { QubixDeviceContext } from "./QubixDeviceProvider";
 
 export function useQubixContext<TData extends QubixContextData = QubixContextData>() {
   const context = useContext(QubixContext) as QubixContextValue<TData> | null;

@@ -23,12 +23,12 @@ export type RichTextComponentProps = RichTextQubixProps &
   Omit<ComponentPropsWithoutRef<"div">, keyof RichTextQubixProps>;
 
 /**
- * Public / runtime RichText — HTML only. TipTap lives in the editor package
- * as `EditableRichText` and must not be imported on public surfaces.
+ * Public / runtime RichText — HTML only. TipTap lives in the on-page editor
+ * overlay and must not be imported on public surfaces.
  *
- * Expects content already sanitized at write time (editor commit /
- * `patchRichTextInPageConfig`). Call `sanitizeRichTextHtml` yourself if you
- * set HTML outside that path.
+ * Expects content already sanitized at write time (editor `patch` / paste /
+ * core `update`). Call `sanitizeRichTextHtml` yourself if you set HTML
+ * outside that path.
  */
 export const RichText = forwardRef<HTMLDivElement, RichTextComponentProps>(function RichText(
   { content, color, textAlign, variant, layout, className, style, ...divProps },

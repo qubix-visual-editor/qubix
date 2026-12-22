@@ -1,7 +1,5 @@
 import { isValidElement, type ReactNode } from "react";
 
-import { getSlotChildTitle, getSlotChildTitlePrefix } from "@/lib/slotChildTitles";
-
 import { type QubixNode } from "@/validation";
 
 import { type RenderOptions } from "./types";
@@ -77,7 +75,6 @@ function renderSlotChildren({
   renderQubixNode,
   device,
   titleFallbackPrefix,
-  parentBlockType,
   titleOverrides,
 }: RenderSlotChildrenParams): {
   renderedChildren: ReactNode[];
@@ -86,11 +83,7 @@ function renderSlotChildren({
 } {
   const childrenArray = normalizeChildrenArray(children);
   const hasBlockChildren = isQubixNodeChildren(childrenArray);
-  const resolvedTitlePrefix =
-    titleFallbackPrefix ??
-    (parentBlockType ? getSlotChildTitlePrefix(parentBlockType) : undefined) ??
-    "Slot";
-
+  const resolvedTitlePrefix = titleFallbackPrefix ?? "Slot";
   const renderedChildren = hasBlockChildren
     ? childrenArray.map((child) => renderQubixNode?.(child, { mode: device }) ?? null)
     : (childrenArray as ReactNode[]);
@@ -98,10 +91,8 @@ function renderSlotChildren({
   const titles = titleOverrides?.length
     ? titleOverrides
     : hasBlockChildren
-      ? childrenArray.map((child, index) =>
-          parentBlockType
-            ? getSlotChildTitle(child, index, parentBlockType)
-            : child.layerTitle || `${resolvedTitlePrefix} ${index + 1}`,
+      ? childrenArray.map(
+          (child, index) => child.layerTitle || `${resolvedTitlePrefix} ${index + 1}`,
         )
       : renderedChildren.map((_, index) => `${resolvedTitlePrefix} ${index + 1}`);
 

@@ -47,6 +47,22 @@ describe("QubixProvider runtime link capture", () => {
     );
   });
 
+  it("forwards modal:// clicks to a controlled opener", () => {
+    const openModal = vi.fn();
+
+    render(
+      <QubixProvider data={{}} openedModalId={null} openModal={openModal} closeModal={() => {}}>
+        <a href="modal://contact">Open contact</a>
+        <ModalProbe />
+      </QubixProvider>,
+    );
+
+    fireEvent.click(screen.getByText("Open contact"));
+
+    expect(openModal).toHaveBeenCalledWith("contact");
+    expect(screen.getByTestId("opened-modal").textContent).toBe("");
+  });
+
   it("does not intercept links when previewEnabled is false", () => {
     const addToCart = vi.fn();
 

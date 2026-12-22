@@ -1,9 +1,7 @@
-import { createContext, type ReactNode } from "react";
+import { QubixDeviceContext, type QubixDevice } from "./deviceContext";
 
-export type QubixDevice = "mobile" | "desktop";
-
-export const QubixDeviceContext = createContext<QubixDevice | null>(null);
-
+import type { ReactNode } from "react";
+export type { QubixDevice } from "./deviceContext";
 type QubixDeviceProviderProps = {
   device: QubixDevice;
   children: ReactNode;

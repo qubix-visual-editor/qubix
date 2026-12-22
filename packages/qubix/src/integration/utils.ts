@@ -1,36 +1,9 @@
 import { isImageAspectValue } from "@/schema";
 import { isDeviceTuple, type QubixLayout, type DeviceTuple, type DeviceLayout } from "@/validation";
 
-/**
- * Generates a unique ID for blocks.
- * @returns A unique string ID prefixed with "id_"
- */
-export const generateId = (): string => {
-  return `id_${Math.random().toString(16).slice(2)}`;
-};
-
-/**
- * Returns the value from a device tuple for the given mode.
- * `[]` — unset; `[T | null]` — shared; `[T | null, T | null]` — per-device.
- * A null slot is unset and is returned as `undefined`.
- *
- * @param value - Device tuple (empty, shared, or per-device)
- * @param mode - Device mode: "desktop" | "mobile"
- * @returns Value for the given mode, or `undefined` when the tuple or slot is empty
- */
-export function getValueForMode<T>(
-  value: DeviceTuple<T> | readonly (T | null)[] | (T | null)[],
-  mode: "desktop" | "mobile",
-): T | undefined {
-  if (!Array.isArray(value) || value.length === 0) {
-    return undefined;
-  }
-
-  const slot = mode === "mobile" && value.length === 2 ? value[1] : value[0];
-
-  return slot ?? undefined;
-}
-
+export { generateId } from "../shared/ids";
+import { getValueForMode } from "../document/deviceValue";
+export { getValueForMode };
 /**
  * Reads a boolean prop that may be stored as a plain boolean or a device tuple.
  */

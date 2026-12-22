@@ -16,6 +16,9 @@ type QubixProviderProps<TData extends QubixContextData = QubixContextData> = {
   selectFrame?: (frameId: string) => void;
   renderQubixNode?: RenderQubixNodeFn;
   resolveNodeById?: RuntimeNodeResolver;
+  openedModalId?: string | null;
+  openModal?: (modalId: string) => void;
+  closeModal?: () => void;
 };
 
 export function QubixProvider<TData extends QubixContextData = QubixContextData>({
@@ -26,19 +29,41 @@ export function QubixProvider<TData extends QubixContextData = QubixContextData>
   selectFrame,
   renderQubixNode,
   resolveNodeById,
+  openedModalId: openedModalIdProp,
+  openModal: openModalProp,
+  closeModal: closeModalProp,
 }: QubixProviderProps<TData>) {
-  const [openedModalId, setOpenedModalId] = useState<string | null>(null);
+  const [uncontrolledModalId, setUncontrolledModalId] = useState<string | null>(null);
+  const isControlled = openedModalIdProp !== undefined;
+  const openedModalId = isControlled ? openedModalIdProp : uncontrolledModalId;
+  const openModal = useCallback(
+    (modalId: string) => {
+      if (openModalProp) {
+        openModalProp(modalId);
+        return;
+      }
+      setUncontrolledModalId(modalId);
+    },
+    [openModalProp],
+  );
+  const closeModal = useCallback(() => {
+    if (closeModalProp) {
+      closeModalProp();
+      return;
+    }
+    setUncontrolledModalId(null);
+  }, [closeModalProp]);
 
   const handleClickCapture = useCallback(
     (event: MouseEvent<HTMLDivElement>) => {
       captureRuntimeLinkClickFromEvent(event, {
-        openModal: setOpenedModalId,
+        openModal,
         actions: data.actions,
         previewEnabled,
         resolveNodeById,
       });
     },
-    [data.actions, previewEnabled, resolveNodeById],
+    [data.actions, openModal, previewEnabled, resolveNodeById],
   );
 
   const value = useMemo<QubixContextValue<TData>>(
@@ -47,12 +72,21 @@ export function QubixProvider<TData extends QubixContextData = QubixContextData>
       device,
       previewEnabled,
       openedModalId,
-      openModal: (modalId: string) => setOpenedModalId(modalId),
-      closeModal: () => setOpenedModalId(null),
+      openModal,
+      closeModal,
       selectFrame,
       renderQubixNode,
     }),
-    [data, device, previewEnabled, openedModalId, selectFrame, renderQubixNode],
+    [
+      data,
+      device,
+      previewEnabled,
+      openedModalId,
+      openModal,
+      closeModal,
+      selectFrame,
+      renderQubixNode,
+    ],
   );
 
   return (

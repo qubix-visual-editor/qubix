@@ -1,8 +1,9 @@
-import { useMemo, type ReactNode } from "react";
+import { useContext, useMemo, type ReactNode } from "react";
 
 import { type QubixNode } from "@/validation";
 
 import { resolveLabeledSlotItems } from "./slotChildren";
+import { SlotTitlesContext } from "./slotTitlesContext";
 import { useDevice, useRenderQubixNode } from "./useQubix";
 
 type UseLabeledSlotItemsParams = {
@@ -22,6 +23,8 @@ export function useLabeledSlotItems({
   titleOverrides,
   titleFallbackPrefix,
 }: UseLabeledSlotItemsParams) {
+  const catalogTitle = useContext(SlotTitlesContext).get(parentBlockType);
+  const prefix = titleFallbackPrefix ?? catalogTitle;
   const device = useDevice();
   const renderQubixNode = useRenderQubixNode();
 
@@ -33,8 +36,8 @@ export function useLabeledSlotItems({
         device,
         parentBlockType,
         titleOverrides,
-        titleFallbackPrefix,
+        titleFallbackPrefix: prefix,
       }),
-    [children, device, parentBlockType, renderQubixNode, titleFallbackPrefix, titleOverrides],
+    [children, device, parentBlockType, renderQubixNode, prefix, titleOverrides],
   );
 }
