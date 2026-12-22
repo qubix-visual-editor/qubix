@@ -1,0 +1,11 @@
+import { getMessages } from "./registry";
+
+export const launcherMessages = {
+  "embedded.retry": "Retry loading editor",
+  "embedded.edit": "Edit page",
+  "embedded.loading": "Loading…",
+} as const;
+
+export function launcherText(key: keyof typeof launcherMessages): string {
+  return getMessages()?.[key] ?? launcherMessages[key];
+}

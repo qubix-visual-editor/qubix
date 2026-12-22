@@ -18,6 +18,6 @@ Without `setLocale`, the editor stays on English. Importing a locale only regist
 ```ts
 import { t, setLocale, getLocale, registerLocale } from "@qubix-editor/locale";
 
-t("persistence.save");
+t("embedded.save");
 t("context.confirmDelete", { title: "Promo" });
 ```

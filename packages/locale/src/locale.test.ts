@@ -14,16 +14,16 @@ describe("@qubix-editor/locale", () => {
 
   it("defaults to en", () => {
     expect(getLocale()).toBe("en");
-    expect(t("persistence.save")).toBe("Save");
+    expect(t("embedded.save")).toBe("Save draft");
   });
 
   it("registers and activates a locale", () => {
     registerLocale("ru", {
-      "persistence.save": "Сохранить",
+      "embedded.save": "Сохранить черновик",
     });
     setLocale("ru");
     expect(getLocale()).toBe("ru");
-    expect(t("persistence.save")).toBe("Сохранить");
+    expect(t("embedded.save")).toBe("Сохранить черновик");
   });
 
   it("throws when setting an unregistered locale", () => {
@@ -32,14 +32,14 @@ describe("@qubix-editor/locale", () => {
 
   it("falls back to en for missing keys", () => {
     registerLocale("ru", {
-      "persistence.save": "Сохранить",
+      "embedded.save": "Сохранить черновик",
     });
     setLocale("ru");
-    expect(t("persistence.publish")).toBe("Publish");
+    expect(t("embedded.publish")).toBe("Publish");
   });
 
   it("interpolates params", () => {
     expect(t("context.confirmDelete", { title: "Promo" })).toBe("Delete modal «Promo»?");
-    expect(t("preview.zoomAria", { percent: 150 })).toBe("Zoom 150%");
+    expect(t("embedded.selectedCount", { count: 2 })).toBe("2 selected");
   });
 });
