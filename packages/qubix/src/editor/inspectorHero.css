@@ -1,0 +1,196 @@
+@import "@heroui/styles";
+
+[data-inspector] {
+  --radius: 0.5rem;
+  --field-radius: 0.5rem;
+  --transition-fast: 150ms;
+  --field-background: var(--editor-field-bg);
+  --field-placeholder: var(--muted);
+  --surface-secondary: var(--surface-muted);
+  color: var(--foreground);
+  font-family:
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+  font-size: 12px;
+}
+
+[data-inspector] :is(.input--secondary, .textarea--secondary) {
+  --input-bg: var(--editor-field-bg);
+  --input-bg-hover: var(--editor-field-bg);
+  --input-bg-focus: var(--editor-field-bg);
+  --textarea-bg: var(--editor-field-bg);
+  --textarea-bg-hover: var(--editor-field-bg);
+  --textarea-bg-focus: var(--editor-field-bg);
+}
+
+[data-inspector] .select--secondary .select__trigger {
+  --select-trigger-bg: var(--editor-field-bg);
+  --select-trigger-bg-hover: var(--editor-field-bg);
+  --select-trigger-bg-focus: var(--editor-field-bg);
+}
+
+[data-inspector] :is(.input-group--secondary, .combo-box--secondary) {
+  --input-group-bg: var(--editor-field-bg);
+  --input-group-bg-hover: var(--editor-field-bg);
+  --input-group-bg-focus: var(--editor-field-bg);
+}
+
+[data-inspector] .input {
+  height: 1.75rem;
+  min-height: 1.75rem;
+  padding-block: 0;
+  padding-inline: 0.5rem;
+  font-size: 0.75rem;
+  line-height: 1.75rem;
+  box-shadow: none;
+}
+
+[data-inspector] .textarea {
+  field-sizing: content;
+  min-height: 1.75rem;
+  height: auto;
+  padding: 0.25rem 0.5rem;
+  font-size: 0.75rem;
+  line-height: 1.25rem;
+  overflow-wrap: anywhere;
+  resize: none;
+  box-shadow: none;
+}
+
+[data-inspector] .select__trigger {
+  min-height: 1.75rem;
+  height: 1.75rem;
+  padding-block: 0;
+  padding-inline: 0.5rem;
+  font-size: 0.75rem;
+  box-shadow: none;
+}
+
+[data-inspector] :is(.input-group, .combo-box__input-group) {
+  min-height: 1.75rem;
+  height: 1.75rem;
+  box-shadow: none;
+}
+
+[data-inspector] .combo-box__input-group .input {
+  height: 100%;
+  min-height: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+[data-inspector] :is(.button, .button--sm, .button--icon-only.button--sm) {
+  height: 1.75rem;
+  min-height: 1.75rem;
+  font-size: 0.75rem;
+}
+
+[data-inspector] .button--icon-only.button--sm {
+  width: 1.75rem;
+  min-width: 1.75rem;
+}
+
+[data-inspector] .button svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+[data-inspector]
+  :is(
+    .input:focus,
+    .input[data-focused="true"],
+    .textarea:focus,
+    .textarea[data-focused="true"],
+    .select__trigger:focus,
+    .select__trigger[data-focused="true"],
+    .input-group:focus-within,
+    .combo-box__input-group:focus-within
+  ) {
+  box-shadow: none;
+  outline: none;
+  border-color: var(--separator);
+}
+
+:scope[data-qubix-popover] {
+  z-index: 2147483001 !important;
+  --overlay: var(--surface);
+  --radius: 0.5rem;
+  color: var(--foreground);
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-family:
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+  font-size: 12px;
+}
+
+:scope[data-qubix-popover]:is(.select__popover, .combo-box__popover, .dropdown__popover) {
+  min-width: var(--trigger-width, auto);
+  max-width: min(100vw - 16px, 28rem);
+  padding: 0;
+  border-radius: 0.5rem;
+  background: var(--background);
+  box-shadow:
+    0 10px 28px color-mix(in oklch, var(--foreground) 12%, transparent),
+    0 2px 6px color-mix(in oklch, var(--foreground) 6%, transparent);
+  font-size: 12px;
+  line-height: 1.25;
+}
+
+:scope[data-qubix-popover] :is(.list-box, [data-slot="list-box"], [data-slot="dropdown-menu"]) {
+  padding: 4px;
+  gap: 1px;
+}
+
+:scope[data-qubix-popover]
+  :is(.list-box-item, [data-slot="list-box-item"], [data-slot="menu-item"]) {
+  min-height: 28px;
+  gap: 8px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  line-height: 1.25;
+}
+
+:scope[data-qubix-popover] .list-box-item:has(.list-box-item__indicator) {
+  padding-inline-end: 1.75rem;
+}
+
+:scope[data-qubix-popover] .list-box-item__indicator {
+  width: 14px;
+  height: 14px;
+  inset-inline-end: 8px;
+}
+
+/* Reassert overlay tokens after HeroUI writes its theme onto the scope root. */
+[data-qubix-embedded-ui],
+:scope[data-qubix-popover] {
+  --surface: #ffffff;
+  --surface-muted: #f4f4f5;
+  --surface-hover: #ececee;
+  --ink: #18181b;
+  --muted: #71717a;
+  --line: #e4e4e7;
+  --field: #f4f4f5;
+  --accent: #2563eb;
+  --accent-foreground: #ffffff;
+  --tint: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  --danger: #dc2626;
+  --shadow: 0 16px 46px #18181b14, 0 2px 6px #18181b0f;
+  --editor-field-bg: var(--field);
+  --editor-hover-bg: color-mix(in srgb, var(--ink) 6%, transparent);
+  --background: var(--surface);
+  --foreground: var(--ink);
+  --border: var(--line);
+  --separator: var(--line);
+  --background-secondary: var(--surface-muted);
+  --default: var(--surface-hover);
+}

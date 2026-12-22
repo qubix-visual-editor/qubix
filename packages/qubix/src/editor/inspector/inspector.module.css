@@ -1,0 +1,516 @@
+.urlField,
+.linkField,
+.list,
+.section,
+.drill {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.urlRow,
+.linkValue {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.urlField .urlRow :global(.input),
+.linkField .linkValue :global(.input) {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: auto;
+}
+.urlRow .previewButton.previewButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  min-width: 28px;
+  height: 28px;
+  min-height: 28px;
+  padding: 0;
+  overflow: hidden;
+  border: 2px solid var(--line);
+  border-radius: 8px;
+  background: var(--editor-field-bg, var(--field));
+  cursor: pointer;
+}
+.previewMedia,
+.placeholderIcon {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.placeholderIcon {
+  width: 14px;
+  height: 14px;
+  color: var(--muted);
+}
+.urlField .hiddenFileInput.hiddenFileInput {
+  position: absolute;
+  width: 0;
+  height: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.linkTypes {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 4px;
+  overflow-x: auto;
+}
+.linkTypes button {
+  flex-shrink: 0;
+  min-height: 20px;
+  padding: 1px 7px;
+  border: 1px solid var(--separator, var(--line));
+  border-radius: 8px;
+  background: var(--surface-muted);
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.linkTypes button[aria-pressed="true"],
+.linkTypes button[aria-checked="true"] {
+  border-color: var(--accent);
+  background: var(--tint);
+  color: var(--accent);
+}
+.iconToggle {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 2px;
+  border: 1px solid var(--separator, var(--line));
+  border-radius: 8px;
+  background: var(--surface-muted);
+}
+.iconToggle[data-stretch="true"] {
+  width: 100%;
+}
+.iconToggle button {
+  display: inline-flex;
+  flex: 1 1 0%;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.iconToggle:not([data-stretch="true"]) button {
+  flex: 0 0 28px;
+  width: 28px;
+}
+.iconToggle button:hover {
+  background: var(--editor-hover-bg);
+  color: var(--ink);
+}
+.iconToggle button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+.iconToggle button svg {
+  width: 14px;
+  height: 14px;
+}
+.linkValue {
+  overflow: hidden;
+  min-height: 28px;
+  border-radius: 8px;
+  background: var(--editor-field-bg, var(--field));
+  padding-right: 2px;
+}
+.linkField .linkValue :global(.input),
+.linkField .linkValue :global(.select),
+.linkField .linkValue :global(.select__trigger) {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+.linkValue .newTabButton.newTabButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  min-width: 24px;
+  height: 24px;
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.linkValue .newTabButton svg {
+  width: 14px;
+  height: 14px;
+}
+.linkValue .newTabButton[aria-pressed="true"] {
+  background: var(--editor-hover-bg);
+  color: var(--ink);
+}
+.linkValue .newTabButton:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+.row > span {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.sizeGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.sizeGrid:has(> :only-child) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.compactField.compactField {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  height: 28px;
+  padding: 0 6px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: var(--editor-field-bg, var(--field));
+}
+.compactField:hover,
+.compactField:focus-within {
+  border-color: var(--line);
+}
+.compactField span {
+  flex-shrink: 0;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.compactField.compactField input[type="number"] {
+  min-width: 0;
+  flex: 1 1 auto;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  appearance: textfield;
+}
+.compactField.compactField input[type="number"]::-webkit-outer-spin-button,
+.compactField.compactField input[type="number"]::-webkit-inner-spin-button {
+  appearance: none;
+  margin: 0;
+}
+.compactField.compactField input[type="number"]:focus {
+  outline: none;
+}
+.paddingBox {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  grid-template-rows: auto auto auto;
+  align-items: center;
+  justify-items: center;
+  gap: 4px;
+  padding: 6px;
+  border-radius: 10px;
+  background: var(--surface-muted);
+}
+.paddingSide {
+  width: fit-content;
+}
+.paddingTop {
+  grid-column: 1 / -1;
+  grid-row-start: 1;
+}
+.paddingLeft {
+  grid-column-start: 1;
+  grid-row-start: 2;
+  justify-self: end;
+}
+.paddingRight {
+  grid-column-start: 3;
+  grid-row-start: 2;
+  justify-self: start;
+}
+.paddingBottom {
+  grid-column: 1 / -1;
+  grid-row-start: 3;
+}
+.paddingCombo {
+  position: relative;
+  width: 70px;
+}
+.paddingCombo :global(.combo-box__input-group),
+.paddingCombo :global(.input-group) {
+  width: 70px;
+  height: 28px;
+  min-height: 28px;
+  padding-inline: 8px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: var(--editor-field-bg, var(--field));
+}
+.paddingCombo[data-has-value="true"] :global(.combo-box__input-group),
+.paddingCombo[data-has-value="true"] :global(.input-group) {
+  border-color: var(--line);
+}
+.paddingCombo :global(.input) {
+  height: 28px;
+  padding: 0;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 500;
+}
+.paddingTrigger.paddingTrigger {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+.paddingCenter {
+  grid-column-start: 2;
+  grid-row-start: 2;
+  display: flex;
+  height: 32px;
+  min-width: 56px;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed var(--muted);
+  border-radius: 8px;
+  background: var(--editor-field-bg, var(--field));
+  padding-inline: 8px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ink);
+  user-select: none;
+}
+.paddingReset.paddingReset {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  z-index: 1;
+  width: 24px;
+  min-width: 24px;
+  height: 24px;
+  min-height: 24px;
+}
+.iconButton.iconButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  min-width: 28px;
+  height: 28px;
+  min-height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.iconButton:hover {
+  background: var(--editor-hover-bg);
+  color: var(--ink);
+}
+.iconButton[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+.iconButton svg {
+  width: 14px;
+  height: 14px;
+}
+.attrsHeader {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.attrRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: 4px;
+  align-items: center;
+}
+.attrRow :global(.input) {
+  min-width: 0;
+}
+.listLabel {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.addItem.addItem {
+  justify-content: flex-start;
+  width: fit-content;
+  background: var(--editor-field-bg, var(--field));
+}
+.itemList {
+  display: grid;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.itemRow {
+  display: flex;
+  align-items: stretch;
+  border-bottom: 1px solid var(--line);
+}
+.itemRow:last-child {
+  border-bottom: 0;
+}
+.itemOpen {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 36px;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
+}
+.itemOpen:hover {
+  background: var(--editor-hover-bg);
+}
+.itemIndex {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-muted);
+  color: var(--muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.listThumb {
+  width: 28px;
+  height: 28px;
+  object-fit: cover;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.listCopy {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+}
+.listCopy strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 500;
+}
+.listCopy small,
+.itemOpen em {
+  color: var(--muted);
+  font-style: normal;
+  font-size: 11px;
+}
+.itemOpen svg {
+  margin-left: auto;
+  width: 14px;
+  height: 14px;
+  color: var(--muted);
+}
+.drillBack.drillBack {
+  justify-content: flex-start;
+  width: fit-content;
+  padding-left: 0;
+  color: var(--muted);
+}
+.drillTitle {
+  font-size: 13px;
+  font-weight: 600;
+}
+.listActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 2px;
+  margin-top: 4px;
+}
+.field {
+  display: grid;
+  gap: 4px;
+}
+.typographyOption {
+  display: flex;
+  min-height: 2.75rem;
+  flex-direction: column;
+  gap: 2px;
+  padding-block: 2px;
+}
+.typographyLabel {
+  font-size: 12px;
+  color: var(--muted);
+}
+.typographyPreview {
+  display: block;
+  max-height: 2.5em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.typographyValue {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+}
+.typographyValueLabel {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  color: var(--muted);
+}
+.typographyValuePreview {
+  display: block;
+  max-height: 2.5em;
+  flex-shrink: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted);
+}
