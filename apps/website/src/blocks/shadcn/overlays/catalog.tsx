@@ -1,4 +1,3 @@
-
 import { defineQubixNodes } from "@qubix-editor/editor/runtime";
 import type { CreateQubixNodeFromCatalog } from "@qubix-editor/editor/runtime";
 import type { QubixNode } from "@qubix-editor/editor/validation";
@@ -16,12 +15,7 @@ import {
 import { ShadcnSheetBlock, shadcnSheetCatalogProps, type ShadcnSheetProps } from "./Sheet";
 import { ShadcnTooltipBlock, shadcnTooltipCatalogProps, type ShadcnTooltipProps } from "./Tooltip";
 
-export type {
-  ShadcnDialogProps,
-  ShadcnDropdownMenuProps,
-  ShadcnSheetProps,
-  ShadcnTooltipProps,
-};
+export type { ShadcnDialogProps, ShadcnDropdownMenuProps, ShadcnSheetProps, ShadcnTooltipProps };
 
 export {
   shadcnDialogCatalogProps,
@@ -70,11 +64,7 @@ export const shadcnOverlaysCatalog = defineQubixNodes({
     defaultChildren: (create) => {
       const c = asCreate(create);
       return [
-        seedTextPanel(
-          c,
-          "Sheet body accepts any blocks. Great for settings panels.",
-          "Panel",
-        ),
+        seedTextPanel(c, "Sheet body accepts any blocks. Great for settings panels.", "Panel"),
         seedNode(c, "shadcnInput", { placeholder: "Workspace name" }),
         seedNode(c, "shadcnSwitch", { label: "Enable notifications" }),
         seedNode(c, "shadcnSeparator", {}),

@@ -20,12 +20,12 @@ export const designSystemShowcaseSectionCatalogProps = {
   label: field.text({ label: "Section label", default: "Design system" }),
   title: field.text({
     label: "Section title",
-    default: "Drop in your UI kit",
+    default: "Drop in the UI kit you already ship",
   }),
   description: field.text({
     label: "Section description",
     default:
-      "shadcn is only an example. Register your components as catalog nodes, nest them in slots, and ship the same tree editors compose on the canvas.",
+      "shadcn is only the example on this page. Register your components as catalog nodes, nest them in slots, and render the same tree on the site.",
   }),
   canvasCaption: field.text({
     label: "Canvas caption",
@@ -85,38 +85,29 @@ export function DesignSystemShowcaseSection({
       ref={ref}
       data-visible={isVisible}
       id="design-system"
-      className={`reveal-on-scroll border-t border-site-line bg-site-surface py-24 sm:py-28 ${className ?? ""}`}
+      className={`reveal-on-scroll section-pad bg-site-canvas ${className ?? ""}`}
     >
       <Container>
         <SectionHeading label={label} title={title} description={description} />
 
-        <div className="mt-14 overflow-hidden rounded-[6px] border border-site-line bg-site-canvas shadow-[0_16px_48px_rgb(0_0_0/0.08)]">
+        <div className="product-window mt-12">
           <div className="flex items-center justify-between gap-3 border-b border-site-line bg-site-surface px-4 py-2.5">
+            <div className="flex items-center gap-1.5">
+              <span className="size-2.5 rounded-full bg-[#ff5f57]" />
+              <span className="size-2.5 rounded-full bg-[#febc2e]" />
+              <span className="size-2.5 rounded-full bg-[#28c840]" />
+            </div>
             <span
-              className="font-mono text-[11px] text-site-muted"
+              className="truncate text-[12px] text-site-muted"
               data-editable-text="canvasCaption"
             >
               {canvasCaption}
             </span>
-            <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-site-muted">
-              Your catalog
-            </span>
+            <span className="text-[12px] text-site-muted">Your catalog</span>
           </div>
-          <div className="min-w-0 p-5 sm:p-8">{canvasContent}</div>
+          <div className="design-canvas-pad min-w-0 bg-site-canvas">{canvasContent}</div>
         </div>
       </Container>
     </section>
   );
-}
-
-export const designSystemShowcaseSectionDefaultProps: DesignSystemShowcaseSectionProps = {
-  label: "Design system",
-  title: "Drop in your UI kit",
-  description:
-    "shadcn is only an example. Register your components as catalog nodes, nest them in slots, and ship the same tree editors compose on the canvas.",
-  canvasCaption: "Live tree — Card → Tabs → primitives → Dialog",
-};
-
-export function DesignSystemShowcase() {
-  return <DesignSystemShowcaseSection {...designSystemShowcaseSectionDefaultProps} />;
 }

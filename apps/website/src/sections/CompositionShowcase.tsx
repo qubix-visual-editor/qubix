@@ -98,12 +98,12 @@ export const compositionShowcaseSectionCatalogProps = {
   label: field.text({ label: "Section label", default: "Composition" }),
   title: field.text({
     label: "Section title",
-    default: "Nest Box inside Slots",
+    default: "Slots hold real layout, not placeholders",
   }),
   description: field.text({
     label: "Section description",
     default:
-      "Box groups layout. Slot blocks like Tabs accept child boxes — drop Text, Image, core blocks, or your own kit inside each panel.",
+      "Box groups rows and stacks. A slot block such as Tabs takes child boxes, so Text, Image, core blocks, or your kit can sit in each panel.",
   }),
 } as const;
 
@@ -270,75 +270,74 @@ export function CompositionShowcaseSection({
       ref={ref}
       data-visible={isVisible}
       id="composition"
-      className={`reveal-on-scroll border-t border-site-line bg-site-canvas py-24 sm:py-28 ${className ?? ""}`}
+      className={`reveal-on-scroll section-pad bg-site-canvas ${className ?? ""}`}
     >
       <Container>
-        <SectionHeading label={label} title={title} description={description} />
-        <p className="mt-3 text-sm text-site-muted">
-          Live example with a third-party kit:{" "}
-          <a href="#design-system" className="text-site-accent underline-offset-4 hover:underline">
-            Design system
-          </a>
-          .
-        </p>
-
-        <div
-          className={responsiveClass(mode, {
-            base: "mt-14",
-            mobile: "max-w-md",
-            desktop: "max-w-lg",
-          })}
-        >
-          <NestingTreeMock />
-        </div>
-
-        <div className="mt-12">
-          <div className="flex flex-wrap gap-2" role="tablist" aria-label="Composition code files">
-            {COMPOSITION_CODE_TABS.map((tab) => {
-              const isActive = activeCodeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={isActive}
-                  aria-controls={`composition-code-panel-${tab.id}`}
-                  id={`composition-code-tab-${tab.id}`}
-                  onClick={() => setActiveCodeTab(tab.id)}
-                  className={`rounded-[4px] border px-3.5 py-1.5 font-mono text-xs font-medium transition-colors ${
-                    isActive
-                      ? "border-site-accent-border bg-site-brand-soft text-site-ink"
-                      : "border-site-line bg-site-surface text-site-muted hover:border-site-accent-border hover:text-site-ink"
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              );
-            })}
+        <div className="feature-split">
+          <div>
+            <SectionHeading label={label} title={title} description={description} />
+            <p className="mt-4 text-[15px] text-site-muted">
+              The live kit example is in{" "}
+              <a
+                href="#design-system"
+                className="text-site-accent underline-offset-4 hover:underline"
+              >
+                Design system
+              </a>
+              .
+            </p>
+            <div
+              className={responsiveClass(mode, {
+                base: "mt-8",
+                mobile: "max-w-md",
+                desktop: "max-w-lg",
+              })}
+            >
+              <NestingTreeMock />
+            </div>
           </div>
 
-          <div
-            id={`composition-code-panel-${activeCodeTab}`}
-            role="tabpanel"
-            aria-labelledby={`composition-code-tab-${activeCodeTab}`}
-            className="tab-panel-enter mt-6"
-            key={activeCodeTab}
-          >
-            <CompositionCodePanel tab={activeCodeTab} />
+          <div>
+            <div
+              className="flex flex-wrap gap-2"
+              role="tablist"
+              aria-label="Composition code files"
+            >
+              {COMPOSITION_CODE_TABS.map((tab) => {
+                const isActive = activeCodeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    aria-controls={`composition-code-panel-${tab.id}`}
+                    id={`composition-code-tab-${tab.id}`}
+                    onClick={() => setActiveCodeTab(tab.id)}
+                    className={`rounded-full border px-3.5 py-1.5 text-[13px] font-medium transition-colors ${
+                      isActive
+                        ? "border-site-accent-border bg-site-brand-soft text-site-ink"
+                        : "border-site-line bg-site-surface text-site-muted hover:border-site-accent-border hover:text-site-ink"
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div
+              id={`composition-code-panel-${activeCodeTab}`}
+              role="tabpanel"
+              aria-labelledby={`composition-code-tab-${activeCodeTab}`}
+              className="tab-panel-enter mt-6"
+              key={activeCodeTab}
+            >
+              <CompositionCodePanel tab={activeCodeTab} />
+            </div>
           </div>
         </div>
       </Container>
     </section>
   );
-}
-
-export const compositionShowcaseSectionDefaultProps: CompositionShowcaseSectionProps = {
-  label: "Composition",
-  title: "Nest Box inside Slots",
-  description:
-    "Box groups layout. Slot blocks like Tabs accept child boxes — drop Text, Image, core blocks, or your own kit inside each panel.",
-};
-
-export function CompositionShowcase() {
-  return <CompositionShowcaseSection {...compositionShowcaseSectionDefaultProps} />;
 }

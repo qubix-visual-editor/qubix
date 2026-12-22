@@ -3,13 +3,7 @@ import { RenderBlockChildren, type SlotBlockProps } from "@qubix-editor/editor/i
 import type { InferPropsFromFieldDefinitions } from "@qubix-editor/editor/schema";
 import { field } from "@qubix-editor/editor/schema";
 
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 import { ShadcnBlockShell } from "../lib/ShadcnBlockShell";
 

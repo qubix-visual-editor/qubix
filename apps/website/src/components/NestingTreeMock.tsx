@@ -19,7 +19,7 @@ function TreeRow({ node, depth = 0 }: { node: TreeNode; depth?: number }) {
   return (
     <>
       <div
-        className={`rounded-[4px] px-2.5 py-1.5 font-mono text-xs ${
+        className={`rounded-[8px] px-2.5 py-1.5 font-mono text-xs ${
           isHighlighted ? "bg-site-brand-soft font-medium text-site-ink" : "text-site-muted"
         }`}
         style={{ paddingLeft: `${paddingLeft + 10}px` }}
@@ -91,7 +91,7 @@ export function NestingTreeMock({ activeTab = "overview", bare = false }: Nestin
   const body = (
     <>
       <div className="border-b border-site-line bg-site-surface-muted px-4 py-3">
-        <p className="eyebrow text-site-muted">Layers</p>
+        <p className="text-[13px] font-medium text-site-muted">Layers</p>
       </div>
       <div className="space-y-0.5 p-3">
         {tree.map((node) => (
@@ -106,7 +106,7 @@ export function NestingTreeMock({ activeTab = "overview", bare = false }: Nestin
   }
 
   return (
-    <div className="glow-border overflow-hidden rounded-[6px] bg-site-surface" aria-hidden>
+    <div className="product-window" aria-hidden>
       {body}
     </div>
   );

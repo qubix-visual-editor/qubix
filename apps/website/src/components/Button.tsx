@@ -10,17 +10,15 @@ type ButtonProps = {
 };
 
 const variants = {
-  primary:
-    "border border-site-accent bg-site-accent text-site-accent-foreground hover:bg-site-accent-hover hover:border-site-accent-hover",
+  primary: "border border-transparent bg-site-btn text-site-btn-fg hover:bg-site-btn-hover",
   secondary:
-    "border border-site-line bg-site-surface text-site-ink hover:border-site-accent-border hover:bg-site-hover",
-  ghost:
-    "border border-site-line-subtle bg-transparent text-site-ink hover:border-site-accent-border hover:bg-site-hover",
+    "border border-site-line bg-transparent text-site-ink hover:border-[#09090b47] hover:bg-site-hover",
+  ghost: "border border-transparent bg-transparent text-site-ink hover:bg-site-hover",
 };
 
 const sizes = {
-  md: "h-11 px-5",
-  sm: "h-9 px-3.5",
+  md: "h-[50px] rounded-[10px] px-6 text-base",
+  sm: "h-10 rounded-[9px] px-4 text-[15px]",
 };
 
 export function Button({
@@ -36,7 +34,7 @@ export function Button({
       href={href}
       target={external ? "_blank" : undefined}
       rel={external ? "noreferrer" : undefined}
-      className={`inline-flex items-center justify-center gap-2 rounded-[4px] font-mono text-[0.72rem] font-semibold uppercase tracking-[0.16em] transition-colors ${sizes[size]} ${variants[variant]} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 font-medium tracking-[-0.01em] transition-colors ${sizes[size]} ${variants[variant]} ${className}`}
     >
       {children}
     </a>

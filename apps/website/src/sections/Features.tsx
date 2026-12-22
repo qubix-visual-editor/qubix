@@ -11,11 +11,7 @@ import {
   Split,
 } from "lucide-react";
 
-import {
-  getQubixRootProps,
-  buildListEditableTextPath,
-  responsiveClass,
-} from "@qubix-editor/editor/integration";
+import { getQubixRootProps, buildListEditableTextPath } from "@qubix-editor/editor/integration";
 import type { DeviceLayout } from "@qubix-editor/editor/schema";
 import {
   createSchemaFromFields,
@@ -27,7 +23,6 @@ import { BundleSizePreview } from "../components/BundleSizePreview";
 import { Container } from "../components/Container";
 import { SectionHeading } from "../components/SectionHeading";
 import { useInView } from "../hooks/useInView";
-import { useLayoutMode } from "../hooks/useLayoutMode";
 
 const featureIconMap = {
   Split,
@@ -84,33 +79,33 @@ const featureItemSchema = createSchemaFromFields({
 const featuresDefaults = [
   {
     icon: "Split",
-    title: "Headless by design",
+    title: "Production never loads the editor",
     description:
-      "Editor and runtime are separate packages. Production never loads the authoring UI — peer deps, tree-shakeable entries, analyzable chunks.",
+      "Editor and runtime ship separately. The public site keeps the page runtime; the authoring UI stays out of that bundle.",
     variant: "accent",
     cardLayout: "heroLarge",
   },
   {
     icon: "ShieldCheck",
-    title: "Type-safe catalogs",
+    title: "Catalogs stay typed",
     description:
-      "Zod schemas with inferred props for every block. Config validated at edit and render time.",
+      "Each block has a Zod schema. Props are inferred, and config is checked when you edit and when you render.",
     variant: "outline",
     cardLayout: "default",
   },
   {
     icon: "Layers",
-    title: "Pro canvas",
+    title: "The canvas is the page",
     description:
-      "Layers, drag-and-drop, inline edit, modal contexts, and undo/redo with shortcuts.",
+      "Layers, drag-and-drop, inline text, modal contexts, and undo with the shortcuts people already use.",
     variant: "outline",
     cardLayout: "default",
   },
   {
     icon: "Boxes",
-    title: "Your components",
+    title: "Your components, not a kit",
     description:
-      "Blocks from your design system. No walled garden — inject context via providerData.",
+      "Register blocks from your design system. Pass app context through providerData instead of wrapping everything in an iframe.",
     variant: "outline",
     cardLayout: "default",
   },
@@ -118,11 +113,13 @@ const featuresDefaults = [
 
 export const featuresSectionCatalogProps = {
   label: field.text({ label: "Section label", default: "Platform" }),
-  title: field.text({ label: "Section title", default: "Built for teams who ship in React" }),
+  title: field.text({
+    label: "Section title",
+    default: "The parts you only notice when they are missing",
+  }),
   description: field.text({
     label: "Section description",
-    default:
-      "Everything you need to embed visual editing — without giving up ownership of your stack.",
+    default: "Small things a visual editor has to get right if it lives inside your product.",
   }),
   items: field.list({
     label: "Feature cards",
@@ -149,9 +146,9 @@ export function FeaturesSection({
   layout,
   className,
 }: FeaturesSectionComponentProps) {
-  const mode = useLayoutMode();
   const { ref, isVisible } = useInView<HTMLElement>();
   const rootProps = getQubixRootProps(layout, { type: "docFeaturesSection" });
+  const trailingCount = items.filter((entry) => entry.cardLayout !== "heroLarge").length;
 
   return (
     <section
@@ -159,57 +156,48 @@ export function FeaturesSection({
       ref={ref}
       data-visible={isVisible}
       id="features"
-      className={`reveal-on-scroll border-y border-site-line-subtle bg-site-canvas py-24 sm:py-28 ${className ?? ""}`}
+      className={`reveal-on-scroll section-pad bg-site-canvas ${className ?? ""}`}
     >
       <Container>
         <SectionHeading label={label} title={title} description={description} />
 
-        <ul className="mt-14 divide-y divide-site-line-subtle border-y border-site-line-subtle">
+        <ul className="detail-grid">
           {items.map((item, index) => {
             const Icon = featureIconMap[item.icon as FeatureIconName];
             const isHeroCard = item.cardLayout === "heroLarge";
+            const spanLast = !isHeroCard && trailingCount % 2 === 1 && index === items.length - 1;
 
             return (
               <li
                 key={`${item.title}-${index}`}
-                className={responsiveClass(mode, {
-                  base: "gap-8 py-8 sm:py-10",
-                  mobile: "flex flex-col",
-                  desktop: isHeroCard ? "grid grid-cols-[1fr_1.1fr] items-start" : "flex",
-                })}
+                className={isHeroCard || spanLast ? "feature-span" : undefined}
               >
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-start gap-4">
+                <div className={isHeroCard ? "feature-hero-grid" : undefined}>
+                  <div>
                     {Icon ? (
-                      <span className="mt-0.5 inline-flex size-9 shrink-0 items-center justify-center rounded-[4px] border border-site-line text-site-accent">
+                      <span className="mb-3 inline-flex text-site-accent">
                         <Icon className="size-4" aria-hidden />
                       </span>
                     ) : null}
+                    <h3
+                      className="text-[15.5px] font-semibold tracking-[-0.01em] text-site-ink"
+                      data-editable-text={buildListEditableTextPath("items", "title", index)}
+                    >
+                      {item.title}
+                    </h3>
+                    <p
+                      className="mt-1.5 text-[13.5px] leading-[1.55] text-site-muted"
+                      data-editable-text={buildListEditableTextPath("items", "description", index)}
+                    >
+                      {item.description}
+                    </p>
+                  </div>
+                  {isHeroCard ? (
                     <div className="min-w-0">
-                      <h3
-                        className="text-lg font-semibold tracking-tight text-site-ink"
-                        data-editable-text={buildListEditableTextPath("items", "title", index)}
-                      >
-                        {item.title}
-                      </h3>
-                      <p
-                        className="mt-2 max-w-xl text-sm leading-6 text-site-muted sm:text-base sm:leading-7"
-                        data-editable-text={buildListEditableTextPath(
-                          "items",
-                          "description",
-                          index,
-                        )}
-                      >
-                        {item.description}
-                      </p>
+                      <BundleSizePreview layout="hero" />
                     </div>
-                  </div>
+                  ) : null}
                 </div>
-                {isHeroCard ? (
-                  <div className="min-w-0">
-                    <BundleSizePreview layout="hero" />
-                  </div>
-                ) : null}
               </li>
             );
           })}
@@ -217,16 +205,4 @@ export function FeaturesSection({
       </Container>
     </section>
   );
-}
-
-export const featuresSectionDefaultProps: FeaturesSectionProps = {
-  label: "Platform",
-  title: "Built for teams who ship in React",
-  description:
-    "Everything you need to embed visual editing — without giving up ownership of your stack.",
-  items: featuresDefaults,
-};
-
-export function Features() {
-  return <FeaturesSection {...featuresSectionDefaultProps} />;
 }

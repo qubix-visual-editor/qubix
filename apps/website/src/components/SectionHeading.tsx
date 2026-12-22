@@ -7,21 +7,18 @@ type SectionHeadingProps = {
 
 export function SectionHeading({ label, title, description, className = "" }: SectionHeadingProps) {
   return (
-    <div className={`max-w-2xl ${className}`}>
-      <p className="eyebrow text-site-accent" data-editable-text="label">
+    <div className={`max-w-xl ${className}`}>
+      <p className="eyebrow" data-editable-text="label">
         {label}
       </p>
       <h2
-        className="display mt-4 text-3xl font-bold text-site-ink sm:text-4xl lg:text-[2.75rem]"
+        className="display section-title mt-3 font-semibold leading-[1.1] tracking-[-0.03em] text-site-ink"
         data-editable-text="title"
       >
         {title}
       </h2>
       {description ? (
-        <p
-          className="mt-4 max-w-xl text-base leading-7 text-site-muted sm:text-lg"
-          data-editable-text="description"
-        >
+        <p className="lede mt-4 max-w-none text-[17px]" data-editable-text="description">
           {description}
         </p>
       ) : null}

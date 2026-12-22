@@ -1,6 +1,6 @@
 /* eslint-disable react-refresh/only-export-components */
 
-import { ArrowRight, Copy } from "lucide-react";
+import { Copy } from "lucide-react";
 
 import { getQubixRootProps } from "@qubix-editor/editor/integration";
 import type { DeviceLayout } from "@qubix-editor/editor/schema";
@@ -12,16 +12,20 @@ import { INSTALL_COMMAND } from "../lib/links";
 
 export const ctaSectionCatalogProps = {
   eyebrowLabel: field.text({ label: "Eyebrow label", default: "Get started" }),
-  heading: field.text({ label: "Heading", default: "Add visual editing to your React app" }),
+  heading: field.text({
+    label: "Heading",
+    default: "Install it. Put the editor on a page.",
+  }),
   description: field.text({
     label: "Description",
-    default: "Install the package, define your catalog, and embed the editor in minutes.",
+    default:
+      "Add the package, register your catalog, and open the editor on a route you already own.",
   }),
   installCommand: field.text({ label: "Install command", default: INSTALL_COMMAND }),
-  primaryButtonLabel: field.text({ label: "Primary button label", default: "Try editor demo" }),
+  primaryButtonLabel: field.text({ label: "Primary button label", default: "Edit this page" }),
   primaryButtonHref: field.link({
     label: "Primary button URL",
-    default: { href: "/demo" },
+    default: { href: "#/" },
   }),
   secondaryButtonLabel: field.text({ label: "Secondary button label", default: "npm package" }),
   secondaryButtonHref: field.link({
@@ -60,28 +64,22 @@ export function CTASection({
     <section
       {...rootProps}
       id="get-started"
-      className={`border-t border-site-line-subtle bg-site-canvas py-24 sm:py-28 ${className ?? ""}`}
+      className={`relative overflow-clip bg-site-canvas py-[120px] text-center ${className ?? ""}`}
     >
-      <Container className="max-w-2xl text-center">
-        <p className="eyebrow text-site-accent" data-editable-text="eyebrowLabel">
+      <Container className="max-w-3xl">
+        <p className="eyebrow" data-editable-text="eyebrowLabel">
           {eyebrowLabel}
         </p>
-        <h2
-          className="display mx-auto mt-4 text-3xl font-bold text-site-ink sm:text-4xl"
-          data-editable-text="heading"
-        >
+        <h2 className="display cta-title mx-auto mt-4 text-site-ink" data-editable-text="heading">
           {heading}
         </h2>
-        <p
-          className="mx-auto mt-4 max-w-lg text-base leading-7 text-site-muted"
-          data-editable-text="description"
-        >
+        <p className="lede mx-auto mt-4" data-editable-text="description">
           {description}
         </p>
 
-        <div className="mx-auto mt-8 flex max-w-xl items-center gap-2 rounded-[6px] border border-site-line bg-site-surface p-1.5 pl-4">
+        <div className="mx-auto mt-9 inline-flex max-w-full items-center gap-2.5 rounded-[10px] border border-[#09090b24] bg-site-surface-muted py-1.5 pl-3.5 pr-1.5">
           <code
-            className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap text-left font-mono text-[0.78rem] text-site-ink sm:text-[0.82rem]"
+            className="min-w-0 overflow-x-auto whitespace-nowrap text-left font-mono text-[13px] text-site-ink"
             data-editable-text="installCommand"
           >
             {installCommand}
@@ -89,17 +87,16 @@ export function CTASection({
           <button
             type="button"
             onClick={() => navigator.clipboard.writeText(installCommand)}
-            className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[4px] border border-site-accent bg-site-accent px-3 font-mono text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-site-accent-foreground hover:bg-site-accent-hover"
+            className="inline-flex h-[26px] shrink-0 items-center gap-1.5 rounded-[7px] bg-site-hover px-2.5 text-[12px] font-medium text-site-muted transition-colors hover:bg-site-line hover:text-site-ink"
           >
             <Copy className="size-3.5" aria-hidden />
             Copy
           </button>
         </div>
 
-        <div className="mt-6 flex flex-wrap justify-center gap-3">
+        <div className="mt-8 flex flex-wrap justify-center gap-3">
           <Button href={primaryUrl} external={isPrimaryExternal}>
             <span data-editable-text="primaryButtonLabel">{primaryButtonLabel}</span>
-            <ArrowRight className="size-4" aria-hidden />
           </Button>
           <Button href={secondaryUrl} variant="secondary" external={isSecondaryExternal}>
             <span data-editable-text="secondaryButtonLabel">{secondaryButtonLabel}</span>
@@ -108,19 +105,4 @@ export function CTASection({
       </Container>
     </section>
   );
-}
-
-export const ctaSectionDefaultProps: CTASectionProps = {
-  eyebrowLabel: "Get started",
-  heading: "Add visual editing to your React app",
-  description: "Install the package, define your catalog, and embed the editor in minutes.",
-  installCommand: INSTALL_COMMAND,
-  primaryButtonLabel: "Try editor demo",
-  primaryButtonHref: { href: "/demo" },
-  secondaryButtonLabel: "npm package",
-  secondaryButtonHref: { href: "https://www.npmjs.com/package/@qubix-editor/editor" },
-};
-
-export function CTA() {
-  return <CTASection {...ctaSectionDefaultProps} />;
 }

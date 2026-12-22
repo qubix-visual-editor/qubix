@@ -48,7 +48,7 @@ export function Tabs({
               aria-controls={`tabs-panel-${item.key}`}
               id={`tabs-tab-${item.key}`}
               onClick={() => setActiveKey(item.key)}
-              className={`rounded-[4px] border px-3.5 py-1.5 font-mono text-xs font-medium transition-colors ${
+              className={`rounded-full border px-3.5 py-1.5 text-[13px] font-medium transition-colors ${
                 isActive
                   ? "border-site-accent-border bg-site-brand-soft text-site-ink"
                   : "border-site-line bg-site-surface text-site-muted hover:border-site-accent-border hover:text-site-ink"

@@ -1,33 +1,39 @@
 /**
- * Qubix website theme — olive neutrals (hue ~107), green accent (hue ~131).
- * Light-only, aligned with packages/qubix editor light theme.
+ * Qubix website theme — Frame Player-like light neutrals with an indigo accent.
+ * Light-only marketing chrome; editor UI keeps its own theme.
  */
 :root {
   color-scheme: light;
 
-  /* Brand — green accent */
-  --qubix-accent: oklch(0.55 0.18 131);
-  --qubix-accent-foreground: oklch(0.99 0.02 131);
-  --qubix-accent-hover: oklch(0.48 0.17 131);
+  /* Brand — indigo accent, black primary actions */
+  --qubix-accent: #4f46e5;
+  --qubix-accent-foreground: #ffffff;
+  --qubix-accent-hover: #4338ca;
+  --qubix-btn: #09090b;
+  --qubix-btn-fg: #ffffff;
+  --qubix-btn-hover: #27272a;
 
-  /* Canvas & ink — olive neutrals */
-  --qubix-background: oklch(1 0 0);
-  --qubix-background-secondary: oklch(0.966 0.005 106.5);
-  --qubix-foreground: oklch(0.153 0.006 107.1);
-  --qubix-muted: oklch(0.58 0.031 107.3);
+  /* Canvas & ink */
+  --qubix-background: #ffffff;
+  --qubix-background-secondary: #f6f7f9;
+  --qubix-foreground: #09090b;
+  --qubix-muted: #52525b;
 
   /* Surfaces */
-  --qubix-surface: oklch(1 0 0);
-  --qubix-surface-secondary: oklch(0.966 0.005 106.5);
-  --qubix-surface-tertiary: oklch(0.93 0.007 106.5);
-  --qubix-default: oklch(0.967 0.001 286.375);
-  --qubix-border: oklch(0.93 0.007 106.5);
-  --qubix-radius: 0.625rem;
+  --qubix-surface: #ffffff;
+  --qubix-surface-secondary: #f6f7f9;
+  --qubix-surface-tertiary: #eceef2;
+  --qubix-default: #f6f7f9;
+  --qubix-border: #09090b14;
+  --qubix-radius: 0.8125rem;
 
   /* Derived */
-  --qubix-foreground-muted: color-mix(in oklch, var(--qubix-foreground) 58%, transparent);
-  --qubix-border-subtle: color-mix(in oklch, var(--qubix-foreground) 14%, transparent);
-  --qubix-hover-bg: color-mix(in oklch, var(--qubix-foreground) 7%, transparent);
-  --qubix-brand-soft: color-mix(in oklch, var(--qubix-accent) 10%, var(--qubix-background));
-  --qubix-accent-border: color-mix(in oklch, var(--qubix-accent) 42%, transparent);
+  --qubix-foreground-muted: #6b6b74;
+  --qubix-border-subtle: #09090b14;
+  --qubix-hover-bg: #09090b0a;
+  --qubix-brand-soft: #4f46e514;
+  --qubix-accent-border: #4f46e55c;
+  --qubix-nav: #ffffffd9;
+  --qubix-glow: #4f46e51f;
+  --qubix-window-shadow: 0 1px 2px #09090b0f, 0 4px 10px -4px #09090b14, 0 36px 72px -28px #09090b47;
 }

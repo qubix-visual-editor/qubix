@@ -30,7 +30,10 @@ const linksDefaults = [
 ];
 
 export const footerSectionCatalogProps = {
-  message: field.text({ label: "Footer message", default: "Visual block editor for React" }),
+  message: field.text({
+    label: "Footer message",
+    default: "Visual editor for React apps",
+  }),
   links: field.list({
     label: "Footer links",
     itemSchema: footerLinkItemSchema,
@@ -54,7 +57,7 @@ export function FooterSection({ message, links, layout, className }: FooterSecti
   return (
     <footer
       {...rootProps}
-      className={`border-t border-site-line bg-site-canvas-deep py-10 ${className ?? ""}`}
+      className={`border-t border-site-line bg-site-canvas py-8 ${className ?? ""}`}
     >
       <Container
         className={responsiveClass(mode, {
@@ -64,10 +67,8 @@ export function FooterSection({ message, links, layout, className }: FooterSecti
         })}
       >
         <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-          <span className="flex size-6 items-center justify-center rounded-[4px] bg-site-accent text-site-accent-foreground">
-            <QubixLogo className="size-4.5" />
-          </span>
-          <span className="font-mono text-xs uppercase tracking-[0.16em] text-site-ink">Qubix</span>
+          <QubixLogo className="size-5 text-site-accent" />
+          <span className="text-[15px] font-semibold tracking-[-0.02em] text-site-ink">Qubix</span>
           <span className="text-sm text-site-muted">·</span>
           <span className="text-sm text-site-muted" data-editable-text="message">
             {message}
@@ -81,7 +82,7 @@ export function FooterSection({ message, links, layout, className }: FooterSecti
               href={link.href?.href ?? "#"}
               target="_blank"
               rel="noreferrer"
-              className="font-mono text-xs uppercase tracking-[0.12em] text-site-muted hover:text-site-accent"
+              className="text-[14px] text-site-muted hover:text-site-ink"
             >
               <span data-editable-text={buildListEditableTextPath("links", "label", index)}>
                 {link.label}
@@ -91,23 +92,9 @@ export function FooterSection({ message, links, layout, className }: FooterSecti
         </nav>
       </Container>
 
-      <Container className="mt-6 border-t border-site-line-subtle pt-6">
-        <p className="font-mono text-[0.68rem] uppercase tracking-[0.12em] text-site-muted">
-          © {year} Qubix
-        </p>
+      <Container className="mt-6">
+        <p className="text-[13px] text-site-muted">© {year} Qubix</p>
       </Container>
     </footer>
   );
-}
-
-export const footerSectionDefaultProps: FooterSectionProps = {
-  message: "Visual block editor for React",
-  links: linksDefaults.map((l) => ({
-    label: l.label,
-    href: { href: l.href },
-  })),
-};
-
-export function Footer() {
-  return <FooterSection {...footerSectionDefaultProps} />;
 }

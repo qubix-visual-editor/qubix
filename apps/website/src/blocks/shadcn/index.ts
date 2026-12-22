@@ -12,9 +12,3 @@ export const shadcnCatalogGroups = [
   { title: "Shadcn / Containers (slots)", catalog: shadcnDisplayCatalog },
   { title: "Shadcn / Overlays (slots)", catalog: shadcnOverlaysCatalog },
 ] as const;
-
-export const shadcnQubixNodesCatalog = [
-  ...shadcnActionsFormsCatalog,
-  ...shadcnDisplayCatalog,
-  ...shadcnOverlaysCatalog,
-];

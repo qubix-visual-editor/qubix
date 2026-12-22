@@ -1,4 +1,3 @@
-
 import { defineQubixNodes } from "@qubix-editor/editor/runtime";
 import type { CreateQubixNodeFromCatalog } from "@qubix-editor/editor/runtime";
 import type { QubixNode } from "@qubix-editor/editor/validation";
@@ -57,28 +56,18 @@ export const shadcnDisplayCatalog = defineQubixNodes({
         ),
         seedNode(c, "shadcnTabs", {}, [
           {
-            ...seedNode(
-              c,
-              "box",
-              { gap: ["8"] },
-              [
-                seedNode(c, "shadcnInput", { placeholder: "Display name" }),
-                seedNode(c, "shadcnCheckbox", { label: "Show on profile" }),
-                seedNode(c, "shadcnButton", { label: "Save", variant: "default" }),
-              ],
-            ),
+            ...seedNode(c, "box", { gap: ["8"] }, [
+              seedNode(c, "shadcnInput", { placeholder: "Display name" }),
+              seedNode(c, "shadcnCheckbox", { label: "Show on profile" }),
+              seedNode(c, "shadcnButton", { label: "Save", variant: "default" }),
+            ]),
             layerTitle: "Profile",
           },
           {
-            ...seedNode(
-              c,
-              "box",
-              { gap: ["8"] },
-              [
-                seedNode(c, "shadcnSwitch", { label: "Email digests" }),
-                seedNode(c, "shadcnSelect", { placeholder: "Timezone" }),
-              ],
-            ),
+            ...seedNode(c, "box", { gap: ["8"] }, [
+              seedNode(c, "shadcnSwitch", { label: "Email digests" }),
+              seedNode(c, "shadcnSelect", { placeholder: "Timezone" }),
+            ]),
             layerTitle: "Preferences",
           },
         ]),

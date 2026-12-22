@@ -1,6 +1,6 @@
 /* eslint-disable react-refresh/only-export-components */
 
-import { AppWindow, ArrowRight, Check, Cloud, Hammer } from "lucide-react";
+import { Check } from "lucide-react";
 
 import {
   getQubixRootProps,
@@ -19,12 +19,6 @@ import { SectionHeading } from "../components/SectionHeading";
 import { useInView } from "../hooks/useInView";
 import { useLayoutMode } from "../hooks/useLayoutMode";
 
-const compareIconMap = {
-  Cloud,
-  Hammer,
-  AppWindow,
-} as const;
-
 const compareIconOptions = ["Cloud", "Hammer", "AppWindow"] as const;
 
 export type CompareIconName = (typeof compareIconOptions)[number];
@@ -33,20 +27,20 @@ const rowsDefaults = [
   {
     icon: "Cloud",
     against: "Hosted builders",
-    qubix: "Self-hosted by default",
-    detail: "Your components, your data, your infra — nothing leaves your stack.",
+    qubix: "The editor stays in your app",
+    detail: "Your components, your data, and your infrastructure. Nothing has to leave the stack.",
   },
   {
     icon: "Hammer",
-    against: "Hand-rolled CMS",
-    qubix: "Skip months of admin UI",
-    detail: "Visual editing and typed blocks included out of the box.",
+    against: "A CMS built from scratch",
+    qubix: "The admin UI is already there",
+    detail: "Visual editing and typed blocks come with the SDK.",
   },
   {
     icon: "AppWindow",
     against: "Iframe builders",
-    qubix: "Native React integration",
-    detail: "No iframe tax on performance, styling, or developer experience.",
+    qubix: "The page is native React",
+    detail: "No iframe between your styles, your data, and the canvas.",
   },
 ] as const;
 
@@ -67,10 +61,14 @@ const rowItemSchema = createSchemaFromFields({
 
 export const compareSectionCatalogProps = {
   label: field.text({ label: "Section label", default: "Compare" }),
-  title: field.text({ label: "Section title", default: "Why teams choose Qubix" }),
+  title: field.text({
+    label: "Section title",
+    default: "Keep the page inside the product",
+  }),
   description: field.text({
     label: "Section description",
-    default: "Embed visual editing without trading away control of your product.",
+    default:
+      "Visual editing without handing the site, the components, or the data to another tool.",
   }),
   rows: field.list({
     label: "Comparison rows",
@@ -104,65 +102,44 @@ export function CompareSection({
       {...rootProps}
       ref={ref}
       data-visible={isVisible}
-      className={`reveal-on-scroll bg-site-canvas-deep py-24 sm:py-28 ${className ?? ""}`}
+      className={`reveal-on-scroll section-pad bg-site-canvas ${className ?? ""}`}
     >
       <Container>
         <SectionHeading label={label} title={title} description={description} />
 
-        <ul className="mt-14 divide-y divide-site-line-subtle border-y border-site-line-subtle">
+        <ul className="mt-12 divide-y divide-site-line border-y border-site-line">
           {rows.map((row, index) => {
-            const Icon = compareIconMap[row.icon as CompareIconName];
             return (
-              <li key={`${row.against}-${index}`} className="group">
+              <li key={`${row.against}-${index}`}>
                 <div
                   className={responsiveClass(mode, {
                     base: "flex gap-4 py-6",
                     mobile: "flex-col",
-                    desktop: "flex-row items-center gap-6 py-7",
+                    desktop: "flex-row items-start gap-10 py-7",
                   })}
                 >
-                  <div className="flex min-w-0 flex-1 items-center gap-3">
-                    <div className="flex size-9 shrink-0 items-center justify-center rounded-[4px] border border-site-line text-site-muted">
-                      <Icon className="size-4" strokeWidth={2} aria-hidden />
-                    </div>
-                    <div className="min-w-0">
-                      <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-site-muted">
-                        Instead of
-                      </p>
-                      <p
-                        className="mt-1 text-sm font-medium text-site-muted line-through decoration-site-line"
-                        data-editable-text={buildListEditableTextPath("rows", "against", index)}
-                      >
-                        {row.against}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div
-                    className={responsiveClass(mode, {
-                      base: "size-8 shrink-0 items-center justify-center rounded-[4px] border border-site-line text-site-muted",
-                      mobile: "hidden",
-                      desktop: "flex",
-                    })}
-                    aria-hidden
-                  >
-                    <ArrowRight className="size-3.5" strokeWidth={2.25} />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[13px] text-site-muted">Instead of</p>
+                    <p
+                      className="mt-1 text-[17px] font-medium text-site-ink"
+                      data-editable-text={buildListEditableTextPath("rows", "against", index)}
+                    >
+                      {row.against}
+                    </p>
                   </div>
 
                   <div className="min-w-0 flex-[1.35]">
                     <div className="flex items-start gap-2.5">
-                      <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-[4px] bg-site-accent text-site-accent-foreground">
-                        <Check className="size-3" strokeWidth={2.5} aria-hidden />
-                      </span>
+                      <Check className="mt-1 size-4 shrink-0 text-site-accent" aria-hidden />
                       <div className="min-w-0">
                         <h3
-                          className="text-sm font-semibold tracking-tight text-site-ink"
+                          className="text-[17px] font-medium tracking-[-0.01em] text-site-ink"
                           data-editable-text={buildListEditableTextPath("rows", "qubix", index)}
                         >
                           {row.qubix}
                         </h3>
                         <p
-                          className="mt-1.5 text-sm leading-6 text-site-muted"
+                          className="mt-1.5 text-[15px] leading-6 text-site-muted"
                           data-editable-text={buildListEditableTextPath("rows", "detail", index)}
                         >
                           {row.detail}
@@ -178,15 +155,4 @@ export function CompareSection({
       </Container>
     </section>
   );
-}
-
-export const compareSectionDefaultProps: CompareSectionProps = {
-  label: "Compare",
-  title: "Why teams choose Qubix",
-  description: "Embed visual editing without trading away control of your product.",
-  rows: [...rowsDefaults],
-};
-
-export function Compare() {
-  return <CompareSection {...compareSectionDefaultProps} />;
 }

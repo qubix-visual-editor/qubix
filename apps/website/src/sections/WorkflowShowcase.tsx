@@ -1,13 +1,9 @@
 /* eslint-disable react-refresh/only-export-components */
 
-import { ArrowRight } from "lucide-react";
+import { Check } from "lucide-react";
 import { useState } from "react";
 
-import {
-  getQubixRootProps,
-  buildListEditableTextPath,
-  responsiveClass,
-} from "@qubix-editor/editor/integration";
+import { getQubixRootProps, buildListEditableTextPath } from "@qubix-editor/editor/integration";
 import type { DeviceLayout } from "@qubix-editor/editor/schema";
 import {
   createSchemaFromFields,
@@ -20,23 +16,22 @@ import { CodeBlock, Fn, Kw, Str } from "../components/CodeBlock";
 import { Container } from "../components/Container";
 import { SectionHeading } from "../components/SectionHeading";
 import { useInView } from "../hooks/useInView";
-import { useLayoutMode } from "../hooks/useLayoutMode";
 
 const stepsDefaults = [
   {
     step: "01",
-    title: "Define catalog",
+    title: "Define the catalog",
     body: "Map React components to Zod field schemas. Your blocks, your types.",
   },
   {
     step: "02",
-    title: "Edit visually",
-    body: "Embed the authoring UI in admin. Drag blocks, edit inline, publish JSON.",
+    title: "Edit on the page",
+    body: "Open the editor, drag blocks, change copy inline, and publish JSON.",
   },
   {
     step: "03",
-    title: "Render runtime",
-    body: "Validate once and ship pages without the editor bundle.",
+    title: "Render without the editor",
+    body: "Validate once and ship the page. Production never loads the authoring UI.",
   },
 ] as const;
 
@@ -55,41 +50,29 @@ const hero = {
 
 export const catalog = defineQubixNodes({ hero });`;
 
-const editorCopyText = `import { createEditorFromCatalog } from "@qubix-editor/editor/editor";
+const setup = `import { createQubix } from "@qubix-editor/editor/runtime";
 import { catalog } from "./catalog";
 
-const { renderEditor } = createEditorFromCatalog({ catalog });
+const qubix = createQubix({ catalog });`;
 
-renderEditor({
-  persistence: {
-    getConfig: () => fetchDraft(pageId),
-    uploadFile: (file) => uploadAsset(file),
-    onSaveDraft: (config) => saveDraft(pageId, config),
-    onPublish: (config) => publish(pageId, config),
-  },
-  providerData: { products },
-});`;
+const editablePage = `<qubix.Page config={page} onChange={update}>
+  {canEdit && (
+    <qubix.Editor onSave={save} onPublish={publish} />
+  )}
+</qubix.Page>`;
 
-const runtimeCopyText = `import { createRendererFromCatalog } from "@qubix-editor/editor/runtime";
-import { catalog } from "./catalog";
-
-const { renderPage, validateConfig } = createRendererFromCatalog({ catalog });
-
-const page = validateConfig(publishedJson);
-if (page.success) {
-  renderPage(page.data);
-}`;
+const publishedPage = `<qubix.Page config={page} />`;
 
 export const workflowShowcaseSectionCatalogProps = {
   label: field.text({ label: "Section label", default: "Workflow" }),
   title: field.text({
     label: "Section title",
-    default: "Catalog → canvas → production",
+    default: "Catalog, canvas, then production",
   }),
   description: field.text({
     label: "Section description",
     default:
-      "One source of truth for blocks. Wire the editor into your admin app and the runtime into your public site.",
+      "Define your React components once. The same JSON renders the public page and opens in the editor when someone is allowed to change it.",
   }),
   steps: field.list({
     label: "Steps",
@@ -137,37 +120,24 @@ function CatalogPanel() {
   );
 }
 
-function EditorPanel() {
+function PageExample({ filename, code }: { filename: string; code: string }) {
   return (
-    <CodeBlock filename="admin.tsx" size="showcase" copyText={editorCopyText}>
-      <Kw>import</Kw> {"{ createEditorFromCatalog }"} <Kw>from</Kw>{" "}
-      <Str>"@qubix-editor/editor/editor"</Str>;{"\n"}
+    <CodeBlock filename={filename} size="showcase" copyText={`${setup}\n\n${code}`}>
+      <Kw>import</Kw> {"{ createQubix }"} <Kw>from</Kw> <Str>"@qubix-editor/editor/runtime"</Str>;
+      {"\n"}
       <Kw>import</Kw> {"{ catalog }"} <Kw>from</Kw> <Str>"./catalog"</Str>;{"\n\n"}
-      <Kw>const</Kw> {"{ renderEditor }"} = <Fn>createEditorFromCatalog</Fn>({"{ catalog }"});
-      {"\n\n"}
-      <Fn>renderEditor</Fn>(
-      {
-        "{\n  persistence: {\n    getConfig: () => fetchDraft(pageId),\n    uploadFile: (file) => uploadAsset(file),\n    onSaveDraft: (config) => saveDraft(pageId, config),\n    onPublish: (config) => publish(pageId, config),\n  },\n  providerData: { products },\n}"
-      }
-      );
+      <Kw>const</Kw> qubix = <Fn>createQubix</Fn>({"{ catalog }"});{"\n\n"}
+      {code}
     </CodeBlock>
   );
 }
 
+function EditorPanel() {
+  return <PageExample filename="editable.tsx" code={editablePage} />;
+}
+
 function RuntimePanel() {
-  return (
-    <CodeBlock filename="site.tsx" size="showcase" copyText={runtimeCopyText}>
-      <Kw>import</Kw> {"{ createRendererFromCatalog }"} <Kw>from</Kw>{" "}
-      <Str>"@qubix-editor/editor/runtime"</Str>;{"\n"}
-      <Kw>import</Kw> {"{ catalog }"} <Kw>from</Kw> <Str>"./catalog"</Str>;{"\n\n"}
-      <Kw>const</Kw> {"{ renderPage, validateConfig }"} = <Fn>createRendererFromCatalog</Fn>(
-      {"{ catalog }"});{"\n\n"}
-      <Kw>const</Kw> page = <Fn>validateConfig</Fn>(publishedJson);{"\n"}
-      <Kw>if</Kw> (page.success) {"{"}
-      {"\n  "}
-      <Fn>renderPage</Fn>(page.data);{"\n}"}
-    </CodeBlock>
-  );
+  return <PageExample filename="site.tsx" code={publishedPage} />;
 }
 
 function WorkflowPanel({ step }: { step: WorkflowStepId }) {
@@ -197,7 +167,6 @@ export function WorkflowShowcaseSection({
   layout,
   className,
 }: WorkflowShowcaseSectionComponentProps) {
-  const mode = useLayoutMode();
   const { ref, isVisible } = useInView<HTMLElement>();
   const rootProps = getQubixRootProps(layout, { type: "docWorkflowShowcaseSection" });
   const [activeIndex, setActiveIndex] = useState(0);
@@ -212,104 +181,66 @@ export function WorkflowShowcaseSection({
       ref={ref}
       data-visible={isVisible}
       id="workflow"
-      className={`reveal-on-scroll border-b border-site-line-subtle bg-site-canvas py-24 sm:py-28 ${
-        className ?? ""
-      }`}
+      className={`reveal-on-scroll section-pad bg-site-canvas ${className ?? ""}`}
     >
       <Container>
-        <SectionHeading label={label} title={title} description={description} />
+        <div className="feature-split">
+          <div>
+            <SectionHeading label={label} title={title} description={description} />
 
-        <div
-          className={responsiveClass(mode, {
-            base: "mt-12 grid gap-0 border-b border-site-line",
-            mobile: "grid-cols-1",
-            desktop: "grid-cols-3",
-          })}
-          role="tablist"
-          aria-label="Workflow steps"
-        >
-          {steps.map((item, index) => {
-            const isActive = index === safeIndex;
-            return (
-              <button
-                key={`${item.step}-${index}`}
-                type="button"
-                role="tab"
-                aria-selected={isActive}
-                aria-controls="workflow-panel"
-                id={`workflow-tab-${index}`}
-                onClick={() => setActiveIndex(index)}
-                className={`relative px-1 py-5 text-left transition-colors sm:py-6 ${
-                  isActive ? "text-site-ink" : "text-site-muted hover:text-site-ink"
-                } ${
-                  index > 0
-                    ? responsiveClass(mode, {
-                        mobile: "",
-                        desktop: "border-l border-site-line-subtle pl-6",
-                      })
-                    : ""
-                }`}
-              >
-                {isActive ? (
-                  <span className="absolute inset-x-0 bottom-0 h-0.5 bg-site-accent" aria-hidden />
-                ) : null}
-                <span
-                  className={`font-mono text-[11px] font-semibold tracking-wide ${
-                    isActive ? "text-site-accent" : "text-site-muted"
-                  }`}
-                  data-editable-text={buildListEditableTextPath("steps", "step", index)}
-                >
-                  {item.step}
-                </span>
-                <h3
-                  className="mt-2 text-base font-semibold tracking-tight"
-                  data-editable-text={buildListEditableTextPath("steps", "title", index)}
-                >
-                  {item.title}
-                </h3>
-                <p
-                  className="mt-1.5 text-sm leading-6 text-site-muted"
-                  data-editable-text={buildListEditableTextPath("steps", "body", index)}
-                >
-                  {item.body}
+            <ul className="check-list" role="tablist" aria-label="Workflow steps">
+              {steps.map((item, index) => {
+                const isActive = index === safeIndex;
+                return (
+                  <li key={`${item.step}-${index}`}>
+                    <Check aria-hidden />
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      aria-controls="workflow-panel"
+                      id={`workflow-tab-${index}`}
+                      onClick={() => setActiveIndex(index)}
+                      className={`text-left ${isActive ? "text-site-ink" : "hover:text-site-ink"}`}
+                    >
+                      <strong
+                        data-editable-text={buildListEditableTextPath("steps", "title", index)}
+                      >
+                        {item.title}
+                      </strong>
+                      {" — "}
+                      <span data-editable-text={buildListEditableTextPath("steps", "body", index)}>
+                        {item.body}
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+
+            {activeStepId === "02" ? (
+              <div className="mt-6 flex flex-wrap items-center gap-3">
+                <Button href="#/" size="sm">
+                  Edit this page
+                </Button>
+                <p className="text-sm text-site-muted">
+                  The editor on this page is live, not a screenshot.
                 </p>
-              </button>
-            );
-          })}
-        </div>
-
-        <div
-          id="workflow-panel"
-          role="tabpanel"
-          aria-labelledby={`workflow-tab-${safeIndex}`}
-          className="tab-panel-enter mt-6"
-          key={activeStepId}
-        >
-          <WorkflowPanel step={activeStepId} />
-        </div>
-
-        {activeStepId === "02" ? (
-          <div className="mt-6 flex flex-wrap items-center gap-3">
-            <Button href="/demo" size="sm" className="px-4">
-              Open editor demo
-              <ArrowRight className="size-3.5" aria-hidden />
-            </Button>
-            <p className="text-sm text-site-muted">See the live authoring UI — not a screenshot.</p>
+              </div>
+            ) : null}
           </div>
-        ) : null}
+
+          <div
+            id="workflow-panel"
+            role="tabpanel"
+            aria-labelledby={`workflow-tab-${safeIndex}`}
+            className="tab-panel-enter"
+            key={activeStepId}
+          >
+            <WorkflowPanel step={activeStepId} />
+          </div>
+        </div>
       </Container>
     </section>
   );
-}
-
-export const workflowShowcaseSectionDefaultProps: WorkflowShowcaseSectionProps = {
-  label: "Workflow",
-  title: "Catalog → canvas → production",
-  description:
-    "One source of truth for blocks. Wire the editor into your admin app and the runtime into your public site.",
-  steps: [...stepsDefaults],
-};
-
-export function WorkflowShowcase() {
-  return <WorkflowShowcaseSection {...workflowShowcaseSectionDefaultProps} />;
 }

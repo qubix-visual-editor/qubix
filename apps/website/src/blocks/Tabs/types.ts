@@ -1,6 +1,4 @@
 import {
-  createSchemaAndDefaultsFromFields,
-  createSchemaFromFields,
   field,
   type FieldDefinitionsMap,
   type InferPropsFromFieldDefinitions,
@@ -14,8 +12,3 @@ export const tabsCatalogProps = {
 } as const satisfies FieldDefinitionsMap;
 
 export type TabsProps = InferPropsFromFieldDefinitions<typeof tabsCatalogProps>;
-
-export const tabsPropsSchema = createSchemaFromFields(tabsCatalogProps);
-
-export const { defaultProps: defaultTabsProps } =
-  createSchemaAndDefaultsFromFields(tabsCatalogProps);

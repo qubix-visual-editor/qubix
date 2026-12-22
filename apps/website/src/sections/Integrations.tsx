@@ -1,6 +1,6 @@
 /* eslint-disable react-refresh/only-export-components */
 
-import { Plus, Search } from "lucide-react";
+import { Check, Plus, Search } from "lucide-react";
 import { useState } from "react";
 
 import { getQubixRootProps, buildListEditableTextPath } from "@qubix-editor/editor/integration";
@@ -67,16 +67,20 @@ const defaultPackages = [
   },
 ] as const;
 
-const integrationsCopyText = `import { createEditorFromCatalog } from "@qubix-editor/editor/editor";
-import { catalog } from "./catalog";
-import { npmSearchAdapter } from "./npmSearchAdapter";
-
-const { renderEditor } = createEditorFromCatalog({
+const optionsCode = `{
   catalog,
-  listSearchAdapters: [npmSearchAdapter],
-});
+  loadEditorOptions: async () => {
+    const { npmSearchAdapter } = await import("./npmSearchAdapter");
+    return { listSearchAdapters: [npmSearchAdapter] };
+  },
+}`;
+const pickerExample = '// field.list({ searchPicker: { adapterKey: "npm" } })';
+const integrationsCopyText = `import { createQubix } from "@qubix-editor/editor/runtime";
+import { catalog } from "./catalog";
 
-// field.list({ searchPicker: { adapterKey: "npm" } })`;
+const qubix = createQubix(${optionsCode});
+
+${pickerExample}`;
 
 const npmSearchAdapterCopyText = `import type { ListSearchAdapter } from "@qubix-editor/editor/editor";
 
@@ -132,7 +136,7 @@ export const npmSearchAdapter: ListSearchAdapter<NpmPackageItem, NpmSearchResult
 };`;
 
 const INTEGRATIONS_TABS = [
-  { id: "editor", label: "EditorDemo.tsx" },
+  { id: "editor", label: "LandingPage.tsx" },
   { id: "adapter", label: "npmSearchAdapter.ts" },
 ] as const;
 
@@ -152,12 +156,12 @@ export const integrationsSectionCatalogProps = {
   label: field.text({ label: "Section label", default: "Integrations" }),
   title: field.text({
     label: "Section title",
-    default: "Connect external APIs to list fields",
+    default: "Search an API from a list field",
   }),
   description: field.text({
     label: "Section description",
     default:
-      "Register a listSearchAdapter when creating the editor, reference it by key in searchPicker, and map API results to list items.",
+      "Register a listSearchAdapter with the editor, point a searchPicker at its key, and map each result onto a list item.",
   }),
   packages: field.list({
     label: "npm packages",
@@ -185,15 +189,12 @@ type IntegrationsSectionComponentProps = IntegrationsSectionProps & {
 
 function EditorDemoPanel() {
   return (
-    <CodeBlock filename="EditorDemo.tsx" size="showcase" copyText={integrationsCopyText}>
-      <Kw>import</Kw> {"{ createEditorFromCatalog }"} <Kw>from</Kw>{" "}
-      <Str>"@qubix-editor/editor/editor"</Str>;{"\n"}
-      <Kw>import</Kw> {"{ catalog }"} <Kw>from</Kw> <Str>"./catalog"</Str>;{"\n"}
-      <Kw>import</Kw> {"{ npmSearchAdapter }"} <Kw>from</Kw> <Str>"./npmSearchAdapter"</Str>;
-      {"\n\n"}
-      <Kw>const</Kw> {"{ renderEditor }"} = <Fn>createEditorFromCatalog</Fn>(
-      {"{\n  catalog,\n  listSearchAdapters: [npmSearchAdapter],\n}"});{"\n\n"}
-      <Cm>{'// field.list({ searchPicker: { adapterKey: "npm" } })'}</Cm>
+    <CodeBlock filename="LandingPage.tsx" size="showcase" copyText={integrationsCopyText}>
+      <Kw>import</Kw> {"{ createQubix }"} <Kw>from</Kw> <Str>"@qubix-editor/editor/runtime"</Str>;
+      {"\n"}
+      <Kw>import</Kw> {"{ catalog }"} <Kw>from</Kw> <Str>"./catalog"</Str>;{"\n\n"}
+      <Kw>const</Kw> qubix = <Fn>createQubix</Fn>({optionsCode});{"\n\n"}
+      <Cm>{pickerExample}</Cm>
     </CodeBlock>
   );
 }
@@ -289,176 +290,191 @@ export function IntegrationsSection({
       ref={ref}
       data-visible={isVisible}
       id="integrations"
-      className={`reveal-on-scroll bg-site-surface py-24 sm:py-28 ${className ?? ""}`}
+      className={`reveal-on-scroll section-pad bg-site-canvas ${className ?? ""}`}
     >
       <Container>
-        <SectionHeading label={label} title={title} description={description} />
+        <div className="feature-split feature-split-rev">
+          <div>
+            <SectionHeading label={label} title={title} description={description} />
+            <ul className="check-list">
+              <li>
+                <Check aria-hidden />
+                <span>
+                  <strong>The adapter stays in your app.</strong> The editor calls it by key when a
+                  list field opens search.
+                </span>
+              </li>
+              <li>
+                <Check aria-hidden />
+                <span>
+                  Open Packages on this page and search for{" "}
+                  <span className="font-mono text-site-ink">react</span> or{" "}
+                  <span className="font-mono text-site-ink">lodash</span>.
+                </span>
+              </li>
+            </ul>
 
-        <div className="mt-10">
-          <div className="flex flex-wrap gap-2" role="tablist" aria-label="Integration code files">
-            {INTEGRATIONS_TABS.map((tab) => {
-              const isActive = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={isActive}
-                  aria-controls={`integrations-panel-${tab.id}`}
-                  id={`integrations-tab-${tab.id}`}
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`rounded-[4px] border px-3.5 py-1.5 font-mono text-xs font-medium transition-colors ${
-                    isActive
-                      ? "border-site-accent-border bg-site-brand-soft text-site-ink"
-                      : "border-site-line bg-site-surface text-site-muted hover:border-site-accent-border hover:text-site-ink"
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              );
-            })}
+            <div className="mt-8">
+              <div
+                className="flex flex-wrap gap-2"
+                role="tablist"
+                aria-label="Integration code files"
+              >
+                {INTEGRATIONS_TABS.map((tab) => {
+                  const isActive = activeTab === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      aria-controls={`integrations-panel-${tab.id}`}
+                      id={`integrations-tab-${tab.id}`}
+                      onClick={() => setActiveTab(tab.id)}
+                      className={`rounded-full border px-3.5 py-1.5 text-[13px] font-medium transition-colors ${
+                        isActive
+                          ? "border-site-accent-border bg-site-brand-soft text-site-ink"
+                          : "border-site-line bg-site-surface text-site-muted hover:border-site-accent-border hover:text-site-ink"
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div
+                id={`integrations-panel-${activeTab}`}
+                role="tabpanel"
+                aria-labelledby={`integrations-tab-${activeTab}`}
+                className="tab-panel-enter mt-6"
+                key={activeTab}
+              >
+                <IntegrationsCodePanel tab={activeTab} />
+              </div>
+            </div>
           </div>
 
-          <div
-            id={`integrations-panel-${activeTab}`}
-            role="tabpanel"
-            aria-labelledby={`integrations-tab-${activeTab}`}
-            className="tab-panel-enter mt-6"
-            key={activeTab}
-          >
-            <IntegrationsCodePanel tab={activeTab} />
-          </div>
-        </div>
-
-        <p className="mt-8 text-sm text-site-muted">
-          Switch to <span className="font-medium text-site-ink">Editor demo</span> (toggle
-          bottom-left), open the Packages list, and search for{" "}
-          <span className="font-mono text-site-ink">react</span> or{" "}
-          <span className="font-mono text-site-ink">lodash</span> for live npm results.
-        </p>
-
-        <div className="glow-border mt-6 overflow-hidden rounded-[6px] border border-site-line bg-site-surface">
-          <div className="border-b border-site-line bg-site-surface-muted/80 px-4 py-3.5 sm:px-5">
-            <div className="flex items-center justify-between gap-3">
-              <div>
-                <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-site-muted">
-                  Search npm
-                </p>
-                <p className="mt-0.5 font-mono text-[11px] text-site-muted">
-                  field.list · searchPicker
+          <div className="product-window">
+            <div className="npm-window-pad border-b border-site-line bg-site-surface-muted/80 py-3.5">
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <p className="text-[13px] font-medium text-site-ink">Search npm</p>
+                  <p className="mt-0.5 font-mono text-[11px] text-site-muted">
+                    field.list · searchPicker
+                  </p>
+                </div>
+                <p className="font-mono text-[11px] tabular-nums text-site-muted">
+                  {packages.length} results
                 </p>
               </div>
-              <p className="font-mono text-[11px] tabular-nums text-site-muted">
-                {packages.length} results
-              </p>
+
+              <div className="mt-3 flex items-center gap-2.5 rounded-[10px] border border-site-line bg-site-surface px-3 py-2.5">
+                <Search className="size-3.5 shrink-0 text-site-muted" aria-hidden />
+                <span className="flex-1 font-mono text-xs text-site-ink">react</span>
+                <span className="rounded-full border border-site-line bg-site-surface-muted px-1.5 py-0.5 font-mono text-[10px] text-site-muted">
+                  npm
+                </span>
+              </div>
             </div>
 
-            <div className="mt-3 flex items-center gap-2.5 rounded-[4px] border border-site-line bg-site-surface px-3 py-2.5">
-              <Search className="size-3.5 shrink-0 text-site-muted" aria-hidden />
-              <span className="flex-1 font-mono text-xs text-site-ink">react</span>
-              <span className="rounded-[4px] border border-site-line bg-site-surface-muted px-1.5 py-0.5 font-mono text-[10px] text-site-muted">
-                npm
-              </span>
-            </div>
-          </div>
+            <ul className="divide-y divide-site-line" role="list">
+              {packages.map((pkg, index) => {
+                const initial = pkg.name.trim().charAt(0).toUpperCase() || "?";
+                const isSelected = index === 0;
 
-          <ul className="divide-y divide-site-line" role="list">
-            {packages.map((pkg, index) => {
-              const initial = pkg.name.trim().charAt(0).toUpperCase() || "?";
-              const isSelected = index === 0;
+                return (
+                  <li
+                    key={`${pkg.name}-${index}`}
+                    className={`npm-window-pad group relative py-3.5 transition-colors ${
+                      isSelected ? "bg-site-brand-soft/60" : "hover:bg-site-surface-muted/80"
+                    }`}
+                  >
+                    {isSelected ? (
+                      <span
+                        className="absolute inset-y-2 left-0 w-0.5 bg-site-accent"
+                        aria-hidden
+                      />
+                    ) : null}
 
-              return (
-                <li
-                  key={`${pkg.name}-${index}`}
-                  className={`group relative px-4 py-3.5 transition-colors sm:px-5 ${
-                    isSelected ? "bg-site-brand-soft/60" : "hover:bg-site-surface-muted/80"
-                  }`}
-                >
-                  {isSelected ? (
-                    <span className="absolute inset-y-2 left-0 w-0.5 bg-site-accent" aria-hidden />
-                  ) : null}
+                    <div className="flex items-center gap-3">
+                      <div
+                        className={`flex size-9 shrink-0 items-center justify-center rounded-[8px] font-mono text-xs font-bold ${
+                          isSelected
+                            ? "bg-site-accent text-site-accent-foreground"
+                            : "border border-site-line bg-site-surface-muted text-site-ink group-hover:border-site-accent-border group-hover:bg-site-brand-soft"
+                        }`}
+                        aria-hidden
+                      >
+                        {initial}
+                      </div>
 
-                  <div className="flex items-center gap-3">
-                    <div
-                      className={`flex size-9 shrink-0 items-center justify-center rounded-[4px] font-mono text-xs font-bold ${
-                        isSelected
-                          ? "bg-site-accent text-site-accent-foreground"
-                          : "border border-site-line bg-site-surface-muted text-site-ink group-hover:border-site-accent-border group-hover:bg-site-brand-soft"
-                      }`}
-                      aria-hidden
-                    >
-                      {initial}
-                    </div>
-
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                          <p
+                            className="truncate font-mono text-sm font-semibold text-site-ink"
+                            data-editable-text={buildListEditableTextPath(
+                              "packages",
+                              "name",
+                              index,
+                            )}
+                          >
+                            {pkg.name}
+                          </p>
+                          <p
+                            className="font-mono text-[11px] tabular-nums text-site-muted"
+                            data-editable-text={buildListEditableTextPath(
+                              "packages",
+                              "version",
+                              index,
+                            )}
+                          >
+                            v{pkg.version}
+                          </p>
+                          <span className="text-site-line" aria-hidden>
+                            ·
+                          </span>
+                          <p
+                            className="font-mono text-[11px] tabular-nums text-site-muted"
+                            data-editable-text={buildListEditableTextPath(
+                              "packages",
+                              "size",
+                              index,
+                            )}
+                          >
+                            {pkg.size}
+                          </p>
+                        </div>
                         <p
-                          className="truncate font-mono text-sm font-semibold text-site-ink"
-                          data-editable-text={buildListEditableTextPath("packages", "name", index)}
-                        >
-                          {pkg.name}
-                        </p>
-                        <p
-                          className="font-mono text-[11px] tabular-nums text-site-muted"
+                          className="mt-0.5 line-clamp-1 text-sm leading-5 text-site-muted"
                           data-editable-text={buildListEditableTextPath(
                             "packages",
-                            "version",
+                            "description",
                             index,
                           )}
                         >
-                          v{pkg.version}
-                        </p>
-                        <span className="text-site-line" aria-hidden>
-                          ·
-                        </span>
-                        <p
-                          className="font-mono text-[11px] tabular-nums text-site-muted"
-                          data-editable-text={buildListEditableTextPath("packages", "size", index)}
-                        >
-                          {pkg.size}
+                          {pkg.description}
                         </p>
                       </div>
-                      <p
-                        className="mt-0.5 line-clamp-1 text-sm leading-5 text-site-muted"
-                        data-editable-text={buildListEditableTextPath(
-                          "packages",
-                          "description",
-                          index,
-                        )}
-                      >
-                        {pkg.description}
-                      </p>
-                    </div>
 
-                    <span
-                      className={`inline-flex size-8 shrink-0 items-center justify-center rounded-[4px] border transition-colors ${
-                        isSelected
-                          ? "border-site-accent-border bg-site-surface text-site-accent"
-                          : "border-site-line bg-site-surface text-site-muted opacity-0 group-hover:opacity-100"
-                      }`}
-                      aria-hidden
-                    >
-                      <Plus className="size-3.5" strokeWidth={2.25} />
-                    </span>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
+                      <span
+                        className={`inline-flex size-8 shrink-0 items-center justify-center rounded-[8px] border transition-colors ${
+                          isSelected
+                            ? "border-site-accent-border bg-site-surface text-site-accent"
+                            : "border-site-line bg-site-surface text-site-muted opacity-0 group-hover:opacity-100"
+                        }`}
+                        aria-hidden
+                      >
+                        <Plus className="size-3.5" strokeWidth={2.25} />
+                      </span>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
         </div>
       </Container>
     </section>
   );
-}
-
-export const integrationsSectionDefaultProps: IntegrationsSectionProps = {
-  label: "Integrations",
-  title: "Connect external APIs to list fields",
-  description:
-    "Register a listSearchAdapter when creating the editor, reference it by key in searchPicker, and map API results to list items.",
-  packages: [...defaultPackages],
-};
-
-export function Integrations() {
-  return <IntegrationsSection {...integrationsSectionDefaultProps} />;
 }
