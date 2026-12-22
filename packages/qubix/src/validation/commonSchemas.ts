@@ -1,5 +1,7 @@
 import * as z from "zod/mini";
 
+import { generateId } from "../shared/ids";
+
 /**
  * Device tuple schema: empty, shared, or per-device values.
  * `[]` — cleared, `[T | null]` — shared, `[T | null, T | null]` — desktop/mobile.
@@ -75,10 +77,7 @@ export const qubixLayoutSchema = z.object({
   hidden: z.optional(deviceTupleSchema(z.boolean())),
 });
 
-export const idSchema = z._default(
-  z.optional(z.string().check(z.minLength(1))),
-  () => `id_${Math.random().toString(16).slice(2)}`,
-);
+export const idSchema = z._default(z.optional(z.string().check(z.minLength(1))), generateId);
 
 export const attrSchema = z.array(
   z.object({
