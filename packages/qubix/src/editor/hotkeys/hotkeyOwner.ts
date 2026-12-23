@@ -11,6 +11,7 @@ function editorScopeFrom(target: EventTarget | null) {
   }
 
   const owner = target.closest<HTMLElement>(EDITOR_SCOPE_SELECTOR);
+
   return (
     owner?.dataset.qubixNodeScope ??
     owner?.dataset.qubixEmbeddedUi ??
@@ -40,6 +41,7 @@ export function createHotkeyOwner(scope: string) {
     }
 
     const focused = document.activeElement;
+
     return active && (!focused || focused === document.body || belongsToEditor(focused, scope));
   };
 

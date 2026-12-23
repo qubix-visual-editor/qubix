@@ -26,6 +26,7 @@ it("maps first and preserves block identity across reorder", () => {
   );
   const { container, rerender } = render(view(blocks));
   const cell = screen.getByText("a").closest("[data-qubix-drop-cell]");
+
   expect(cell?.firstElementChild?.tagName).toBe("STRONG");
   expect(container.querySelectorAll(".tile")).toHaveLength(2);
   rerender(view([...blocks].reverse()));
@@ -41,9 +42,11 @@ it("keeps the original React key and makes wrappers opt in", () => {
     </QubixProvider>
   );
   const { container, rerender } = render(view(nodes));
+
   expect(container.querySelector("[data-qubix-drop-cell]")).toBeNull();
   rerender(view(nodes, true));
   const first = container.querySelector("[data-qubix-drop-cell]");
+
   rerender(view([...nodes].reverse(), true));
   expect(container.querySelector("[data-qubix-drop-cell]:last-child")).toBe(first);
 });
@@ -57,6 +60,7 @@ it("resolves stale keys, unmounts inactive panels by default and handles no tabs
       getPanelProps={({ key }) => ({ id: key, "aria-labelledby": "tab-" + key })}
     />,
   );
+
   expect(screen.getByRole("tabpanel")).toHaveAttribute("aria-labelledby", "tab-a");
   expect(screen.queryByText("b")).toBeNull();
   rerender(<QubixSlotPanels items={[]} activeKey="a" />);

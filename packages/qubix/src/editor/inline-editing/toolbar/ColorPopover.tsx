@@ -5,6 +5,7 @@ import { useOptionPopover, type ToolbarPopover } from "./useOptionPopover";
 
 import styles from "../richTextToolbar.module.css";
 const GRID_COLUMNS = 5;
+
 function isLightColor(color: string) {
   if (!color.startsWith("#") || color.length < 7) {
     return false;
@@ -102,6 +103,7 @@ export function ColorPopover({
         case "ArrowDown": {
           event.preventDefault();
           const next = (row + 1) * GRID_COLUMNS + col;
+
           focusOption(Math.min(next, lastIndex));
           break;
         }
@@ -160,6 +162,7 @@ export function ColorPopover({
               const isActive =
                 preset === null ? !hasColor : color?.toLowerCase() === preset.toLowerCase();
               const label = preset === null ? defaultLabel : preset;
+
               return (
                 <button
                   key={preset ?? "default"}

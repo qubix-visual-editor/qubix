@@ -32,6 +32,7 @@ export function useCanvasEditingListeners({
 
     const controller = new AbortController();
     const { signal } = controller;
+
     for (const type of ["click", "auxclick", "dblclick"] as const) {
       window.addEventListener(type, onClick, { capture: true, signal });
     }

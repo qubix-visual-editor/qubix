@@ -6,5 +6,6 @@ export function useLazyPanel<Props extends object>(
   load: () => Promise<{ default: ComponentType<Props> }>,
 ) {
   const [Panel] = useState(() => lazy(load));
+
   return Panel;
 }

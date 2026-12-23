@@ -29,6 +29,7 @@ describe("visibility in the embedded editor", () => {
     const normal = block();
     const tree = [parent, normal];
     const visible = revealHidden(tree);
+
     expect(visible[1]).toBe(normal);
     for (const mode of ["desktop", "mobile"] as const) {
       expect(filterHiddenQubixNodes(visible, mode)[0].children).toHaveLength(1);

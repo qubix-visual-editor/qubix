@@ -104,6 +104,7 @@ export function Panel({ session, commands, options, onClose, drag, editing }: Pr
     if (tab === "json") return <JsonPanel session={session} draft={draft} setDraft={setDraft} />;
 
     const { modalId } = canvas;
+
     if (modalId && !block) {
       return (
         <ModalSettings

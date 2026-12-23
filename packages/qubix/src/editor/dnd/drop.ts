@@ -25,15 +25,18 @@ export function applyPreparedDrop(drop: PreparedDrop, create: CreateBlock) {
 
     if (!parentBlockId) {
       const updated = [...blocks];
+
       updated.splice(rootLevelIndex ?? blocks.length, 0, ...nodes);
       return { ...canvas, blocks: updated };
     }
 
     const updated = updateBlockInTree(blocks, parentBlockId, (parent) => {
       const children = [...(parent.children ?? [])];
+
       children.splice(childIndex ?? children.length, 0, ...nodes);
       return { ...parent, children };
     });
+
     return { ...canvas, blocks: updated };
   });
 
@@ -47,5 +50,6 @@ export function applyDrop(
   create: CreateBlock,
 ) {
   const drop = prepareDrop(config, item, target);
+
   return drop && applyPreparedDrop(drop, create);
 }

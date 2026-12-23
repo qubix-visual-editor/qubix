@@ -28,6 +28,7 @@ export function titleChangedSlots(
 
     let result: QubixNode[] | undefined;
     let byId: Map<string, QubixNode> | undefined;
+
     after.forEach((block, index) => {
       if (!block.children?.length) return;
 

@@ -48,12 +48,14 @@ export function createQubix<Node extends QubixNode = QubixNode, Data extends Dat
 ): Qubix<Node, Data> {
   const { loadEditorOptions, ...params } = options;
   const { Page, createBlock, validateConfig } = prepareCatalog<Node, Data>(params);
+
   function load() {
     return lazy(async () => {
       const [{ AttachedEditor }, settings] = await Promise.all([
         import("../editor/react/AttachedEditor"),
         loadEditorOptions?.(),
       ]);
+
       return {
         default: (props: QubixEditorProps<Node>) => (
           <AttachedEditor<Node> {...props} settings={settings} />

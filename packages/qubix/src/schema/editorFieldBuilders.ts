@@ -162,15 +162,18 @@ function buildTextField(config: FieldTextConfig) {
 
   if (config.default === undefined) {
     const schema = editorField.input(z.optional(z.string()), metadata);
+
     return defineField<string, z.core.$ZodType, true>(schema, undefined, true, false);
   }
 
   const schema = editorField.input(z.string(), metadata);
+
   return defineField(schema, config.default, false, false);
 }
 
 function buildNumberField(config: FieldNumberConfig) {
   const responsive = resolveFieldResponsive(config);
+
   validateFieldDefault(config.label, responsive, config.default);
 
   const metadata = {
@@ -188,6 +191,7 @@ function buildNumberField(config: FieldNumberConfig) {
 
   if (config.default === undefined) {
     const schema = editorField.input(z.optional(innerSchema), metadata);
+
     return defineField<
       typeof responsive extends true ? DeviceTuple<number> : number,
       z.core.$ZodType,
@@ -196,11 +200,13 @@ function buildNumberField(config: FieldNumberConfig) {
   }
 
   const schema = editorField.input(innerSchema, metadata);
+
   return defineField(schema, config.default, false, responsive);
 }
 
 function buildBooleanField(config: FieldBooleanConfig) {
   const responsive = resolveFieldResponsive(config);
+
   validateFieldDefault(config.label, responsive, config.default);
 
   const metadata = {
@@ -216,6 +222,7 @@ function buildBooleanField(config: FieldBooleanConfig) {
 
   if (config.default === undefined) {
     const schema = editorField.switch(z.optional(innerSchema), metadata);
+
     return defineField<
       typeof responsive extends true ? DeviceTuple<boolean> : boolean,
       z.core.$ZodType,
@@ -224,11 +231,13 @@ function buildBooleanField(config: FieldBooleanConfig) {
   }
 
   const schema = editorField.switch(innerSchema, metadata);
+
   return defineField(schema, config.default, false, responsive);
 }
 
 function buildSelectField<TOption extends SelectOption>(config: FieldSelectConfig<TOption>) {
   const responsive = resolveFieldResponsive(config);
+
   validateFieldDefault(config.label, responsive, config.default);
 
   const optionSchema = createOptionsSchema(config.options);
@@ -252,6 +261,7 @@ function buildSelectField<TOption extends SelectOption>(config: FieldSelectConfi
 
   if (config.default === undefined) {
     const schema = editorField.select(z.optional(innerSchema), metadata);
+
     return defineField<
       typeof responsive extends true ? DeviceTuple<TOption> : TOption,
       z.core.$ZodType,
@@ -260,6 +270,7 @@ function buildSelectField<TOption extends SelectOption>(config: FieldSelectConfi
   }
 
   const schema = editorField.select(innerSchema, metadata);
+
   return defineField(schema, config.default, false, responsive);
 }
 
@@ -281,6 +292,7 @@ function buildColorField(config: FieldColorConfig) {
 
   if (config.default === undefined) {
     const schema = editorField.color(z.optional(innerSchema), metadata);
+
     return defineField<
       typeof responsive extends true ? DeviceTuple<string> : string,
       z.core.$ZodType,
@@ -305,10 +317,12 @@ function buildLinkField(config: FieldLinkConfig) {
 
   if (config.default === undefined) {
     const schema = editorField.link(z.optional(linkSchema), metadata);
+
     return defineField<LinkValue, z.core.$ZodType, true>(schema, undefined, true, false);
   }
 
   const schema = editorField.link(linkSchema, metadata);
+
   return defineField(schema, config.default, false, false);
 }
 
@@ -328,10 +342,12 @@ function buildListField<TItem>(config: FieldListConfig<TItem>) {
 
   if (config.default === undefined) {
     const schema = editorField.list(z.optional(z.array(config.itemSchema)), metadata);
+
     return defineField<TItem[], z.core.$ZodType, true>(schema, undefined, true, false);
   }
 
   const schema = editorField.list(z.array(config.itemSchema), metadata);
+
   return defineField(schema, config.default, false, false);
 }
 
@@ -350,10 +366,12 @@ function buildUnwrapObjectField<TItem>(config: FieldUnwrapObjectConfig<TItem>) {
 
   if (config.default === undefined) {
     const schema = editorField.unwrapObject(z.optional(config.itemSchema), metadata);
+
     return defineField<TItem, z.core.$ZodType, true>(schema, undefined, true, false);
   }
 
   const schema = editorField.unwrapObject(config.itemSchema, metadata);
+
   return defineField(schema, config.default, false, false);
 }
 
@@ -385,6 +403,7 @@ function buildCustomField<TSchema extends z.core.$ZodType>(
     const schema = editorMetadata
       ? withEditorFieldMetadata(innerSchema, editorMetadata)
       : innerSchema;
+
     return defineField<z.infer<TSchema>, z.core.$ZodType, true>(
       schema,
       undefined,
@@ -396,6 +415,7 @@ function buildCustomField<TSchema extends z.core.$ZodType>(
   const schema = editorMetadata
     ? withEditorFieldMetadata(config.schema, editorMetadata)
     : config.schema;
+
   return defineField<z.infer<TSchema>, z.core.$ZodType, false>(
     schema,
     config.default,
@@ -406,6 +426,7 @@ function buildCustomField<TSchema extends z.core.$ZodType>(
 
 function buildTextareaField(config: FieldTextareaConfig) {
   const responsive = resolveFieldResponsive(config, false);
+
   validateFieldDefault(config.label, responsive, config.default);
 
   const metadata = {
@@ -420,11 +441,13 @@ function buildTextareaField(config: FieldTextareaConfig) {
 
   if (config.default === undefined) {
     const schema = editorField.textarea(z.optional(z.string()), metadata);
+
     return defineField<string, z.core.$ZodType, true>(schema, undefined, true, false);
   }
 
   const metadataWithDefault = { ...metadata, defaultValue: config.default };
   const schema = editorField.textarea(z.string(), metadataWithDefault);
+
   return defineField(schema, config.default, false, false);
 }
 
@@ -571,6 +594,7 @@ function fieldCustom<TSchema extends z.core.$ZodType>(
 function buildUrlField(config: FieldUrlConfig) {
   const responsive = resolveFieldResponsive(config);
   const trackAspect = config.trackAspect ?? false;
+
   validateFieldDefault(config.label, responsive, config.default);
 
   const metadata = {
@@ -590,6 +614,7 @@ function buildUrlField(config: FieldUrlConfig) {
 
   if (config.default === undefined) {
     const schema = editorField.url(z.optional(innerSchema), metadata);
+
     return defineField<
       typeof responsive extends true
         ? typeof trackAspect extends true
@@ -604,6 +629,7 @@ function buildUrlField(config: FieldUrlConfig) {
   }
 
   const schema = editorField.url(innerSchema, metadata);
+
   return defineField(schema, config.default, false, responsive);
 }
 

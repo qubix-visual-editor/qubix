@@ -68,19 +68,21 @@ function Row(props: RowProps) {
   const setOpen = (next: boolean) => {
     setCollapsed(next ? undefined : { selected });
   };
+  const hidden = node && hiddenOn(node);
+  const raw = (node?.props as Record<string, unknown>)?.text;
+  const text = typeof raw === "string" ? raw.slice(0, 55) : "";
+  const name = node ? blockName(environment, node) : props.title;
+
   useEffect(() => {
     if (id && selected === id) {
       const handle = requestAnimationFrame(() => ref.current?.scrollIntoView({ block: "nearest" }));
+
       return () => cancelAnimationFrame(handle);
     }
   }, [id, selected]);
 
   if (node && !matches(environment, node, props.query)) return null;
 
-  const hidden = node && hiddenOn(node);
-  const raw = (node?.props as Record<string, unknown>)?.text;
-  const text = typeof raw === "string" ? raw.slice(0, 55) : "";
-  const name = node ? blockName(environment, node) : props.title;
   return (
     <>
       <div
@@ -142,6 +144,7 @@ function Row(props: RowProps) {
             <button
               onPointerDown={(e) => {
                 const ids = selectionForDrag(selectedIds, node.id);
+
                 props.start(
                   e,
                   { type: "layer", id: node.id, ids },
@@ -222,6 +225,7 @@ export default function LayersPanel(props: Props) {
       ))}
     </section>
   );
+
   return (
     <>
       <SearchField placeholder={t("embedded.searchLayers")} value={search} onChange={setSearch} />

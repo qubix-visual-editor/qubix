@@ -10,6 +10,7 @@ export function slotTitles(
   catalog: readonly { type: string; editor?: { slot?: SlotCatalogMetadata } }[],
 ) {
   const titles = new Map<string, string>();
+
   for (const item of catalog) {
     if (item.editor?.slot) titles.set(item.type, item.editor.slot.titlePrefix);
   }

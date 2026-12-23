@@ -21,6 +21,7 @@ export function getRichTextMarks(editor: Editor): RichTextMarks {
   const href = editor.getAttributes("link").href;
   const color = editor.getAttributes("textStyle").color;
   let headingLevel: RichTextHeadingLevel | null = null;
+
   for (const level of HEADING_LEVELS) {
     if (editor.isActive("heading", { level })) {
       headingLevel = level;

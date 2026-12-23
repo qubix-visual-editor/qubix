@@ -14,6 +14,9 @@ export function useHistory(
 ) {
   const [store] = useState(() => createDocumentStore(environment, setNotice));
   const snapshot = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot);
+  const commit = (config: HistoryHost["pageConfig"], live = false) => {
+    return store.commit(config, live ? liveEditGroup() : undefined);
+  };
 
   useLayoutEffect(() => {
     if (suspended) {
@@ -23,10 +26,6 @@ export function useHistory(
 
     store.bind(environment, setNotice);
   });
-
-  const commit = (config: HistoryHost["pageConfig"], live = false) => {
-    return store.commit(config, live ? liveEditGroup() : undefined);
-  };
 
   return {
     commit,

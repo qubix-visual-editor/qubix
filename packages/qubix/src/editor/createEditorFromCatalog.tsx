@@ -25,5 +25,6 @@ export function createEditorFromCatalog<
   Data extends Record<string, unknown> = Record<string, unknown>,
 >(params: CreateEditorFromCatalogParams<Node, Data>): CreateEditorFromCatalogResult<Node, Data> {
   const { Page: Provider, validateConfig } = prepareCatalog(params);
+
   return { Provider, Controls, validateConfig };
 }

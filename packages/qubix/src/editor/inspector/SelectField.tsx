@@ -67,6 +67,7 @@ export function SelectField({
         ariaLabel={field.label}
         onChange={(next) => {
           const option = field.options.find((entry) => String(entry) === next);
+
           onChange(option ?? next);
         }}
       />

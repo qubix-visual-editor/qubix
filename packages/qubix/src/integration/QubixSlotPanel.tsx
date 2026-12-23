@@ -60,6 +60,7 @@ export function QubixSlotPanels({
     activeKey,
     items.map((item) => item.key),
   );
+
   return items.map((item) => (
     <QubixSlotPanel
       key={item.key}

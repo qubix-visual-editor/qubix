@@ -58,10 +58,12 @@ export function insertTemplate(
       ...templateBlocks,
       ...siblings.slice(insertIndex + 1),
     ];
+
     return updateParentSlotsInConfig(config, location.parent.id, nextSlots);
   }
 
   const nextBlocks = [...config.blocks];
+
   nextBlocks.splice(location.index + 1, 0, ...templateBlocks);
   return {
     ...config,

@@ -9,10 +9,14 @@ const storage = pageStorage<typeof websiteDemoPageConfig>(
   "demo_result_v2",
   qubix.validateConfig,
 );
+
 const initial = qubix.validateConfig(websiteDemoPageConfig);
+
 export function LandingPage({ canEdit }: { canEdit: boolean }) {
   const mode = useViewportDevice();
+
   if (!initial.success) return <p role="alert">Invalid demo page configuration</p>;
+
   return (
     <DemoPage
       canEdit={canEdit}

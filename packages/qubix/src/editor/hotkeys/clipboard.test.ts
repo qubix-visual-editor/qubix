@@ -29,6 +29,7 @@ describe("clipboard payload", () => {
       catalog,
       validateConfig,
     );
+
     expect(block).toMatchObject({ kind: "block", block: { id: "a", type: "text" } });
 
     const page = parseClipboardPayload(
@@ -40,6 +41,7 @@ describe("clipboard payload", () => {
       catalog,
       validateConfig,
     );
+
     expect(page?.kind).toBe("page");
   });
 

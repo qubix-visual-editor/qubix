@@ -68,6 +68,7 @@ export function toolbarPosition(selectionRect: DOMRect, layout: ToolbarLayout): 
   top = Math.round(Math.max(minTop, Math.min(top, maxTop)));
 
   let left = selectionRect.left + selectionRect.width / 2;
+
   left = Math.round(Math.max(minLeft, Math.min(left, Math.max(minLeft, maxLeft))));
 
   return {

@@ -8,6 +8,7 @@ export const generateId = (): string => {
 
 export function generateModalId(modals: Record<string, unknown>) {
   let id: string;
+
   do {
     id = "modal-" + (globalThis.crypto?.randomUUID?.() ?? generateId());
   } while (Object.hasOwn(modals, id));

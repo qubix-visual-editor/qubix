@@ -18,6 +18,7 @@ export type StartDrag = (event: ReactPointerEvent, item: EditorDragItem, label: 
 function createPreviewStore() {
   let preview: Preview | undefined;
   const listeners = new Set<() => void>();
+
   return {
     subscribe(listener: () => void) {
       listeners.add(listener);
@@ -37,17 +38,6 @@ export function useDrag(session: Session) {
   const dragging = useSyncExternalStore(store.subscribe, store.isDragging, store.isDragging);
   const latest = useRef(session);
   const cancel = useRef<() => void>(undefined);
-
-  useLayoutEffect(() => {
-    latest.current = session;
-  });
-
-  useEffect(() => {
-    return () => {
-      cancel.current?.();
-    };
-  }, []);
-
   const start: StartDrag = (event, item, label) => {
     if (event.button !== 0 || !event.isPrimary) {
       return;
@@ -66,6 +56,16 @@ export function useDrag(session: Session) {
       },
     );
   };
+
+  useLayoutEffect(() => {
+    latest.current = session;
+  });
+
+  useEffect(() => {
+    return () => {
+      cancel.current?.();
+    };
+  }, []);
 
   return {
     start,

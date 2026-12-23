@@ -156,6 +156,7 @@ export function startDragSession(
     }
 
     const target = resolve(delta ? undefined : element);
+
     shown = { x, y, target };
     const hit = target?.hit;
     const placement = previewPlacement(box, x, y, hit);
@@ -216,6 +217,7 @@ export function startDragSession(
     // Keep a painted destination, including a release directly over its gap.
     const painted = shown?.x === x && shown.y === y;
     const target = dragging && (painted ? shown?.target : resolve());
+
     stop();
 
     if (!target) return;

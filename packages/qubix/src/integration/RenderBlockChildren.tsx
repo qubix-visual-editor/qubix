@@ -19,6 +19,7 @@ export function RenderBlockChildren({
   getCellProps,
 }: RenderBlockChildrenProps) {
   const items = useSlotItems(children);
+
   return items.map(({ key, content }, index) => {
     const child = mapChild ? mapChild(content, index) : content;
 

@@ -30,21 +30,6 @@ export default function RichTextField({
   const onChangeRef = useRef(onChange);
   const onExitRef = useRef(onExit);
   const mount = useMemo(() => target.cloneNode(false) as HTMLElement, [target]);
-  useLayoutEffect(() => {
-    onChangeRef.current = onChange;
-    onExitRef.current = onExit;
-  }, [onChange, onExit]);
-  useLayoutEffect(() => {
-    const host = mount;
-    host.removeAttribute("id");
-    target.setAttribute("data-inline-source", "");
-    target.after(host);
-
-    return () => {
-      target.removeAttribute("data-inline-source");
-      host.remove();
-    };
-  }, [target, mount]);
   const variant = target.getAttribute("data-variant");
   const editor = useEditor({
     immediatelyRender: false,
@@ -62,6 +47,33 @@ export default function RichTextField({
       onExitRef.current();
     },
   });
+  const marks = useEditorState({
+    editor,
+    selector: ({ editor: current }) => (current ? getRichTextMarks(current) : null),
+  });
+  const getSelectionClientRect = useCallback(
+    () => (editor ? getEditorSelectionClientRect(editor) : null),
+    [editor],
+  );
+
+  useLayoutEffect(() => {
+    onChangeRef.current = onChange;
+    onExitRef.current = onExit;
+  }, [onChange, onExit]);
+
+  useLayoutEffect(() => {
+    const host = mount;
+
+    host.removeAttribute("id");
+    target.setAttribute("data-inline-source", "");
+    target.after(host);
+
+    return () => {
+      target.removeAttribute("data-inline-source");
+      host.remove();
+    };
+  }, [target, mount]);
+
   useEffect(() => {
     if (!editor || editor.isDestroyed) {
       return;
@@ -73,17 +85,11 @@ export default function RichTextField({
       editor.view.dom.removeAttribute("data-variant");
     }
   }, [editor, variant]);
-  const marks = useEditorState({
-    editor,
-    selector: ({ editor: current }) => (current ? getRichTextMarks(current) : null),
-  });
-  const getSelectionClientRect = useCallback(
-    () => (editor ? getEditorSelectionClientRect(editor) : null),
-    [editor],
-  );
+
   useEffect(() => {
     if (mount && editor) editor.commands.focus("end");
   }, [editor, mount]);
+
   useEffect(() => {
     if (editor && !editor.isDestroyed && sanitizeRichTextHtml(editor.getHTML()) !== value)
       editor.commands.setContent(sanitizeRichTextHtml(value), { emitUpdate: false });

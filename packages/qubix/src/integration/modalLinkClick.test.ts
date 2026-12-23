@@ -12,6 +12,7 @@ function createClickEvent(target: Element) {
 
 function mockAlert() {
   const alertMock = vi.fn();
+
   Object.defineProperty(window, "alert", {
     value: alertMock,
     writable: true,
@@ -23,6 +24,7 @@ function mockAlert() {
 
 function createLink(href: string) {
   const anchor = document.createElement("a");
+
   anchor.href = href;
   anchor.textContent = "Link";
   document.body.appendChild(anchor);
@@ -32,8 +34,10 @@ function createLink(href: string) {
 
 function createLinkInNode(href: string, nodeId: string) {
   const nodeWrapper = document.createElement("div");
+
   nodeWrapper.setAttribute("data-qubix-node-id", nodeId);
   const anchor = document.createElement("a");
+
   anchor.href = href;
   anchor.textContent = "Link";
   nodeWrapper.appendChild(anchor);
@@ -183,6 +187,7 @@ describe("captureRuntimeLinkClickFromEvent", () => {
   it("opens modal when clicking a child inside the link", () => {
     const anchor = createLink("modal://promo");
     const span = document.createElement("span");
+
     span.textContent = "Label";
     anchor.appendChild(span);
 
@@ -237,6 +242,7 @@ describe("captureRuntimeLinkClickFromEvent", () => {
 
   it("ignores clicks that are not on links", () => {
     const button = document.createElement("button");
+
     document.body.appendChild(button);
 
     const openModal = vi.fn();

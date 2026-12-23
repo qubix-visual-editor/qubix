@@ -57,6 +57,7 @@ function chromeInsets(toolbar: Element) {
 
 function measureToolbar(toolbar: HTMLElement): ToolbarLayout {
   const insets = chromeInsets(toolbar);
+
   return {
     toolbarWidth: toolbar.offsetWidth,
     toolbarHeight: toolbar.offsetHeight,
@@ -81,6 +82,7 @@ export function useRichTextFormatToolbarPosition({
 } {
   const toolbarRef = useRef<HTMLDivElement>(null);
   const [position, setPosition] = useState<BubblePosition | null>(null);
+
   useEffect(() => {
     if (!active || !getSelectionClientRect) {
       return;
@@ -102,6 +104,7 @@ export function useRichTextFormatToolbarPosition({
     const onScroll = () => {
       scrollUntil = performance.now() + SCROLL_IDLE_MS;
     };
+
     window.addEventListener("scroll", onScroll, true);
 
     function updatePosition(now: number, selection: DOMRect | null, toolbar: HTMLElement | null) {
@@ -116,6 +119,7 @@ export function useRichTextFormatToolbarPosition({
       const next = toolbarPosition(selection, layout);
       const layoutChanged = !previous || !sameLayout(previous.layout, layout);
       const selectionMoved = !rectsClose(previous?.selection ?? null, selection);
+
       previous = { selection, layout };
 
       if (
@@ -157,6 +161,7 @@ export function useRichTextFormatToolbarPosition({
       updatePosition(now, getSelectionClientRect(), toolbarRef.current);
       rafId = requestAnimationFrame(tick);
     };
+
     rafId = requestAnimationFrame(tick);
 
     return () => {

@@ -32,6 +32,7 @@ describe("sanitizeRichTextBlock", () => {
 
   it("leaves already-clean HTML unchanged (same reference)", () => {
     const block = richTextBlock(CANONICAL_HTML);
+
     expect(sanitizeRichTextBlock(block)).toBe(block);
   });
 
@@ -110,6 +111,7 @@ describe("richText write path", () => {
 
   it("sanitizes richText HTML on patch", () => {
     const next = patchBlocks(page, ["rt"], { props: { content: LEXKIT_HTML } });
+
     expect(next.blocks[0]?.props).toEqual({
       content: CANONICAL_HTML,
       variant: ["body"],
@@ -118,6 +120,7 @@ describe("richText write path", () => {
 
   it("sanitizes richText HTML on paste", () => {
     const pasted = pasteBlock(page, richTextBlock(LEXKIT_HTML, "src"), "rt");
+
     expect(pasted.config.blocks[1]?.props).toEqual({
       content: CANONICAL_HTML,
       variant: ["body"],

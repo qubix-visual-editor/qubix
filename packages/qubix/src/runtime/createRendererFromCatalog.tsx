@@ -110,6 +110,7 @@ export function createRenderPageFromCatalog<Node extends QubixNode = QubixNode>(
     const renderChild = useCallback<RenderQubixNodeFn>(
       (block, options) => {
         const content = renderQubixNode(block as Node, options);
+
         return content && wrapBlock(block.id, content, nodeScope);
       },
       [nodeScope],
@@ -199,6 +200,7 @@ function RendererContent<Node extends QubixNode = QubixNode>({
     (openedModalId ? modals[openedModalId]?.blocks : []) ?? [],
     mode,
   );
+
   function renderRootBlock(block: Node) {
     return wrapBlock(block.id, renderNode(block, { mode }), nodeScope, true);
   }

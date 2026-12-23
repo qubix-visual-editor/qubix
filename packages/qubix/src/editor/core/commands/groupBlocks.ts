@@ -20,17 +20,21 @@ export function groupBlocks(
   createBox: (children: QubixNode[]) => QubixNode,
 ) {
   const selected = new Set(ids);
+
   if (selected.size < 2) return;
 
   const location = locate(config, ids[0]);
+
   if (!location) return;
 
   const children = location.siblings.filter((node) => selected.has(node.id));
+
   if (children.length !== selected.size) return;
 
   const box = createBox(children);
   const blocks = location.siblings.flatMap((node) => {
     if (node === children[0]) return [box];
+
     return selected.has(node.id) ? [] : [node];
   });
 
@@ -39,10 +43,12 @@ export function groupBlocks(
 
 export function ungroupBlock(config: PageConfig, id: string | undefined) {
   const location = locate(config, id);
+
   if (location?.block.type !== "box") return;
 
   const children = getBlockChildren(location.block);
   const blocks = [...location.siblings];
+
   blocks.splice(location.index, 1, ...children);
 
   return {

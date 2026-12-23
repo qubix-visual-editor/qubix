@@ -2,6 +2,7 @@ import "@testing-library/jest-dom";
 
 // Suppress happy-dom errors when loading iframes with external URLs
 const originalError = console.error;
+
 console.error = (...args: unknown[]) => {
   const message = String(args[0] || "");
 

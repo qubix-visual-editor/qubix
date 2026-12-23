@@ -36,6 +36,7 @@ export function linkTypeOptions(href: string, modals: ModalTitleMap, actions: st
   const hasActionOptions = actionNames.length > 0;
   const firstModalId = modalOptions[0]?.id;
   const firstActionName = actionNames[0];
+
   return {
     selectedModalId,
     selectedActionName,

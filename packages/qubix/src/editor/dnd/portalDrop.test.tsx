@@ -20,6 +20,7 @@ import type { EmbeddedEnvironment } from "../provider/context";
 
 function Overlay() {
   const owner = useQubixDropOwnerProps();
+
   return createPortal(<div {...owner} {...getQubixDropParentProps()} />, document.body);
 }
 function Group({ children }: SlotBlockProps) {
@@ -27,10 +28,12 @@ function Group({ children }: SlotBlockProps) {
 }
 function Tabs({ children }: SlotBlockProps) {
   const items = useSlotItems(children, { parentBlockType: "tabs" });
+
   return <QubixSlotPanels items={items} activeKey="inner" keepMounted />;
 }
 function Carousel({ children }: SlotBlockProps) {
   const slides = useSlotItems(children);
+
   return (
     <div>
       {slides.map(({ key, content }) => (
@@ -69,6 +72,7 @@ const pageConfig = {
   ],
 };
 const env = { scope: "mine", resolvedCatalog: [], pageConfig } as unknown as EmbeddedEnvironment;
+
 afterEach(() => {
   vi.restoreAllMocks();
 });
@@ -81,6 +85,7 @@ it("resolves the nearest owner across a portal even with identical IDs in anothe
     </>,
   );
   const portal = document.querySelector('[data-qubix-drop-scope="mine"]')!;
+
   expect(portal.getAttribute("data-qubix-drop-owner")).toBe("overlay");
   expect(portal.hasAttribute("data-qubix-node-id")).toBe(false);
   vi.spyOn(document, "elementFromPoint").mockReturnValue(portal);
@@ -93,6 +98,7 @@ it("targets the inner Box directly through a tab panel", () => {
   const parent = container.querySelector(
     '[role="tabpanel"] [data-qubix-node-id="inner"] [data-qubix-drop-parent]',
   )!;
+
   expect(parent.closest('[role="tabpanel"]')?.hasAttribute("data-qubix-drop-parent")).toBe(false);
   vi.spyOn(document, "elementFromPoint").mockReturnValue(parent);
   expect(hitTest(env, 5, 5)?.position).toMatchObject({
@@ -121,12 +127,15 @@ it("targets each slide's own Box without marking the carousel or slide wrappers"
   };
   const { container } = render(runtime.renderPage(carouselPage, { nodeScope: env.scope }));
   const pointer = vi.spyOn(document, "elementFromPoint");
+
   for (const id of ["first", "second"]) {
     const parent = container.querySelector(
       `section [data-qubix-node-id="${id}"] [data-qubix-drop-parent]`,
     )!;
+
     pointer.mockReturnValue(parent);
     const hit = hitTest({ ...env, pageConfig: carouselPage }, 5, 5);
+
     expect(hit?.position).toMatchObject({ id, side: "inside", visibleIds: [] });
     expect(hit?.destination?.parent).toBe(parent);
   }

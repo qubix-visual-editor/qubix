@@ -203,6 +203,7 @@ describe("field builders", () => {
     });
 
     const metadata = getEditorFieldMetadata(customField.schema as unknown as z.core.$ZodType);
+
     expect(metadata).toMatchObject({
       type: "input",
       label: "Custom",
@@ -220,6 +221,7 @@ describe("field builders", () => {
     });
 
     const metadata = getEditorFieldMetadata(customField.schema as unknown as z.core.$ZodType);
+
     expect(metadata).toMatchObject({
       type: "custom",
       label: "Aspect ratio",
@@ -242,6 +244,7 @@ describe("field builders", () => {
     });
 
     const metadata = getEditorFieldMetadata(listField.schema as unknown as z.core.$ZodType);
+
     expect(metadata).toMatchObject({
       type: "list",
       label: "Navigation",
@@ -298,6 +301,7 @@ describe("field builders", () => {
     );
 
     const metadata = getEditorFieldMetadata(schema as unknown as z.core.$ZodType);
+
     expect(metadata).toMatchObject({
       type: "unwrapObject",
       label: "Product",
@@ -317,6 +321,7 @@ describe("field builders", () => {
     });
 
     const metadata = getEditorFieldMetadata(schema as unknown as z.core.$ZodType);
+
     expect(metadata?.type).toBe("input");
 
     if (metadata?.type !== "input") return;
@@ -334,6 +339,7 @@ describe("field builders", () => {
     });
 
     const metadata = getEditorFieldMetadata(schema as unknown as z.core.$ZodType);
+
     expect(metadata?.type).toBe("input");
 
     if (metadata?.type !== "input") return;
@@ -533,6 +539,7 @@ describe("field builders", () => {
     const withoutAlt = schema.safeParse({
       name: "Product name",
     });
+
     expect(withoutAlt.success).toBe(true);
 
     if (withoutAlt.success) {
@@ -543,6 +550,7 @@ describe("field builders", () => {
       name: "Product name",
       alt: "Product alt text",
     });
+
     expect(withAlt.success).toBe(true);
 
     if (withAlt.success) {
@@ -592,6 +600,7 @@ describe("field builders", () => {
     const withoutImage = schema.safeParse({
       slug: "product",
     });
+
     expect(withoutImage.success).toBe(true);
 
     if (withoutImage.success) {
@@ -602,6 +611,7 @@ describe("field builders", () => {
       slug: "product",
       image: "https://example.com/product.png",
     });
+
     expect(withImage.success).toBe(true);
 
     if (withImage.success) {
@@ -668,6 +678,7 @@ describe("field builders", () => {
     const withoutImage = schema.safeParse({
       slug: "product",
     });
+
     expect(withoutImage.success).toBe(true);
 
     if (withoutImage.success) {
@@ -678,6 +689,7 @@ describe("field builders", () => {
       slug: "product",
       image: "https://example.com/product.png",
     });
+
     expect(withImage.success).toBe(true);
 
     if (withImage.success) {
@@ -761,6 +773,7 @@ describe("field builders", () => {
     const withoutTextAlign = schema.safeParse({
       title: "Hero",
     });
+
     expect(withoutTextAlign.success).toBe(true);
 
     if (withoutTextAlign.success) {
@@ -771,6 +784,7 @@ describe("field builders", () => {
       title: "Hero",
       textAlign: ["center"],
     });
+
     expect(withTextAlign.success).toBe(true);
 
     if (withTextAlign.success) {
@@ -808,6 +822,7 @@ describe("field builders", () => {
       src: ["https://example.com/video"],
       showControls: [true],
     });
+
     expect(withoutAutoplay.success).toBe(true);
 
     if (withoutAutoplay.success) {
@@ -819,6 +834,7 @@ describe("field builders", () => {
       showControls: [true],
       autoplay: [true],
     });
+
     expect(withAutoplay.success).toBe(true);
 
     if (withAutoplay.success) {
@@ -867,6 +883,7 @@ describe("field builders", () => {
     const withoutSlideCount = schema.safeParse({
       showArrows: [true],
     });
+
     expect(withoutSlideCount.success).toBe(true);
 
     if (withoutSlideCount.success) {
@@ -877,6 +894,7 @@ describe("field builders", () => {
       showArrows: [true],
       slideCount: [4, 2],
     });
+
     expect(withSlideCount.success).toBe(true);
 
     if (withSlideCount.success) {

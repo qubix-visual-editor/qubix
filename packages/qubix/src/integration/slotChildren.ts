@@ -58,6 +58,7 @@ export function resolveSlotItems({
 
     if (labeled) {
       const layerTitle = isNode && child.layerTitle;
+
       item.title = titleOverrides?.[index] ?? (layerTitle || `${prefix} ${index + 1}`);
     }
 

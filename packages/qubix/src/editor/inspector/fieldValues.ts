@@ -12,6 +12,7 @@ export type Values = Record<string, unknown>;
 
 function tupleValue(current: unknown, value: unknown, mode: "desktop" | "mobile") {
   const tuple = isDeviceTuple(current) ? current : undefined;
+
   return editDeviceValue(tuple, mode, value);
 }
 
@@ -27,12 +28,14 @@ export function fieldValues(
     definition,
     field: readFieldMetadata(definition),
   }));
+
   function resolve(value: unknown, responsive?: boolean) {
     return responsive && Array.isArray(value) ? getValueForMode(value, mode) : value;
   }
 
   function getProp(key: string, fallback?: unknown, options?: { responsive?: boolean }) {
     const responsive = options?.responsive ?? isResponsive(readFieldMetadata(shape[key]));
+
     return resolve(values[key], responsive) ?? resolve(fallback, responsive);
   }
 
@@ -42,6 +45,7 @@ export function fieldValues(
     options?: { responsive?: boolean; defaultValue?: unknown; isOptional?: boolean },
   ) {
     const value = resolveSetPropWriteValue(next, options);
+
     write(key, options?.responsive ? tupleValue(values[key], value, mode) : value);
   }
 
@@ -49,6 +53,7 @@ export function fieldValues(
     const responsive = isResponsive(field);
     const fallback = "defaultValue" in field ? field.defaultValue : undefined;
     const defaultValue = resolve(fallback, responsive);
+
     return {
       value: resolve(values[name], responsive) ?? defaultValue,
       setValue: (next: unknown) =>
@@ -71,6 +76,7 @@ function isResponsive(field?: EditorFieldMetadata) {
 export function listDefaults(schema: unknown) {
   const defaults: Values = {};
   let hasFields = false;
+
   for (const [key, definition] of Object.entries(getSchemaShape(schema))) {
     const field = readFieldMetadata(definition);
 

@@ -20,6 +20,7 @@ export function editDeviceValue<T>(
 
   if (value == null) {
     const next = clearPropForMode(current, mode);
+
     return next ? [...next] : undefined;
   }
 

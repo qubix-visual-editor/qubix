@@ -22,6 +22,7 @@ export function toggleHidden(block: QubixNode, mode: "desktop" | "mobile") {
     desktop: current === "desktop" || current === "both",
     mobile: current === "mobile" || current === "both",
   };
+
   flags[mode] = !flags[mode];
 
   if (flags.desktop === flags.mobile) return flags.desktop ? [true] : undefined;
@@ -32,6 +33,7 @@ export function toggleHidden(block: QubixNode, mode: "desktop" | "mobile") {
 // Only the renderer receives this view. History, validation and persistence keep the saved layout.
 export function revealHidden<Node extends QubixNode>(blocks: Node[]): Node[] {
   let result: Node[] | undefined;
+
   blocks.forEach((node, index) => {
     const children = node.children && revealHidden(node.children);
     const hidden = hiddenOn(node);

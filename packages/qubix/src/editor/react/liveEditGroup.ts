@@ -21,6 +21,7 @@ export function liveEditGroup() {
   }
 
   const group = Symbol();
+
   groups.set(input, group);
   return group;
 }

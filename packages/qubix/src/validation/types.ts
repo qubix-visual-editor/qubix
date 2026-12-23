@@ -50,6 +50,7 @@ export type QubixNode<T extends string = string, P extends object = typeof _empt
 };
 
 export const MODAL_WIDTH_VALUES = [400, 600, 800] as const;
+
 export type ModalWidth = (typeof MODAL_WIDTH_VALUES)[number];
 export const DEFAULT_MODAL_WIDTH: ModalWidth = 600;
 

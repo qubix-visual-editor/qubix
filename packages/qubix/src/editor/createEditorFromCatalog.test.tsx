@@ -41,6 +41,7 @@ describe("createEditorFromCatalog", () => {
 
     function Harness() {
       const [page, setPage] = useState(initial);
+
       return (
         <editor.Provider config={page} onChange={setPage}>
           <editor.Controls />
@@ -57,6 +58,7 @@ describe("createEditorFromCatalog", () => {
 it("keeps slot names and private adapters local to each editor", () => {
   function Tabs() {
     const items = useLabeledSlotItems({ parentBlockType: "tabs", children: [<span key="a" />] });
+
     return <div>{items[0]?.title}</div>;
   }
   function instance(titlePrefix: string) {
@@ -77,12 +79,14 @@ it("keeps slot names and private adapters local to each editor", () => {
         },
       ],
     });
+
     return { create, editor };
   }
   const first = instance("Slide");
   const second = instance("Panel");
   const a = first.create("tabs");
   const b = second.create("tabs");
+
   expect(a.children?.[0]?.layerTitle).toBe("Slide 1");
   expect(b.children?.[0]?.layerTitle).toBe("Panel 1");
   expect(getListSearchAdapter("private-demo")).toBeUndefined();

@@ -6,6 +6,7 @@ export function loadImageAspect(url: string, signal?: AbortSignal): Promise<stri
     }
 
     const img = new Image();
+
     img.decoding = "async";
 
     const cleanup = () => {

@@ -34,6 +34,7 @@ export function matchesBracket(event: KeyboardEvent, side: "left" | "right") {
 
 export function isTypingTarget(target: EventTarget | null) {
   const element = target instanceof Element ? target : document.activeElement;
+
   return isTypingElement(element) || isTypingElement(document.activeElement);
 }
 

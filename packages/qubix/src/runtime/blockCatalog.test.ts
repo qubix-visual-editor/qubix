@@ -417,6 +417,7 @@ describe("withCatalogComponents", () => {
     );
 
     const heroItem = nextCatalog[0];
+
     expect(heroItem?.editor.name).toBe("Hero");
     expect(heroItem?.editor.description).toBe("Hero block");
     expect(heroItem?.editor.layerIcon).toBe(customLayerIcon);
@@ -453,6 +454,7 @@ describe("withCatalogComponents", () => {
     );
 
     const textItem = nextCatalog.find((item) => item.type === "text");
+
     expect(textItem?.defaultProps).toMatchObject({ text: "Custom text", variant: ["body"] });
     expect(textItem?.schema.shape).toHaveProperty("variant");
   });

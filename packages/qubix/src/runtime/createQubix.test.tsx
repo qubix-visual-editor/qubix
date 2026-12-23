@@ -11,6 +11,7 @@ import type { QubixNode } from "../validation";
 
 function Tabs() {
   const [tab, setTab] = useState(1);
+
   return (
     <>
       <button onClick={() => setTab(2)}>Tab {tab}</button>
@@ -45,6 +46,7 @@ describe("Qubix Page", () => {
         <q.Editor defaultActive />
       </q.Page>,
     );
+
     expect(screen.queryByText("Edit page")).toBeNull();
     view.rerender(
       <q.Page config={config} onChange={vi.fn()}>
@@ -54,6 +56,7 @@ describe("Qubix Page", () => {
     const input = screen.getByLabelText("Local");
     const child = input.closest("[data-qubix-node-id]")!;
     const root = child.parentElement!;
+
     expect(root.getAttribute("data-qubix-node-id")).toBe(config.blocks[0].id);
     expect(child.getAttribute("data-qubix-node-id")).toBe(config.blocks[0].children![0].id);
     expect(root.style.display).toBe("contents");
@@ -65,9 +68,11 @@ describe("Qubix Page", () => {
     expect(loadEditorOptions).not.toHaveBeenCalled();
     fireEvent.click(launcher());
     const button = await close();
+
     expect(screen.getByLabelText("Local")).toBe(input);
     expect(root.hasAttribute("data-qubix-drop-cell")).toBe(true);
     const scope = root.getAttribute("data-qubix-node-scope");
+
     expect(scope).toBeTruthy();
     expect(child.getAttribute("data-qubix-node-scope")).toBe(scope);
     fireEvent.click(button);
@@ -85,6 +90,7 @@ describe("Qubix Page", () => {
     const q = createQubix({ catalog, loadEditorOptions: load });
     const config = { version: "1.0.0", blocks: [q.createBlock("tabs")], modals: {} };
     const log = vi.spyOn(console, "error").mockImplementation(() => {});
+
     try {
       render(
         <q.Page config={config} onChange={vi.fn()}>
@@ -92,6 +98,7 @@ describe("Qubix Page", () => {
         </q.Page>,
       );
       const field = screen.getByLabelText("Local");
+
       fireEvent.click(launcher());
       fireEvent.click(await screen.findByText("Retry loading editor"));
       await close();
@@ -108,12 +115,14 @@ describe("Qubix Page", () => {
           item: { name: label, props: {}, component: () => <p>{label}</p> },
         }),
       });
+
       return function Widget() {
         const [config, update] = useState(() => ({
           version: "1.0.0",
           blocks: [{ ...q.createBlock("item"), id: "same" }],
           modals: {},
         }));
+
         return (
           <q.Page config={config} onChange={update}>
             <q.Editor defaultActive />
@@ -123,6 +132,7 @@ describe("Qubix Page", () => {
     }
     const Left = make("First page"),
       Right = make("Second page");
+
     render(
       <>
         <Left />
@@ -130,6 +140,7 @@ describe("Qubix Page", () => {
       </>,
     );
     const buttons = () => screen.getAllByRole("button", { name: /^close$/i });
+
     await waitFor(() => expect(buttons()).toHaveLength(2));
     fireEvent.click(screen.getByText("Second page", { selector: "p" }));
     fireEvent.keyDown(document, { key: "d", ctrlKey: true });

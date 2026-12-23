@@ -64,6 +64,7 @@ describe("embedded public controls", () => {
 
     const onActiveChange = vi.fn();
     const controlled = renderHook(() => useEditor({ active: false, onActiveChange }), { wrapper });
+
     act(() => controlled.result.current.open());
     expect(onActiveChange).toHaveBeenCalledWith(true);
     expect(controlled.result.current.active).toBe(false);
@@ -73,6 +74,7 @@ describe("embedded public controls", () => {
     const { wrapper, save } = harness();
     const { result } = renderHook(() => useSession({}, true, vi.fn()), { wrapper });
     const input = document.createElement("div");
+
     input.tabIndex = 0;
     input.dataset.inlineInput = "";
     document.body.append(input);

@@ -8,6 +8,7 @@ import type { Session } from "../api/useSession";
 
 export function createCommands(session: Session) {
   const selected = getSelectedBlock(session);
+
   return {
     block: selected.block,
     parent: selected.parent,

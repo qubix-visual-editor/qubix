@@ -79,6 +79,7 @@ describe("activeCanvas", () => {
 describe("modal config", () => {
   it("creates an empty modal with the default title and width", () => {
     const { modalId, config } = createModal(page);
+
     expect(modalId.startsWith("modal-")).toBe(true);
     expect(config.modals[modalId]).toEqual({
       blocks: [],
@@ -132,6 +133,7 @@ describe("modal config", () => {
         },
       },
     } as PageConfig;
+
     expect(countModalReferences(linked, "dialog")).toBe(2);
     expect(countModalReferences(linked, "dialog-extra")).toBe(1);
   });

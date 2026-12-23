@@ -13,6 +13,7 @@ export function EditorSelect({
   richText?: boolean;
 }) {
   const scope = useContext(DisplayContext)?.scope;
+
   return (
     <>
       <Select.Trigger>

@@ -26,8 +26,11 @@ const empty = { ...initial, blocks: [], modals: {} };
 
 function Harness({ changed }: { changed: () => void }) {
   const validated = editor.validateConfig(initial);
+
   if (!validated.success) throw validated.error;
+
   const [page, setPage] = useState(validated.data);
+
   return (
     <editor.Provider
       config={page}
@@ -61,6 +64,7 @@ it("copies the entire page inside a modal and keeps native input shortcuts", asy
   const changed = vi.fn();
   const writeText = vi.fn().mockResolvedValue(undefined);
   const original = Object.getOwnPropertyDescriptor(navigator, "clipboard");
+
   Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
   try {
     render(<Harness changed={changed} />);
@@ -69,6 +73,7 @@ it("copies the entire page inside a modal and keeps native input shortcuts", asy
     fireEvent.click(await screen.findByText("Cart"));
     click("JSON");
     const area = await input();
+
     expect(JSON.parse(area.value)).toEqual(initial);
     click("Copy");
     await screen.findByText("Copied");
@@ -89,8 +94,10 @@ it("copies the entire page inside a modal and keeps native input shortcuts", asy
 
 it("distinguishes syntax errors and reports all catalog paths without committing", async () => {
   const changed = vi.fn();
+
   render(<Harness changed={changed} />);
   const area = await input();
+
   edit(area, "{");
   expect(screen.getByRole("alert")).toHaveTextContent("Invalid JSON");
   edit(
@@ -111,11 +118,13 @@ it("distinguishes syntax errors and reports all catalog paths without committing
 
 it("keeps a draft across tabs, commits once and confirms overwriting newer changes", async () => {
   const changed = vi.fn();
+
   render(<Harness changed={changed} />);
   edit(await input(), JSON.stringify(empty));
   click("Layers");
   click("JSON");
   const area = await input();
+
   expect(JSON.parse(area.value)).toEqual(empty);
   expect(changed).not.toHaveBeenCalled();
   click("Apply");
@@ -127,6 +136,7 @@ it("keeps a draft across tabs, commits once and confirms overwriting newer chang
   edit(area, JSON.stringify({ ...empty, version: "2.0.0" }));
   fireEvent.click(screen.getByTitle(/^Undo/));
   const confirm = vi.fn(() => false);
+
   vi.stubGlobal("confirm", confirm);
   click("Apply");
   expect(confirm).toHaveBeenCalledOnce();
@@ -142,6 +152,7 @@ it("leaves the modal canvas when the applied document removes that modal", async
   fireEvent.click(await screen.findByText("Cart"));
   click("JSON");
   const area = await input();
+
   expect(screen.getByTitle("Modal settings")).toBeTruthy();
   edit(area, JSON.stringify(empty));
   click("Apply");
@@ -154,6 +165,7 @@ it("leaves the modal canvas when the applied document removes that modal", async
 it("shows multiple syntax errors live, including after reopening the tab", async () => {
   render(<Harness changed={vi.fn()} />);
   const area = await input();
+
   expect(screen.queryByRole("button", { name: "Validate" })).toBeNull();
   expect(screen.getByText("Configuration is valid")).toBeTruthy();
   edit(area, '{\n"blocks": ,\n"modals": \n}');
@@ -162,6 +174,7 @@ it("shows multiple syntax errors live, including after reopening the tab", async
   click("Layers");
   click("JSON");
   const reopened = await input();
+
   expect(screen.getByRole("alert")).toHaveTextContent("Errors found: 2");
   edit(reopened, JSON.stringify(empty));
   expect(screen.queryByRole("alert")).toBeNull();

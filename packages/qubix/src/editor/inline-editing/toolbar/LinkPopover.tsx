@@ -30,6 +30,7 @@ export function LinkPopover({
 }) {
   const [href, setHref] = useState("");
   const { isOpen, panelId, close, toggle } = popover;
+
   function toggleLink() {
     if (!isOpen) setHref(linkHref ?? "");
 
@@ -85,6 +86,7 @@ export function LinkPopover({
 
     if (type === "modal" && firstModalId) {
       const nextHref = `modal://${firstModalId}`;
+
       setHref(nextHref);
       onSetLink(nextHref);
       close(false);
@@ -93,6 +95,7 @@ export function LinkPopover({
 
     if (type === "action" && firstActionName) {
       const nextHref = `action://${firstActionName}`;
+
       setHref(nextHref);
       onSetLink(nextHref);
       close(false);
@@ -173,6 +176,7 @@ export function LinkPopover({
                       if (key == null) return;
 
                       const nextHref = `modal://${String(key)}`;
+
                       setHref(nextHref);
                       onSetLink(nextHref);
                       close(false);
@@ -204,6 +208,7 @@ export function LinkPopover({
                       if (key == null) return;
 
                       const nextHref = `action://${String(key)}`;
+
                       setHref(nextHref);
                       onSetLink(nextHref);
                       close(false);

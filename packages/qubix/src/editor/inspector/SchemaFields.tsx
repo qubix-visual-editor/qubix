@@ -30,6 +30,7 @@ type Props = FieldContext & {
 export function SchemaFields({ schema, values, write, draft, ...context }: Props) {
   const mode = context.environment.mode ?? "desktop";
   const access = fieldValues(schema, values, mode, write);
+
   return access.fields.map(({ name: key, definition, field }) => {
     if (
       !field ||
@@ -41,6 +42,7 @@ export function SchemaFields({ schema, values, write, draft, ...context }: Props
     if (draft && context.block.type === "richText" && key === "content") return null;
 
     const showLabel = field.type !== "unwrapObject" && field.type !== "list";
+
     return (
       <div key={key} className={styles.field}>
         {showLabel && <span>{field.label ?? key}</span>}
@@ -72,6 +74,7 @@ function FieldControl({ context, access, name, field, definition }: ControlProps
 
   function nested(schema: unknown, current: unknown, change: (next: unknown) => void) {
     const objectValue = (current ?? {}) as Values;
+
     return (
       <SchemaFields
         schema={schema}
@@ -89,6 +92,7 @@ function FieldControl({ context, access, name, field, definition }: ControlProps
   if (field.type === "list") {
     const sub = getArrayElementSchema(definition);
     const createItem = listDefaults(sub);
+
     return (
       <ListField
         field={field}

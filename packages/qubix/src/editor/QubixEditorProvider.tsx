@@ -113,6 +113,7 @@ export function QubixEditorProvider<
     }),
     [pageConfig, onChange, persistence, validateConfig],
   );
+
   return (
     <DocumentContext.Provider value={doc}>
       <CatalogContext.Provider value={catalogState}>

@@ -67,6 +67,7 @@ export type ToolbarPopover = {
 
 export function useOptionPopover(activeOptionIndex: number, count: number, isOpen: boolean) {
   const optionRefs = useRef<(HTMLButtonElement | null)[]>([]);
+
   function registerOption(index: number, element: HTMLButtonElement | null) {
     optionRefs.current[index] = element;
   }
@@ -74,6 +75,7 @@ export function useOptionPopover(activeOptionIndex: number, count: number, isOpe
   const focusOption = useCallback(
     (index: number) => {
       const clamped = Math.max(0, Math.min(index, count - 1));
+
       optionRefs.current[clamped]?.focus();
     },
     [count],

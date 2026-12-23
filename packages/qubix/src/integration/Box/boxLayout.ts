@@ -35,6 +35,7 @@ function resolveReverseValue(reverse: unknown, index: number, legacyReverse: boo
     }
 
     const value = index < reverse.length ? reverse[index] : reverse[0];
+
     return value === true;
   }
 
@@ -70,6 +71,7 @@ export function normalizeBoxProps(props: FlexPropsRecord): FlexPropsRecord {
 
     for (let index = 0; index < direction.length; index++) {
       const split = splitDirectionValue(String(direction[index]));
+
       normalizedDirections.push(split.direction);
       normalizedReverses.push(resolveReverseValue(reverse, index, split.reverse));
     }

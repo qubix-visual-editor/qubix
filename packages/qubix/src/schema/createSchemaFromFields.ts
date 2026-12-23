@@ -269,11 +269,13 @@ export function createOptionsSchema<TOption extends SelectOption>(
   }
 
   const [first, second, ...rest] = options.map((option) => z.literal(option));
+
   return z.union([first, second, ...rest]) as z.ZodMiniType<TOption>;
 }
 
 export function parseNumberInput(raw: string): number | undefined {
   const parsed = Number(raw);
+
   return Number.isFinite(parsed) ? parsed : undefined;
 }
 
@@ -294,6 +296,7 @@ export const editorField = {
       metadata.inputType === "number" && metadata.parse === undefined
         ? { ...metadata, parse: parseNumberInput, type: "input" }
         : { ...metadata, type: "input" };
+
     return withEditorFieldMetadata(schema, normalizedMetadata);
   },
   textarea: <T extends z.core.$ZodType>(

@@ -45,6 +45,7 @@ export function BlockToolbar({
       ? t("embedded.showDesktop")
       : t("embedded.hideDesktop");
   const label = windowTitle ? `${modalContextLabel(windowTitle)} · ${name}` : name;
+
   return (
     <div data-block-toolbar="" className={styles.toolbar} role="group" aria-label={label}>
       <button
@@ -53,6 +54,7 @@ export function BlockToolbar({
         title={t("embedded.move")}
         onPointerDown={(e) => {
           const ids = selectionForDrag(environment.selectedIds, block.id);
+
           start(
             e,
             { type: "layer", id: block.id, ids },

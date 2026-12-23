@@ -28,6 +28,7 @@ function validationNotice(result: ReturnType<HistoryHost["validateConfig"]>) {
   }
 
   const issue = result.error.issues[0];
+
   return issue ? `${issue.path.join(".")}: ${issue.message}` : "Invalid page configuration";
 }
 

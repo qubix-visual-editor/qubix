@@ -19,6 +19,7 @@ export function VisibilityBadge({
         ? t("embedded.hiddenDesktop")
         : t("embedded.hiddenMobile");
   const Device = hidden === "desktop" ? Monitor : Smartphone;
+
   return (
     <span data-hidden-on={hidden} className={styles.badge} title={label} aria-label={label}>
       <EyeOff aria-hidden />

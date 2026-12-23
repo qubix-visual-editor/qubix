@@ -40,6 +40,7 @@ function pageOf(blocks: NonNullable<Parameters<typeof editor.validateConfig>[0][
 
 function Harness({ initial }: { initial: ReturnType<typeof pageOf> }) {
   const [page, setPage] = useState(initial);
+
   return (
     <editor.Provider config={page} onChange={setPage}>
       <editor.Controls defaultActive />
@@ -89,6 +90,7 @@ describe("embedded editor hotkeys", () => {
   it("only handles shortcuts for the active instance and releases them on close", async () => {
     const page = (text: string) =>
       pageOf([{ id: "same", type: "text", props: { text }, layout: {} }]);
+
     render(
       <>
         <button type="button">Host</button>
@@ -106,6 +108,7 @@ describe("embedded editor hotkeys", () => {
       screen
         .getAllByTestId("page")
         .map((output) => JSON.parse(output.textContent ?? "{}").blocks.length);
+
     await waitFor(() => expect(sizes()).toEqual([1, 2]));
     act(() => screen.getByText("Host").click());
     press("Delete");
@@ -115,6 +118,7 @@ describe("embedded editor hotkeys", () => {
     expect(document.querySelector("[data-editor-editing]")).toBeNull();
     expect(document.querySelector("[data-qubix-embedded-ui]")).toBeNull();
     const event = new KeyboardEvent("keydown", { key: "?", bubbles: true, cancelable: true });
+
     document.dispatchEvent(event);
     expect(event.defaultPrevented).toBe(false);
   });
@@ -129,12 +133,14 @@ describe("embedded editor hotkeys", () => {
         { id: "a", type: "text", props: { text: "One" }, layout: {} },
         { id: "b", type: "text", props: { text: "Two" }, layout: {} },
       ]);
+
       await openEditor(page);
       await selectText("Two");
       fireEvent.click(screen.getByText("One"), modifier);
 
       press(key, modifier);
       const grouped = currentPage().blocks;
+
       expect(grouped).toEqual([expect.objectContaining({ type: "box", children: page.blocks })]);
 
       press(key.toUpperCase(), { ...modifier, shiftKey: true });
@@ -170,6 +176,7 @@ describe("embedded editor hotkeys", () => {
     await selectText("Hello");
 
     const input = document.createElement("input");
+
     document.body.append(input);
     input.focus();
     expect(fireEvent.keyDown(input, { key: "g", metaKey: true })).toBe(true);
@@ -191,6 +198,7 @@ describe("embedded editor hotkeys", () => {
 
     const copied = vi.mocked(navigator.clipboard.writeText).mock.calls[0]?.[0] ?? "";
     const paste = new Event("paste", { bubbles: true, cancelable: true });
+
     Object.defineProperty(paste, "clipboardData", {
       value: { getData: () => copied },
     });

@@ -77,6 +77,7 @@ export function insertAfterBlockLocation(
   }
 
   const nextBlocks = [...config.blocks];
+
   nextBlocks.splice(location.index + 1, 0, block);
 
   return {
@@ -110,6 +111,7 @@ export function moveSiblingInConfig(
     }
 
     const nextSlots = [...parentSlots];
+
     [nextSlots[currentIndex], nextSlots[targetIndex]] = [
       nextSlots[targetIndex],
       nextSlots[currentIndex],
@@ -125,6 +127,7 @@ export function moveSiblingInConfig(
   }
 
   const nextSiblings = [...location.siblings];
+
   [nextSiblings[location.index], nextSiblings[targetIndex]] = [
     nextSiblings[targetIndex],
     nextSiblings[location.index],

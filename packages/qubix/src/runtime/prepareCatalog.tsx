@@ -26,8 +26,10 @@ export function prepareCatalog<Node extends QubixNode, Data extends Record<strin
     { catalog, renderModal: params.renderModal },
     titles,
   );
+
   type Props = Omit<EditorProviderProps<Node, Data>, "onChange"> &
     Partial<Pick<EditorProviderProps<Node, Data>, "onChange">>;
+
   const Page = ({ config, providerData, ...props }: Props) => {
     return (
       <QubixEditorProvider<Node, Data>
@@ -43,5 +45,6 @@ export function prepareCatalog<Node extends QubixNode, Data extends Record<strin
       />
     );
   };
+
   return { Page, createBlock, validateConfig };
 }

@@ -69,6 +69,7 @@ function PaddingSideControl({
   const scope = useContext(DisplayContext)?.scope;
   const options = paddingOptions(value);
   const input = usePresetInput(value, options, (next) => onChange(field, next));
+
   function openMenu(event: { currentTarget: HTMLInputElement }) {
     const trigger = event.currentTarget
       .closest(".combo-box")

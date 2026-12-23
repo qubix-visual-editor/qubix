@@ -27,6 +27,7 @@ it("renders plain slides with stable block keys and the current device", () => {
     wrapper,
     initialProps: slides,
   });
+
   expect(result.current).toStrictEqual([
     { key: "a", content: "a" },
     { key: "b", content: "b" },
@@ -47,6 +48,7 @@ it("keeps React keys and only generates labels on request", () => {
     }),
     { wrapper },
   );
+
   expect(result.current.plain[0]).toStrictEqual({ key: "one", content: slides[0] });
   expect(result.current.labeled.map((item) => item.title)).toEqual(["Intro", "Tab 2"]);
 });
@@ -65,6 +67,7 @@ it("renders each block once and keeps explicit, layer and fallback titles in ord
     titleOverrides: ["Intro"],
     titleFallbackPrefix: "Tab",
   });
+
   expect(render).toHaveBeenCalledTimes(3);
   expect(items.map((item) => item.title)).toEqual(["Intro", "Details", "Tab 3"]);
 });

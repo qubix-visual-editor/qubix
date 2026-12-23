@@ -11,5 +11,6 @@ export type QubixDropOwnerProps = {
 /** Spread on the content container inside a React portal. */
 export function useQubixDropOwnerProps(): QubixDropOwnerProps {
   const owner = useContext(DropOwnerContext);
+
   return owner ? { "data-qubix-drop-owner": owner.id, "data-qubix-drop-scope": owner.scope } : {};
 }

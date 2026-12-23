@@ -6,6 +6,7 @@ export function loadVideoAspect(url: string, signal?: AbortSignal): Promise<stri
     }
 
     const video = document.createElement("video");
+
     video.preload = "metadata";
 
     const onAbort = () => {

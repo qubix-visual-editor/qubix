@@ -35,5 +35,6 @@ export function parseModalIdFromHref(hrefValue: string): string {
 
 export function parseActionNameFromHref(hrefValue: string): string {
   const actionName = parseRuntimeActionNameFromHref(hrefValue.trim());
+
   return actionName ?? "";
 }

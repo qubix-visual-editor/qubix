@@ -132,6 +132,7 @@ export function HeadingPopover({
         >
           {HEADING_OPTIONS.map(({ key, labelKey, optionClassName }, index) => {
             const isActive = key === "paragraph" ? paragraph : headingLevel === key;
+
             return (
               <button
                 key={String(key)}

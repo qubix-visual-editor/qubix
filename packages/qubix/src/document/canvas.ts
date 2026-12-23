@@ -88,6 +88,7 @@ export function ancestorChain(config: PageConfig, id: string | undefined): Qubix
 
 export function insertBlock(config: PageConfig, block: QubixNode, after?: string) {
   const location = findBlockById(config.blocks, after ?? "");
+
   return location
     ? insertAfterBlockLocation(config, location, block)
     : { ...config, blocks: [...config.blocks, block] };
@@ -132,6 +133,7 @@ export function deleteModal(config: PageConfig, modalId: string) {
   if (!config.modals?.[modalId]) return config;
 
   const modals = { ...config.modals };
+
   delete modals[modalId];
 
   return { ...config, modals };

@@ -39,9 +39,11 @@ export function LayoutFields({
 
   function change(keys: (keyof QubixLayout)[], value?: string | number | boolean) {
     const patch: Partial<QubixLayout> = {};
+
     for (const key of keys) {
       const current = layout[key] as DeviceTuple<unknown> | undefined;
       const next = editDeviceValue(current, mode, value);
+
       Object.assign(patch, { [key]: next });
     }
     onPatch({ layout: patch });
@@ -49,6 +51,7 @@ export function LayoutFields({
 
   function updateAttribute(index: number, part: "key" | "value", value: string) {
     const next = [...attrs];
+
     next[index] = { ...next[index], [part]: value };
     onPatch({ attrs: next });
   }

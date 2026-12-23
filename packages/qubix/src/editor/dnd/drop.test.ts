@@ -33,6 +33,7 @@ describe("embedded layer drops", () => {
 
   it("moves between parents and out to the root", () => {
     const moved = applyDrop(page, layer("nested"), { side: "inside", id: "empty" }, node)!.next;
+
     expect((moved.blocks[2] as QubixNode).children).toEqual([]);
     expect(ids((moved.blocks[3] as QubixNode).children)).toEqual(["nested"]);
     expect(ids(applyDrop(moved, layer("nested"), { side: "inside" }, node)?.next.blocks)).toEqual([
@@ -123,6 +124,7 @@ describe("embedded layer drops", () => {
   it("keeps tree order and moves descendants with their selected parent only once", () => {
     const item = { ...layer("c"), ids: ["nested", "c", "a"] };
     const next = applyDrop(page, item, { side: "after", id: "empty" }, node)!.next;
+
     expect(ids(next.blocks)).toEqual(["b", "empty", "a", "c"]);
     expect(ids((next.blocks[3] as QubixNode).children)).toEqual(["nested"]);
     expect(positionFor(page, item, { side: "inside", id: "nested" })).toBeUndefined();
@@ -144,8 +146,10 @@ describe("embedded layer drops", () => {
       ...page,
       modals: { sample: { blocks: [node("m")], title: "Modal" } },
     } as PageConfig;
+
     expect(positionFor(config, layer("a"), { modalId: "sample", side: "inside" })).toBeUndefined();
     const next = applyDrop(config, component, { modalId: "sample", side: "inside" }, node)!.next;
+
     expect(next.blocks).toBe(page.blocks);
     expect(ids(next.modals?.sample.blocks)).toEqual(["m", "text"]);
   });

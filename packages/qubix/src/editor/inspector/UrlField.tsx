@@ -80,12 +80,6 @@ export function UrlField({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const canUpload = Boolean(upload && field.accept?.length);
 
-  useLayoutEffect(() => {
-    latest.current = onChange;
-  }, [onChange]);
-
-  useLayoutEffect(() => () => pending.current?.abort(), []);
-
   function write(raw: string) {
     pending.current?.abort();
 
@@ -97,10 +91,12 @@ export function UrlField({
       }
 
       const task = new AbortController();
+
       pending.current = task;
       const load = field.accept?.some((entry) => entry.startsWith("video"))
         ? loadVideoAspect
         : loadImageAspect;
+
       void load(raw, task.signal)
         .then((aspect) => {
           if (!task.signal.aborted) {
@@ -118,6 +114,7 @@ export function UrlField({
 
   function chooseFile(input: HTMLInputElement) {
     const file = input.files?.[0];
+
     input.value = "";
 
     if (file) void handleFile(file);
@@ -133,6 +130,7 @@ export function UrlField({
     try {
       pending.current?.abort();
       const task = new AbortController();
+
       pending.current = task;
       const url = await upload(file);
 
@@ -145,6 +143,12 @@ export function UrlField({
       setUploading(false);
     }
   }
+
+  useLayoutEffect(() => {
+    latest.current = onChange;
+  }, [onChange]);
+
+  useLayoutEffect(() => () => pending.current?.abort(), []);
 
   return (
     <div className={styles.urlField}>

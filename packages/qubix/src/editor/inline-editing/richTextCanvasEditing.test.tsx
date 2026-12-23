@@ -87,6 +87,7 @@ async function openRichText() {
 
   return waitFor(() => {
     const node = document.querySelector<HTMLElement>(".ProseMirror");
+
     expect(node).toBeTruthy();
     return node!;
   });
@@ -103,6 +104,7 @@ describe("rich text canvas editing", () => {
     act(() => {
       prose.focus();
       const clipboardData = new DataTransfer();
+
       clipboardData.setData("text/plain", "XYZ");
       prose.dispatchEvent(
         new ClipboardEvent("paste", {
@@ -115,6 +117,7 @@ describe("rich text canvas editing", () => {
     await waitFor(() => expect(richTextContent()).toContain("XYZ"));
 
     const bold = screen.getByRole("button", { name: "Bold" });
+
     act(() => {
       bold.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true }));
       bold.click();

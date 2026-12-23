@@ -19,15 +19,18 @@ type Issue = { path: string; message: string };
 
 function validateJson(text: string, validate: Session["environment"]["validateConfig"]) {
   let input: Parameters<typeof validate>[0];
+
   try {
     input = JSON.parse(text);
   } catch (error) {
     const errors: Issue[] = [];
+
     visit(
       text,
       {
         onError(code, _offset, _length, line, column) {
           const name = printParseErrorCode(code);
+
           errors.push({
             path: t("pageJson.position", { line: line + 1, column: column + 1 }),
             message:
@@ -37,18 +40,23 @@ function validateJson(text: string, validate: Session["environment"]["validateCo
       },
       { disallowComments: true, allowTrailingComma: false },
     );
+
     if (!errors.length) {
       errors.push({ path: "$", message: error instanceof Error ? error.message : String(error) });
     }
+
     return { errors, syntax: true };
   }
 
   const result = validate(input);
+
   if (result.success) return { data: result.data };
+
   const errors = result.error.issues.map(({ path, message }) => ({
     path: formatPath(path),
     message,
   }));
+
   return { errors, syntax: false };
 }
 
@@ -57,8 +65,11 @@ function formatPath(path: PropertyKey[]) {
     path
       .map((key, index) => {
         if (typeof key === "number") return `[${key}]`;
+
         const name = String(key);
+
         if (!/^[\w$-]+$/.test(name)) return `[${JSON.stringify(name)}]`;
+
         return index ? `.${name}` : name;
       })
       .join("") || "$"
@@ -88,14 +99,20 @@ export default function JsonPanel({ session, draft, setDraft }: Props) {
 
   function apply() {
     if (!result.data || !draft) return;
+
     if (draft.base !== current && !window.confirm(t("pageJson.overwrite"))) return;
+
     if (JSON.stringify(result.data, null, 2) === current) {
       edit(current);
       return;
     }
+
     if (!session.commit(result.data)) return;
+
     session.select(undefined);
+
     if (openedModalId && !result.data.modals[openedModalId]) session.closeModal();
+
     setDraft();
     setCopyStatus(undefined);
   }

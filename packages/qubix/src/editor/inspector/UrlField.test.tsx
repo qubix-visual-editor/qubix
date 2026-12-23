@@ -36,6 +36,7 @@ describe("UrlField", () => {
 
     const input = container.querySelector('input[type="file"]') as HTMLInputElement;
     const file = new File(["hero"], "hero.png", { type: "image/png" });
+
     await user.upload(input, file);
 
     expect(upload).toHaveBeenCalledWith(file);

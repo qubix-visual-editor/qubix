@@ -44,6 +44,7 @@ describe("block mutations", () => {
 
   it("groups nonadjacent siblings at the first position in document order", () => {
     const result = groupBlocks(page, ["b", "a"], createBox);
+
     expect(result?.config.blocks).toEqual([createBox([node("a"), node("b")]), page.blocks[1]]);
   });
 
@@ -54,12 +55,14 @@ describe("block mutations", () => {
       modals: { dialog: { ...page.modals.dialog, blocks: [outer] } },
     };
     const grouped = groupBlocks(config, ["two", "one"], createBox)!;
+
     expect(grouped.config.blocks).toBe(page.blocks);
     expect(getBlockChildren(grouped.config.modals.dialog.blocks[0]!)).toEqual([
       node("before"),
       createBox([node("one"), node("two")]),
     ]);
     const result = ungroupBlock(grouped.config, grouped.id);
+
     expect(result?.ids).toEqual(["one", "two"]);
     expect(result?.config).toEqual(config);
   });
@@ -73,6 +76,7 @@ describe("block mutations", () => {
 
   it("duplicates a block after the original and keeps nested copies independent", () => {
     const { config, copies } = duplicateBlocks(page, ["group"]);
+
     expect(copies).toHaveLength(1);
     expect(config.blocks.map((block) => block.id)).toEqual(["a", "group", copies[0], "b"]);
     expect(getBlockChildren(config.blocks[2]!)[0]?.id).not.toBe("child");
@@ -80,12 +84,14 @@ describe("block mutations", () => {
 
   it("removes blocks from the page and from a modal", () => {
     const next = removeBlocks(page, ["a", "modal-text"]);
+
     expect(next.blocks.map((block) => block.id)).toEqual(["group", "b"]);
     expect(next.modals.dialog.blocks).toEqual([]);
   });
 
   it("patches matching blocks by type", () => {
     const next = patchBlocks(page, ["a", "b"], { props: { text: "Hi" } });
+
     expect(next.blocks[0]?.props).toEqual({ text: "Hi" });
     expect(next.blocks[2]?.props).toEqual({ text: "Hi" });
   });
@@ -98,6 +104,7 @@ describe("block mutations", () => {
 
   it("selects remaining ids, then the parent, after a removal", () => {
     const next = removeBlocks(page, ["a"]);
+
     expect(selectionAfterRemove(next, ["a", "b"], "a", undefined)).toEqual({
       ids: ["b"],
       active: "b",
@@ -117,6 +124,7 @@ describe("block mutations", () => {
 
   it("pastes a cloned block after a leaf and inside a slot", () => {
     const afterLeaf = pasteBlock(page, node("src", { props: { text: "Hi" } }), "a");
+
     expect(afterLeaf.config.blocks.map((block) => block.id)).toEqual([
       "a",
       afterLeaf.id,
@@ -126,6 +134,7 @@ describe("block mutations", () => {
     expect(afterLeaf.id).not.toBe("src");
 
     const intoSlot = pasteBlock(page, node("src"), "group");
+
     expect(getBlockChildren(intoSlot.config.blocks[1]!).map((block) => block.id)).toEqual([
       "child",
       intoSlot.id,
@@ -134,6 +143,7 @@ describe("block mutations", () => {
 
   it("moves every selected sibling together", () => {
     const next = moveSelectedBlocks(page, ["group", "b"], -1);
+
     expect(next.blocks.map((block) => block.id)).toEqual(["group", "b", "a"]);
   });
 });

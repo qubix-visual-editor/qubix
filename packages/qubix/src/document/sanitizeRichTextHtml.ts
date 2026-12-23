@@ -97,6 +97,7 @@ function extractSafeColor(style: string | null): string | null {
 
 function sanitizeChildren(source: ParentNode, doc: Document): DocumentFragment {
   const out = doc.createDocumentFragment();
+
   for (const child of Array.from(source.childNodes)) {
     const cleaned = sanitizeNode(child, doc);
 
@@ -139,6 +140,7 @@ function sanitizeNode(node: Node, doc: Document): Node | null {
     }
 
     const out = doc.createElement("a");
+
     out.setAttribute("href", href.trim());
 
     const target = el.getAttribute("target");
@@ -162,6 +164,7 @@ function sanitizeNode(node: Node, doc: Document): Node | null {
     }
 
     const out = doc.createElement("span");
+
     out.setAttribute("style", `color: ${color}`);
     out.appendChild(sanitizeChildren(el, doc));
     return out;

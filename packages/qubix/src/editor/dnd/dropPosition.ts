@@ -29,6 +29,7 @@ function containsPath(ancestor: BlockLocation, target: BlockLocation) {
 function movingLayers(blocks: QubixNode[], item: LayerDragItem) {
   const remaining = new Set(item.ids.length ? item.ids : [item.id]);
   const moving: BlockLocation[] = [];
+
   walkBlockTree(blocks, (location) => {
     if (!remaining.delete(location.block.id)) return;
 
@@ -104,6 +105,7 @@ export function prepareDrop(config: PageConfig, item: EditorDragItem, target: Ta
   const position: DropPosition = parent
     ? { parentBlockId: parent.id, childIndex: index }
     : { rootLevelIndex: index };
+
   return { config, item, modalId, position, moving };
 }
 

@@ -16,11 +16,13 @@ export function selectionFromId(id?: string): SelectionState {
 
 export function selectionFromIds(ids: string[], active?: string): SelectionState {
   const unique = [...new Set(ids)];
+
   return { ids: unique, active: activeSelectedId(unique, active) };
 }
 
 export function toggleSelection(current: SelectionState, id: string): SelectionState {
   const ids = toggleSelectedIds(current.ids, id);
+
   return selectionFromIds(ids, ids.includes(id) ? id : current.active);
 }
 
@@ -29,5 +31,6 @@ export function selectionOutsideModals(
   current: SelectionState,
 ): SelectionState {
   const ids = current.ids.filter((id) => !locate(pageConfig, id)?.modalId);
+
   return selectionFromIds(ids, current.active);
 }

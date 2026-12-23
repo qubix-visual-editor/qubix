@@ -15,6 +15,7 @@ const boundary = [NODE, OWNER, ROOT].join(",");
 export type CanvasDestination = { parent: HTMLElement; cell: HTMLElement | null };
 
 const warned = new Set<string>();
+
 export function missingMarkers(type: string): undefined {
   if (process.env.NODE_ENV === "production" || warned.has(type)) return;
 
@@ -75,6 +76,7 @@ export function ownedDropParent(anchor: HTMLElement, pointer: Element) {
 export function hasChildDropZones(anchor: HTMLElement) {
   return Array.from(anchor.querySelectorAll(DROP_PARENT)).some((parent) => {
     const child = parent.closest(boundary);
+
     return child?.matches(NODE) && child.parentElement?.closest(boundary) === anchor;
   });
 }
@@ -117,6 +119,7 @@ export function siblingDestination(
 
 export function visibleChildIds(parent: HTMLElement, scope: string) {
   const ids: string[] = [];
+
   for (const cell of parent.children) {
     const id = cellNode(cell, scope)?.dataset.qubixNodeId;
 
@@ -131,11 +134,13 @@ export function isHorizontalLayout(parent: HTMLElement) {
   if (layout !== "grid") return layout === "row";
 
   const tracks = getComputedStyle(parent).gridTemplateColumns;
+
   return !!tracks && tracks.split(" ").filter(Boolean).length > 1;
 }
 
 export function layoutAxis(parent: HTMLElement) {
   const horizontal = isHorizontalLayout(parent);
   const rtl = horizontal && getComputedStyle(parent).direction === "rtl";
+
   return { horizontal, reversed: parent.hasAttribute("data-qubix-reverse") !== rtl };
 }

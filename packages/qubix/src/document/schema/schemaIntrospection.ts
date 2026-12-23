@@ -29,6 +29,7 @@ export function isZodOptionalSchema(schema: unknown): boolean {
 
 function resolveShape(shape: unknown): SchemaShape | undefined {
   const value = typeof shape === "function" ? (shape as () => unknown)() : shape;
+
   return isRecord(value) ? value : undefined;
 }
 
@@ -53,6 +54,7 @@ export function getSchemaShape(schema: unknown): SchemaShape {
   if (legacyDefShape) return legacyDefShape;
 
   const innerSchema = getSchemaDef(schema)?.innerType;
+
   return innerSchema ? getSchemaShape(innerSchema) : {};
 }
 
@@ -78,5 +80,6 @@ export function getArrayElementSchema(schema: unknown): unknown | undefined {
   }
 
   const innerSchema = getSchemaDef(schema)?.innerType;
+
   return innerSchema ? getArrayElementSchema(innerSchema) : undefined;
 }

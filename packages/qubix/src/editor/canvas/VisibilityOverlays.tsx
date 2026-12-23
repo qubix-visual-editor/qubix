@@ -12,6 +12,7 @@ export function VisibilityOverlays({ environment }: { environment: EmbeddedEnvir
   const { pageConfig, mode = "desktop" } = environment;
   const entries = useMemo(() => {
     const items: { id: string; hidden: HiddenOn; hatched: boolean }[] = [];
+
     function walk(nodes: QubixNode[], covered = false) {
       for (const node of nodes) {
         const hidden = hiddenOn(node);
@@ -26,6 +27,7 @@ export function VisibilityOverlays({ environment }: { environment: EmbeddedEnvir
     for (const modal of Object.values(pageConfig.modals)) walk(modal.blocks);
     return items;
   }, [pageConfig, mode]);
+
   return (
     <>
       {entries.map(({ id, hidden, hatched }) => (

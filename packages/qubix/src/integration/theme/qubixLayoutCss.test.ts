@@ -39,13 +39,16 @@ describe("nested qubix-layout-root inheritance", () => {
     document.head.appendChild(styleElement);
 
     const outer = document.createElement("div");
+
     outer.className = "qubix-layout-root";
     outer.style.setProperty("--qubix-max-width", "800px");
 
     const innerRoot = document.createElement("div");
+
     innerRoot.className = "qubix-layout-root";
 
     const innerContainer = document.createElement("div");
+
     innerContainer.className = "qubix-layout-container";
 
     innerRoot.appendChild(innerContainer);
@@ -68,14 +71,17 @@ describe("nested qubix-layout-root inheritance", () => {
     document.head.appendChild(styleElement);
 
     const outer = document.createElement("div");
+
     outer.className = "qubix-layout-root";
     outer.style.setProperty("--qubix-max-width", "800px");
 
     const innerRoot = document.createElement("div");
+
     innerRoot.className = "qubix-layout-root";
     Object.assign(innerRoot.style, getQubixRootProps().style);
 
     const innerContainer = document.createElement("div");
+
     innerContainer.className = "qubix-layout-container";
 
     innerRoot.appendChild(innerContainer);

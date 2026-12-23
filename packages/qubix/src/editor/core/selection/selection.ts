@@ -24,6 +24,7 @@ export function treeOrderIds(blocks: QubixNode[], ids: string[]) {
 
 export function topLevelSelectedIds(blocks: QubixNode[], ids: string[]) {
   const wanted = new Set(ids);
+
   return ids.filter((id) => {
     let location = findBlockById(blocks, id);
 

@@ -10,6 +10,7 @@ import type { EmbeddedEnvironment } from "../provider/context";
 it("edits only the mobile value and restores required defaults", () => {
   const write = vi.fn();
   const fields = fieldValues(z.object({}), { title: ["desktop", "mobile"] }, "mobile", write);
+
   expect(fields.getProp("title", undefined, { responsive: true })).toBe("mobile");
   fields.setProp("title", undefined, {
     responsive: true,
@@ -36,6 +37,7 @@ it("cancels stale list queries on replacement and unmount", async () => {
       [],
     ),
   );
+
   await act(async () => {
     await Promise.all([result.current.search("a"), result.current.search("ab")]);
   });
@@ -62,6 +64,7 @@ it("clears stale results on loading, failure and adapter replacement", async () 
       ),
     { initialProps: env() },
   );
+
   await act(() => result.current.search("a"));
   expect(result.current.results).toEqual(["old"]);
   act(() => {

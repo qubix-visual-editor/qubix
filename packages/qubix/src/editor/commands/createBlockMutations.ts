@@ -59,6 +59,7 @@ export function createBlockMutations(session: Session, selectedBlock: SelectedBl
     const result = groupBlocks(pageConfig, selectedIds, (children) =>
       environment.createBlock("box", {}, {}, children),
     );
+
     if (result && commit(result.config)) {
       selectBlock(result.id);
     }
@@ -66,6 +67,7 @@ export function createBlockMutations(session: Session, selectedBlock: SelectedBl
 
   const ungroup = () => {
     const result = ungroupBlock(pageConfig, selected);
+
     if (result && commit(result.config)) {
       selectIds(result.ids, result.ids.at(-1));
     }

@@ -27,6 +27,7 @@ export function HeroSelect({
       isDisabled={disabled}
       onSelectionChange={(key) => {
         const next = key == null ? undefined : String(key);
+
         onChange(!next || next === "__default__" ? undefined : next);
       }}
     >

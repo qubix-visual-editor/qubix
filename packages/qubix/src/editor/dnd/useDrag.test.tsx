@@ -28,6 +28,7 @@ it("keeps the drag when switching from the focused catalog card to the tree", ()
   } as unknown as Session;
   const { result } = renderHook(() => useDrag(session));
   const card = document.createElement("button");
+
   document.body.append(card);
   card.focus();
   const start = {
@@ -45,10 +46,12 @@ it("keeps the drag when switching from the focused catalog card to the tree", ()
   card.remove();
 
   const panel = document.createElement("div");
+
   panel.dataset.qubixEmbeddedUi = "local";
   panel.innerHTML = '<div style="visibility:visible" data-layer-row data-qubix-node-id="b"></div>';
   document.body.append(panel);
   const row = panel.firstElementChild!;
+
   vi.spyOn(document, "elementFromPoint").mockReturnValue(row);
   vi.spyOn(row, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 100, 100));
   act(() => window.dispatchEvent(new PointerEvent("pointerup", point)));
@@ -69,8 +72,10 @@ it("cancels the queued frame and ignores pointerup after Escape", () => {
     clientX: 0,
     clientY: 0,
   } as ReactPointerEvent;
+
   act(() => result.current.start(start, { type: "component", componentType: "text" }, "Text"));
   const point = { pointerId: 1, clientX: 90, clientY: 90 };
+
   act(() => {
     window.dispatchEvent(new PointerEvent("pointermove", point));
     window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
@@ -100,6 +105,7 @@ it.each([true, false])(
       selectBlock: vi.fn(),
     } as unknown as Session;
     const { result } = renderHook(() => useDrag(session));
+
     document.body.innerHTML = ["first", "second"]
       .map(
         (id) =>
@@ -108,6 +114,7 @@ it.each([true, false])(
       .join("");
     const first = document.getElementById("first")!;
     const second = document.getElementById("second")!;
+
     vi.spyOn(document, "elementFromPoint").mockImplementation((x) => {
       if (x === 50) return first;
 
@@ -115,6 +122,7 @@ it.each([true, false])(
       return first.querySelector("[data-drop-gap]") ? document.body : second;
     });
     let paint: FrameRequestCallback | undefined;
+
     vi.spyOn(window, "requestAnimationFrame").mockImplementation((cb) => {
       paint = cb;
       return 1;
@@ -126,6 +134,7 @@ it.each([true, false])(
       clientX: 0,
       clientY: 0,
     } as ReactPointerEvent;
+
     act(() => result.current.start(start, { type: "component", componentType: "text" }, "Text"));
     act(() =>
       window.dispatchEvent(
@@ -175,8 +184,10 @@ it("moves only the overlay within a slot and refreshes the drop when visible chi
     selectBlock: vi.fn(),
   } as unknown as Session;
   const rendered = vi.fn();
+
   function Editor() {
     const drag = useDrag(session);
+
     rendered(drag.dragging);
     return (
       <>
@@ -199,6 +210,7 @@ it("moves only the overlay within a slot and refreshes the drop when visible chi
   const insert = vi.spyOn(parent, "insertBefore");
   const prepare = vi.spyOn(dropPosition, "prepareDrop");
   let frame: FrameRequestCallback;
+
   vi.spyOn(window, "requestAnimationFrame").mockImplementation((cb) => {
     frame = cb;
     return 1;
@@ -206,6 +218,7 @@ it("moves only the overlay within a slot and refreshes the drop when visible chi
   const { getByRole, container } = render(<Editor />);
   const pointer = (type: string, clientX: number) =>
     new PointerEvent(type, { bubbles: true, isPrimary: true, pointerId: 1, clientX, clientY: 100 });
+
   act(() => {
     getByRole("button").dispatchEvent(pointer("pointerdown", 0));
   });
@@ -214,6 +227,7 @@ it("moves only the overlay within a slot and refreshes the drop when visible chi
       window.dispatchEvent(pointer("pointermove", x));
       frame(0);
     });
+
   move(50);
   rendered.mockClear();
   move(51);

@@ -26,11 +26,14 @@ describe("insertion preview", () => {
 
   it("opens one gap, keeps its destination under the pointer and clears it on cancellation", () => {
     const anchor = document.createElement("div");
+
     document.body.append(anchor);
     const gap = createDropGap("Text");
     const target = hit(anchor, "before");
+
     gap.show(target);
     const slot = anchor.previousElementSibling!;
+
     expect(slot.textContent).toBe("Text");
     expect(gap.underPointer(slot.firstElementChild)).toBe(target);
     gap.show(hit(anchor, "after"));
@@ -44,6 +47,7 @@ describe("insertion preview", () => {
     const anchor = document.body.firstElementChild as HTMLElement;
     const branch = anchor.nextElementSibling!;
     const gap = createDropGap("Box");
+
     gap.show(treeHit(anchor, "after"));
     expect(branch.nextElementSibling).toHaveAttribute("data-drop-gap", "after");
     gap.show(treeHit(anchor, "inside"));
@@ -58,6 +62,7 @@ describe("insertion preview", () => {
     const anchor = document.querySelector<HTMLElement>("[data-qubix-node-scope]")!;
     const gap = createDropGap("Text");
     const cell = anchor.closest<HTMLElement>("[data-qubix-drop-cell]")!;
+
     gap.show({ ...hit(anchor, "before"), destination: { parent: cell.parentElement!, cell } });
     expect(anchor.closest("[data-qubix-drop-cell]")?.previousElementSibling).toHaveAttribute(
       "data-direction",
@@ -71,6 +76,7 @@ describe("insertion preview", () => {
     const anchor = document.body.firstElementChild as HTMLElement;
     const parent = anchor.firstElementChild as HTMLElement;
     const gap = createDropGap("Text");
+
     gap.show({
       ...hit(anchor, "inside"),
       destination: { parent, cell: null },

@@ -116,6 +116,7 @@ export function createQubixNodeSchemaFromCatalog<Node extends QubixNode>(
 
   if (catalog.length === 1) {
     const [singleItem] = catalog;
+
     blockSchema = z.extend(qubixNodeSchema, {
       type: z.literal(singleItem.type),
       props: singleItem.validateSchema ?? singleItem.schema,

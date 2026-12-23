@@ -38,6 +38,7 @@ export function createQubixNodeRegistry<Node extends QubixNode = QubixNode>(
         const mode = options.mode || "desktop";
         const layout = getLayoutForMode(block.layout, mode);
         const Component = components[key] as React.ComponentType<Record<string, unknown>>;
+
         return (
           <Component
             {...(block.props as Record<string, unknown>)}

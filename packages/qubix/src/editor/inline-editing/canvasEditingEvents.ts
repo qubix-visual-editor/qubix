@@ -52,6 +52,7 @@ export const pickBlock = (event: MouseEvent, session: InlineEditSession) => {
   }
 
   const current = session.latest.current;
+
   current.selectFromEvent(id, event);
   current.api.openTab("edit");
 

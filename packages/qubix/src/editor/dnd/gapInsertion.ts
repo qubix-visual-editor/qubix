@@ -9,6 +9,7 @@ type InsertionPoint = {
 
 function treeBranch(anchor: HTMLElement) {
   const sibling = anchor.nextElementSibling;
+
   return sibling instanceof HTMLElement && sibling.hasAttribute("data-layer-branch")
     ? sibling
     : null;
@@ -27,6 +28,7 @@ function treeInsertionPoint(hit: DropHit): InsertionPoint {
   }
 
   const afterAnchor = branch ?? anchor;
+
   return {
     parent: anchor.parentElement,
     before: position.side === "before" ? anchor : afterAnchor.nextSibling,

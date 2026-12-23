@@ -19,6 +19,7 @@ function renderBox(props: Partial<typeof defaultBoxProps> = {}) {
 describe("Box drop contract", () => {
   it("marks column, row and grid containers as drop parents and wraps children in drop cells", () => {
     const column = renderBox();
+
     expect(column.container.querySelector("[data-qubix-drop-parent]")).toHaveAttribute(
       "data-qubix-layout",
       "column",
@@ -27,6 +28,7 @@ describe("Box drop contract", () => {
     column.unmount();
 
     const row = renderBox({ direction: ["row"] });
+
     expect(row.container.querySelector("[data-qubix-drop-parent]")).toHaveAttribute(
       "data-qubix-layout",
       "row",
@@ -35,6 +37,7 @@ describe("Box drop contract", () => {
     row.unmount();
 
     const grid = renderBox({ layoutType: ["grid"] });
+
     expect(grid.container.querySelector("[data-qubix-drop-parent]")).toHaveAttribute(
       "data-qubix-layout",
       "grid",

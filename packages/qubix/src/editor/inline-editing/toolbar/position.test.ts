@@ -38,10 +38,12 @@ it("delays a selection move but follows scroll immediately and cancels the last 
   const { result, unmount } = renderHook(() =>
     useRichTextFormatToolbarPosition({ active: true, getSelectionClientRect }),
   );
+
   try {
     result.current.toolbarRef.current = document.createElement("div");
     act(() => tick(0));
     const initial = result.current.position;
+
     selection = new DOMRect(300, 200, 20, 16);
     act(() => tick(20));
     expect(result.current.position).toBe(initial);

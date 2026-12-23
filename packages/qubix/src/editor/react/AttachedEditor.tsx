@@ -27,6 +27,7 @@ export function AttachedEditor<Node extends QubixNode>({
       ? async (page: PageConfigWithQubixNodes) => onPublish(page as PageConfigWithQubixNodes<Node>)
       : undefined,
   };
+
   return (
     <DocumentContext.Provider value={{ ...doc, persistence, suspendHistory: !props.active }}>
       <CatalogContext.Provider value={{ ...catalog, ...settings }}>

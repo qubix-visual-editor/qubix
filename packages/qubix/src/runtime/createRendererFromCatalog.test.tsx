@@ -92,6 +92,7 @@ describe("createRendererFromCatalog", () => {
     const view = render(page());
     const content = screen.getByText("Promo");
     const wrapper = content.parentElement!;
+
     expect(wrapper.style.display).toBe("contents");
     expect(wrapper.getAttribute("data-qubix-node-id")).toBe("inside");
     expect(view.container.querySelector("[data-qubix-drop-parent]")).toBeNull();
@@ -238,6 +239,7 @@ it("marks separate empty page and modal roots in editor mode", () => {
   const roots = container.querySelectorAll(
     '[data-qubix-drop-parent][data-qubix-drop-root="local"]',
   );
+
   expect(roots).toHaveLength(2);
   expect(roots[0]).not.toHaveAttribute("data-qubix-drop-modal");
   expect(roots[1]).toHaveAttribute("data-qubix-drop-modal", "promo");

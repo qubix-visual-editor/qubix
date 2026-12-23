@@ -33,6 +33,7 @@ export function useReveal(session: Session) {
         observer.disconnect();
       }
     });
+
     observer.observe(document.documentElement, { childList: true, subtree: true });
     return () => observer.disconnect();
   }, [openedModalId, scope, selected]);

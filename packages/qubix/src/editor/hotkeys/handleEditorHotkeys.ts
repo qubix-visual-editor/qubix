@@ -125,11 +125,13 @@ function handleCanvasShortcut(event: KeyboardEvent, state: EditorHotkeyState) {
     (event.code === "KeyG" || letter === "g" || letter === "п")
   ) {
     consume(event);
+
     if (event.shiftKey) {
       commands.ungroup();
     } else {
       commands.group();
     }
+
     return;
   }
 

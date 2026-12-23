@@ -105,6 +105,7 @@ type Surface = DropSurface & {
 function sideAt(rect: DOMRect, x: number, y: number, container: boolean, parent?: HTMLElement) {
   const axis = parent && layoutAxis(parent);
   const ratio = axis?.horizontal ? (x - rect.left) / rect.width : (y - rect.top) / rect.height;
+
   return sideFor(axis?.reversed ? 1 - ratio : ratio, container);
 }
 
@@ -121,6 +122,7 @@ function treeSurface(
   const id = row.dataset.qubixNodeId;
   const location = locate(env.pageConfig, id);
   const side = location ? sideAt(rect, x, y, isBlockSlot(location.block)) : "inside";
+
   return {
     tree: true,
     location,

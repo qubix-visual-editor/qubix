@@ -41,6 +41,7 @@ export function createDocumentStore(initial: HistoryHost, notify: (message: stri
 
   function bind(next: HistoryHost, nextNotice: typeof notify) {
     const previous = host.pageConfig;
+
     host = next;
     notice = nextNotice;
 

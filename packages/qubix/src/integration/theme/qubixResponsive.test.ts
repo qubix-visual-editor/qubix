@@ -37,9 +37,11 @@ describe("qubix-desktop mixin", () => {
     document.head.appendChild(styleElement);
 
     const viewport = document.createElement("div");
+
     viewport.setAttribute("data-preview-device", "mobile");
 
     const grid = document.createElement("div");
+
     grid.className = "grid";
     viewport.appendChild(grid);
     document.body.appendChild(viewport);
@@ -71,9 +73,11 @@ describe("qubix-desktop mixin", () => {
     document.head.appendChild(styleElement);
 
     const viewport = document.createElement("div");
+
     viewport.setAttribute("data-preview-device", "desktop");
 
     const grid = document.createElement("div");
+
     grid.className = "grid";
     viewport.appendChild(grid);
     document.body.appendChild(viewport);

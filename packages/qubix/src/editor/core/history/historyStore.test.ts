@@ -16,6 +16,7 @@ function createHost(overrides: Partial<HistoryHost> = {}) {
     },
     ...overrides,
   };
+
   return host;
 }
 
@@ -48,6 +49,7 @@ describe("history store", () => {
       () => host,
       () => undefined,
     );
+
     store.commit({ ...initial, version: "2" }, "typing");
     store.commit({ ...initial, version: "3" }, "typing");
     store.undo();
@@ -64,6 +66,7 @@ describe("history store", () => {
     });
     const store = createHistoryStore(() => host, vi.fn());
     const updated = { ...tabs, children: [box] };
+
     store.commit({ ...initial, blocks: [updated] });
     expect(host.pageConfig.blocks[0]).toMatchObject({ children: [{ layerTitle: "Panel 1" }] });
     expect(box).not.toHaveProperty("layerTitle");
@@ -83,6 +86,7 @@ describe("history store", () => {
       slotTitles: new Map([["tabs", "Panel"]]),
     });
     const store = createHistoryStore(() => host, vi.fn());
+
     store.commit({ ...initial, blocks: [{ id: "s", type: "text", layout: {}, props: {} }, tabs] });
     expect(host.pageConfig.blocks[1]).toBe(tabs);
   });
@@ -90,8 +94,10 @@ describe("history store", () => {
   it("keeps undo available if the current validator rejects a snapshot", () => {
     const host = createHost();
     const store = createHistoryStore(() => host, vi.fn());
+
     store.commit({ ...initial, version: "2" });
     const validate = host.validateConfig;
+
     host.validateConfig = () =>
       ({
         success: false,

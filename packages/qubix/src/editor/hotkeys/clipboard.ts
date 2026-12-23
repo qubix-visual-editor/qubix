@@ -59,5 +59,6 @@ export function parseClipboardPayload<Node extends QubixNode>(
   }
 
   const block = createQubixNodeSchemaFromCatalog(catalog).safeParse(parsed);
+
   return block.success ? { kind: "block", block: block.data as QubixNode } : null;
 }

@@ -143,6 +143,7 @@ export function withCatalogComponents<Node extends QubixNode = QubixNode>(
 
     if (propsOverride) {
       const { schema, defaultProps } = createSchemaAndDefaultsFromFields(propsOverride);
+
       next = {
         ...next,
         schema,
@@ -160,6 +161,7 @@ export function mergeQubixNodeCatalogs<const TCatalogs extends readonly (readonl
   const flat = catalogs.flat() as QubixNodeCatalogItem[];
   const added = new Set<string>();
   const merged: QubixNodeCatalogItem[] = [];
+
   for (let index = flat.length - 1; index >= 0; index -= 1) {
     const item = flat[index]!;
 

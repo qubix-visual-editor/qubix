@@ -35,12 +35,14 @@ type ListFieldProps = {
 function moved<T>(items: T[], from: number, to: number) {
   const next = [...items];
   const [item] = next.splice(from, 1);
+
   next.splice(to, 0, item);
   return next;
 }
 
 function insertionMarker(before: number | null | undefined, index: number, count: number) {
   if (before === index) return "before";
+
   if (before === count && index === count - 1) return "after";
 }
 
@@ -57,20 +59,25 @@ export function ListField({ field, value, onChange, environment, create, render 
   function duplicate(index: number) {
     const copyKey = nextKey + items.length;
     const next = [...items];
+
     next.splice(index + 1, 0, structuredClone(items[index]));
+
     if (openKey === keys[index]) setOpenKey(copyKey);
+
     setOrder([...keys.slice(0, index + 1), copyKey, ...keys.slice(index + 1)]);
     onChange(next);
   }
 
   function remove(index: number) {
     if (openKey === keys[index]) setOpenKey(undefined);
+
     setOrder(keys.filter((_, i) => i !== index));
     onChange(items.filter((_, i) => i !== index));
   }
 
   function moveItem(from: number, to: number) {
     if (from === to || to < 0 || to >= items.length) return;
+
     setOrder(moved(keys, from, to));
     onChange(moved(items, from, to));
   }
@@ -99,6 +106,7 @@ export function ListField({ field, value, onChange, environment, create, render 
           {items.map((item, index) => {
             const key = keys[index];
             const expanded = openKey === key;
+
             return (
               <div
                 key={key}
@@ -248,7 +256,9 @@ function ListRow({
 
 function matchRank(name: string, term: string, match: number) {
   if (name === term) return 0;
+
   if (match === 0) return 1;
+
   return match > 0 ? 2 : 3;
 }
 
@@ -279,6 +289,7 @@ function ListSearchPicker({
       const match = name.indexOf(term);
       const item = adapter.mapResultToListItem(result);
       const id = adapter.getListItemId(item);
+
       return {
         title,
         match,
@@ -293,10 +304,12 @@ function ListSearchPicker({
 
   function add(item: unknown) {
     onChange([...items, item]);
+
     if (!field.searchPicker?.keepOpenOnAdd) {
       clear();
       setQuery("");
     }
+
     input.current?.focus({ preventScroll: true });
   }
 

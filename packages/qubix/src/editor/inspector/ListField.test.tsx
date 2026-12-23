@@ -12,6 +12,7 @@ const field = { type: "list" as const, label: "Stack", getOptionLabel: String };
 
 function Stack({ change }: { change: (items: unknown[]) => void }) {
   const [items, setItems] = useState<unknown[]>(["React", "TypeScript", "JSON"]);
+
   return (
     <ListField
       environment={environment}
@@ -28,8 +29,10 @@ function Stack({ change }: { change: (items: unknown[]) => void }) {
 
 it("toggles one editor at a time without replacing the focused row", async () => {
   const user = userEvent.setup();
+
   render(<Stack change={vi.fn()} />);
   const first = screen.getByRole("button", { name: "Open React" });
+
   first.focus();
   await user.keyboard("{Enter}");
   expect(first).toHaveFocus();
@@ -44,10 +47,12 @@ it("toggles one editor at a time without replacing the focused row", async () =>
 it("inserts on drop, keeps the expanded row and ignores cancelled drags", () => {
   const change = vi.fn();
   const { container } = render(<Stack change={change} />);
+
   fireEvent.click(screen.getByText("TypeScript"));
   const input = screen.getByDisplayValue("TypeScript");
   const list = container.querySelector<HTMLElement>("[data-reorder-list]")!;
   const grip = list.querySelector<HTMLElement>("[data-list-grip]")!;
+
   grip.setPointerCapture = vi.fn();
   grip.hasPointerCapture = () => false;
   vi.spyOn(list, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 180, 120));
@@ -56,6 +61,7 @@ it("inserts on drop, keeps the expanded row and ignores cancelled drags", () => 
   );
   const hit = vi.spyOn(document, "elementFromPoint").mockReturnValue(list);
   const pointer = { pointerId: 1, isPrimary: true, button: 0, clientX: 10, clientY: 110 };
+
   function start() {
     fireEvent.pointerDown(grip, { ...pointer, clientY: 10 });
     fireEvent.pointerMove(window, pointer);
@@ -92,6 +98,7 @@ it("ranks title matches, marks existing results and keeps the picker open on add
     getListItemId: String,
     mapResultToListItem: String,
   };
+
   render(
     <ListField
       environment={{ ...environment, listSearchAdapters: [adapter] }}
@@ -101,8 +108,10 @@ it("ranks title matches, marks existing results and keeps the picker open on add
     />,
   );
   const input = screen.getByRole("searchbox");
+
   fireEvent.change(input, { target: { value: "React" } });
   const exact = await screen.findByTitle("react");
+
   expect(exact).toBeDisabled();
   expect(Array.from(exact.parentElement!.children, (el) => el.getAttribute("title"))).toEqual([
     "react",
@@ -111,6 +120,7 @@ it("ranks title matches, marks existing results and keeps the picker open on add
     "other",
   ]);
   const result = screen.getByTitle("react-dom");
+
   expect(result).toHaveTextContent("1.2.3");
   expect(result.querySelector("mark")).toHaveTextContent("react");
   fireEvent.click(result);

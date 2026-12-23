@@ -30,6 +30,7 @@ export default function PropertiesPanel({
 
   function write(key: string, value: unknown) {
     const valid = onPatch({ props: { [key]: value } });
+
     setDraft((previous) => {
       const next = { ...previous };
 

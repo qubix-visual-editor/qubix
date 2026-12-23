@@ -22,7 +22,6 @@ export function useListSearch(
     status: string;
   }>();
   const request = useRef<AbortController | undefined>(undefined);
-  useEffect(() => () => request.current?.abort(), [adapter]);
 
   function clear() {
     request.current?.abort();
@@ -36,6 +35,7 @@ export function useListSearch(
 
     request.current?.abort();
     const controller = new AbortController();
+
     request.current = controller;
     setState({ source: adapter, status: t("embedded.loading") });
     try {
@@ -55,5 +55,8 @@ export function useListSearch(
   }
 
   const current = state?.source === adapter ? state : undefined;
+
+  useEffect(() => () => request.current?.abort(), [adapter]);
+
   return { adapter, results: current?.results, status: current?.status ?? "", search, clear };
 }

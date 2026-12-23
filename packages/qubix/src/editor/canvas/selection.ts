@@ -10,6 +10,7 @@ export function findTarget(scope: string, id: string): HTMLElement | null {
 
 export function targetAt(element: Element, scope: string) {
   const target = element.closest<HTMLElement>(marker);
+
   return target?.dataset.qubixNodeScope === scope ? target : null;
 }
 
@@ -27,6 +28,7 @@ export function scrollTargetIntoView(target: HTMLElement) {
   }
 
   const surface = target.getClientRects().length ? target : target.querySelector("*");
+
   surface?.scrollIntoView({ block: "center", inline: "nearest" });
 }
 
@@ -43,12 +45,14 @@ export function targetRect(target: HTMLElement) {
   const top = Math.min(...rects.map((rect) => rect.top));
   const right = Math.max(...rects.map((rect) => rect.right));
   const bottom = Math.max(...rects.map((rect) => rect.bottom));
+
   return new DOMRect(left, top, right - left, bottom - top);
 }
 
 function placeOverlay(frame: HTMLElement, rect: DOMRect | null) {
   const visible =
     rect && rect.bottom > 0 && rect.top < innerHeight && rect.right > 0 && rect.left < innerWidth;
+
   frame.style.visibility = visible ? "visible" : "hidden";
 
   if (!rect || !visible) return;
@@ -67,12 +71,14 @@ function placeOverlay(frame: HTMLElement, rect: DOMRect | null) {
       ? Math.min(390, rect.left - 16)
       : Math.min(innerWidth - 16, Math.max(300, rect.width));
     const left = beside ? rect.left - 8 : Math.max(6, Math.min(rect.left, innerWidth - width - 8));
+
     frame.style.setProperty("--tools-shift", beside ? "-100%" : "0px");
     frame.style.setProperty("--tools-width", width + "px");
     frame.style.setProperty("--tools-top", top + "px");
     frame.style.setProperty("--tools-left", left - rect.left - 2 + "px");
   } else {
     const offset = frame.dataset.selected === "true" && !above && !below && !beside ? 41 : 0;
+
     frame.style.setProperty(
       "--badge-top",
       Math.max(0, Math.min(rect.height - 25, inset + offset)) + "px",
@@ -104,6 +110,7 @@ export function useOverlayPositions(scope: string, rootRef: RefObject<HTMLDivEle
       }
 
       const targets = new Map<string, HTMLElement>();
+
       document
         .querySelectorAll<HTMLElement>(
           `[data-qubix-node-scope="${CSS.escape(scope)}"][data-qubix-node-id]`,
@@ -143,6 +150,7 @@ export function useOverlayPositions(scope: string, rootRef: RefObject<HTMLDivEle
       )
         schedule();
     });
+
     mutation.observe(document.body, {
       subtree: true,
       childList: true,

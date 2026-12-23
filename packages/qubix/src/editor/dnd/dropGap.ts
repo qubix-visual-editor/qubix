@@ -11,10 +11,12 @@ function shouldMoveGap(gap: HTMLElement, parent: HTMLElement, before: Node | nul
 // A transient layout item, owned by this pointer gesture only. It never enters pageConfig.
 export function createDropGap(label: string) {
   const gap = document.createElement("div");
+
   gap.className = styles.gap;
   gap.setAttribute("aria-hidden", "true");
 
   const text = document.createElement("span");
+
   text.textContent = label;
   gap.append(text);
 
@@ -55,6 +57,7 @@ export function createDropGap(label: string) {
     }
 
     const { parent, before } = point;
+
     gap.dataset.dropGap = hit.position.side;
     gap.dataset.surface = hit.tree ? "tree" : "canvas";
     gap.dataset.direction = gapDirection(parent);

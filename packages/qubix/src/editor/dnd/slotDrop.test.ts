@@ -13,6 +13,7 @@ const env = {
 } as unknown as EmbeddedEnvironment;
 const child = (id: string) =>
   `<div data-qubix-drop-cell><div data-qubix-node-id="${id}" data-qubix-node-scope="mine"></div></div>`;
+
 function mount(content: string) {
   document.body.innerHTML = `<div data-qubix-drop-root="mine" data-qubix-drop-parent data-qubix-layout="column"><div data-qubix-drop-cell>
 <div data-qubix-node-id="tabs" data-qubix-node-scope="mine">${content}</div>
@@ -35,6 +36,7 @@ afterEach(() => {
 it("keeps a nested child inside its own panel for both index and preview", () => {
   mount(`<div id="panel" data-qubix-drop-parent data-qubix-layout="column">${child("b")}</div>`);
   const hit = pointAt("[data-qubix-node-id=b]");
+
   expect(hit.position.visibleIds).toEqual(["b"]);
   createDropGap("Text").show(hit);
   expect(document.querySelector("#panel > [data-drop-gap]")).toBeTruthy();
@@ -46,6 +48,7 @@ it("ignores a mounted hidden panel when dropping on the tabs header", () => {
   )}</div>
 <div id="active" data-qubix-drop-parent data-qubix-layout="column">${child("b")}</div>`);
   const hit = pointAt("button");
+
   expect(hit.position.visibleIds).toEqual(["b"]);
   expect(
     positionFor(env.pageConfig, { type: "component", componentType: "text" }, hit.position),
@@ -59,6 +62,7 @@ it("moves the same gap between empty panels under the pointer", () => {
     '<div id="one" data-qubix-drop-parent data-qubix-layout="column"></div><div id="two" data-qubix-drop-parent data-qubix-layout="column"></div>',
   );
   const gap = createDropGap("Text");
+
   gap.show(pointAt("#one"));
   gap.show(pointAt("#two"));
   expect(document.querySelector("#two > [data-drop-gap]")).toBeTruthy();
@@ -78,6 +82,7 @@ it("targets the child when the pointer hits unused grid cell space", () => {
 
 it("leaves a header inert when its panels own independent drop zones", () => {
   const warning = vi.spyOn(console, "warn").mockImplementation(() => {});
+
   mount(`<button>Tabs</button><section><div data-qubix-node-id="a" data-qubix-node-scope="mine">
     <div data-qubix-drop-parent data-qubix-layout="column"></div>
   </div></section>`);
@@ -87,6 +92,7 @@ it("leaves a header inert when its panels own independent drop zones", () => {
 
 it("rejects class-only layouts and warns once per missing contract", () => {
   const warning = vi.spyOn(console, "warn").mockImplementation(() => {});
+
   mount(
     '<div class="qubix-layout-container" style="display:flex"><div class="qubix-slot-empty"></div></div>',
   );
@@ -125,6 +131,7 @@ it("uses the empty modal root, not the page, and rejects another scope", () => {
     pageConfig: { ...env.pageConfig, modals: { promo: { title: "Promo", blocks: [] } } },
   };
   const hit = hitTest(modalEnv, 0, 0)!;
+
   expect(hit.position).toMatchObject({ side: "inside", modalId: "promo", visibleIds: [] });
   expect(hitTest({ ...modalEnv, scope: "other" }, 0, 0)).toBeUndefined();
   createDropGap("Text").show(hit);
@@ -136,6 +143,7 @@ it("accepts an empty page root and rejects a root owned by another instance", ()
     '<main class="unrelated" data-qubix-drop-parent data-qubix-layout="column" data-qubix-drop-root="mine"></main>';
   vi.spyOn(document, "elementFromPoint").mockReturnValue(document.body.firstElementChild);
   const hit = hitTest(env, 0, 0)!;
+
   expect(hit.position).toMatchObject({ side: "inside", visibleIds: [] });
   expect(hitTest({ ...env, scope: "other" }, 0, 0)).toBeUndefined();
   expect(hit.destination?.parent).toBe(document.body.firstElementChild);

@@ -27,14 +27,9 @@ export function useDraftCommit({
     }
   };
 
-  useEffect(() => {
-    return () => {
-      clearScheduledCommit();
-    };
-  }, []);
-
   const commit = () => {
     const nextValue = normalizeValue((draft ?? value).trim());
+
     onChange(nextValue === "" ? undefined : nextValue);
     setDraft(null);
   };
@@ -59,6 +54,12 @@ export function useDraftCommit({
     onChange(String(key));
     setDraft(null);
   };
+
+  useEffect(() => {
+    return () => {
+      clearScheduledCommit();
+    };
+  }, []);
 
   return {
     draft,

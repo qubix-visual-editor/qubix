@@ -77,13 +77,16 @@ type Result<T = true> = T | EditorFailure;
 
 function validateChildReplacement(page: PageConfig, parent: QubixNode, children: QubixNode[]) {
   if (!Array.isArray(children)) return "Expected an array of children";
+
   if (!children.length) return;
 
   // IDs in the outgoing subtree are available for reuse.
   const ids = new Set<string>();
+
   function collectRetainedIds(blocks: QubixNode[]) {
     for (const block of blocks) {
       ids.add(block.id);
+
       if (block !== parent && block.children) collectRetainedIds(block.children);
     }
   }
@@ -95,11 +98,16 @@ function validateChildReplacement(page: PageConfig, parent: QubixNode, children:
   function validateIncomingChildren(blocks: QubixNode[]): string | undefined {
     for (const block of blocks) {
       if (typeof block?.id !== "string") return "Expected a child block with an ID";
+
       if (ids.has(block.id)) return "Duplicate block ID: " + block.id;
+
       ids.add(block.id);
+
       if (block.children !== undefined) {
         if (!Array.isArray(block.children)) return "Expected an array of children";
+
         const error = validateIncomingChildren(block.children);
+
         if (error) return error;
       }
     }
@@ -152,6 +160,7 @@ export function createEditorCore<Node extends QubixNode = QubixNode>({
 
   function batch(run: () => void | Result): Result {
     if (disposed) return closed;
+
     if (draft) return forbidden("Nested batch");
 
     if (Object.prototype.toString.call(run) === "[object AsyncFunction]") {
@@ -166,8 +175,10 @@ export function createEditorCore<Node extends QubixNode = QubixNode>({
       const result = run();
 
       if (draft.failure) return draft.failure;
+
       if (result && typeof result === "object") {
         if ("then" in result) return forbidden("Async callback");
+
         if ("error" in result && result.error.code !== "unchanged") return result;
       }
 
@@ -223,15 +234,19 @@ export function createEditorCore<Node extends QubixNode = QubixNode>({
 
   function patch(id: string, changes: EditorPatch, operationId?: string): Result {
     if (disposed) return closed;
+
     const page = getConfig();
     const target = locate(page, id);
+
     if (!target) return missing(id);
 
     if (changes.children !== undefined) {
       if (!isBlockSlot(target.block) && !slots.has(target.block.type)) {
         return failure("invalid", "Block is not a container: " + id);
       }
+
       const error = validateChildReplacement(page, target.block, changes.children);
+
       if (error) return failure("invalid", error);
     }
 
@@ -240,6 +255,7 @@ export function createEditorCore<Node extends QubixNode = QubixNode>({
 
   function travel(direction: "undo" | "redo"): Result {
     if (draft) return forbidden(direction);
+
     if (disposed) {
       return closed;
     }
@@ -261,6 +277,7 @@ export function createEditorCore<Node extends QubixNode = QubixNode>({
 
   function setConfig(input: ValidateConfigInput<Node>): Result {
     if (draft) return forbidden("setConfig");
+
     if (disposed) {
       return closed;
     }
@@ -433,6 +450,7 @@ export function createEditorCore<Node extends QubixNode = QubixNode>({
       forbidden("clearHistory");
       return;
     }
+
     if (!disposed) {
       store.clearHistory();
     }
@@ -451,6 +469,7 @@ export function createEditorCore<Node extends QubixNode = QubixNode>({
       forbidden("dispose");
       return;
     }
+
     disposed = true;
     store.dispose();
   }

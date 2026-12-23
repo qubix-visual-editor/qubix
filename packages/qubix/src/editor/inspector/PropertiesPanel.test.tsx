@@ -27,8 +27,10 @@ it("keeps an invalid nested draft, recovers and updates the open row", async () 
   const { container, rerender } = render(
     <PropertiesPanel block={block} environment={environment} onPatch={patch} />,
   );
+
   expect(container.querySelector("button button")).toBeNull();
   const title = t("lists.itemFallback", { n: 1 });
+
   await user.click(screen.getByRole("button", { name: t("lists.openItem", { title }) }));
   fireEvent.change(screen.getByDisplayValue("First"), { target: { value: "Invalid" } });
   expect(screen.getByRole("alert")).toBeTruthy();
@@ -37,6 +39,7 @@ it("keeps an invalid nested draft, recovers and updates the open row", async () 
   expect(patch).toHaveBeenLastCalledWith({ props: { items: [{ name: "Valid" }, items[1]] } });
   const valid = { name: "Valid" };
   const updated = { ...block, props: { items: [valid, items[1]] } };
+
   rerender(<PropertiesPanel block={updated} environment={environment} onPatch={patch} />);
   await user.click(screen.getByRole("button", { name: t("lists.actionsAria", { title }) }));
   await user.click(await screen.findByText(t("lists.moveDown")));

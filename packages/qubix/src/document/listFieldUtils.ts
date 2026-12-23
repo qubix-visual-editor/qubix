@@ -18,6 +18,7 @@ function patchListItemAtIndex(
   }
 
   const nextList = [...list];
+
   nextList[index] = {
     ...(target as Record<string, unknown>),
     ...patch,
