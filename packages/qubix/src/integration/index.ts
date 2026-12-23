@@ -64,6 +64,15 @@ export {
 } from "./Image";
 export { generateId, getLayoutForMode, getValueForMode, resolveImagePropForMode } from "./utils";
 export { getQubixRootProps } from "./qubixSurface";
+export {
+  getQubixDropParentProps,
+  getQubixDropCellProps,
+  QUBIX_DROP_PARENT_ATTR,
+  QUBIX_DROP_CELL_ATTR,
+  QUBIX_LAYOUT_ATTR,
+  type QubixDropLayout,
+} from "./qubixDrop";
+export { useQubixDropOwnerProps, type QubixDropOwnerProps } from "./dropOwner";
 export type { SlotItem, SlotItemOptions } from "./slotChildren";
 export {
   QubixSlotPanel,

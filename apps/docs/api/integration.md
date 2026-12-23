@@ -44,6 +44,8 @@ Wire handlers with `renderPage({ actions })` — see [Page runtime](/guides/page
 | Export | Description |
 | --- | --- |
 | `getQubixRootProps(layout, meta)` | Layout CSS vars + data attributes for block root |
+| `getQubixDropParentProps(layout?, { reverse }?)` | Marks a column (default), row or grid. Set `reverse: true` for a reversed flex axis |
+| `getQubixDropCellProps()` | Drop-cell marker around one nested block |
 | `responsiveClass(mode, classes)` | Device-aware className builder |
 | `getLayoutForMode(layout, device)` | Resolve layout for device |
 | `getValueForMode(value, device)` | Resolve device tuple prop (`[]` / null slot → `undefined`) |
@@ -63,13 +65,21 @@ Wire handlers with `renderPage({ actions })` — see [Page runtime](/guides/page
 
 | Export | Description |
 | --- | --- |
-| `RenderBlockChildren` | JSX helper: render nested `children` (`QubixNode[]` or React nodes); optional `mapChild` |
-| `useLabeledSlotItems(...)` | Hook for labeled multi-panel slots (tabs/accordion) — titles + keys |
+| `RenderBlockChildren` | Renders nodes or React children. Optional `mapChild(child, index)` runs before `dropCells` wraps each child. |
+| `QubixSlotPanels` | Renders `items` from `useSlotItems`, with `activeKey`, optional `keepMounted`, `className` and `getPanelProps(item)` for IDs and ARIA labels. |
+| `useQubixDropOwnerProps()` | Pass the block ID and editor scope through a React portal. Returns an empty object outside a scoped renderer. |
+| `QubixSlotPanel` | Renders its child directly, supports `keepMounted` and shows a drop placeholder when empty |
+| `useSlotItems(children, options?)` | Returns items with stable keys, rendered content and optional titles. |
+| `useLabeledSlotItems({ children, ...options })` | Deprecated compatibility wrapper for `useSlotItems(children, options)`. |
 | `resolveLabeledSlotItems(...)` | Low-level map children to labeled slots |
 | `resolveSlotActiveKey(...)` | Active slot key |
 | `useSlotActiveKey()` | Hook for active slot |
 | `SLOT_EMPTY_PLACEHOLDER_KEY` | Empty slot placeholder key |
 | `EMPTY_SLOT_PLACEHOLDER` | Placeholder component |
+
+With `dropCells` enabled, `getCellProps(index)` returns `{ className?: string, style?: CSSProperties }`. Without it the renderer adds no wrappers. The exported types are `RenderBlockChildrenProps`, `QubixSlotPanelsProps`, `QubixSlotPanelProps`, `SlotItem`, `SlotItemOptions`, `QubixDropLayout` and `QubixDropOwnerProps`.
+
+See the [slot examples and migration guide](/guides/slots#explicit-canvas-drop).
 
 ## Inline editing
 
@@ -110,7 +120,7 @@ Wire handlers with `renderPage({ actions })` — see [Page runtime](/guides/page
 
 - [Built-in components](/guides/built-in-components) — Box, Text, RichText, Image, layout helpers
 - [Responsive styling](/guides/responsive-styling)
-- [Slots & composition](/guides/slots) — `RenderBlockChildren`, `useLabeledSlotItems`
+- [Slots & composition](/guides/slots) — `RenderBlockChildren`, `useSlotItems`
 - [Provider data & context](/guides/provider-data)
 - [Inline text editing](/guides/inline-editing)
 - [Page runtime](/guides/page-runtime) — `actions` map

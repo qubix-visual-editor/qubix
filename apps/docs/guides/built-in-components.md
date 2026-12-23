@@ -25,7 +25,7 @@ Layout container with flex/grid support and an optional `link` field. Uses `.qub
 import { Box, BoxCell } from "@qubix-editor/editor/integration";
 ```
 
-Box supports nested children and editor layout settings (padding, max width, alignment). Nested blocks are rendered with [`RenderBlockChildren`](/guides/slots#renderblockchildren) (optional `mapChild` for row flex wrappers). When `link.href` is set (and not `#`), the layout container renders as an `<a>`. Custom blocks should use `getQubixRootProps()` + SCSS modules instead of copying Box internals.
+Box supports nested children and editor layout settings (padding, max width, alignment). Nested blocks are rendered with [`RenderBlockChildren`](/guides/slots#renderblockchildren) with `dropCells` in column, row and grid layouts. Box uses `getCellProps(index)` to apply the layout class and individual flex widths. When `link.href` is set (and not `#`), the layout container renders as an `<a>`. Custom blocks should use `getQubixRootProps()` + SCSS modules instead of copying Box internals.
 
 ## Text
 
@@ -190,18 +190,24 @@ return <div {...rootProps} className={styles.root}>...</div>;
 Container blocks that nest other blocks should render children with `RenderBlockChildren` instead of calling `useRenderQubixNode` by hand:
 
 ```tsx
-import { getQubixRootProps, RenderBlockChildren } from "@qubix-editor/editor/integration";
+import {
+  getQubixDropParentProps,
+  getQubixRootProps,
+  RenderBlockChildren,
+} from "@qubix-editor/editor/integration";
 
 const rootProps = getQubixRootProps(layout, { type: "myBlock" });
 
 return (
   <div {...rootProps} className={styles.root}>
-    <RenderBlockChildren children={children} />
+    <div {...getQubixDropParentProps("column")}>
+      <RenderBlockChildren children={children} dropCells />
+    </div>
   </div>
 );
 ```
 
-For labeled slots (tabs, panels), use `useLabeledSlotItems` — see [Slots & composition](/guides/slots).
+For labeled slots (tabs, panels), use `useSlotItems` — see [Slots & composition](/guides/slots).
 
 ## Related
 

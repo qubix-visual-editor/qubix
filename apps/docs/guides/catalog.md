@@ -130,6 +130,24 @@ export function HeroSection({ heading, description, layout }: Props) {
 }
 ```
 
+For canvas insertion, mark the parent and each child. See [migration examples](/guides/slots#explicit-canvas-drop).
+
+```tsx
+import {
+  getQubixDropParentProps,
+  getQubixRootProps,
+  RenderBlockChildren,
+} from "@qubix-editor/editor/integration";
+
+return (
+  <div {...getQubixRootProps(layout, { type: "section" })}>
+    <div {...getQubixDropParentProps("column")}>
+      <RenderBlockChildren children={children} dropCells />
+    </div>
+  </div>
+);
+```
+
 ## Scaffold with CLI
 
 Generate block boilerplate:

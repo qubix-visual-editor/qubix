@@ -76,18 +76,21 @@ import { QubixDeviceProvider } from "@qubix-editor/editor/integration";
 Prefer `RenderBlockChildren` for container blocks:
 
 ```tsx
-import { RenderBlockChildren } from "@qubix-editor/editor/integration";
+import { getQubixDropParentProps, RenderBlockChildren } from "@qubix-editor/editor/integration";
 
-return <RenderBlockChildren children={children} />;
+return (
+  <div {...getQubixDropParentProps()}>
+    <RenderBlockChildren children={children} dropCells />
+  </div>
+);
 ```
 
-For labeled slots (tabs, accordion), prefer `useLabeledSlotItems()`. For one-off rendering of a single child, use `useRenderQubixNode()`:
+For labeled slots (tabs, accordion), prefer `useSlotItems()`. For one-off rendering of a single child, use `useRenderQubixNode()`:
 
 ```tsx
-import { useLabeledSlotItems, useRenderQubixNode } from "@qubix-editor/editor/integration";
+import { useSlotItems, useRenderQubixNode } from "@qubix-editor/editor/integration";
 
-const items = useLabeledSlotItems({
-  children,
+const items = useSlotItems(children, {
   parentBlockType: "tabs",
   titleOverrides: panelTitles,
 });
@@ -108,11 +111,11 @@ return renderQubixNode(child);
 | `useQubixModalRuntime()` | Modal open/close API |
 | `useRenderQubixNode()` | Low-level: render a child block |
 | `RenderBlockChildren` | JSX helper for nested container children |
-| `useLabeledSlotItems()` | Labeled multi-panel slots (titles + keys) |
+| `useSlotItems(children, options?)` | Returns items with stable keys, rendered content and optional titles. |
 
 ## Related
 
 - [Editor runtime](/guides/editor-runtime) — `providerData` option
 - [Page runtime](/guides/page-runtime) — publish-time context
-- [Slots & composition](/guides/slots) — `RenderBlockChildren`, `useLabeledSlotItems`
+- [Slots & composition](/guides/slots) — `RenderBlockChildren`, `useSlotItems`
 - [@qubix-editor/editor/integration](/api/integration) — context hooks and providers

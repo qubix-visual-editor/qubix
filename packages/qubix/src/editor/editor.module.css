@@ -372,3 +372,9 @@
 .root [data-dragging="true"] [data-selected-frame] * {
   pointer-events: none;
 }
+
+:global([data-qubix-drop-root]:empty),
+:global([data-qubix-drop-owner][data-qubix-drop-parent]:empty),
+:global([data-qubix-canvas][data-editor-editing] [data-qubix-drop-parent]:empty) {
+  min-height: 44px;
+}

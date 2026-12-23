@@ -31,6 +31,15 @@
   flex: 1 1 0;
 }
 
+.columnChild,
+.gridChild {
+  min-width: 0;
+}
+
+.gridChild {
+  width: 100%;
+}
+
 .layoutCell {
   display: flex;
   width: 100%;
@@ -45,6 +54,10 @@
 
 .stretchChildren {
   > * {
+    height: 100%;
+  }
+
+  [data-qubix-drop-cell] {
     height: 100%;
   }
 

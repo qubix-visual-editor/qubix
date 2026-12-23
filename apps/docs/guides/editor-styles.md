@@ -59,7 +59,9 @@ Built-in Box uses global classes injected by `/runtime` and `/editor`:
 - `.qubix-layout-container`
 - `.qubix-slot-empty` (empty slot placeholder in the editor)
 
-Custom blocks should use `getQubixRootProps()` plus the [layout mixins](/api/assets) instead of copying those classes.
+These classes control presentation only. The canvas reads `data-qubix-drop-parent`, `data-qubix-layout`, `data-qubix-drop-cell` and `data-qubix-reverse`. Use `getQubixDropParentProps(layout, { reverse })` on the layout element and `<RenderBlockChildren dropCells />` inside it. Set CSS direction and grid tracks on that same element. Qubix measures the rendered tracks and accounts for RTL. Use `hidden` for mounted inactive panels.
+
+See [migration examples](/guides/slots#explicit-canvas-drop) and [layout mixins](/api/assets).
 
 ## Related
 

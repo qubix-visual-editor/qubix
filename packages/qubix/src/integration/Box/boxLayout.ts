@@ -33,6 +33,7 @@ function resolveReverseValue(reverse: unknown, index: number, legacyReverse: boo
     if (reverse.length === 0) {
       return legacyReverse;
     }
+
     const value = index < reverse.length ? reverse[index] : reverse[0];
     return value === true;
   }

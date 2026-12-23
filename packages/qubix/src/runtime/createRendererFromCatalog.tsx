@@ -2,6 +2,8 @@ import { type JSX, type ReactNode, useCallback, useMemo } from "react";
 
 import { type QubixNodeCatalogItem } from "../catalog";
 import {
+  getQubixDropCellProps,
+  getQubixDropParentProps,
   QubixProvider,
   createQubixNodeRegistry,
   filterHiddenQubixNodes,
@@ -10,6 +12,7 @@ import {
   type RenderQubixNodeFn,
   type QubixDevice,
 } from "../integration";
+import { DropOwnerContext } from "../integration/dropOwner";
 import { SlotTitlesContext } from "../integration/slotTitlesContext";
 import { slotTitles } from "../lib/slotChildTitles";
 import { type QubixNode, type PageConfigWithQubixNodes } from "../validation";
@@ -49,6 +52,7 @@ function indexBlocksById<Node extends QubixNode = QubixNode>(
     map.set(block.id, block);
 
     const children = block.children as Node[] | undefined;
+
     if (children && children.length > 0) {
       indexBlocksById(children, map);
     }
@@ -96,7 +100,9 @@ export function createRenderPageFromCatalog<Node extends QubixNode = QubixNode>(
             data-qubix-node-id={block.id}
             data-qubix-node-scope={nodeScope}
           >
-            {content}
+            <DropOwnerContext.Provider value={{ id: block.id, scope: nodeScope }}>
+              {content}
+            </DropOwnerContext.Provider>
           </div>
         ) : (
           content
@@ -189,26 +195,35 @@ function RendererContent<Node extends QubixNode = QubixNode>({
     (openedModalId ? modals[openedModalId]?.blocks : []) ?? [],
     mode,
   );
-  const modalContent = (
-    <>
-      {modalBlocks.map((block) => (
-        <div key={block.id} data-qubix-node-id={block.id} data-qubix-node-scope={nodeScope}>
+  function renderRootBlock(block: Node) {
+    return (
+      <div
+        key={block.id}
+        {...getQubixDropCellProps()}
+        data-qubix-node-id={block.id}
+        data-qubix-node-scope={nodeScope}
+      >
+        <DropOwnerContext.Provider value={nodeScope ? { id: block.id, scope: nodeScope } : null}>
           {renderNode(block, { mode })}
-        </div>
-      ))}
-    </>
-  );
+        </DropOwnerContext.Provider>
+      </div>
+    );
+  }
+  const rootProps = { ...getQubixDropParentProps(), "data-qubix-drop-root": nodeScope };
+  const modalContent =
+    nodeScope && openedModalId ? (
+      <div {...rootProps} data-qubix-drop-modal={openedModalId}>
+        {modalBlocks.map(renderRootBlock)}
+      </div>
+    ) : (
+      <>{modalBlocks.map(renderRootBlock)}</>
+    );
 
   return (
     <>
-      <div className={className}>
-        {filterHiddenQubixNodes(blocks, mode).map((block) => (
-          <div key={block.id} data-qubix-node-id={block.id} data-qubix-node-scope={nodeScope}>
-            {renderNode(block, { mode })}
-          </div>
-        ))}
+      <div {...rootProps} className={className}>
+        {filterHiddenQubixNodes(blocks, mode).map(renderRootBlock)}
       </div>
-
       {renderModal?.({
         isOpen: Boolean(openedModalId),
         modalId: openedModalId,

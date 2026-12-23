@@ -192,3 +192,22 @@ describe("createRendererFromCatalog", () => {
     );
   });
 });
+
+it("marks separate empty page and modal roots in editor mode", () => {
+  const runtime = createRendererFromCatalog({
+    catalog,
+    renderModal: ({ content }) => <aside>{content}</aside>,
+  });
+  const { container } = render(
+    runtime.renderPage(
+      { version: "1.0.0", blocks: [], modals: { promo: { title: "Promo", blocks: [] } } },
+      { nodeScope: "local", openedModalId: "promo", openModal: vi.fn(), closeModal: vi.fn() },
+    ),
+  );
+  const roots = container.querySelectorAll(
+    '[data-qubix-drop-parent][data-qubix-drop-root="local"]',
+  );
+  expect(roots).toHaveLength(2);
+  expect(roots[0]).not.toHaveAttribute("data-qubix-drop-modal");
+  expect(roots[1]).toHaveAttribute("data-qubix-drop-modal", "promo");
+});

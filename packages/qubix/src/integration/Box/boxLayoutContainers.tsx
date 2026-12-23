@@ -1,8 +1,9 @@
 import clsx from "clsx";
-import { isValidElement, type CSSProperties, type ElementType, type ReactNode } from "react";
+import { type CSSProperties, type ElementType, type ReactNode } from "react";
 
 import { type DeviceLayout, type QubixLayout, type QubixNode } from "@/validation";
 
+import { getQubixDropParentProps } from "../qubixDrop";
 import { RenderBlockChildren } from "../RenderBlockChildren";
 import { getLayoutForMode, getOptionalBooleanForMode, getValueForMode } from "../utils";
 
@@ -30,6 +31,8 @@ function renderLayoutContainer({
   isNewTab,
   className,
   style,
+  layout,
+  reverse,
   children,
 }: {
   hasLink: boolean;
@@ -37,12 +40,15 @@ function renderLayoutContainer({
   isNewTab: boolean;
   className: string;
   style: CSSProperties;
+  layout: "column" | "row" | "grid";
+  reverse?: boolean;
   children: ReactNode;
 }) {
   const ContainerTag: ElementType = hasLink ? "a" : "div";
 
   return (
     <ContainerTag
+      {...getQubixDropParentProps(layout, { reverse })}
       className={clsx(className, hasLink && styles.link)}
       style={style}
       {...(hasLink
@@ -55,27 +61,6 @@ function renderLayoutContainer({
     >
       {children}
     </ContainerTag>
-  );
-}
-
-function wrapRowChild(
-  child: ReactNode,
-  index: number,
-  resolvedChildrenMaxWidths: (number | null | undefined)[] | undefined,
-  hasMaxWidths: boolean,
-): ReactNode {
-  const key = isValidElement(child) && child.key != null ? child.key : index;
-
-  return (
-    <div
-      key={key}
-      className={styles.rowChild}
-      style={
-        hasMaxWidths ? { flex: resolveRowChildFlex(resolvedChildrenMaxWidths?.[index]) } : undefined
-      }
-    >
-      {child}
-    </div>
   );
 }
 
@@ -114,12 +99,19 @@ export function BoxGridLayout({
       styles.gridContainer,
       stretchChildrenVal && styles.stretchChildren,
     ),
+    layout: "grid",
     style: {
       gap: `${gapVal}px`,
       gridTemplateColumns: `repeat(var(--columns-count, 2), minmax(0, 1fr))`,
       "--columns-count": columnsCountVal,
     } as CSSProperties,
-    children: <RenderBlockChildren children={children} />,
+    children: (
+      <RenderBlockChildren
+        children={children}
+        dropCells
+        getCellProps={() => ({ className: styles.gridChild })}
+      />
+    ),
   });
 }
 
@@ -161,6 +153,8 @@ export function BoxFlexLayout({
     linkHref,
     isNewTab,
     className: clsx("qubix-layout-container", flexLayoutClasses[layoutClass]),
+    layout: isRow ? "row" : "column",
+    reverse: layoutClass.endsWith("reverse"),
     style: {
       "--flex-gap": gapVal ? `${gapVal}px` : "8px",
       gap: "var(--flex-gap, 8px)",
@@ -173,11 +167,14 @@ export function BoxFlexLayout({
     children: (
       <RenderBlockChildren
         children={children}
-        mapChild={
-          isRow
-            ? (child, index) => wrapRowChild(child, index, resolvedChildrenMaxWidths, hasMaxWidths)
-            : undefined
-        }
+        dropCells
+        getCellProps={(index) => ({
+          className: isRow ? styles.rowChild : styles.columnChild,
+          style:
+            isRow && hasMaxWidths
+              ? { flex: resolveRowChildFlex(resolvedChildrenMaxWidths?.[index]) }
+              : undefined,
+        })}
       />
     ),
   });
