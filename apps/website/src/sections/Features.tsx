@@ -169,7 +169,7 @@ export function FeaturesSection({
 
             return (
               <li
-                key={`${item.title}-${index}`}
+                key={index}
                 className={isHeroCard || spanLast ? "feature-span" : undefined}
               >
                 <div className={isHeroCard ? "feature-hero-grid" : undefined}>

@@ -385,7 +385,7 @@ export function IntegrationsSection({
 
                 return (
                   <li
-                    key={`${pkg.name}-${index}`}
+                    key={index}
                     className={`npm-window-pad group relative py-3.5 transition-colors ${
                       isSelected ? "bg-site-brand-soft/60" : "hover:bg-site-surface-muted/80"
                     }`}
@@ -421,15 +421,17 @@ export function IntegrationsSection({
                           >
                             {pkg.name}
                           </p>
-                          <p
-                            className="font-mono text-[11px] tabular-nums text-site-muted"
-                            data-editable-text={buildListEditableTextPath(
-                              "packages",
-                              "version",
-                              index,
-                            )}
-                          >
-                            v{pkg.version}
+                          <p className="font-mono text-[11px] tabular-nums text-site-muted">
+                            v
+                            <span
+                              data-editable-text={buildListEditableTextPath(
+                                "packages",
+                                "version",
+                                index,
+                              )}
+                            >
+                              {pkg.version}
+                            </span>
                           </p>
                           <span className="text-site-line" aria-hidden>
                             ·

@@ -286,7 +286,7 @@ export function HeroSection({
           </p>
           <ul className="facts-line animate-fade-up animate-delay-3 mt-4">
             {stack.map((item, index) => (
-              <li key={`${item.name}-${index}`}>
+              <li key={index}>
                 <span data-editable-text={buildListEditableTextPath("stack", "name", index)}>
                   {item.name}
                 </span>

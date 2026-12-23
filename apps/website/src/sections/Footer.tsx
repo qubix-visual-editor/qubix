@@ -78,7 +78,7 @@ export function FooterSection({ message, links, layout, className }: FooterSecti
         <nav className="flex flex-wrap gap-6" aria-label="Footer">
           {links.map((link, index) => (
             <a
-              key={link.label}
+              key={index}
               href={link.href?.href ?? "#"}
               target="_blank"
               rel="noreferrer"

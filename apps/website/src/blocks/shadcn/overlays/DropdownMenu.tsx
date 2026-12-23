@@ -62,7 +62,7 @@ export function ShadcnDropdownMenuBlock({
           <DropdownMenuLabel data-editable-text="label">{label}</DropdownMenuLabel>
           <DropdownMenuSeparator />
           {items.map((item, index) => (
-            <DropdownMenuItem key={`${item.label}-${index}`}>
+            <DropdownMenuItem key={index}>
               <span data-editable-text={buildListEditableTextPath("items", "label", index)}>
                 {item.label}
               </span>

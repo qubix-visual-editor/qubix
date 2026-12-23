@@ -110,7 +110,7 @@ export function CompareSection({
         <ul className="mt-12 divide-y divide-site-line border-y border-site-line">
           {rows.map((row, index) => {
             return (
-              <li key={`${row.against}-${index}`}>
+              <li key={index}>
                 <div
                   className={responsiveClass(mode, {
                     base: "flex gap-4 py-6",

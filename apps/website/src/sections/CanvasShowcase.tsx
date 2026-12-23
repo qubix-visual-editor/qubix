@@ -175,7 +175,7 @@ export function CanvasShowcaseSection({
             <SectionHeading label={label} title={title} description={description} />
             <ul className="check-list">
               {items.map((item, index) => (
-                <li key={`${item.title}-${index}`}>
+                <li key={index}>
                   <Check aria-hidden />
                   <div>
                     <strong data-editable-text={buildListEditableTextPath("items", "title", index)}>
