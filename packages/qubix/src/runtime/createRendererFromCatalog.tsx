@@ -59,6 +59,23 @@ function indexBlocksById<Node extends QubixNode = QubixNode>(
   });
 }
 
+// Keep the same host element when editing toggles so nested components retain state.
+function wrapBlock(id: string, content: ReactNode, scope?: string, root = false) {
+  return (
+    <div
+      key={id}
+      style={{ display: "contents" }}
+      data-qubix-node-id={id}
+      data-qubix-node-scope={scope}
+      {...(root && scope ? getQubixDropCellProps() : {})}
+    >
+      <DropOwnerContext.Provider value={scope ? { id, scope } : null}>
+        {content}
+      </DropOwnerContext.Provider>
+    </div>
+  );
+}
+
 export type EditorRenderPageParams<TData extends QubixProviderData = QubixProviderData> =
   RenderPageFromCatalogParams<TData> & {
     className?: string;
@@ -93,20 +110,7 @@ export function createRenderPageFromCatalog<Node extends QubixNode = QubixNode>(
     const renderChild = useCallback<RenderQubixNodeFn>(
       (block, options) => {
         const content = renderQubixNode(block as Node, options);
-        return nodeScope && content ? (
-          <div
-            key={block.id}
-            style={{ display: "contents" }}
-            data-qubix-node-id={block.id}
-            data-qubix-node-scope={nodeScope}
-          >
-            <DropOwnerContext.Provider value={{ id: block.id, scope: nodeScope }}>
-              {content}
-            </DropOwnerContext.Provider>
-          </div>
-        ) : (
-          content
-        );
+        return content && wrapBlock(block.id, content, nodeScope);
       },
       [nodeScope],
     );
@@ -196,28 +200,16 @@ function RendererContent<Node extends QubixNode = QubixNode>({
     mode,
   );
   function renderRootBlock(block: Node) {
-    return (
-      <div
-        key={block.id}
-        {...getQubixDropCellProps()}
-        data-qubix-node-id={block.id}
-        data-qubix-node-scope={nodeScope}
-      >
-        <DropOwnerContext.Provider value={nodeScope ? { id: block.id, scope: nodeScope } : null}>
-          {renderNode(block, { mode })}
-        </DropOwnerContext.Provider>
-      </div>
-    );
+    return wrapBlock(block.id, renderNode(block, { mode }), nodeScope, true);
   }
-  const rootProps = { ...getQubixDropParentProps(), "data-qubix-drop-root": nodeScope };
-  const modalContent =
-    nodeScope && openedModalId ? (
-      <div {...rootProps} data-qubix-drop-modal={openedModalId}>
-        {modalBlocks.map(renderRootBlock)}
-      </div>
-    ) : (
-      <>{modalBlocks.map(renderRootBlock)}</>
-    );
+  const rootProps = nodeScope
+    ? { ...getQubixDropParentProps(), "data-qubix-drop-root": nodeScope }
+    : {};
+  const modalContent = openedModalId ? (
+    <div {...rootProps} data-qubix-drop-modal={nodeScope ? openedModalId : undefined}>
+      {modalBlocks.map(renderRootBlock)}
+    </div>
+  ) : null;
 
   return (
     <>

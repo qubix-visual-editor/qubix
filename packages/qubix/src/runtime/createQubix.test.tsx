@@ -52,13 +52,29 @@ describe("Qubix Page", () => {
       </q.Page>,
     );
     const input = screen.getByLabelText("Local");
+    const child = input.closest("[data-qubix-node-id]")!;
+    const root = child.parentElement!;
+    expect(root.getAttribute("data-qubix-node-id")).toBe(config.blocks[0].id);
+    expect(child.getAttribute("data-qubix-node-id")).toBe(config.blocks[0].children![0].id);
+    expect(root.style.display).toBe("contents");
+    expect(
+      view.container.querySelector("[data-qubix-node-scope], [data-qubix-drop-cell]"),
+    ).toBeNull();
     fireEvent.change(input, { target: { value: "local state" } });
     fireEvent.click(screen.getByText("Tab 1"));
     expect(loadEditorOptions).not.toHaveBeenCalled();
     fireEvent.click(launcher());
     const button = await close();
     expect(screen.getByLabelText("Local")).toBe(input);
+    expect(root.hasAttribute("data-qubix-drop-cell")).toBe(true);
+    const scope = root.getAttribute("data-qubix-node-scope");
+    expect(scope).toBeTruthy();
+    expect(child.getAttribute("data-qubix-node-scope")).toBe(scope);
     fireEvent.click(button);
+    expect(input.closest("[data-qubix-node-id]")).toBe(child);
+    expect(
+      view.container.querySelector("[data-qubix-node-scope], [data-qubix-drop-cell]"),
+    ).toBeNull();
     expect(screen.getByLabelText("Local")).toBe(input);
     expect(screen.getByDisplayValue("local state")).toBe(input);
     expect(screen.getByText("Tab 2")).toBeTruthy();

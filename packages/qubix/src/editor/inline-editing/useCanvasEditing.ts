@@ -22,17 +22,11 @@ export function useCanvasEditing(session: Session) {
 
   useLayoutEffect(() => {
     setEditing(true);
-    const canvas = document.querySelector<HTMLElement>(
-      `[data-qubix-canvas="${CSS.escape(scope)}"]`,
-    );
-    canvas?.setAttribute("data-editor-editing", "");
-
     return () => {
-      canvas?.removeAttribute("data-editor-editing");
       setEditing(false);
       setPreview(undefined);
     };
-  }, [scope, setPreview, setEditing]);
+  }, [setPreview, setEditing]);
 
   return { hover, onHover, rich, closeRich };
 }

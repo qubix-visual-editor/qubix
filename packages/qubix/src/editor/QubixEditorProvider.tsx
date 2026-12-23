@@ -119,7 +119,8 @@ export function QubixEditorProvider<
         <SessionContext.Provider value={selection}>
           <DisplayContext.Provider value={display}>
             <div
-              data-qubix-canvas={scope}
+              data-qubix-canvas={editing ? scope : undefined}
+              data-editor-editing={editing ? "" : undefined}
               data-preview-device={preview}
               style={
                 preview === "mobile"
@@ -134,7 +135,7 @@ export function QubixEditorProvider<
                 className,
                 providerData: data as Data,
                 actions,
-                nodeScope: scope,
+                nodeScope: editing ? scope : undefined,
                 openedModalId: selection.openedModalId,
                 openModal: selection.openModal,
                 closeModal: selection.closeModal,

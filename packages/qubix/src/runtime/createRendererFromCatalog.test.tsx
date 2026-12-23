@@ -74,6 +74,37 @@ describe("createRendererFromCatalog", () => {
     expect(document.querySelector('[data-qubix-node-id="hero-2"]')).toBeTruthy();
   });
 
+  it("keeps an open modal mounted while enabling and disabling drop targets", () => {
+    const runtime = createRendererFromCatalog({ catalog, renderModal: ({ content }) => content });
+    const page = (nodeScope?: string) =>
+      runtime.renderPage(
+        {
+          version: "1.0.0",
+          blocks: [],
+          modals: {
+            promo: {
+              blocks: [{ id: "inside", type: "hero", layout: {}, props: { title: "Promo" } }],
+            },
+          },
+        },
+        { openedModalId: "promo", openModal: vi.fn(), closeModal: vi.fn(), nodeScope },
+      );
+    const view = render(page());
+    const content = screen.getByText("Promo");
+    const wrapper = content.parentElement!;
+    expect(wrapper.style.display).toBe("contents");
+    expect(wrapper.getAttribute("data-qubix-node-id")).toBe("inside");
+    expect(view.container.querySelector("[data-qubix-drop-parent]")).toBeNull();
+    view.rerender(page("local"));
+    expect(screen.getByText("Promo")).toBe(content);
+    expect(wrapper.matches("[data-qubix-drop-cell][data-qubix-node-scope=local]")).toBe(true);
+    view.rerender(page());
+    expect(screen.getByText("Promo")).toBe(content);
+    expect(
+      view.container.querySelector("[data-qubix-drop-cell], [data-qubix-node-scope]"),
+    ).toBeNull();
+  });
+
   it("renders a controlled open modal without a link click", () => {
     const runtime = createRendererFromCatalog({
       catalog,
