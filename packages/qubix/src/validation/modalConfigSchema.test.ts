@@ -10,6 +10,7 @@ describe("modalConfigSchema width", () => {
     });
 
     expect(result.success).toBe(true);
+
     if (result.success) {
       expect(result.data.width).toBeUndefined();
     }
@@ -23,6 +24,7 @@ describe("modalConfigSchema width", () => {
       });
 
       expect(result.success).toBe(true);
+
       if (result.success) {
         expect(result.data.width).toBe(width);
       }

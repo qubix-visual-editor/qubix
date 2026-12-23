@@ -35,6 +35,7 @@ export function walkBlockTree(
 
     if (children.length > 0) {
       const childStopped = walkBlockTree(children, visit, block, currentPath);
+
       if (childStopped) {
         return true;
       }

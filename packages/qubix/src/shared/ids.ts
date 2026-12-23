@@ -11,5 +11,6 @@ export function generateModalId(modals: Record<string, unknown>) {
   do {
     id = "modal-" + (globalThis.crypto?.randomUUID?.() ?? generateId());
   } while (Object.hasOwn(modals, id));
+
   return id;
 }

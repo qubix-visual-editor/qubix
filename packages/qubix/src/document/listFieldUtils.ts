@@ -12,6 +12,7 @@ function patchListItemAtIndex(
   }
 
   const target = list[index];
+
   if (typeof target !== "object" || target === null) {
     return null;
   }
@@ -38,6 +39,7 @@ export function updateNestedListField(
 
   function updateListAtLevel(list: unknown[], level: number): unknown[] | null {
     const index = indices[level];
+
     if (index === undefined || index < 0 || index >= list.length) {
       return null;
     }
@@ -47,21 +49,25 @@ export function updateNestedListField(
     }
 
     const item = list[index];
+
     if (!isRecord(item)) {
       return null;
     }
 
     const nestedListKey = listPath[level + 1];
+
     if (!nestedListKey) {
       return null;
     }
 
     const nestedList = item[nestedListKey];
+
     if (!Array.isArray(nestedList)) {
       return null;
     }
 
     const nextNestedList = updateListAtLevel(nestedList, level + 1);
+
     if (!nextNestedList) {
       return null;
     }
@@ -70,16 +76,19 @@ export function updateNestedListField(
   }
 
   const rootListKey = listPath[0];
+
   if (!rootListKey) {
     return null;
   }
 
   const rootList = blockProps[rootListKey];
+
   if (!Array.isArray(rootList)) {
     return null;
   }
 
   const nextRootList = updateListAtLevel(rootList, 0);
+
   if (!nextRootList) {
     return null;
   }

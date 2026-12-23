@@ -37,6 +37,7 @@ export function insertIntoParentSlots(
   insertIndex?: number,
 ): PageConfig | null {
   const parentLocation = findBlockById(config.blocks, parentId);
+
   if (!parentLocation || !isBlockSlot(parentLocation.block)) {
     return null;
   }

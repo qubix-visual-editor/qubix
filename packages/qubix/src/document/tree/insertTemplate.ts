@@ -37,6 +37,7 @@ export function insertTemplate(
   }
 
   const location = findBlockById(config.blocks, selectedBlockId);
+
   if (!location) {
     return {
       ...config,
@@ -47,6 +48,7 @@ export function insertTemplate(
   if (location.parent && isBlockSlot(location.parent)) {
     const siblings = getBlockChildren(location.parent);
     const insertIndex = siblings.findIndex((item) => item.id === location.block.id);
+
     if (insertIndex === -1) {
       return config;
     }

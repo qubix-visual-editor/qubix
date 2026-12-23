@@ -58,16 +58,19 @@ export function createHistoryStore(
 
   function validate(config: PageConfig, host: HistoryHost) {
     const result = host.validateConfig({ ...config, modals: config.modals ?? {} });
+
     if (!result.success) {
       setNotice(validationNotice(result));
       return;
     }
+
     return { ...config, ...result.data };
   }
 
   const commit = (config: PageConfig, operationId?: string | symbol) => {
     const host = readHost();
     const { pageConfig, onChange } = host;
+
     if (config === pageConfig) {
       return false;
     }
@@ -76,8 +79,11 @@ export function createHistoryStore(
       ? titleChangedSlots(pageConfig, config, host.slotTitles)
       : config;
     const next = validate(candidate, host);
+
     if (!next) return false;
+
     const grouped = operationId != null && group === operationId;
+
     if (!grouped) {
       stacks.past = [...stacks.past, pageConfig].slice(-HISTORY_LIMIT);
       stacks.future = [];
@@ -94,10 +100,13 @@ export function createHistoryStore(
     const host = readHost();
     const { pageConfig, onChange } = host;
     const restored = stacks[direction].at(-1);
+
     if (!restored) return false;
 
     const next = validate(restored, host);
+
     if (!next) return false;
+
     finish();
     revision += 1;
     setNotice("");

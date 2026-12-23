@@ -53,6 +53,7 @@ export function renameBlock(
   value: string,
 ) {
   const source = locate(config, id);
+
   if (!source) {
     return config;
   }
@@ -60,6 +61,7 @@ export function renameBlock(
   const automatic = blockName(environment, { ...source.block, layerTitle: undefined });
   const title = value.trim();
   const layerTitle = title && title !== automatic ? title : undefined;
+
   if (source.block.layerTitle === layerTitle) {
     return config;
   }
@@ -76,12 +78,15 @@ export function duplicateBlocks(config: PageConfig, ids: string[]) {
 
   for (const id of ids) {
     const source = locate(next, id);
+
     if (!source) {
       continue;
     }
 
     const copy = sanitizeRichTextBlock(deepCloneBlock(source.block));
+
     next = changeCanvas(next, source.modalId, (canvas) => insertBlock(canvas, copy, id));
+
     copies.push(copy.id);
   }
 
@@ -93,6 +98,7 @@ export function removeBlocks(config: PageConfig, ids: string[]) {
 
   for (const id of ids) {
     const current = locate(next, id);
+
     if (!current) {
       continue;
     }
@@ -108,6 +114,7 @@ export function patchBlocks(config: PageConfig, ids: string[], changes: FramePat
 
   for (const id of ids) {
     const current = locate(next, id);
+
     if (!current) {
       continue;
     }
@@ -117,11 +124,13 @@ export function patchBlocks(config: PageConfig, ids: string[], changes: FramePat
     );
 
     const patched = locate(next, id);
+
     if (!patched) {
       continue;
     }
 
     const sanitized = sanitizeRichTextBlock(patched.block);
+
     if (sanitized !== patched.block) {
       next = changeCanvas(next, patched.modalId, (canvas) => ({
         ...canvas,
@@ -147,9 +156,11 @@ export function pasteBlock(
     id: pasted.id,
     config: changeCanvas(config, targetModalId, (canvas) => {
       const location = afterId ? findBlockById(canvas.blocks, afterId) : null;
+
       if (location && isBlockSlot(location.block)) {
         return insertIntoParentSlots(canvas, location.block.id, pasted) ?? canvas;
       }
+
       return insertBlock(canvas, pasted, afterId);
     }),
   };
@@ -161,6 +172,7 @@ export function moveSelectedBlocks(config: PageConfig, ids: string[], direction:
   }
 
   const first = locate(config, ids[0]);
+
   if (!first || ids.some((id) => locate(config, id)?.modalId !== first.modalId)) {
     return config;
   }
@@ -172,9 +184,11 @@ export function moveSelectedBlocks(config: PageConfig, ids: string[], direction:
 
   for (const id of sequence) {
     const current = locate(next, id);
+
     if (!current) {
       continue;
     }
+
     next = changeCanvas(next, current.modalId, (canvas) =>
       moveSiblingInConfig(canvas, id, direction),
     );
@@ -190,6 +204,7 @@ export function selectionAfterRemove(
   parentId: string | undefined,
 ) {
   const remaining = selectedIds.filter((id) => locate(next, id));
+
   if (remaining.length) {
     return {
       ids: remaining,

@@ -9,6 +9,7 @@ export function createDocumentStore(initial: HistoryHost, notify: (message: stri
   let current = initial.pageConfig;
   let notice = notify;
   let error = "";
+
   const history = createHistoryStore(
     () => ({
       ...host,
@@ -23,26 +24,37 @@ export function createDocumentStore(initial: HistoryHost, notify: (message: stri
       notice(message);
     },
   );
+
   let snapshot = { ...history.getSnapshot(), config: current };
-  history.subscribe(() => {
+
+  function publishSnapshot() {
     snapshot = { ...history.getSnapshot(), config: current };
-  });
+  }
+
+  history.subscribe(publishSnapshot);
+
   function replace(config: PageConfig) {
     current = config;
     error = "";
     history.clearHistory();
   }
+
+  function bind(next: HistoryHost, nextNotice: typeof notify) {
+    const previous = host.pageConfig;
+    host = next;
+    notice = nextNotice;
+
+    if (next.pageConfig !== previous && next.pageConfig !== current) {
+      replace(next.pageConfig);
+    }
+  }
+
   return {
     ...history,
     getSnapshot: () => snapshot,
     getConfig: () => current,
     getError: () => error,
     replace,
-    bind(next: HistoryHost, nextNotice: typeof notify) {
-      const previous = host.pageConfig;
-      host = next;
-      notice = nextNotice;
-      if (next.pageConfig !== previous && next.pageConfig !== current) replace(next.pageConfig);
-    },
+    bind,
   };
 }

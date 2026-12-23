@@ -23,6 +23,7 @@ function getSchemaDef(schema: Record<string, unknown>): Record<string, unknown> 
 /** Outer Zod wrapper is `optional` — clear deletes the prop instead of resetting. */
 export function isZodOptionalSchema(schema: unknown): boolean {
   if (!isRecord(schema)) return true;
+
   return getSchemaDef(schema)?.type === "optional";
 }
 
@@ -35,16 +36,20 @@ export function getSchemaShape(schema: unknown): SchemaShape {
   if (!isRecord(schema)) return {};
 
   const directShape = resolveShape(schema.shape);
+
   if (directShape) return directShape;
 
   const zodDef = isRecord(schema._zod) && isRecord(schema._zod.def) ? schema._zod.def : undefined;
   const zodDefShape = resolveShape(zodDef?.shape);
+
   if (zodDefShape) return zodDefShape;
 
   const defShape = isRecord(schema.def) ? resolveShape(schema.def.shape) : undefined;
+
   if (defShape) return defShape;
 
   const legacyDefShape = isRecord(schema._def) ? resolveShape(schema._def.shape) : undefined;
+
   if (legacyDefShape) return legacyDefShape;
 
   const innerSchema = getSchemaDef(schema)?.innerType;
@@ -59,6 +64,7 @@ export function getArrayElementSchema(schema: unknown): unknown | undefined {
   }
 
   const zodDef = isRecord(schema._zod) && isRecord(schema._zod.def) ? schema._zod.def : undefined;
+
   if (zodDef?.element) {
     return zodDef.element;
   }

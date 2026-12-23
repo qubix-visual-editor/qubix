@@ -59,6 +59,7 @@ export function createQubixNodeFactory<Node extends QubixNode = QubixNode>(
     const defaultProps = (item?.defaultProps as Partial<CatalogNode<Node, Type>["props"]>) ?? {};
     const canUseCustomCreate = item?.createQubixNode && !creatingWithCustom.has(type);
     let customBlock: CatalogNode<Node, Type> | undefined;
+
     if (canUseCustomCreate) {
       creatingWithCustom.add(type);
       try {
@@ -67,6 +68,7 @@ export function createQubixNodeFactory<Node extends QubixNode = QubixNode>(
         creatingWithCustom.delete(type);
       }
     }
+
     const propsWithChildren = props as Partial<CatalogNode<Node, Type>["props"]> & {
       children?: Node[];
     };
@@ -74,6 +76,7 @@ export function createQubixNodeFactory<Node extends QubixNode = QubixNode>(
     const baseProps =
       (customBlock?.props as Partial<CatalogNode<Node, Type>["props"]> | undefined) ?? {};
     let resolvedChildren = children ?? propsWithChildren.children ?? customBlock?.children;
+
     if (resolvedChildren === undefined && item?.defaultChildren) {
       resolvedChildren = item.defaultChildren(createQubixNode);
     } else if (resolvedChildren === undefined && item?.editor?.slot) {
@@ -91,6 +94,7 @@ export function createQubixNodeFactory<Node extends QubixNode = QubixNode>(
       } as CatalogNode<Node, Type>,
       item?.editor?.slot?.titlePrefix,
     );
+
     if (block.children === undefined) {
       delete block.children;
     }

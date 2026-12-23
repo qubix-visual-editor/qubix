@@ -18,6 +18,7 @@ export function modalTitle(config: PageConfig, modalId: string) {
 
 export function activeCanvas(config: PageConfig, openedModalId: string | null) {
   const modal = openedModalId ? config.modals?.[openedModalId] : undefined;
+
   if (openedModalId && modal) {
     return {
       modalId: openedModalId,
@@ -40,6 +41,7 @@ export function changeCanvas(
 ): PageConfig {
   const canvas = canvasFor(config, modalId);
   const next = change(canvas);
+
   if (next === canvas || !modalId) return next === canvas ? config : next;
 
   return {
@@ -50,17 +52,23 @@ export function changeCanvas(
 
 export function locate(config: PageConfig, id: string | undefined) {
   if (!id) return null;
+
   const root = findBlockById(config.blocks, id);
+
   if (root) return { ...root, modalId: undefined };
+
   for (const [modalId, modal] of Object.entries(config.modals ?? {})) {
     const location = findBlockById(modal.blocks, id);
+
     if (location) return { ...location, modalId };
   }
+
   return null;
 }
 
 export function ancestorChain(config: PageConfig, id: string | undefined): QubixNode[] {
   const location = locate(config, id);
+
   if (!location) return [];
 
   const chain: QubixNode[] = [];
@@ -68,7 +76,9 @@ export function ancestorChain(config: PageConfig, id: string | undefined): Qubix
 
   for (const index of location.path) {
     const node = nodes[index];
+
     if (!node) break;
+
     chain.push(node);
     nodes = getBlockChildren(node);
   }
@@ -102,9 +112,13 @@ export function addModal(config: PageConfig, modalId: string, title: string) {
 
 export function renameModal(config: PageConfig, modalId: string, title: string) {
   const modal = config.modals?.[modalId];
+
   if (!modal) return config;
+
   const nextTitle = title.trim() ? title : undefined;
+
   if ((modal.title ?? undefined) === nextTitle) return config;
+
   return {
     ...config,
     modals: {
@@ -116,13 +130,16 @@ export function renameModal(config: PageConfig, modalId: string, title: string) 
 
 export function deleteModal(config: PageConfig, modalId: string) {
   if (!config.modals?.[modalId]) return config;
+
   const modals = { ...config.modals };
   delete modals[modalId];
+
   return { ...config, modals };
 }
 
 export function countModalReferences(config: PageConfig, modalId: string) {
   const escaped = modalId.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const pattern = new RegExp(`modal://${escaped}(?![\\w-])`, "gi");
+
   return JSON.stringify(config).match(pattern)?.length ?? 0;
 }

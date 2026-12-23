@@ -114,6 +114,7 @@ export const removeBlockFromTree = (blocks: QubixNode[], id: string): QubixNode[
 
     if (isBlockSlot(block)) {
       const blockChildren = block.children;
+
       if (blockChildren && blockChildren.length > 0) {
         const nextChildren = removeBlockFromTree(blockChildren, id);
 

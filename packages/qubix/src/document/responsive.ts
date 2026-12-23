@@ -10,9 +10,11 @@ export function editDeviceValue<T>(
 ) {
   if (mode === "mobile") {
     const desktop = current?.[0] ?? null;
+
     if (value == null) {
       return desktop === null ? undefined : [desktop];
     }
+
     return [desktop, value];
   }
 

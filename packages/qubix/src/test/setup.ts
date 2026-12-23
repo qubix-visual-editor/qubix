@@ -4,6 +4,7 @@ import "@testing-library/jest-dom";
 const originalError = console.error;
 console.error = (...args: unknown[]) => {
   const message = String(args[0] || "");
+
   if (
     message.includes("AsyncTaskManager") ||
     message.includes("AbortError") ||
@@ -12,12 +13,14 @@ console.error = (...args: unknown[]) => {
   ) {
     return;
   }
+
   originalError.apply(console, args);
 };
 
 // Suppress unhandled rejections from happy-dom
 process.on("unhandledRejection", (reason) => {
   const message = String(reason || "");
+
   if (
     message.includes("AsyncTaskManager") ||
     message.includes("AbortError") ||
@@ -25,5 +28,6 @@ process.on("unhandledRejection", (reason) => {
   ) {
     return;
   }
+
   throw reason;
 });

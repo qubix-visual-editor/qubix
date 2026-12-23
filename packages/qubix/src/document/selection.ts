@@ -6,5 +6,6 @@ export function activeSelectedId(ids: string[], preferred?: string) {
   if (preferred && ids.includes(preferred)) {
     return preferred;
   }
+
   return ids.at(-1);
 }

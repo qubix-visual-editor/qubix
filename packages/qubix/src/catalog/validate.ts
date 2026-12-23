@@ -31,6 +31,7 @@ export function createPageConfigValidatorFromCatalog<Node extends QubixNode = Qu
 
   return (input: ValidateConfigInput<Node>) => {
     if (!input || typeof input !== "object") return pageConfigSchema.safeParse(input);
+
     const { version = defaultVersion, blocks, modals = {} } = input;
     return pageConfigSchema.safeParse({
       ...input,

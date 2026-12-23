@@ -25,7 +25,9 @@ describe("headless richText writes", () => {
     });
 
     const inserted = editor.insert("richText", { content: LEXKIT_HTML });
+
     if ("error" in inserted) throw Error(inserted.error.message);
+
     expect(inserted.props.content).toBe(CANONICAL_HTML);
 
     expect(editor.update(inserted.id, { content: LEXKIT_HTML })).toBe(true);
