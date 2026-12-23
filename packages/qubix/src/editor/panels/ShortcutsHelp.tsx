@@ -56,11 +56,17 @@ function formatKey(key: string, isMac: boolean) {
   if (key === "Ctrl") {
     return isMac ? "⌘" : t("shortcuts.key.ctrl");
   }
+
   if (key === "Shift") return t("shortcuts.key.shift");
+
   if (key === "Delete") return t("shortcuts.key.delete");
+
   if (key === "Click") return t("shortcuts.key.click");
+
   if (key === "Drag") return t("shortcuts.key.drag");
+
   if (key === "Esc") return "Esc";
+
   return key;
 }
 

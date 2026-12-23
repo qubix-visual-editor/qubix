@@ -17,7 +17,9 @@ export function usePlacement({ placement = "top-right", draggable = true }: UseE
       if (ref.current) setPosition((p) => p && clamp(p.left, p.top));
     }
     const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(fit);
+
     if (ref.current) observer?.observe(ref.current);
+
     window.addEventListener("resize", fit);
     return () => {
       observer?.disconnect();
@@ -28,12 +30,14 @@ export function usePlacement({ placement = "top-right", draggable = true }: UseE
     ? {
         onPointerDown(e: PointerEvent<HTMLElement>) {
           if (e.button !== 0 || (e.target as Element).closest("button")) return;
+
           const r = ref.current!.getBoundingClientRect();
           origin.current = { x: e.clientX - r.left, y: e.clientY - r.top };
           e.currentTarget.setPointerCapture(e.pointerId);
         },
         onPointerMove(e: PointerEvent<HTMLElement>) {
           if (!origin.current || !e.currentTarget.hasPointerCapture(e.pointerId)) return;
+
           setPosition(clamp(e.clientX - origin.current.x, e.clientY - origin.current.y));
         },
       }

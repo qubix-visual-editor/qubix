@@ -5,11 +5,11 @@ import { Frame } from "./canvas/Frame";
 import { useOverlayPositions } from "./canvas/selection";
 import { useReveal } from "./canvas/useReveal";
 import { VisibilityOverlays } from "./canvas/VisibilityOverlays";
+import { createCommands } from "./commands/createCommands";
 import { useDrag } from "./dnd/useDrag";
 import { useEditorHotkeys } from "./hotkeys/useEditorHotkeys";
 import { useCanvasEditing } from "./inline-editing/useCanvasEditing";
 import { Panel } from "./panels/Panel";
-import { useCommands } from "./react/useCommands";
 import { useLazyPanel } from "./react/useLazyPanel";
 
 import "./overlayTokens.css";
@@ -29,7 +29,7 @@ export default function EmbeddedEditor({
   onClose?: () => void;
 }) {
   const RichTextField = useLazyPanel(() => import("./inline-editing/RichTextField"));
-  const commands = useCommands(session);
+  const commands = createCommands(session);
   const editing = useCanvasEditing(session);
   const drag = useDrag(session);
   const overlays = useRef<HTMLDivElement>(null);

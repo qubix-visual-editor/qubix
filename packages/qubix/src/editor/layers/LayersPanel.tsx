@@ -51,7 +51,9 @@ function Row(props: RowProps) {
   const [renaming, setRenaming] = useState(false);
   const beginRename = () => {
     if (!id) return;
+
     if (selected !== id) onSelect(id);
+
     setRenaming(true);
   };
   const [collapsed, setCollapsed] = useState<{ selected?: string }>();
@@ -74,6 +76,7 @@ function Row(props: RowProps) {
   }, [id, selected]);
 
   if (node && !matches(environment, node, props.query)) return null;
+
   const hidden = node && hiddenOn(node);
   const raw = (node?.props as Record<string, unknown>)?.text;
   const text = typeof raw === "string" ? raw.slice(0, 55) : "";
@@ -118,14 +121,18 @@ function Row(props: RowProps) {
             onFocus={(e) => e.currentTarget.select()}
             onBlur={(e) => {
               setRenaming(false);
+
               if (e.currentTarget.value !== name) props.rename(node.id, e.currentTarget.value);
             }}
             onKeyDown={(e) => {
               if (e.nativeEvent.isComposing) return;
+
               if (e.key === "Escape" || e.key === "Enter") {
                 e.preventDefault();
                 e.stopPropagation();
+
                 if (e.key === "Escape") e.currentTarget.value = name ?? "";
+
                 e.currentTarget.blur();
               }
             }}

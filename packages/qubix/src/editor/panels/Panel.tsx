@@ -25,9 +25,9 @@ import { usePlacement } from "./usePlacement";
 import styles from "./panel.module.css";
 
 import type { Session } from "../api/useSession";
+import type { Commands } from "../commands/createCommands";
 import type { useDrag } from "../dnd/useDrag";
 import type { useCanvasEditing } from "../inline-editing/useCanvasEditing";
-import type { Commands } from "../react/useCommands";
 import type { UseEditorOptions } from "../types";
 
 type Props = {

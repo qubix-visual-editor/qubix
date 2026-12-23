@@ -37,6 +37,7 @@ export function parseClipboardPayload<Node extends QubixNode>(
   validateConfig: ValidateConfigFn<Node>,
 ): ClipboardPayload | null {
   const parsed = parseJson(text.trim());
+
   if (!parsed) {
     return null;
   }
@@ -47,6 +48,7 @@ export function parseClipboardPayload<Node extends QubixNode>(
       blocks: parsed.blocks as Node[],
       modals: (parsed.modals ?? {}) as ValidateConfigInput<Node>["modals"],
     });
+
     if (result.success) {
       return { kind: "page", config: result.data as PageConfig };
     }

@@ -11,7 +11,7 @@ import { createModal } from "../../document/modals";
 
 import type { Session } from "../api/useSession";
 
-export function useModalCommands(session: Session) {
+export function createModalCommands(session: Session) {
   const { environment, selected, select, commit } = session;
   const { pageConfig } = environment;
 
@@ -42,6 +42,7 @@ export function useModalCommands(session: Session) {
 
   const addModal = () => {
     const created = createModal(pageConfig, t("context.defaultModalTitle"));
+
     if (!commit(created.config)) {
       return;
     }
@@ -67,6 +68,7 @@ export function useModalCommands(session: Session) {
           count: references,
         })}`
       : t("context.confirmDelete", { title });
+
     if (!window.confirm(message)) {
       return;
     }

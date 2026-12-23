@@ -3,12 +3,14 @@ import { ArrowUp, ArrowDown, Copy, Trash2 } from "lucide-react";
 
 import { modifierLabel, shortcutTitle } from "../hotkeys/keys";
 
-import type { Commands } from "../react/useCommands";
+import type { Commands } from "../commands/createCommands";
 
 export function BlockActions({ commands }: { commands: Commands }) {
   const { block, move, duplicate, remove, canMoveUp, canMoveDown } = commands;
   const mod = modifierLabel();
+
   if (!block) return null;
+
   return (
     <>
       <button type="button" disabled={!canMoveUp} title={t("embedded.up")} onClick={() => move(-1)}>

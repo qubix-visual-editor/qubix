@@ -16,6 +16,22 @@ export function isMod(event: KeyboardEvent) {
   return event.metaKey || event.ctrlKey;
 }
 
+export function isPlainMod(event: KeyboardEvent) {
+  return isMod(event) && !event.altKey && !event.shiftKey;
+}
+
+export function letterKey(event: KeyboardEvent) {
+  return event.key.length === 1 ? event.key.toLowerCase() : event.key;
+}
+
+export function matchesBracket(event: KeyboardEvent, side: "left" | "right") {
+  if (side === "left") {
+    return event.key === "[" || event.code === "BracketLeft";
+  }
+
+  return event.key === "]" || event.code === "BracketRight";
+}
+
 export function isTypingTarget(target: EventTarget | null) {
   const element = target instanceof Element ? target : document.activeElement;
   return isTypingElement(element) || isTypingElement(document.activeElement);
@@ -31,6 +47,7 @@ function isTypingElement(element: Element | null) {
   }
 
   const tag = element.tagName;
+
   if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") {
     return true;
   }
@@ -41,7 +58,11 @@ function isTypingElement(element: Element | null) {
 export function isEditorOverlayOpen(scope: string) {
   return [
     ...document.querySelectorAll<HTMLElement>(
-      `[data-qubix-embedded-ui="${CSS.escape(scope)}"] :is([role='listbox'], [role='menu'], [data-rich-text-link-overlay], [data-slot='popover']),[data-qubix-popover="${CSS.escape(scope)}"]`,
+      `[data-qubix-embedded-ui="${CSS.escape(
+        scope,
+      )}"] :is([role='listbox'], [role='menu'], [data-rich-text-link-overlay], [data-slot='popover']),[data-qubix-popover="${CSS.escape(
+        scope,
+      )}"]`,
     ),
   ].some((element) => element.getClientRects().length > 0);
 }
@@ -59,18 +80,21 @@ export function matchesHelpToggle(event: KeyboardEvent) {
 }
 
 export function tabForDigit(event: KeyboardEvent) {
-  if (!isMod(event) || event.altKey || event.shiftKey) {
+  if (!isPlainMod(event)) {
     return undefined;
   }
 
   if (event.code === "Digit1" || event.code === "Numpad1" || event.key === "1") {
     return "layers" as const;
   }
+
   if (event.code === "Digit2" || event.code === "Numpad2" || event.key === "2") {
     return "components" as const;
   }
+
   if (event.code === "Digit3" || event.code === "Numpad3" || event.key === "3") {
     return "modals" as const;
   }
+
   return undefined;
 }

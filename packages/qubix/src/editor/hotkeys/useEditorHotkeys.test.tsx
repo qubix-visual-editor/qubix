@@ -29,9 +29,11 @@ const editor = createEditorFromCatalog({ catalog });
 
 function pageOf(blocks: NonNullable<Parameters<typeof editor.validateConfig>[0]["blocks"]>) {
   const result = editor.validateConfig({ version: "1.0.0", blocks, modals: {} });
+
   if (!result.success) {
     throw new Error("invalid fixture");
   }
+
   return result.data;
 }
 

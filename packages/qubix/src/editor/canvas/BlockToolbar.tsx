@@ -11,9 +11,9 @@ import { modalContextLabel } from "../ui/modalContextLabel";
 import styles from "./overlay.module.css";
 
 import type { Session } from "../api/useSession";
+import type { Commands } from "../commands/createCommands";
 import type { StartDrag } from "../dnd/useDrag";
 import type { EmbeddedEnvironment } from "../provider/context";
-import type { Commands } from "../react/useCommands";
 
 export function BlockToolbar({
   commands,
@@ -27,7 +27,9 @@ export function BlockToolbar({
   selectBlock: Session["selectBlock"];
 }) {
   const { block, parent, edit, toggleVisibility } = commands;
+
   if (!block) return null;
+
   const name = blockName(environment, block);
   const parentName = parent && blockName(environment, parent);
   const modalId = locate(environment.pageConfig, block.id)?.modalId;

@@ -11,6 +11,7 @@ import type { CatalogTemplate } from "../../runtime/publicCatalogTypes";
 import type { QubixNode } from "../../validation";
 import type { StartDrag } from "../dnd/useDrag";
 import type { EmbeddedEnvironment } from "../provider/context";
+
 export default function CatalogPanel({
   environment,
   onInsert,

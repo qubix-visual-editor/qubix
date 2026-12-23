@@ -1,218 +1,55 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
 
-import { isEditorOverlayOpen, isMod, isTypingTarget, matchesHelpToggle, tabForDigit } from "./keys";
+import { handleEditorKeyDown, handleEditorPaste } from "./handleEditorHotkeys";
+import { createHotkeyOwner } from "./hotkeyOwner";
 
+import type { EditorHotkeyState } from "./handleEditorHotkeys";
 import type { Session } from "../api/useSession";
-import type { Commands } from "../react/useCommands";
+import type { Commands } from "../commands/createCommands";
 
-function consume(event: Event) {
-  event.preventDefault();
-  event.stopPropagation();
-}
+const ACTIVATE_EVENTS = ["pointerdown", "click", "focusin"] as const;
 
 export function useEditorHotkeys(
   session: Session,
   commands: Commands,
   drag: { dragging: boolean },
 ) {
-  const latest = useRef({ session, commands, drag });
+  const { scope } = session.environment;
+  const latest = useRef<EditorHotkeyState>({
+    session,
+    commands,
+    dragging: drag.dragging,
+  });
+
   useLayoutEffect(() => {
-    latest.current = { session, commands, drag };
+    latest.current = { session, commands, dragging: drag.dragging };
   });
 
   useEffect(() => {
-    const scope = latest.current.session.environment.scope;
-    let active = false;
-    const belongsToEditor = (target: EventTarget | null) => {
-      if (!(target instanceof Element)) return false;
-      const owner = target.closest<HTMLElement>(
-        "[data-qubix-node-scope],[data-qubix-embedded-ui],[data-qubix-canvas],[data-qubix-popover]",
-      )?.dataset;
-      return (
-        (owner?.qubixNodeScope ??
-          owner?.qubixEmbeddedUi ??
-          owner?.qubixCanvas ??
-          owner?.qubixPopover) === scope
-      );
-    };
-    const activate = (event: Event) => {
-      active = belongsToEditor(event.target);
-    };
-    const owns = (event: Event) =>
-      event.target === document || event.target === document.body
-        ? active &&
-          (!document.activeElement ||
-            document.activeElement === document.body ||
-            belongsToEditor(document.activeElement))
-        : belongsToEditor(event.target);
+    const owner = createHotkeyOwner(scope);
+    const controller = new AbortController();
+    const options = { capture: true, signal: controller.signal };
+
     const onKeyDown = (event: KeyboardEvent) => {
-      if (!owns(event) || event.isComposing || event.defaultPrevented) {
-        return;
-      }
-
-      const { session, commands, drag } = latest.current;
-      if (drag.dragging) {
-        return;
-      }
-
-      const typing = isTypingTarget(event.target);
-      const mod = isMod(event);
-      const key = event.key;
-      const lower = key.length === 1 ? key.toLowerCase() : key;
-
-      if (matchesHelpToggle(event) && !typing) {
-        consume(event);
-        session.toggleHelp();
-        return;
-      }
-
-      if (key === "Escape") {
-        if (typing || isEditorOverlayOpen(scope)) {
-          return;
-        }
-        if (session.helpOpen) {
-          consume(event);
-          session.closeHelp();
-          return;
-        }
-        if (session.selectedIds.length || session.selected) {
-          consume(event);
-          session.select(undefined);
-        }
-        return;
-      }
-
-      if (typing) {
-        return;
-      }
-
-      const tab = tabForDigit(event);
-      if (tab) {
-        consume(event);
-        session.api.openTab(tab);
-        return;
-      }
-
-      if (mod && !event.altKey && lower === "z") {
-        if (event.shiftKey) {
-          if (session.api.canRedo) {
-            consume(event);
-            session.api.redo();
-          }
-          return;
-        }
-        if (session.api.canUndo) {
-          consume(event);
-          session.api.undo();
-        }
-        return;
-      }
-
-      if (mod && !event.altKey && !event.shiftKey && lower === "d" && session.selected) {
-        consume(event);
-        commands.duplicate(session.selected);
-        return;
-      }
-
-      if (mod && !event.altKey && !event.shiftKey && lower === "c" && commands.block) {
-        consume(event);
-        void commands.copy();
-        return;
-      }
-
-      if (
-        mod &&
-        !event.altKey &&
-        !event.shiftKey &&
-        (key === "]" || event.code === "BracketRight")
-      ) {
-        consume(event);
-        commands.move(-1);
-        return;
-      }
-
-      if (
-        mod &&
-        !event.altKey &&
-        !event.shiftKey &&
-        (key === "[" || event.code === "BracketLeft")
-      ) {
-        consume(event);
-        commands.move(1);
-        return;
-      }
-
-      if ((key === "Delete" || key === "Backspace") && session.selected) {
-        consume(event);
-        commands.remove(session.selected);
-        return;
-      }
-
-      if (key === "ArrowUp" && !event.shiftKey) {
-        consume(event);
-        if (mod) {
-          commands.selectParent();
-        } else {
-          commands.selectNeighbor(-1);
-        }
-        return;
-      }
-
-      if (key === "ArrowDown" && !event.shiftKey) {
-        consume(event);
-        if (mod) {
-          commands.selectFirstChild();
-        } else {
-          commands.selectNeighbor(1);
-        }
-        return;
-      }
-
-      if (
-        key === "Enter" &&
-        !mod &&
-        !event.shiftKey &&
-        !(event.target instanceof HTMLButtonElement) &&
-        !(event.target instanceof HTMLAnchorElement)
-      ) {
-        consume(event);
-        commands.selectFirstChild();
+      if (owner.owns(event)) {
+        handleEditorKeyDown(event, latest.current);
       }
     };
 
     const onPaste = (event: ClipboardEvent) => {
-      if (
-        !owns(event) ||
-        event.defaultPrevented ||
-        latest.current.drag.dragging ||
-        isTypingTarget(event.target)
-      ) {
-        return;
-      }
-
-      const text =
-        event.clipboardData?.getData("text/plain") ||
-        event.clipboardData?.getData("application/json") ||
-        "";
-      if (!text.trim()) {
-        return;
-      }
-
-      if (latest.current.commands.paste(text)) {
-        consume(event);
+      if (owner.owns(event)) {
+        handleEditorPaste(event, latest.current);
       }
     };
 
-    for (const name of ["pointerdown", "click", "focusin"])
-      window.addEventListener(name, activate, true);
-    document.addEventListener("keydown", onKeyDown, true);
-    document.addEventListener("paste", onPaste, true);
+    for (const name of ACTIVATE_EVENTS) {
+      window.addEventListener(name, owner.activate, options);
+    }
+    document.addEventListener("keydown", onKeyDown, options);
+    document.addEventListener("paste", onPaste, options);
 
     return () => {
-      for (const name of ["pointerdown", "click", "focusin"])
-        window.removeEventListener(name, activate, true);
-      document.removeEventListener("keydown", onKeyDown, true);
-      document.removeEventListener("paste", onPaste, true);
+      controller.abort();
     };
-  }, []);
+  }, [scope]);
 }
