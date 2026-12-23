@@ -3,20 +3,38 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  useSyncExternalStore,
   type PointerEvent as ReactPointerEvent,
 } from "react";
 
+import { DragOverlay } from "./DragOverlay";
 import { startDragSession, type Preview } from "./dragSession";
-
-import styles from "./drag.module.css";
 
 import type { EditorDragItem } from "../../document/layerDnDTypes";
 import type { Session } from "../api/useSession";
 
 export type StartDrag = (event: ReactPointerEvent, item: EditorDragItem, label: string) => void;
 
+function createPreviewStore() {
+  let preview: Preview | undefined;
+  const listeners = new Set<() => void>();
+  return {
+    subscribe(listener: () => void) {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+    getPreview: () => preview,
+    isDragging: () => !!preview,
+    setPreview(value?: Preview) {
+      preview = value;
+      listeners.forEach((listener) => listener());
+    },
+  };
+}
+
 export function useDrag(session: Session) {
-  const [preview, setPreview] = useState<Preview>();
+  const [store] = useState(createPreviewStore);
+  const dragging = useSyncExternalStore(store.subscribe, store.isDragging, store.isDragging);
   const latest = useRef(session);
   const cancel = useRef<() => void>(undefined);
 
@@ -42,7 +60,7 @@ export function useDrag(session: Session) {
       item,
       label,
       () => latest.current,
-      setPreview,
+      store.setPreview,
       () => {
         cancel.current = undefined;
       },
@@ -51,21 +69,7 @@ export function useDrag(session: Session) {
 
   return {
     start,
-    dragging: !!preview,
-    overlay: preview && (
-      <>
-        {preview.marker && <div style={{ position: "fixed", zIndex: 5, ...preview.marker }} />}
-        <div
-          className={styles.ghost}
-          style={{
-            left: preview.left,
-            top: preview.top,
-          }}
-        >
-          <span>{preview.label}</span>
-          {preview.hint && <small>{preview.hint}</small>}
-        </div>
-      </>
-    ),
+    dragging,
+    overlay: <DragOverlay store={store} />,
   };
 }

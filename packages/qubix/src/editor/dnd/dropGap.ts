@@ -25,19 +25,25 @@ export function createDropGap(label: string) {
     current = undefined;
   }
 
+  function matches(hit: DropHit) {
+    return (
+      current &&
+      current.anchor === hit.anchor &&
+      current.destination?.parent === hit.destination?.parent &&
+      current.destination?.cell === hit.destination?.cell &&
+      current.position.side === hit.position.side &&
+      gap.isConnected
+    );
+  }
+
   function show(hit?: DropHit) {
     if (!hit) {
       clear();
       return;
     }
 
-    if (
-      current?.anchor === hit.anchor &&
-      current.destination?.parent === hit.destination?.parent &&
-      current.destination?.cell === hit.destination?.cell &&
-      current.position.side === hit.position.side &&
-      gap.isConnected
-    ) {
+    if (matches(hit)) {
+      current = hit;
       return;
     }
 
@@ -65,5 +71,5 @@ export function createDropGap(label: string) {
     return gap.isConnected && gap.contains(element) ? current : undefined;
   }
 
-  return { show, clear, underPointer };
+  return { show, clear, underPointer, matches };
 }

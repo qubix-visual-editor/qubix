@@ -78,20 +78,10 @@
   margin: 0;
   font-size: 18px;
 }
-@media (prefers-reduced-motion: no-preference) {
-  .gap[data-direction="column"] {
-    animation: openGap 0.12s ease-out;
-  }
-  @keyframes openGap {
-    from {
-      height: 0;
-      flex-basis: 0;
-      opacity: 0.5;
-    }
-  }
-}
 .ghost {
   position: fixed;
+  left: 0;
+  top: 0;
   display: grid;
   gap: 3px;
   max-width: min(220px, 70vw);

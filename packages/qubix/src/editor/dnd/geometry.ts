@@ -238,9 +238,12 @@ export type DropHit = Pick<Surface, "anchor" | "position"> & {
   hint: string;
 } & DropSurface;
 
-export function hitTest(env: EmbeddedEnvironment, x: number, y: number): DropHit | undefined {
-  const element = document.elementFromPoint(x, y);
-
+export function hitTest(
+  env: EmbeddedEnvironment,
+  x: number,
+  y: number,
+  element = document.elementFromPoint(x, y),
+): DropHit | undefined {
   if (!element) return;
 
   const panel = element.closest<HTMLElement>("[data-qubix-embedded-ui]");

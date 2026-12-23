@@ -1,5 +1,6 @@
 import { applyPreparedDrop } from "./drop";
 import { createDropGap } from "./dropGap";
+import { visibleChildIds } from "./dropLayout";
 import { prepareDrop, type PreparedDrop } from "./dropPosition";
 import { hitTest, type DropHit } from "./geometry";
 
@@ -27,8 +28,7 @@ const PREVIEW_POINTER_OFFSET_X = 14;
 const PREVIEW_ABOVE_OFFSET = 74;
 const PREVIEW_BELOW_OFFSET = 20;
 
-function layerScrollArea(scope: string, x: number, y: number) {
-  const element = document.elementFromPoint(x, y);
+function layerScrollArea(scope: string, element: Element | null) {
   return element?.closest<HTMLElement>(
     `[data-qubix-embedded-ui="${CSS.escape(scope)}"] [data-layer-scroll]`,
   );
@@ -76,6 +76,17 @@ function suppressNextClick() {
 
 type PreviewTarget = { hit: DropHit; drop: PreparedDrop };
 
+function samePosition(a: DropHit["position"], b: DropHit["position"]) {
+  return (
+    a.id === b.id &&
+    a.modalId === b.modalId &&
+    a.tree === b.tree &&
+    a.side === b.side &&
+    a.visibleIds?.length === b.visibleIds?.length &&
+    (!a.visibleIds || a.visibleIds.every((id, i) => id === b.visibleIds?.[i]))
+  );
+}
+
 function commitDrop(session: Session, drop: PreparedDrop) {
   const { item } = drop;
   const { next, id } = applyPreparedDrop(drop, (type) => session.environment.createBlock(type));
@@ -104,25 +115,39 @@ export function startDragSession(
   const gap = createDropGap(label);
   let shown: { x: number; y: number; target?: PreviewTarget } | undefined;
 
-  const resolve = () => {
+  const resolve = (element = document.elementFromPoint(x, y)) => {
     const { environment } = getSession();
-    const overGap = gap.underPointer(document.elementFromPoint(x, y));
+    const previous = shown?.target;
+    const overGap = gap.underPointer(element);
+    let hit = overGap ?? hitTest(environment, x, y, element);
 
-    // The previous preview can push a different target out from under the pointer.
-    if (!overGap && shown?.target?.hit.destination) gap.clear();
-
-    const hit = overGap ?? hitTest(environment, x, y);
+    // Keep a stable slot, but measure a new canvas target without the old gap's displacement.
+    if (!overGap && previous?.hit.destination && (!hit || !gap.matches(hit))) {
+      gap.clear();
+      hit = hitTest(environment, x, y);
+    }
 
     if (!hit) return;
 
-    const drop = prepareDrop(environment.pageConfig, item, hit.position);
+    if (overGap?.destination) {
+      const visibleIds = visibleChildIds(overGap.destination.parent, environment.scope);
+
+      hit = { ...overGap, position: { ...overGap.position, visibleIds } };
+    }
+
+    const drop =
+      previous?.drop.config === environment.pageConfig &&
+      samePosition(previous.hit.position, hit.position)
+        ? previous.drop
+        : prepareDrop(environment.pageConfig, item, hit.position);
 
     if (drop) return { hit, drop };
   };
 
   const paint = () => {
     const { scope } = getSession().environment;
-    const area = layerScrollArea(scope, x, y);
+    const element = document.elementFromPoint(x, y);
+    const area = layerScrollArea(scope, element);
     const box = area?.getBoundingClientRect();
     const delta = autoScrollDelta(box, y);
 
@@ -130,7 +155,7 @@ export function startDragSession(
       (area ?? window).scrollBy(0, delta);
     }
 
-    const target = resolve();
+    const target = resolve(delta ? undefined : element);
     shown = { x, y, target };
     const hit = target?.hit;
     const placement = previewPlacement(box, x, y, hit);

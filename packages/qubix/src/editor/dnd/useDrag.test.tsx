@@ -1,6 +1,7 @@
-import { act, renderHook } from "@testing-library/react";
+import { act, render, renderHook } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 
+import * as dropPosition from "./dropPosition";
 import { useDrag } from "./useDrag";
 
 import type { Session } from "../api/useSession";
@@ -160,3 +161,80 @@ it.each([true, false])(
     });
   },
 );
+
+it("moves only the overlay within a slot and refreshes the drop when visible children change", () => {
+  const commit = vi.fn(() => true);
+  const session = {
+    environment: {
+      scope: "local",
+      resolvedCatalog: [],
+      pageConfig: { blocks: [{ id: "box", children: [{ id: "a" }, { id: "b" }] }] },
+      createBlock: () => ({ id: "new" }),
+    },
+    commit,
+    selectBlock: vi.fn(),
+  } as unknown as Session;
+  const rendered = vi.fn();
+  function Editor() {
+    const drag = useDrag(session);
+    rendered(drag.dragging);
+    return (
+      <>
+        <button
+          onPointerDown={(e) => drag.start(e, { type: "component", componentType: "text" }, "Text")}
+        >
+          Start
+        </button>
+        {drag.overlay}
+      </>
+    );
+  }
+  document.body.innerHTML = `<div data-qubix-node-id="box" data-qubix-node-scope="local">
+    <div data-qubix-drop-parent data-qubix-layout="column">
+      <div data-qubix-drop-cell data-qubix-node-scope="local" data-qubix-node-id="a"></div>
+      <div data-qubix-drop-cell data-qubix-node-scope="local" data-qubix-node-id="b"></div>
+    </div></div>`;
+  const parent = document.querySelector<HTMLElement>("[data-qubix-drop-parent]")!;
+  const point = vi.spyOn(document, "elementFromPoint").mockReturnValue(parent);
+  const insert = vi.spyOn(parent, "insertBefore");
+  const prepare = vi.spyOn(dropPosition, "prepareDrop");
+  let frame: FrameRequestCallback;
+  vi.spyOn(window, "requestAnimationFrame").mockImplementation((cb) => {
+    frame = cb;
+    return 1;
+  });
+  const { getByRole, container } = render(<Editor />);
+  const pointer = (type: string, clientX: number) =>
+    new PointerEvent(type, { bubbles: true, isPrimary: true, pointerId: 1, clientX, clientY: 100 });
+  act(() => {
+    getByRole("button").dispatchEvent(pointer("pointerdown", 0));
+  });
+  const move = (x: number) =>
+    act(() => {
+      window.dispatchEvent(pointer("pointermove", x));
+      frame(0);
+    });
+  move(50);
+  rendered.mockClear();
+  move(51);
+  expect(rendered).not.toHaveBeenCalled();
+  expect(container.querySelector("span")?.parentElement?.style.transform).toBe(
+    "translate3d(65px, 26px, 0)",
+  );
+  expect(insert).toHaveBeenCalledOnce();
+  expect(prepare).toHaveBeenCalledOnce();
+  expect(point).toHaveBeenCalledTimes(2);
+
+  parent.children[1].setAttribute("hidden", "");
+  point.mockReturnValue(parent.querySelector("[data-drop-gap]"));
+  move(52);
+  expect(prepare).toHaveBeenCalledTimes(2);
+  act(() => {
+    window.dispatchEvent(pointer("pointerup", 52));
+  });
+  expect(commit).toHaveBeenCalledWith({
+    blocks: [{ id: "box", children: [{ id: "a" }, { id: "new" }, { id: "b" }] }],
+  });
+  expect(rendered).toHaveBeenLastCalledWith(false);
+  expect(parent.querySelector("[data-drop-gap]")).toBeNull();
+});
