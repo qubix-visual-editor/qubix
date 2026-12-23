@@ -2,123 +2,69 @@ import { isValidElement, type ReactNode } from "react";
 
 import { type QubixNode } from "@/validation";
 
-import { type RenderOptions } from "./types";
-
+import type { RenderQubixNodeFn } from "./qubixContext";
 import type { QubixDevice } from "./QubixDeviceProvider";
+import type { SlotContainerProps } from "./slotContainer";
 
-type SlotItem = {
+export type SlotItem = {
   key: string;
   title?: string;
   content: ReactNode;
 };
 
-function isQubixNodeChildren(
-  children: ReactNode[] | QubixNode[] | undefined,
-): children is QubixNode[] {
-  if (!Array.isArray(children) || children.length === 0) {
-    return false;
-  }
-
-  return children.every(
-    (child) => typeof child === "object" && child !== null && "id" in child && "type" in child,
-  );
+function isBlock(child: ReactNode | QubixNode): child is QubixNode {
+  return typeof child === "object" && child !== null && "id" in child && "type" in child;
 }
 
 function normalizeChildrenArray(
-  children: ReactNode | ReactNode[] | QubixNode[] | undefined,
+  children: SlotContainerProps["children"],
 ): ReactNode[] | QubixNode[] {
   if (Array.isArray(children)) {
     return children;
   }
 
-  return children ? [children] : [];
+  return children == null || typeof children === "boolean" ? [] : [children];
 }
 
-function getKeysFromRenderedChildren(content: ReactNode[]): string[] {
-  return content.map((child, index) => {
-    if (isValidElement(child) && child.key != null && child.key !== "") {
-      return String(child.key);
-    }
+export type SlotItemOptions = {
+  parentBlockType?: QubixNode["type"];
+  titleFallbackPrefix?: string;
+  titleOverrides?: string[];
+};
 
-    return String(index);
-  });
-}
-
-type RenderQubixNodeChildrenParams = {
-  children: ReactNode | ReactNode[] | QubixNode[] | undefined;
-  renderQubixNode?: (block: QubixNode, options: RenderOptions) => ReactNode;
+type SlotParams = SlotItemOptions & {
+  children: SlotContainerProps["children"];
+  renderQubixNode?: RenderQubixNodeFn;
   device: QubixDevice;
 };
 
-export function renderBlockChildren({
+export function resolveSlotItems({
   children,
   renderQubixNode,
   device,
-}: RenderQubixNodeChildrenParams): ReactNode[] {
-  const childrenArray = normalizeChildrenArray(children);
-
-  if (!isQubixNodeChildren(childrenArray)) {
-    return childrenArray as ReactNode[];
-  }
-
-  return childrenArray.map((child) => renderQubixNode?.(child, { mode: device }) ?? null);
-}
-
-type RenderSlotChildrenParams = RenderQubixNodeChildrenParams & {
-  titleFallbackPrefix?: string;
-  parentBlockType?: QubixNode["type"];
-  titleOverrides?: string[];
-};
-
-function renderSlotChildren({
-  children,
-  renderQubixNode,
-  device,
+  parentBlockType,
   titleFallbackPrefix,
   titleOverrides,
-}: RenderSlotChildrenParams): {
-  renderedChildren: ReactNode[];
-  titles: string[];
-  keys: string[];
-} {
-  const childrenArray = normalizeChildrenArray(children);
-  const hasBlockChildren = isQubixNodeChildren(childrenArray);
-  const resolvedTitlePrefix = titleFallbackPrefix ?? "Slot";
-  const renderedChildren = hasBlockChildren
-    ? childrenArray.map((child) => renderQubixNode?.(child, { mode: device }) ?? null)
-    : (childrenArray as ReactNode[]);
+}: SlotParams): SlotItem[] {
+  const list = normalizeChildrenArray(children);
+  const labeled = parentBlockType != null || titleFallbackPrefix != null || titleOverrides != null;
+  const prefix = titleFallbackPrefix ?? "Slot";
 
-  const titles = titleOverrides?.length
-    ? titleOverrides
-    : hasBlockChildren
-      ? childrenArray.map(
-          (child, index) => child.layerTitle || `${resolvedTitlePrefix} ${index + 1}`,
-        )
-      : renderedChildren.map((_, index) => `${resolvedTitlePrefix} ${index + 1}`);
+  return list.map((child, index) => {
+    const isNode = isBlock(child);
+    const content = isNode ? (renderQubixNode?.(child, { mode: device }) ?? null) : child;
+    const key = (isNode && child.id) || (isValidElement(content) && content.key) || String(index);
+    const item: SlotItem = { key, content };
 
-  const keys = hasBlockChildren
-    ? childrenArray.map((child, index) => child.id || String(index))
-    : getKeysFromRenderedChildren(renderedChildren);
+    if (labeled) {
+      const layerTitle = isNode && child.layerTitle;
+      item.title = titleOverrides?.[index] ?? (layerTitle || `${prefix} ${index + 1}`);
+    }
 
-  return { renderedChildren, titles, keys };
+    return item;
+  });
 }
 
-type ResolveLabeledSlotItemsParams = {
-  titleOverrides?: string[];
-} & RenderSlotChildrenParams;
-
-export function resolveLabeledSlotItems({
-  titleOverrides,
-  ...renderParams
-}: ResolveLabeledSlotItemsParams): SlotItem[] {
-  const { renderedChildren, titles, keys } = renderSlotChildren({
-    ...renderParams,
-    titleOverrides,
-  });
-
-  return renderedChildren.map((content, index) => ({
-    key: keys[index],
-    title: titles[index],
-    content,
-  }));
+export function resolveLabeledSlotItems(params: SlotParams): SlotItem[] {
+  return resolveSlotItems({ ...params, titleFallbackPrefix: params.titleFallbackPrefix ?? "Slot" });
 }

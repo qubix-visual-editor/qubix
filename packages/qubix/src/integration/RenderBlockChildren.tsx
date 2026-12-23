@@ -1,20 +1,33 @@
-import { type ReactNode } from "react";
+import { getQubixDropCellProps } from "./qubixDrop";
+import { useSlotItems } from "./useSlotItems";
 
-import { type QubixNode } from "@/validation";
+import type { SlotContainerProps } from "./slotContainer";
+import type { CSSProperties, ReactNode } from "react";
 
-import { renderBlockChildren } from "./slotChildren";
-import { useDevice, useRenderQubixNode } from "./useQubix";
-
-type RenderBlockChildrenProps = {
-  children?: ReactNode | ReactNode[] | QubixNode[];
+export type RenderBlockChildrenProps = {
+  dropCells?: boolean;
+  getCellProps?: (index: number) => { className?: string; style?: CSSProperties };
+  children?: SlotContainerProps["children"];
   /** Optional per-child transform after render (layout wrappers, keys, etc.) */
   mapChild?: (child: ReactNode, index: number) => ReactNode;
 };
 
-export function RenderBlockChildren({ children, mapChild }: RenderBlockChildrenProps) {
-  const device = useDevice();
-  const renderQubixNode = useRenderQubixNode();
-  const rendered = renderBlockChildren({ children, renderQubixNode, device });
+export function RenderBlockChildren({
+  children,
+  mapChild,
+  dropCells,
+  getCellProps,
+}: RenderBlockChildrenProps) {
+  const items = useSlotItems(children);
+  return items.map(({ key, content }, index) => {
+    const child = mapChild ? mapChild(content, index) : content;
 
-  return mapChild ? rendered.map(mapChild) : rendered;
+    if (!dropCells) return child;
+
+    return (
+      <div key={key} {...getCellProps?.(index)} {...getQubixDropCellProps()}>
+        {child}
+      </div>
+    );
+  });
 }

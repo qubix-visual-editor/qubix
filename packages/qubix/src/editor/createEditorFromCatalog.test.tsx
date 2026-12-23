@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { useState, type ReactNode } from "react";
 import { describe, expect, it } from "vitest";
 
-import { useLabeledSlotItems } from "../integration/useLabeledSlotItems";
+import { useLabeledSlotItems } from "../integration/useSlotItems";
 import { createQubixNodeFactory, defineQubixNodes } from "../runtime/blockCatalog";
 import { field } from "../schema/editorFields";
 import { getListSearchAdapter } from "../shared/searchAdapters";
@@ -32,6 +32,7 @@ describe("createEditorFromCatalog", () => {
     });
 
     expect(config.success).toBe(true);
+
     if (!config.success) {
       return;
     }

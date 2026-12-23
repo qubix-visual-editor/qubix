@@ -23,8 +23,8 @@ export {
   PREVIEW_DEVICE_SELECTOR,
 } from "./qubixViewport";
 export { resolveLabeledSlotItems } from "./slotChildren";
-export { RenderBlockChildren } from "./RenderBlockChildren";
-export { useLabeledSlotItems } from "./useLabeledSlotItems";
+export { RenderBlockChildren, type RenderBlockChildrenProps } from "./RenderBlockChildren";
+export { useSlotItems, useLabeledSlotItems } from "./useSlotItems";
 export { resolveSlotActiveKey, useSlotActiveKey } from "./slotActiveKey";
 export { SLOT_EMPTY_PLACEHOLDER_KEY, EMPTY_SLOT_PLACEHOLDER } from "./slotEmptyPlaceholder";
 export type { SlotBlockProps, SlotContainerProps, SlotEditorProps } from "./slotContainer";
@@ -64,6 +64,13 @@ export {
 } from "./Image";
 export { generateId, getLayoutForMode, getValueForMode, resolveImagePropForMode } from "./utils";
 export { getQubixRootProps } from "./qubixSurface";
+export type { SlotItem, SlotItemOptions } from "./slotChildren";
+export {
+  QubixSlotPanel,
+  QubixSlotPanels,
+  type QubixSlotPanelProps,
+  type QubixSlotPanelsProps,
+} from "./QubixSlotPanel";
 export { resolveTypographyTextAlign } from "./typographyTextAlign";
 export {
   buildListEditableTextPath,
