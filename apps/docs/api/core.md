@@ -31,7 +31,7 @@ Pass `createEditorCore<MyNode>` for a typed block union. The initial document mu
 | `batch(run)` | Stage synchronous block and modal commands. Validate once and publish one undo step. |
 | `insert(type, props?, { after?, modalId? }?)` | Returns the validated block. Omit the position to append to the page. |
 | `update(id, props, operationId?)` | Merges props. Consecutive changes with the same operation ID share one undo step. |
-| `patch(id, changes, operationId?)` | Changes props, layout, layerTitle or attrs. |
+| `patch(id, changes, operationId?)` | Changes props, layout, layerTitle, attrs or a container's children. |
 | `duplicate(id)`, `remove(id)`, `move(id, -1 or 1)` | Clone a subtree, delete it or move it among siblings. Duplicate returns the copy. |
 | `createModal(title?)`, `renameModal(id, title)`, `removeModal(id)` | Create returns the modal ID. |
 | `undo()`, `redo()`, `canUndo()`, `canRedo()`, `clearHistory()` | History holds the last 50 steps. |
@@ -40,6 +40,18 @@ Pass `createEditorCore<MyNode>` for a typed block union. The initial document mu
 | `dispose()` | Release subscriptions and history. |
 
 Keep data-only catalog definitions in a module that imports no React components. Attach component and inspector metadata when building your browser catalog.
+
+## Replace or clear children
+
+Use `patch` on a block that already has a `children` field or whose catalog entry declares `editor.slot`. Pass complete nodes to replace the entire list. Omit `children` to keep the current list.
+
+```ts
+editor.patch(containerId, { children: nextChildren, layerTitle: "Featured" });
+editor.patch(containerId, { children: [] }); // Keep the container and remove its descendants.
+editor.undo(); // Restore the featured children.
+```
+
+You can reuse IDs from the subtree being replaced. Each incoming ID must be unique within the new subtree and across the remaining page and modal blocks. A conflict or a child edit on a non-container returns `invalid` without changing the document or history. Inside `batch`, each patch checks IDs against the current draft. A conflict cancels the entire batch.
 
 ## Atomic edits
 

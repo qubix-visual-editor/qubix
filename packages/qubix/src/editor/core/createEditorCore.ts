@@ -9,6 +9,7 @@ import {
   type ValidateConfigInput,
 } from "../../catalog/validate";
 import { deleteModal, locate, renameModal as renameModalConfig } from "../../document/canvas";
+import { isBlockSlot } from "../../document/isSlot";
 import { createModal as createModalConfig } from "../../document/modals";
 import { slotTitles } from "../../lib/slotChildTitles";
 
@@ -74,6 +75,39 @@ export type EditorCore<Node extends QubixNode = QubixNode> = {
 
 type Result<T = true> = T | EditorFailure;
 
+function validateChildReplacement(page: PageConfig, parent: QubixNode, children: QubixNode[]) {
+  if (!Array.isArray(children)) return "Expected an array of children";
+  if (!children.length) return;
+
+  // IDs in the outgoing subtree are available for reuse.
+  const ids = new Set<string>();
+  function collectRetainedIds(blocks: QubixNode[]) {
+    for (const block of blocks) {
+      ids.add(block.id);
+      if (block !== parent && block.children) collectRetainedIds(block.children);
+    }
+  }
+
+  collectRetainedIds(page.blocks);
+  for (const modal of Object.values(page.modals)) collectRetainedIds(modal.blocks);
+
+  // Check structure before sanitizing. Catalog validation still runs at commit.
+  function validateIncomingChildren(blocks: QubixNode[]): string | undefined {
+    for (const block of blocks) {
+      if (typeof block?.id !== "string") return "Expected a child block with an ID";
+      if (ids.has(block.id)) return "Duplicate block ID: " + block.id;
+      ids.add(block.id);
+      if (block.children !== undefined) {
+        if (!Array.isArray(block.children)) return "Expected an array of children";
+        const error = validateIncomingChildren(block.children);
+        if (error) return error;
+      }
+    }
+  }
+
+  return validateIncomingChildren(children);
+}
+
 export function createEditorCore<Node extends QubixNode = QubixNode>({
   catalog,
   config,
@@ -86,11 +120,12 @@ export function createEditorCore<Node extends QubixNode = QubixNode>({
   }
 
   const createBlock = createQubixNodeFactory(catalog);
+  const slots = slotTitles(catalog);
   const store = createDocumentStore(
     {
       pageConfig: initial.data,
       validateConfig: validateConfig as ValidateConfigFn,
-      slotTitles: slotTitles(catalog),
+      slotTitles: slots,
       onChange: () => {},
     },
     () => {},
@@ -187,7 +222,20 @@ export function createEditorCore<Node extends QubixNode = QubixNode>({
   }
 
   function patch(id: string, changes: EditorPatch, operationId?: string): Result {
-    return modify(id, (page) => patchBlocks(page, [id], changes), operationId);
+    if (disposed) return closed;
+    const page = getConfig();
+    const target = locate(page, id);
+    if (!target) return missing(id);
+
+    if (changes.children !== undefined) {
+      if (!isBlockSlot(target.block) && !slots.has(target.block.type)) {
+        return failure("invalid", "Block is not a container: " + id);
+      }
+      const error = validateChildReplacement(page, target.block, changes.children);
+      if (error) return failure("invalid", error);
+    }
+
+    return commit(patchBlocks(page, [id], changes), operationId);
   }
 
   function travel(direction: "undo" | "redo"): Result {

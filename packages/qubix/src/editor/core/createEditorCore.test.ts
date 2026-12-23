@@ -203,3 +203,84 @@ describe("headless batch", () => {
     expect(run).not.toHaveBeenCalled();
   });
 });
+
+describe("patch children", () => {
+  const node = (id: string): Hero => ({ id, type: "hero", layout: {}, props: { title: id } });
+  const setup = (slot = false) =>
+    createEditorCore<Hero>({
+      catalog: [
+        {
+          type: "hero",
+          schema: z.object({ title: z.string() }),
+          defaultProps: { title: "Hero" },
+          editor: slot ? { slot: { titlePrefix: "Item" } } : undefined,
+        },
+      ],
+      config: {
+        blocks: [{ ...node("parent"), children: [node("old")] }, node("sibling")],
+        modals: { promo: { blocks: [node("modal")] } },
+      },
+    });
+
+  it("replaces nested children and props in one history step, then clears the container", () => {
+    const editor = setup();
+    const before = editor.getConfig();
+    const children = [{ ...node("new"), children: [node("old")] }];
+    const notify = vi.fn();
+    editor.subscribe(notify);
+    expect(editor.patch("parent", { children, props: { title: "Changed" } })).toBe(true);
+    const after = editor.getConfig();
+    expect(after.blocks[0]).toMatchObject({ children, props: { title: "Changed" } });
+    expect(notify).toHaveBeenCalledTimes(1);
+    expect(editor.undo()).toBe(true);
+    expect(editor.getConfig()).toEqual(before);
+    expect(editor.redo()).toBe(true);
+    expect(editor.getConfig()).toEqual(after);
+    expect(editor.patch("new", { children: [] })).toBe(true);
+    expect(editor.getConfig().blocks[0].children?.[0].children).toEqual([]);
+    expect(editor.patch("parent", { layerTitle: "Title" })).toBe(true);
+    expect(editor.getConfig().blocks[0].children?.[0].id).toBe("new");
+  });
+
+  it("accepts a catalog slot without existing children and rejects leaves", () => {
+    const editor = setup(true);
+    expect(editor.patch("modal", { children: [node("child")] })).toBe(true);
+    expect(editor.getConfig().modals.promo.blocks[0].children?.[0].id).toBe("child");
+    expect(setup().patch("sibling", { children: [] })).toMatchObject({
+      error: { code: "invalid" },
+    });
+  });
+
+  it.each(["parent", "sibling", "modal", "new"])("rejects nested ID conflict with %s", (id) => {
+    const editor = setup();
+    const before = editor.getSnapshot();
+    const children = [{ ...node("new"), children: [node(id)] }];
+    expect(editor.patch("parent", { children })).toMatchObject({ error: { code: "invalid" } });
+    expect(editor.getSnapshot()).toBe(before);
+  });
+
+  it("validates nested props without publishing partial changes", () => {
+    const editor = setup();
+    const before = editor.getSnapshot();
+    const children = [{ ...node("new"), children: [{ ...node("bad"), props: { title: 1 } }] }];
+    expect(editor.patch("parent", { children })).toMatchObject({ error: { code: "invalid" } });
+    expect(editor.getSnapshot()).toBe(before);
+  });
+
+  it("checks the draft and rolls back an ignored conflict without clearing redo", () => {
+    const editor = setup();
+    editor.remove("sibling");
+    editor.undo();
+    const before = editor.getSnapshot();
+    const notify = vi.fn();
+    editor.subscribe(notify);
+    const result = editor.batch(() => {
+      editor.patch("parent", { children: [{ ...node("new"), children: [] }] });
+      editor.patch("new", { children: [node("new")] });
+    });
+    expect(result).toMatchObject({ error: { code: "invalid" } });
+    expect(editor.getSnapshot()).toBe(before);
+    expect(editor.canRedo()).toBe(true);
+    expect(notify).not.toHaveBeenCalled();
+  });
+});

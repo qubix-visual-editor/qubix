@@ -32,6 +32,7 @@ export function updateFrame(
   update: {
     id: string;
     type: string;
+    children?: QubixNode[];
     props?: QubixNode["props"];
     layout?: Partial<QubixLayout>;
     attrs?: AttrsPatch;
@@ -57,6 +58,7 @@ export function updateFrame(
 
   const updatedBlock = {
     ...currentBlock,
+    ...(update.children !== undefined && { children: update.children }),
     ...(Object.hasOwn(update, "layerTitle") && { layerTitle: update.layerTitle }),
     ...(hasProps && {
       props: mergePartialRecord(
