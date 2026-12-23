@@ -181,6 +181,15 @@
   line-height: 1.25;
 }
 
+:scope[data-qubix-popover] [role="menuitem"] > svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  align-self: center;
+  color: var(--muted);
+  stroke-width: 1.75;
+}
+
 :scope[data-qubix-popover] .list-box-item:has(.list-box-item__indicator) {
   padding-inline-end: 1.75rem;
 }
