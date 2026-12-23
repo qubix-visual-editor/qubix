@@ -29,7 +29,7 @@ const catalog = defineQubixNodes({
   },
   tabs: { name: "Tabs", component: Tabs, props: {} },
 });
-const launcher = () => screen.getByRole("button", { name: "Edit page" });
+const launcher = () => screen.getByRole("button", { name: "Open editor" });
 const close = () => screen.findByRole("button", { name: /^close$/i }, { timeout: 4000 });
 
 describe("Qubix Page", () => {
@@ -47,7 +47,7 @@ describe("Qubix Page", () => {
       </q.Page>,
     );
 
-    expect(screen.queryByText("Edit page")).toBeNull();
+    expect(screen.queryByText("Open editor")).toBeNull();
     view.rerender(
       <q.Page config={config} onChange={vi.fn()}>
         <q.Editor />

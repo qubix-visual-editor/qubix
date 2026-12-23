@@ -3,6 +3,7 @@ import { getMessages } from "./registry";
 export const launcherMessages = {
   "embedded.retry": "Retry loading editor",
   "embedded.edit": "Edit page",
+  "embedded.openEditor": "Open editor",
   "embedded.loading": "Loading…",
 } as const;
 

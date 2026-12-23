@@ -25,7 +25,7 @@ From the monorepo root:
 yarn website
 ```
 
-Select **Edit page** to download the editor. Set `VITE_DEMO_EDITABLE=false` before building to hide the launcher. The demo enables editing for everyone and only writes to local storage. In production, derive `canEdit` from the signed-in user and check permissions on the server for every write.
+Select **Open editor** to download the editor. Set `VITE_DEMO_EDITABLE=false` before building to hide the launcher. The demo enables editing for everyone and only writes to local storage. In production, derive `canEdit` from the signed-in user and check permissions on the server for every write.
 
 **Live demo:** [qubix-editor.dev](https://qubix-editor.dev)
 

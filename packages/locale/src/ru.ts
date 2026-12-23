@@ -77,6 +77,7 @@ export const ru: Record<MessageKey, string> = {
   "embedded.newTab": "Открывать в новой вкладке",
   "embedded.retry": "Повторить загрузку редактора",
   "embedded.edit": "Редактировать страницу",
+  "embedded.openEditor": "Открыть редактор",
   "embedded.save": "Сохранить черновик",
   "embedded.saved": "Черновик сохранён",
   "embedded.published": "Опубликовано",

@@ -1,4 +1,5 @@
 import { launcherText } from "@qubix-editor/locale";
+import { Pencil } from "lucide-react";
 import { Component, Suspense, useState, type ComponentType, type ReactNode } from "react";
 
 import type { UseEditorOptions } from "../editor/types";
@@ -7,12 +8,15 @@ import type { QubixEditorProps } from "./createQubix";
 
 class OverlayBoundary extends Component<{ children: ReactNode; onFailure: () => void }> {
   state = { failed: false };
+
   static getDerivedStateFromError() {
     return { failed: true };
   }
+
   componentDidCatch() {
     this.props.onFailure();
   }
+
   render() {
     return this.state.failed ? null : this.props.children;
   }
@@ -37,6 +41,9 @@ export function Launcher({
       onClick={onClick}
       style={{
         position: "fixed",
+        display: "inline-flex",
+        alignItems: "center",
+        gap: 8,
         top: 16,
         [placement === "top-left" ? "left" : "right"]: 16,
         zIndex: 2147483000,
@@ -50,11 +57,16 @@ export function Launcher({
         boxShadow: "0 16px 46px #18181b14, 0 2px 6px #18181b0f",
       }}
     >
-      {loading
-        ? launcherText("embedded.loading")
-        : retry
-          ? launcherText("embedded.retry")
-          : launcherText("embedded.edit")}
+      {loading ? (
+        launcherText("embedded.loading")
+      ) : retry ? (
+        launcherText("embedded.retry")
+      ) : (
+        <>
+          <Pencil size={16} aria-hidden="true" />
+          {launcherText("embedded.openEditor")}
+        </>
+      )}
     </button>
   );
 }
