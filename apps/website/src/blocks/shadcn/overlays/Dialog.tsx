@@ -1,5 +1,10 @@
 /* eslint-disable react-refresh/only-export-components */
-import { RenderBlockChildren, type SlotBlockProps } from "@qubix-editor/editor/integration";
+import {
+  useQubixDropOwnerProps,
+  getQubixDropParentProps,
+  RenderBlockChildren,
+  type SlotBlockProps,
+} from "@qubix-editor/editor/integration";
 import type { InferPropsFromFieldDefinitions } from "@qubix-editor/editor/schema";
 import { field } from "@qubix-editor/editor/schema";
 import { useState } from "react";
@@ -43,9 +48,10 @@ export function ShadcnDialogBlock({
   openByDefault,
   layout,
   children,
-  editorSlotBlockId,
+
   className,
 }: ShadcnDialogBlockProps) {
+  const owner = useQubixDropOwnerProps();
   const [open, setOpen] = useState(openByDefault);
 
   return (
@@ -56,13 +62,13 @@ export function ShadcnDialogBlock({
             <span data-editable-text="triggerLabel">{triggerLabel}</span>
           </Button>
         </DialogTrigger>
-        <DialogContent className="sm:max-w-md" data-qubix-node-id={editorSlotBlockId}>
+        <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle data-editable-text="title">{title}</DialogTitle>
             <DialogDescription data-editable-text="description">{description}</DialogDescription>
           </DialogHeader>
-          <div className="flex flex-col gap-3 py-1">
-            <RenderBlockChildren children={children} />
+          <div {...owner} {...getQubixDropParentProps()} className="flex flex-col gap-3 py-1">
+            <RenderBlockChildren children={children} dropCells />
           </div>
           {footerLabel ? (
             <DialogFooter>

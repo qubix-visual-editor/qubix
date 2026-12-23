@@ -6,20 +6,21 @@ import { getQubixRootProps, responsiveClass } from "@qubix-editor/editor/integra
 import type { DeviceLayout } from "@qubix-editor/editor/schema";
 import { field, type InferPropsFromFieldDefinitions } from "@qubix-editor/editor/schema";
 
-import { Cm, CodeBlock, Fn, Kw, Str } from "../components/CodeBlock";
+import { Cm, CodeBlock, Kw, Str } from "../components/CodeBlock";
 import { Container } from "../components/Container";
 import { NestingTreeMock } from "../components/NestingTreeMock";
 import { SectionHeading } from "../components/SectionHeading";
 import { useInView } from "../hooks/useInView";
 import { useLayoutMode } from "../hooks/useLayoutMode";
 
-const compositionCopyText = `import { defineQubixNodes } from "@qubix-editor/editor/runtime";
+const catalogSource = `import { defineQubixNodes } from "@qubix-editor/editor/runtime";
 
 import { Tabs } from "./blocks/Tabs/Tabs";
 import { tabsCatalogProps } from "./blocks/Tabs/types";
 
 export const catalog = defineQubixNodes({
   tabs: {
+    name: "Tabs",
     component: Tabs,
     props: tabsCatalogProps,
     slot: { titlePrefix: "Tab" },
@@ -30,9 +31,10 @@ export const catalog = defineQubixNodes({
   },
 });`;
 
-const tabsCopyText = `import {
+const tabsSource = `import {
   getQubixRootProps,
-  useLabeledSlotItems,
+  QubixSlotPanels,
+  useSlotItems,
   useSlotActiveKey,
   type SlotBlockProps,
 } from "@qubix-editor/editor/integration";
@@ -40,7 +42,7 @@ import { useMemo } from "react";
 
 import { type TabsProps } from "./types";
 
-type TabsComponentProps = TabsProps & SlotBlockProps;
+type TabsComponentProps = Partial<TabsProps> & SlotBlockProps;
 
 export function Tabs({
   ariaLabel = "Tabs",
@@ -51,8 +53,7 @@ export function Tabs({
   ...divProps
 }: TabsComponentProps) {
   // Each child block → tab item with stable key (child.id) and title
-  const items = useLabeledSlotItems({
-    children,
+  const items = useSlotItems(children, {
     parentBlockType: "tabs",
     titleOverrides: panelTitles,
   });
@@ -60,7 +61,6 @@ export function Tabs({
   const itemKeys = useMemo(() => items.map((item) => item.key), [items]);
   // Sync active tab across editor previews via editorSlotBlockId
   const [activeKey, setActiveKey] = useSlotActiveKey(editorSlotBlockId, itemKeys);
-  const activeItem = items.find((item) => item.key === activeKey) ?? items[0];
 
   return (
     <div {...getQubixRootProps(layout, { type: "tabs" })} {...divProps}>
@@ -68,7 +68,10 @@ export function Tabs({
         {items.map((item) => (
           <button
             key={item.key}
+            type="button"
             role="tab"
+            id={"tab-" + item.key}
+            aria-controls={"panel-" + item.key}
             aria-selected={item.key === activeKey}
             onClick={() => setActiveKey(item.key)}
           >
@@ -77,12 +80,15 @@ export function Tabs({
         ))}
       </div>
 
-      {activeItem ? (
-        <div role="tabpanel" key={activeItem.key}>
-          {/* Render active slot child */}
-          {activeItem.content}
-        </div>
-      ) : null}
+      <QubixSlotPanels
+        items={items}
+        activeKey={activeKey}
+        keepMounted
+        getPanelProps={({ key }) => ({
+          id: "panel-" + key,
+          "aria-labelledby": "tab-" + key,
+        })}
+      />
     </div>
   );
 }`;
@@ -116,140 +122,22 @@ type CompositionShowcaseSectionComponentProps = CompositionShowcaseSectionProps 
   className?: string;
 };
 
-function CatalogPanel() {
-  return (
-    <CodeBlock filename="catalog.tsx" size="showcase" copyText={compositionCopyText}>
-      <Kw>import</Kw> {"{ defineQubixNodes }"} <Kw>from</Kw>{" "}
-      <Str>"@qubix-editor/editor/runtime"</Str>;{"\n\n"}
-      <Kw>import</Kw> {"{ Tabs }"} <Kw>from</Kw> <Str>"./blocks/Tabs/Tabs"</Str>;{"\n"}
-      <Kw>import</Kw> {"{ tabsCatalogProps }"} <Kw>from</Kw> <Str>"./blocks/Tabs/types"</Str>;
-      {"\n\n"}
-      <Kw>export const</Kw> catalog = <Fn>defineQubixNodes</Fn>({"{\n  "})
-      <Cm>{"// Slot block — each child becomes a tab panel"}</Cm>
-      {"\n  "}
-      <Fn>tabs</Fn>
-      {": {"}
-      {"\n    "}
-      <Fn>component</Fn>
-      {": "}
-      <Fn>Tabs</Fn>
-      {","}
-      {"\n    "}
-      <Fn>props</Fn>
-      {": "}
-      <Fn>tabsCatalogProps</Fn>
-      {","}
-      {"\n    "}
-      <Fn>slot</Fn>
-      {": { "}
-      <Fn>titlePrefix</Fn>
-      {": "}
-      <Str>Tab</Str>
-      {" },"}
-      {"\n    "}
-      <Fn>defaultChildren</Fn>
-      {": ("}
-      <Fn>create</Fn>
-      {") => ["}
-      {"\n      "}
-      <Fn>create</Fn>
-      {"("}
-      <Str>box</Str>
-      {", {}, {}, ["}
-      <Fn>create</Fn>
-      {"("}
-      <Str>text</Str>
-      {", { "}
-      <Fn>text</Fn>
-      {": "}
-      <Str>Tab 1</Str>
-      {" })"}
-      {"]),"}
-      {"\n      "}
-      <Fn>create</Fn>
-      {"("}
-      <Str>box</Str>
-      {", {}, {}, ["}
-      <Fn>create</Fn>
-      {"("}
-      <Str>text</Str>
-      {", { "}
-      <Fn>text</Fn>
-      {": "}
-      <Str>Tab 2</Str>
-      {" })"}
-      {"]),"}
-      {"\n    ],"}
-      {"\n  },"}
-      {"\n})"}
-    </CodeBlock>
-  );
-}
-
-function TabsPanel() {
-  return (
-    <CodeBlock filename="Tabs.tsx" size="showcase" copyText={tabsCopyText}>
-      <Kw>import</Kw>{" "}
-      {
-        "{\n  getQubixRootProps,\n  useLabeledSlotItems,\n  useSlotActiveKey,\n  type SlotBlockProps,\n}"
-      }{" "}
-      <Kw>from</Kw> <Str>"@qubix-editor/editor/integration"</Str>;{"\n"}
-      <Kw>import</Kw> {"{ useMemo }"} <Kw>from</Kw> <Str>"react"</Str>;{"\n\n"}
-      <Kw>import</Kw> {"{ type TabsProps }"} <Kw>from</Kw> <Str>"./types"</Str>;{"\n\n"}
-      <Kw>type</Kw> TabsComponentProps = TabsProps & SlotBlockProps;{"\n\n"}
-      <Kw>export function</Kw> <Fn>Tabs</Fn>({"{\n  ariaLabel = "}
-      <Str>"Tabs"</Str>
-      {
-        ",\n  layout,\n  children,\n  panelTitles,\n  editorSlotBlockId,\n  ...divProps\n}: TabsComponentProps) {"
-      }
-      {"\n  "}
-      <Cm>{"// Each child block → tab item with stable key (child.id) and title"}</Cm>
-      {"\n  "}
-      <Kw>const</Kw> items = <Fn>useLabeledSlotItems</Fn>(
-      {"{\n    children,\n    parentBlockType: "}
-      <Str>"tabs"</Str>
-      {",\n    titleOverrides: panelTitles,\n  });"}
-      {"\n\n  "}
-      <Kw>const</Kw> itemKeys = <Fn>useMemo</Fn>(() {"=> items.map((item) => item.key)"}, [items]);
-      {"\n  "}
-      <Cm>{"// Sync active tab across editor previews via editorSlotBlockId"}</Cm>
-      {"\n  "}
-      <Kw>const</Kw> [activeKey, setActiveKey] = <Fn>useSlotActiveKey</Fn>(editorSlotBlockId,
-      itemKeys);{"\n  "}
-      <Kw>const</Kw> activeItem = items.find((item) {"=> item.key === activeKey)"} ?? items[0];
-      {"\n\n  "}
-      <Kw>return</Kw> ({"\n    <div {..."}
-      <Fn>getQubixRootProps</Fn>
-      (layout, {"{ type: "}
-      <Str>"tabs"</Str>
-      {" }"}){" {...divProps}>"}
-      {"\n      <div role="}
-      <Str>"tablist"</Str>
-      {" aria-label={ariaLabel}>"}
-      {
-        "\n        {items.map((item) => (\n          <button\n            key={item.key}\n            role="
-      }
-      <Str>"tab"</Str>
-      {
-        "\n            aria-selected={item.key === activeKey}\n            onClick={() => setActiveKey(item.key)}\n          >\n            {item.title}\n          </button>\n        ))}\n      </div>\n\n      {activeItem ? (\n        <div role="
-      }
-      <Str>"tabpanel"</Str>
-      {" key={activeItem.key}>\n          "}
-      <Cm>{"/* Render active slot child */"}</Cm>
-      {"\n          {activeItem.content}\n        </div>\n      ) : null}\n    </div>\n  );\n}"}
-    </CodeBlock>
-  );
-}
+// Only the literals, comments and keywords in these two examples need highlighting.
+const codeTokens = /(\/\/[^\n]*|"[^"\n]*"|\b(?:import|export|from|const|function|return|type)\b)/g;
 
 function CompositionCodePanel({ tab }: { tab: CompositionCodeTabId }) {
-  switch (tab) {
-    case "catalog":
-      return <CatalogPanel />;
-    case "tabs":
-      return <TabsPanel />;
-    default:
-      return null;
-  }
+  const catalog = tab === "catalog";
+  const source = catalog ? catalogSource : tabsSource;
+  return (
+    <CodeBlock filename={catalog ? "catalog.tsx" : "Tabs.tsx"} size="showcase">
+      {source.split(codeTokens).map((token, index) => {
+        if (index % 2 === 0) return token;
+        if (token.startsWith("//")) return <Cm key={index}>{token}</Cm>;
+        if (token.startsWith('"')) return <Str key={index}>{token}</Str>;
+        return <Kw key={index}>{token}</Kw>;
+      })}
+    </CodeBlock>
+  );
 }
 
 export function CompositionShowcaseSection({

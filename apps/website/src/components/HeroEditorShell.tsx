@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { responsiveClass } from "@qubix-editor/editor/integration";
+import { getQubixDropParentProps, responsiveClass } from "@qubix-editor/editor/integration";
 
 import { NestingTreeMock } from "./NestingTreeMock";
 import { useLayoutMode } from "../hooks/useLayoutMode";
@@ -48,7 +48,9 @@ export function HeroEditorShell({ children }: HeroEditorShellProps) {
         >
           <NestingTreeMock bare />
         </aside>
-        <div className="min-w-0 bg-site-canvas p-5">{children}</div>
+        <div {...getQubixDropParentProps()} className="min-w-0 bg-site-canvas p-5">
+          {children}
+        </div>
       </div>
     </div>
   );

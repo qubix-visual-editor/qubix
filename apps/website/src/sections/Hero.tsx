@@ -1,14 +1,13 @@
 /* eslint-disable react-refresh/only-export-components */
 
 import { Menu, X } from "lucide-react";
-import { useEffect, useMemo, useState, type MouseEventHandler, type ReactNode } from "react";
+import { useEffect, useState, type MouseEventHandler } from "react";
 
 import {
   getQubixRootProps,
   responsiveClass,
   buildListEditableTextPath,
-  useDevice,
-  useRenderQubixNode,
+  RenderBlockChildren,
   type SlotBlockProps,
 } from "@qubix-editor/editor/integration";
 import type { DeviceLayout } from "@qubix-editor/editor/schema";
@@ -17,7 +16,6 @@ import {
   field,
   type InferPropsFromFieldDefinitions,
 } from "@qubix-editor/editor/schema";
-import type { QubixNode } from "@qubix-editor/editor/validation";
 
 import { Button } from "../components/Button";
 import { Container } from "../components/Container";
@@ -209,18 +207,6 @@ type HeroSectionComponentProps = HeroSectionProps &
     onClick?: MouseEventHandler<HTMLDivElement>;
   };
 
-function isQubixNodeChildren(
-  children: ReactNode | ReactNode[] | QubixNode[] | undefined,
-): children is QubixNode[] {
-  if (!Array.isArray(children) || children.length === 0) {
-    return false;
-  }
-
-  return children.every(
-    (child) => typeof child === "object" && child !== null && "id" in child && "type" in child,
-  );
-}
-
 export function HeroSection({
   eyebrowLabel,
   eyebrowHref,
@@ -240,17 +226,6 @@ export function HeroSection({
   onClick,
 }: HeroSectionComponentProps) {
   const rootProps = getQubixRootProps(layout, { type: "docHeroSection" });
-  const device = useDevice();
-  const renderQubixNode = useRenderQubixNode();
-  const canvasContent = useMemo(() => {
-    if (!isQubixNodeChildren(children)) {
-      return children;
-    }
-
-    return children.map((child) => (
-      <div key={child.id}>{renderQubixNode(child, { mode: device })}</div>
-    ));
-  }, [children, device, renderQubixNode]);
 
   const eyebrowUrl = eyebrowHref?.href ?? "#";
   const primaryUrl = primaryButtonHref?.href ?? "#";
@@ -321,7 +296,9 @@ export function HeroSection({
         </div>
 
         <div className="animate-fade-up animate-delay-4 mt-14">
-          <HeroEditorShell>{canvasContent}</HeroEditorShell>
+          <HeroEditorShell>
+            <RenderBlockChildren children={children} dropCells />
+          </HeroEditorShell>
         </div>
       </Container>
     </section>

@@ -1,5 +1,10 @@
 /* eslint-disable react-refresh/only-export-components */
-import { RenderBlockChildren, type SlotBlockProps } from "@qubix-editor/editor/integration";
+import {
+  useQubixDropOwnerProps,
+  getQubixDropParentProps,
+  RenderBlockChildren,
+  type SlotBlockProps,
+} from "@qubix-editor/editor/integration";
 import type { InferPropsFromFieldDefinitions } from "@qubix-editor/editor/schema";
 import { field } from "@qubix-editor/editor/schema";
 import { useState } from "react";
@@ -49,9 +54,10 @@ export function ShadcnSheetBlock({
   openByDefault,
   layout,
   children,
-  editorSlotBlockId,
+
   className,
 }: ShadcnSheetBlockProps) {
+  const owner = useQubixDropOwnerProps();
   const [open, setOpen] = useState(openByDefault);
 
   return (
@@ -62,13 +68,17 @@ export function ShadcnSheetBlock({
             <span data-editable-text="triggerLabel">{triggerLabel}</span>
           </Button>
         </SheetTrigger>
-        <SheetContent side={side} data-qubix-node-id={editorSlotBlockId}>
+        <SheetContent side={side}>
           <SheetHeader>
             <SheetTitle data-editable-text="title">{title}</SheetTitle>
             <SheetDescription data-editable-text="description">{description}</SheetDescription>
           </SheetHeader>
-          <div className="flex flex-1 flex-col gap-3 overflow-auto px-4 pb-4">
-            <RenderBlockChildren children={children} />
+          <div
+            {...owner}
+            {...getQubixDropParentProps()}
+            className="flex flex-1 flex-col gap-3 overflow-auto px-4 pb-4"
+          >
+            <RenderBlockChildren children={children} dropCells />
           </div>
         </SheetContent>
       </Sheet>

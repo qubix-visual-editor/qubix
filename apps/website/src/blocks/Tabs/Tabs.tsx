@@ -1,6 +1,7 @@
 import {
   getQubixRootProps,
-  useLabeledSlotItems,
+  QubixSlotPanels,
+  useSlotItems,
   useSlotActiveKey,
   type SlotBlockProps,
 } from "@qubix-editor/editor/integration";
@@ -23,15 +24,13 @@ export function Tabs({
   className,
   ...divProps
 }: TabsComponentProps) {
-  const items = useLabeledSlotItems({
-    children,
+  const items = useSlotItems(children, {
     parentBlockType: "tabs",
     titleOverrides: panelTitles,
   });
 
   const itemKeys = useMemo(() => items.map((item) => item.key), [items]);
   const [activeKey, setActiveKey] = useSlotActiveKey(editorSlotBlockId, itemKeys);
-  const activeItem = items.find((item) => item.key === activeKey) ?? items[0];
   const rootProps = getQubixRootProps(layout, { type: "tabs" });
 
   return (
@@ -60,17 +59,16 @@ export function Tabs({
         })}
       </div>
 
-      {activeItem ? (
-        <div
-          id={`tabs-panel-${activeItem.key}`}
-          role="tabpanel"
-          aria-labelledby={`tabs-tab-${activeItem.key}`}
-          className="tab-panel-enter mt-4"
-          key={activeItem.key}
-        >
-          {activeItem.content}
-        </div>
-      ) : null}
+      <QubixSlotPanels
+        items={items}
+        activeKey={activeKey}
+        keepMounted
+        className="tab-panel-enter mt-4"
+        getPanelProps={({ key }) => ({
+          id: `tabs-panel-${key}`,
+          "aria-labelledby": `tabs-tab-${key}`,
+        })}
+      />
     </div>
   );
 }

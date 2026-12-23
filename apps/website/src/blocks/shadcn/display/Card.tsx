@@ -1,5 +1,9 @@
 /* eslint-disable react-refresh/only-export-components */
-import { RenderBlockChildren, type SlotBlockProps } from "@qubix-editor/editor/integration";
+import {
+  getQubixDropParentProps,
+  RenderBlockChildren,
+  type SlotBlockProps,
+} from "@qubix-editor/editor/integration";
 import type { InferPropsFromFieldDefinitions } from "@qubix-editor/editor/schema";
 import { field } from "@qubix-editor/editor/schema";
 
@@ -36,8 +40,8 @@ export function ShadcnCardBlock({
           <CardTitle data-editable-text="title">{title}</CardTitle>
           <CardDescription data-editable-text="description">{description}</CardDescription>
         </CardHeader>
-        <CardContent className="flex flex-col gap-3">
-          <RenderBlockChildren children={children} />
+        <CardContent {...getQubixDropParentProps()} className="flex flex-col gap-3">
+          <RenderBlockChildren children={children} dropCells />
         </CardContent>
       </Card>
     </ShadcnBlockShell>

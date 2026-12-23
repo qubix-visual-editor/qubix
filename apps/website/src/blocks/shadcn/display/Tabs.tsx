@@ -1,6 +1,7 @@
 /* eslint-disable react-refresh/only-export-components */
 import {
-  useLabeledSlotItems,
+  EMPTY_SLOT_PLACEHOLDER,
+  useSlotItems,
   useSlotActiveKey,
   type SlotBlockProps,
 } from "@qubix-editor/editor/integration";
@@ -31,8 +32,7 @@ export function ShadcnTabsBlock({
   editorSlotBlockId,
   className,
 }: ShadcnTabsBlockProps) {
-  const items = useLabeledSlotItems({
-    children,
+  const items = useSlotItems(children, {
     parentBlockType: "shadcnTabs",
     titleOverrides: panelTitles,
   });
@@ -54,6 +54,7 @@ export function ShadcnTabsBlock({
             </TabsTrigger>
           ))}
         </TabsList>
+        {items.length === 0 && EMPTY_SLOT_PLACEHOLDER}
         {items.map((item) => (
           <TabsContent key={item.key} value={item.key} className="min-h-8 pt-3">
             {item.content}

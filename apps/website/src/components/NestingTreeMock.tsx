@@ -26,8 +26,8 @@ function TreeRow({ node, depth = 0 }: { node: TreeNode; depth?: number }) {
       >
         {node.label}
       </div>
-      {node.children?.map((child) => (
-        <TreeRow key={`${node.label}-${child.label}`} node={child} depth={depth + 1} />
+      {node.children?.map((child, index) => (
+        <TreeRow key={`${child.label}-${index}`} node={child} depth={depth + 1} />
       ))}
     </>
   );

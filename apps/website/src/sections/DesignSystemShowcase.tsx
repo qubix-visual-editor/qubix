@@ -1,16 +1,13 @@
 /* eslint-disable react-refresh/only-export-components */
 
-import { useMemo, type ReactNode } from "react";
-
 import {
   getQubixRootProps,
-  useDevice,
-  useRenderQubixNode,
+  RenderBlockChildren,
+  getQubixDropParentProps,
   type SlotBlockProps,
 } from "@qubix-editor/editor/integration";
 import type { DeviceLayout } from "@qubix-editor/editor/schema";
 import { field, type InferPropsFromFieldDefinitions } from "@qubix-editor/editor/schema";
-import type { QubixNode } from "@qubix-editor/editor/validation";
 
 import { Container } from "../components/Container";
 import { SectionHeading } from "../components/SectionHeading";
@@ -43,18 +40,6 @@ type DesignSystemShowcaseSectionComponentProps = DesignSystemShowcaseSectionProp
     className?: string;
   };
 
-function isQubixNodeChildren(
-  children: ReactNode | ReactNode[] | QubixNode[] | undefined,
-): children is QubixNode[] {
-  if (!Array.isArray(children) || children.length === 0) {
-    return false;
-  }
-
-  return children.every(
-    (child) => typeof child === "object" && child !== null && "id" in child && "type" in child,
-  );
-}
-
 export function DesignSystemShowcaseSection({
   label,
   title,
@@ -66,18 +51,6 @@ export function DesignSystemShowcaseSection({
 }: DesignSystemShowcaseSectionComponentProps) {
   const { ref, isVisible } = useInView<HTMLElement>();
   const rootProps = getQubixRootProps(layout, { type: "docDesignSystemShowcaseSection" });
-  const device = useDevice();
-  const renderQubixNode = useRenderQubixNode();
-
-  const canvasContent = useMemo(() => {
-    if (!isQubixNodeChildren(children)) {
-      return children;
-    }
-
-    return children.map((child) => (
-      <div key={child.id}>{renderQubixNode(child, { mode: device })}</div>
-    ));
-  }, [children, device, renderQubixNode]);
 
   return (
     <section
@@ -105,7 +78,9 @@ export function DesignSystemShowcaseSection({
             </span>
             <span className="text-[12px] text-site-muted">Your catalog</span>
           </div>
-          <div className="design-canvas-pad min-w-0 bg-site-canvas">{canvasContent}</div>
+          <div {...getQubixDropParentProps()} className="design-canvas-pad min-w-0 bg-site-canvas">
+            <RenderBlockChildren children={children} dropCells />
+          </div>
         </div>
       </Container>
     </section>
