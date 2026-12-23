@@ -180,7 +180,6 @@ export async function bumpFooterYear(year: number) {
 
   for (const page of pages) {
     const editor = createEditorCore({ catalog, config: page.config });
-    let changed = false;
 
     try {
       const config = editor.getConfig();
@@ -191,17 +190,18 @@ export async function bumpFooterYear(year: number) {
         ),
       ];
 
-      for (const footer of footers) {
-        const result = editor.update(footer.id, { year });
-        if (result === true) {
-          changed = true;
-        } else {
-          failures.push({ id: page.id, message: result.error.message });
-        }
-      }
+      if (!footers.length) continue;
 
-      if (changed) {
+      const result = editor.batch(() => {
+        for (const footer of footers) {
+          editor.update(footer.id, { year });
+        }
+      });
+
+      if (result === true) {
         await db.pages.update(page.id, editor.getConfig());
+      } else if (result.error.code !== "unchanged") {
+        failures.push({ id: page.id, message: result.error.message });
       }
     } catch (error) {
       failures.push({
@@ -217,7 +217,7 @@ export async function bumpFooterYear(year: number) {
 }
 ```
 
-The same loop works for a legal link, a shared CTA, or any other catalog prop. Pages with no matching block stay unchanged. Construction throws if the stored JSON is already invalid; those pages land in `failures` through the `catch` path.
+The same loop works for a legal link, a shared CTA, or any other catalog prop. Pages with no matching block stay unchanged. Each page is validated and saved as a unit. Invalid initial JSON throws during construction before the batch starts.
 
 ## Sync a CMS publish webhook
 

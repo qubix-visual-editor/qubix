@@ -22,7 +22,9 @@ describe("headless core", () => {
       config: { blocks: [] },
     });
     const hero = editor.insert("hero", { title: "Initial" });
+
     if ("error" in hero) throw Error(hero.error.message);
+
     expect(editor.update(hero.id, { title: "Updated" })).toBe(true);
     expect(
       editor.patch(hero.id, { layerTitle: "Header", attrs: [{ key: "data-test", value: "hero" }] }),
@@ -36,7 +38,9 @@ describe("headless core", () => {
     const notify = vi.fn();
     const unsubscribe = editor.subscribe(notify);
     const a = editor.insert("hero");
+
     if ("error" in a) throw Error(a.error.message);
+
     expect(a.props.title).toBe("Hello");
     const state = editor.getSnapshot();
     expect(editor.getSnapshot()).toBe(state);
@@ -71,7 +75,9 @@ describe("headless core", () => {
   it("edits modal trees and applies sibling moves", () => {
     const editor = make();
     const id = editor.createModal("Discount");
+
     if (typeof id !== "string") throw Error(id.error.message);
+
     editor.insert("hero", {}, { modalId: id });
     const first = editor.getConfig().modals[id].blocks[0];
     editor.duplicate(first.id);
@@ -94,5 +100,106 @@ describe("headless core", () => {
     expect(editor.canUndo()).toBe(false);
     editor.insert("hero");
     expect(editor.canRedo()).toBe(false);
+  });
+});
+
+describe("headless batch", () => {
+  it("validates only the final draft and publishes one undoable change", () => {
+    const check = vi.fn(() => true);
+    const editor = createEditorCore<Hero>({
+      catalog: [
+        {
+          type: "hero",
+          schema: z.object({ title: z.string().check(z.refine(check)) }),
+          defaultProps: { title: "Hello" },
+        },
+      ],
+      config: { blocks: [] },
+    });
+    const before = editor.getSnapshot();
+    const notify = vi.fn(() => editor.getConfig());
+    editor.subscribe(notify);
+    const result = editor.batch(() => {
+      const modalId = editor.createModal("Promo");
+      if (typeof modalId !== "string") throw Error(modalId.error.message);
+      const hero = editor.insert("hero", {}, { modalId });
+      if ("error" in hero) throw Error(hero.error.message);
+      editor.patch(hero.id, { props: { title: 123 } });
+      editor.update(hero.id, { title: "Final" });
+      expect(editor.getConfig().modals[modalId].blocks[0].props.title).toBe("Final");
+      expect(editor.getSnapshot()).toBe(before);
+      expect(check).not.toHaveBeenCalled();
+    });
+
+    expect(result).toBe(true);
+    expect(check).toHaveBeenCalledTimes(1);
+    const after = editor.getConfig();
+    expect(notify).toHaveBeenCalledTimes(1);
+    expect(notify).toHaveReturnedWith(after);
+    expect(editor.undo()).toBe(true);
+    expect(editor.getConfig()).toEqual(before.config);
+    expect(editor.canUndo()).toBe(false);
+    expect(editor.redo()).toBe(true);
+    expect(editor.getConfig()).toEqual(after);
+  });
+
+  it("preserves redo on ignored command errors or invalid final props", () => {
+    const editor = make();
+    editor.insert("hero");
+    editor.insert("hero");
+    editor.undo();
+    const before = editor.getSnapshot();
+    const id = before.config.blocks[0].id;
+    const notify = vi.fn();
+    editor.subscribe(notify);
+    const missing = editor.batch(() => {
+      editor.duplicate(id);
+      editor.remove("missing");
+      editor.remove(id);
+    });
+    expect(missing).toMatchObject({ error: { code: "missing" } });
+    const invalid = editor.batch(() => {
+      editor.createModal();
+      editor.patch(id, { props: { title: 42 } });
+    });
+    expect(invalid).toMatchObject({ error: { code: "invalid" } });
+    expect(editor.getSnapshot()).toBe(before);
+    expect(notify).not.toHaveBeenCalled();
+    expect(editor.redo()).toBe(true);
+    expect(editor.getConfig().blocks).toHaveLength(2);
+  });
+
+  it("discards drafts on exceptions and rejects session changes and async callbacks", () => {
+    const editor = make();
+    const before = editor.getSnapshot();
+    expect(editor.batch(() => {})).toMatchObject({ error: { code: "unchanged" } });
+    expect(() =>
+      editor.batch(() => {
+        editor.insert("hero");
+        throw Error("cancel");
+      }),
+    ).toThrow("cancel");
+    for (const command of [
+      editor.undo,
+      editor.redo,
+      editor.clearHistory,
+      editor.dispose,
+      () => editor.setConfig({ blocks: [] }),
+      () => editor.batch(() => {}),
+    ]) {
+      const result = editor.batch(() => {
+        editor.insert("hero");
+        command();
+      });
+      expect(result).toMatchObject({ error: { code: "invalid" } });
+    }
+    // @ts-expect-error Async callbacks are also rejected for JavaScript callers.
+    expect(editor.batch(async () => {})).toMatchObject({ error: { code: "invalid" } });
+    expect(editor.getSnapshot()).toBe(before);
+    expect(editor.insert("hero")).toHaveProperty("id");
+    editor.dispose();
+    const run = vi.fn();
+    expect(editor.batch(run)).toMatchObject({ error: { code: "disposed" } });
+    expect(run).not.toHaveBeenCalled();
   });
 });

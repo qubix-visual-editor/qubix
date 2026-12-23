@@ -28,6 +28,7 @@ Pass `createEditorCore<MyNode>` for a typed block union. The initial document mu
 
 | Method | Behavior |
 | --- | --- |
+| `batch(run)` | Stage synchronous block and modal commands. Validate once and publish one undo step. |
 | `insert(type, props?, { after?, modalId? }?)` | Returns the validated block. Omit the position to append to the page. |
 | `update(id, props, operationId?)` | Merges props. Consecutive changes with the same operation ID share one undo step. |
 | `patch(id, changes, operationId?)` | Changes props, layout, layerTitle or attrs. |
@@ -39,6 +40,22 @@ Pass `createEditorCore<MyNode>` for a typed block union. The initial document mu
 | `dispose()` | Release subscriptions and history. |
 
 Keep data-only catalog definitions in a module that imports no React components. Attach component and inspector metadata when building your browser catalog.
+
+## Atomic edits
+
+```ts
+const result = editor.batch(() => {
+  editor.update(hero.id, { title: "Winter sale" });
+  editor.patch(hero.id, { layerTitle: "Seasonal offer" });
+});
+if (result !== true) throw new Error(result.error.message);
+```
+
+Inside the callback, `getConfig()` reads the draft. Treat it as immutable. Command results are provisional until the batch returns `true`. For example, you can use an inserted block's ID immediately. The snapshot and history stay unchanged until the final document passes validation. A successful batch notifies subscribers once and has its own undo step regardless of individual operation IDs.
+
+A missing target, an invalid command or a failed final validation discards all staged edits, even if the callback ignores the command result. Thrown exceptions discard the draft and propagate. Commands that return `unchanged` are skipped. A batch with no staged edits returns `unchanged`.
+
+Fetch data before calling `batch`. Only synchronous document commands participate. Nested batches, async callbacks, `setConfig`, history changes and `dispose` are unsupported inside the callback. External side effects and work scheduled for later cannot be rolled back.
 
 ## Related
 

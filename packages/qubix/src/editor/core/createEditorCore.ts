@@ -8,8 +8,8 @@ import {
   type ValidateConfigFn,
   type ValidateConfigInput,
 } from "../../catalog/validate";
-import { deleteModal, locate, renameModal } from "../../document/canvas";
-import { createModal } from "../../document/modals";
+import { deleteModal, locate, renameModal as renameModalConfig } from "../../document/canvas";
+import { createModal as createModalConfig } from "../../document/modals";
 import { slotTitles } from "../../lib/slotChildTitles";
 
 import {
@@ -28,23 +28,28 @@ import type { PageConfig, PageConfigWithQubixNodes, QubixNode } from "../../vali
 export type EditorFailure = {
   error: { code: "invalid" | "missing" | "unchanged" | "disposed"; message: string };
 };
+
 export type EditorPatch = FramePatch;
+
 export type EditorSnapshot<Node extends QubixNode = QubixNode> = Readonly<{
   config: PageConfigWithQubixNodes<Node>;
   canUndo: boolean;
   canRedo: boolean;
   revision: number;
 }>;
+
 export type EditorCoreOptions<Node extends QubixNode = QubixNode> = {
   catalog: DocumentCatalogItem<Node>[];
   config: ValidateConfigInput<NoInfer<Node>>;
 };
-type Result<T = true> = T | EditorFailure;
+
 export type EditorCore<Node extends QubixNode = QubixNode> = {
   getConfig(): PageConfigWithQubixNodes<Node>;
   getSnapshot(): EditorSnapshot<Node>;
   validateConfig: ValidateConfigFn<Node>;
   setConfig(config: ValidateConfigInput<Node>): Result;
+  /** Validate and publish synchronous edits as one undo step. */
+  batch(run: () => void | Result): Result;
   insert<Type extends Node["type"]>(
     type: Type,
     props?: Partial<CatalogNode<Node, Type>["props"]>,
@@ -66,9 +71,8 @@ export type EditorCore<Node extends QubixNode = QubixNode> = {
   subscribe(listener: () => void): () => void;
   dispose(): void;
 };
-function failure(code: EditorFailure["error"]["code"], message: string): EditorFailure {
-  return { error: { code, message } };
-}
+
+type Result<T = true> = T | EditorFailure;
 
 export function createEditorCore<Node extends QubixNode = QubixNode>({
   catalog,
@@ -76,7 +80,11 @@ export function createEditorCore<Node extends QubixNode = QubixNode>({
 }: EditorCoreOptions<Node>): EditorCore<Node> {
   const validateConfig = createPageConfigValidatorFromCatalog<Node>({ catalog });
   const initial = validateConfig(config);
-  if (!initial.success) throw initial.error;
+
+  if (!initial.success) {
+    throw initial.error;
+  }
+
   const createBlock = createQubixNodeFactory(catalog);
   const store = createDocumentStore(
     {
@@ -87,116 +95,339 @@ export function createEditorCore<Node extends QubixNode = QubixNode>({
     },
     () => {},
   );
+
   let disposed = false;
+  let draft: { config: PageConfig; failure?: EditorFailure } | undefined;
+
+  function failure(code: EditorFailure["error"]["code"], message: string): EditorFailure {
+    const result = { error: { code, message } };
+
+    if (draft) draft.failure ??= result;
+
+    return result;
+  }
+
+  const forbidden = (command: string) => failure("invalid", command + " is unavailable in batch");
   const closed = failure("disposed", "Editor has been disposed");
   const unchanged = failure("unchanged", "No change available");
   const missing = (id: string) => failure("missing", "Unknown block or modal: " + id);
-  const getConfig = () => store.getConfig() as PageConfigWithQubixNodes<Node>;
+
+  const getConfig = () => (draft?.config ?? store.getConfig()) as PageConfigWithQubixNodes<Node>;
   const getSnapshot = () => store.getSnapshot() as EditorSnapshot<Node>;
-  function commit(next: PageConfig, operationId?: string): Result {
+
+  function batch(run: () => void | Result): Result {
     if (disposed) return closed;
-    if (next === getConfig()) return unchanged;
-    if (!store.commit(next, operationId)) return failure("invalid", store.getError());
+    if (draft) return forbidden("Nested batch");
+
+    if (Object.prototype.toString.call(run) === "[object AsyncFunction]") {
+      return forbidden("Async callback");
+    }
+
+    draft = { config: getConfig() };
+
+    let next: PageConfig;
+
+    try {
+      const result = run();
+
+      if (draft.failure) return draft.failure;
+      if (result && typeof result === "object") {
+        if ("then" in result) return forbidden("Async callback");
+        if ("error" in result && result.error.code !== "unchanged") return result;
+      }
+
+      next = draft.config;
+    } finally {
+      draft = undefined;
+    }
+
+    // Leave the draft before publishing so listeners can start independent edits.
+    return commit(next);
+  }
+
+  function commit(next: PageConfig, operationId?: string): Result {
+    if (disposed) {
+      return closed;
+    }
+
+    if (draft?.failure) return draft.failure;
+
+    if (next === getConfig()) {
+      return unchanged;
+    }
+
+    if (draft) {
+      draft.config = next;
+      return true;
+    }
+
+    if (!store.commit(next, operationId)) {
+      return failure("invalid", store.getError());
+    }
+
     return true;
   }
-  function modify(id: string, change: (page: PageConfig) => PageConfig, operationId?: string) {
-    if (disposed) return closed;
+
+  function modify(
+    id: string,
+    change: (page: PageConfig) => PageConfig,
+    operationId?: string,
+  ): Result {
+    if (disposed) {
+      return closed;
+    }
+
     const page = getConfig();
-    if (!locate(page, id)) return missing(id);
+
+    if (!locate(page, id)) {
+      return missing(id);
+    }
+
     return commit(change(page), operationId);
   }
-  function patch(id: string, changes: EditorPatch, operationId?: string) {
+
+  function patch(id: string, changes: EditorPatch, operationId?: string): Result {
     return modify(id, (page) => patchBlocks(page, [id], changes), operationId);
   }
+
   function travel(direction: "undo" | "redo"): Result {
-    if (disposed) return closed;
-    if (!(direction === "undo" ? getSnapshot().canUndo : getSnapshot().canRedo)) return unchanged;
-    return store[direction]() ? true : failure("invalid", store.getError());
+    if (draft) return forbidden(direction);
+    if (disposed) {
+      return closed;
+    }
+
+    if (direction === "undo" && !getSnapshot().canUndo) {
+      return unchanged;
+    }
+
+    if (direction === "redo" && !getSnapshot().canRedo) {
+      return unchanged;
+    }
+
+    if (!store[direction]()) {
+      return failure("invalid", store.getError());
+    }
+
+    return true;
   }
+
+  function setConfig(input: ValidateConfigInput<Node>): Result {
+    if (draft) return forbidden("setConfig");
+    if (disposed) {
+      return closed;
+    }
+
+    if (input === getConfig()) {
+      return true;
+    }
+
+    const parsed = validateConfig(input);
+
+    if (!parsed.success) {
+      return failure("invalid", parsed.error.message);
+    }
+
+    store.replace(sanitizeRichTextPage(parsed.data));
+    return true;
+  }
+
+  function insert<Type extends Node["type"]>(
+    type: Type,
+    props?: Partial<CatalogNode<Node, Type>["props"]>,
+    position?: { modalId?: string; after?: string },
+  ): Result<CatalogNode<Node, Type>> {
+    if (disposed) {
+      return closed;
+    }
+
+    const page = getConfig();
+    const { after, modalId } = position ?? {};
+
+    if (modalId !== undefined && !Object.hasOwn(page.modals, modalId)) {
+      return missing(modalId);
+    }
+
+    const anchor = locate(page, after);
+
+    if (after !== undefined && !anchor) {
+      return missing(after);
+    }
+
+    if (after !== undefined && modalId !== undefined && anchor?.modalId !== modalId) {
+      return missing(after);
+    }
+
+    if (!catalog.some((item) => item.type === type)) {
+      return failure("invalid", "Unknown block type: " + type);
+    }
+
+    let node: CatalogNode<Node, Type>;
+
+    try {
+      node = createBlock(type, props);
+    } catch (error) {
+      return failure("invalid", error instanceof Error ? error.message : "Cannot create block");
+    }
+
+    if (locate(page, node.id)) {
+      return failure("invalid", "Duplicate block ID: " + node.id);
+    }
+
+    const result = commit(insertNewBlock(page, anchor?.modalId ?? modalId, node, after));
+
+    if (result !== true) {
+      return result;
+    }
+
+    return (locate(getConfig(), node.id)?.block ?? node) as CatalogNode<Node, Type>;
+  }
+
+  function update(id: string, props: Partial<Node["props"]>, operationId?: string): Result {
+    return patch(id, { props }, operationId);
+  }
+
+  function duplicate(id: string): Result<Node> {
+    if (disposed) {
+      return closed;
+    }
+
+    const page = getConfig();
+
+    if (!locate(page, id)) {
+      return missing(id);
+    }
+
+    const { config: next, copies } = duplicateBlocks(page, [id]);
+    const result = commit(next);
+
+    if (result !== true) {
+      return result;
+    }
+
+    const copy = locate(getConfig(), copies[0]);
+
+    if (!copy) {
+      return failure("invalid", "Cannot duplicate block: " + id);
+    }
+
+    return copy.block as Node;
+  }
+
+  function remove(id: string): Result {
+    return modify(id, (page) => removeBlocks(page, [id]));
+  }
+
+  function move(id: string, direction: -1 | 1): Result {
+    if (direction !== 1 && direction !== -1) {
+      return failure("invalid", "Expected -1 or 1");
+    }
+
+    return modify(id, (page) => moveSelectedBlocks(page, [id], direction));
+  }
+
+  function createModal(title?: string): Result<string> {
+    if (disposed) {
+      return closed;
+    }
+
+    const created = createModalConfig(getConfig(), title);
+    const result = commit(created.config);
+
+    if (result !== true) {
+      return result;
+    }
+
+    return created.modalId;
+  }
+
+  function renameModal(id: string, title: string): Result {
+    if (disposed) {
+      return closed;
+    }
+
+    if (!Object.hasOwn(getConfig().modals, id)) {
+      return missing(id);
+    }
+
+    return commit(renameModalConfig(getConfig(), id, title));
+  }
+
+  function removeModal(id: string): Result {
+    if (disposed) {
+      return closed;
+    }
+
+    if (!Object.hasOwn(getConfig().modals, id)) {
+      return missing(id);
+    }
+
+    return commit(deleteModal(getConfig(), id));
+  }
+
+  function undo(): Result {
+    return travel("undo");
+  }
+
+  function redo(): Result {
+    return travel("redo");
+  }
+
+  function canUndo() {
+    return !disposed && getSnapshot().canUndo;
+  }
+
+  function canRedo() {
+    return !disposed && getSnapshot().canRedo;
+  }
+
+  function clearHistory() {
+    if (draft) {
+      forbidden("clearHistory");
+      return;
+    }
+    if (!disposed) {
+      store.clearHistory();
+    }
+  }
+
+  function subscribe(listener: () => void) {
+    if (disposed) {
+      return () => {};
+    }
+
+    return store.subscribe(listener);
+  }
+
+  function dispose() {
+    if (draft) {
+      forbidden("dispose");
+      return;
+    }
+    disposed = true;
+    store.dispose();
+  }
+
   return {
     getConfig,
     getSnapshot,
     validateConfig,
-    setConfig(input) {
-      if (disposed) return closed;
-      if (input === getConfig()) return true;
-      const parsed = validateConfig(input);
-      if (!parsed.success) return failure("invalid", parsed.error.message);
-      store.replace(sanitizeRichTextPage(parsed.data));
-      return true;
-    },
-    insert<Type extends Node["type"]>(
-      type: Type,
-      props?: Partial<CatalogNode<Node, Type>["props"]>,
-      position?: { modalId?: string; after?: string },
-    ) {
-      if (disposed) return closed;
-      const page = getConfig();
-      const { after, modalId } = position ?? {};
-      if (modalId !== undefined && !Object.hasOwn(page.modals, modalId)) return missing(modalId);
-      const anchor = locate(page, after);
-      if (after !== undefined && (!anchor || (modalId !== undefined && anchor.modalId !== modalId)))
-        return missing(after);
-      if (!catalog.some((item) => item.type === type))
-        return failure("invalid", "Unknown block type: " + type);
-      let node;
-      try {
-        node = createBlock(type, props);
-      } catch (error) {
-        return failure("invalid", error instanceof Error ? error.message : "Cannot create block");
-      }
-      if (locate(page, node.id)) return failure("invalid", "Duplicate block ID: " + node.id);
-      const result = commit(insertNewBlock(page, anchor?.modalId ?? modalId, node, after));
-      return result === true
-        ? ((locate(getConfig(), node.id)?.block ?? node) as CatalogNode<Node, Type>)
-        : result;
-    },
-    update: (id, props, operationId) => patch(id, { props }, operationId),
+    setConfig,
+    batch,
+    insert,
+    update,
     patch,
-    duplicate(id) {
-      if (disposed) return closed;
-      const page = getConfig();
-      if (!locate(page, id)) return missing(id);
-      const { config: next, copies } = duplicateBlocks(page, [id]);
-      const result = commit(next);
-      return result === true
-        ? ((locate(getConfig(), copies[0]) ?? locate(next, copies[0]))!.block as Node)
-        : result;
-    },
-    remove: (id) => modify(id, (page) => removeBlocks(page, [id])),
-    move: (id, direction) =>
-      direction === 1 || direction === -1
-        ? modify(id, (page) => moveSelectedBlocks(page, [id], direction))
-        : failure("invalid", "Expected -1 or 1"),
-    createModal(title) {
-      if (disposed) return closed;
-      const created = createModal(getConfig(), title);
-      const result = commit(created.config);
-      return result === true ? created.modalId : result;
-    },
-    renameModal: (id, title) =>
-      disposed
-        ? closed
-        : Object.hasOwn(getConfig().modals, id)
-          ? commit(renameModal(getConfig(), id, title))
-          : missing(id),
-    removeModal: (id) =>
-      disposed
-        ? closed
-        : Object.hasOwn(getConfig().modals, id)
-          ? commit(deleteModal(getConfig(), id))
-          : missing(id),
-    undo: () => travel("undo"),
-    redo: () => travel("redo"),
-    canUndo: () => !disposed && getSnapshot().canUndo,
-    canRedo: () => !disposed && getSnapshot().canRedo,
-    clearHistory() {
-      if (!disposed) store.clearHistory();
-    },
-    subscribe: (listener) => (disposed ? () => {} : store.subscribe(listener)),
-    dispose() {
-      disposed = true;
-      store.dispose();
-    },
+    duplicate,
+    remove,
+    move,
+    createModal,
+    renameModal,
+    removeModal,
+    undo,
+    redo,
+    canUndo,
+    canRedo,
+    clearHistory,
+    subscribe,
+    dispose,
   };
 }
