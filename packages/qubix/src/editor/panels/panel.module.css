@@ -5,7 +5,9 @@
   width: min(360px, calc(100vw - 32px));
   max-height: calc(100dvh - 32px);
   border: 1px solid var(--line);
-  box-shadow: var(--shadow);
+  box-shadow:
+    0 14px 42px #1118271a,
+    0 3px 8px #1118270a;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -27,37 +29,35 @@
 .notice {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 10px 8px 14px;
 }
 .header {
+  padding: 6px 8px;
+  gap: 2px;
   background: var(--surface);
-  color: var(--ink);
-  border-bottom: 1px solid var(--line);
   user-select: none;
-  min-height: 46px;
+  min-height: 40px;
 }
 .header[data-movable="true"] {
   cursor: move;
   touch-action: none;
 }
-.header > svg {
-  width: 17px;
-  height: 17px;
-  flex-shrink: 0;
-  color: var(--muted);
+.propertiesLabel {
+  font-size: 11px;
+  font-weight: 600;
 }
 .tabs {
   display: flex;
-  gap: 4px;
+  gap: 2px;
   margin-right: auto;
   flex-shrink: 0;
 }
 .header .tabs button,
 .header > button {
   color: var(--muted);
-  min-height: 30px;
-  padding: 5px;
+  min-height: 28px;
+  min-width: 28px;
+  border-radius: 6px;
+  padding: 4px 6px;
   flex-shrink: 0;
 }
 .header .tabs button:hover,
@@ -68,13 +68,14 @@
 .header .tabs button[aria-current="true"],
 .header > button[aria-pressed="true"] {
   background: var(--tint);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 10%, transparent);
   color: var(--accent);
 }
 .body {
   min-height: 0;
   overflow: auto;
   overscroll-behavior: contain;
-  padding: 8px 12px 14px;
+  padding: 12px;
   scrollbar-width: thin;
 }
 .path {
@@ -216,6 +217,8 @@ button.modalContext:hover {
   font-size: 11px;
 }
 .notice {
+  gap: 8px;
+  padding: 8px 10px 8px 14px;
   background: var(--surface-muted);
   justify-content: space-between;
   overflow-wrap: anywhere;
@@ -223,5 +226,23 @@ button.modalContext:hover {
 @media (max-width: 600px) {
   .panel {
     max-height: min(65dvh, calc(100dvh - 32px));
+  }
+}
+
+.panel[data-json][data-collapsed="false"] {
+  width: min(680px, calc(100vw - 32px));
+}
+
+.header .tabs .jsonTab {
+  font-size: 11px;
+  font-weight: 700;
+}
+
+@media (max-width: 400px) {
+  .panel .header {
+    padding-inline: 5px;
+  }
+  .propertiesLabel {
+    display: none;
   }
 }

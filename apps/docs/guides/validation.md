@@ -99,3 +99,12 @@ Never render unvalidated config in production.
 - [Field schema](/guides/field-schema) — prop schemas from fields
 - [Catalog & custom blocks](/guides/catalog) — typed unions
 - [@qubix-editor/editor/validation](/api/validation) — validators and page config types
+
+## Checking JSON in the editor
+
+Open **JSON** to view and copy the entire page, including nested blocks, settings and all modals.
+Validation runs automatically as you edit. Syntax errors include line and column numbers.
+Once the JSON parses, the panel lists all catalog errors with field paths.
+**Apply** validates again and replaces the page in one undoable step. Saving and publishing remain separate.
+Switching tabs keeps your edits. **Reset** reloads the current page into the text field.
+Use `defaultTab="json"` to open the editor on this tab.

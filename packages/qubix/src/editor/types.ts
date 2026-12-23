@@ -33,7 +33,7 @@ export type QubixEditorProviderProps<
   children?: ReactNode;
 };
 
-export type EditorTab = "layers" | "components" | "modals" | "edit";
+export type EditorTab = "layers" | "components" | "modals" | "json" | "edit";
 
 export type UseEditorOptions = {
   placement?: "top-right" | "top-left";

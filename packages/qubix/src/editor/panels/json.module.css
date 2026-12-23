@@ -1,0 +1,111 @@
+.panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  font-size: 12px;
+}
+.heading,
+.footer,
+.actions,
+.heading span,
+.result strong,
+.panel .valid {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.heading,
+.footer {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 6px 8px 6px 12px;
+}
+.heading span {
+  font-weight: 600;
+}
+.heading span svg {
+  color: var(--accent);
+  width: 16px;
+  height: 16px;
+}
+.panel button {
+  min-height: 28px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-weight: 600;
+}
+.heading button,
+.panel .feedback {
+  color: var(--muted);
+}
+.panel .feedback {
+  padding: 0 12px 6px;
+  text-align: right;
+}
+.panel textarea {
+  height: clamp(120px, calc(68dvh - 180px), 650px);
+  min-height: 120px;
+  border: 0;
+  border-block: 1px solid var(--line);
+  border-radius: 0;
+  background: #f8f9fc;
+  padding: 14px 16px;
+  font:
+    400 13px/1.6 ui-monospace,
+    "SFMono-Regular",
+    Consolas,
+    monospace;
+  color: #273248;
+  caret-color: var(--accent);
+  white-space: pre;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.panel textarea:focus-visible {
+  outline-offset: -2px;
+}
+@media (max-width: 600px) {
+  .panel textarea {
+    height: clamp(120px, calc(65dvh - 280px), 650px);
+    padding: 10px 12px;
+  }
+}
+.footer {
+  padding-block: 8px;
+}
+.actions {
+  margin-left: auto;
+}
+.actions .apply {
+  padding-inline: 12px;
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+.actions .apply:enabled:hover {
+  background: color-mix(in srgb, var(--accent) 90%, black);
+}
+.panel .valid {
+  color: #147047;
+}
+.result {
+  width: 100%;
+  overflow-wrap: anywhere;
+}
+.result strong,
+.result code {
+  color: var(--danger);
+}
+.result svg,
+.valid svg {
+  flex-shrink: 0;
+}
+.result ol {
+  margin: 4px 0 0;
+  padding-left: 32px;
+  max-height: 25dvh;
+  overflow: auto;
+}
+.result li {
+  padding: 4px 0;
+}
