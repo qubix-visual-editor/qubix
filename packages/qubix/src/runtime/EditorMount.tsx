@@ -74,12 +74,16 @@ export function EditorMount<Node extends QubixNode>({
   onFailure: () => void;
 }) {
   const [started, setStarted] = useState(active);
+
   if (active && !started) setStarted(true);
+
   const launcher =
     !active && change ? (
       <Launcher placement={options.placement} onClick={() => change(true)} />
     ) : null;
+
   if (!started) return launcher;
+
   return (
     <>
       {launcher}

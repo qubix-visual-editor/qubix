@@ -16,6 +16,7 @@ export function prepareCatalog<Node extends QubixNode, Data extends Record<strin
   const catalog = params.catalogGroups
     ? mergeQubixNodeCatalogs(...params.catalogGroups.map((group) => group.catalog))
     : params.catalog;
+
   if (!catalog) throw Error("Either catalog or catalogGroups must be provided");
 
   const validateConfig = createPageConfigValidatorFromCatalog<Node>({ catalog });

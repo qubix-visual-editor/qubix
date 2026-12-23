@@ -21,6 +21,7 @@ export function useEditor(options: UseEditorOptions = {}) {
   const active = options.active ?? localActive;
   const change = (next: boolean) => {
     if (options.active === undefined) setLocalActive(next);
+
     options.onActiveChange?.(next);
   };
   const session = useSession(options, active, change);

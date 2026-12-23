@@ -63,7 +63,9 @@ export function createQubix<Node extends QubixNode = QubixNode, Data extends Dat
   }
   function Editor(props: QubixEditorProps<Node>) {
     const doc = useContext(DocumentContext);
+
     if (!doc) throw Error("qubix.Editor requires a parent qubix.Page");
+
     return doc.writable ? <WritableEditor {...props} /> : null;
   }
   function WritableEditor(props: QubixEditorProps<Node>) {
@@ -73,9 +75,11 @@ export function createQubix<Node extends QubixNode = QubixNode, Data extends Dat
     const { View, failed } = overlay;
     const change = (next: boolean) => {
       if (props.active === undefined) setLocal(next);
+
       props.onActiveChange?.(next);
     };
     const canToggle = props.active === undefined || !!props.onActiveChange;
+
     if (failed)
       return (
         <Launcher
@@ -83,6 +87,7 @@ export function createQubix<Node extends QubixNode = QubixNode, Data extends Dat
           retry
           onClick={() => {
             setOverlay({ View: load(), failed: false });
+
             if (!active) change(true);
           }}
         />
@@ -96,6 +101,7 @@ export function createQubix<Node extends QubixNode = QubixNode, Data extends Dat
         change={canToggle ? change : undefined}
         onFailure={() => {
           setOverlay({ View, failed: true });
+
           if (canToggle) change(false);
         }}
       />

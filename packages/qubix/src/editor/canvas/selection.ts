@@ -21,6 +21,7 @@ function renderedBoxes(element: Element): Element[] {
 
 export function scrollTargetIntoView(target: HTMLElement) {
   const rect = targetRect(target);
+
   if (!rect || !(rect.top < 78 || rect.bottom > window.innerHeight)) {
     return;
   }
@@ -35,6 +36,7 @@ export function targetRect(target: HTMLElement) {
     .filter((box) => getComputedStyle(box).visibility === "visible")
     .map((box) => box.getBoundingClientRect())
     .filter((rect) => rect.width && rect.height);
+
   if (!rects.length) return null;
 
   const left = Math.min(...rects.map((rect) => rect.left));
@@ -48,7 +50,9 @@ function placeOverlay(frame: HTMLElement, rect: DOMRect | null) {
   const visible =
     rect && rect.bottom > 0 && rect.top < innerHeight && rect.right > 0 && rect.left < innerWidth;
   frame.style.visibility = visible ? "visible" : "hidden";
+
   if (!rect || !visible) return;
+
   frame.style.transform = `translate(${rect.x}px,${rect.y}px)`;
   frame.style.width = rect.width + "px";
   frame.style.height = rect.height + "px";
@@ -57,6 +61,7 @@ function placeOverlay(frame: HTMLElement, rect: DOMRect | null) {
   const beside = !above && !below && rect.left >= 320;
   const inset = Math.max(6, 6 - rect.top);
   const top = above ? -40 : below ? rect.height + 3 : inset;
+
   if (frame.hasAttribute("data-selected-frame")) {
     const width = beside
       ? Math.min(390, rect.left - 16)
@@ -79,7 +84,9 @@ function placeOverlay(frame: HTMLElement, rect: DOMRect | null) {
 export function useOverlayPositions(scope: string, rootRef: RefObject<HTMLDivElement | null>) {
   useLayoutEffect(() => {
     const root = rootRef.current;
+
     if (!root) return;
+
     let request = 0;
     let observed: Element[] = [];
     const schedule = () => {
@@ -89,11 +96,13 @@ export function useOverlayPositions(scope: string, rootRef: RefObject<HTMLDivEle
     const measure = () => {
       request = 0;
       const frames = Array.from(root.querySelectorAll<HTMLElement>("[data-overlay-for]"));
+
       if (!frames.length) {
         resize?.disconnect();
         observed = [];
         return;
       }
+
       const targets = new Map<string, HTMLElement>();
       document
         .querySelectorAll<HTMLElement>(
@@ -104,14 +113,18 @@ export function useOverlayPositions(scope: string, rootRef: RefObject<HTMLDivEle
       const boxes: Element[] = [document.body];
       const positions = frames.map((frame) => {
         const target = targets.get(frame.dataset.overlayFor!);
+
         if (target) boxes.push(...renderedBoxes(target));
+
         return { frame, rect: target ? targetRect(target) : null };
       });
+
       if (boxes.length !== observed.length || boxes.some((el, i) => observed[i] !== el)) {
         resize?.disconnect();
         boxes.forEach((el) => resize?.observe(el));
         observed = boxes;
       }
+
       for (const { frame, rect } of positions) {
         frame.dataset.selected = String(
           frame.dataset.overlayFor === selected || frame.hasAttribute("data-selected-extra"),

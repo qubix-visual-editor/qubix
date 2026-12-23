@@ -16,7 +16,9 @@ export function VisibilityOverlays({ environment }: { environment: EmbeddedEnvir
       for (const node of nodes) {
         const hidden = hiddenOn(node);
         const hatched = hidden === "both" || hidden === mode;
+
         if (hidden && !covered) items.push({ id: node.id, hidden, hatched });
+
         if (node.children) walk(node.children, covered || hatched);
       }
     }

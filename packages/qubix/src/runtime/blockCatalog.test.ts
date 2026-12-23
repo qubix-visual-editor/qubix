@@ -260,6 +260,7 @@ describe("defineQubixNodes", () => {
 
     const createQubixNode = createQubixNodeFactory(catalog);
     const carouselItem = catalog.find((item) => item.type === "carousel");
+
     if (!carouselItem) {
       throw new Error("Carousel item not found");
     }

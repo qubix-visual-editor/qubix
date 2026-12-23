@@ -15,7 +15,9 @@ export function AttachedEditor<Node extends QubixNode>({
 }: QubixEditorProps<Node> & { settings?: LazyEditorOptions<Node> }) {
   const doc = useContext(DocumentContext);
   const catalog = useContext(CatalogContext);
+
   if (!doc || !catalog) return null;
+
   const persistence = {
     uploadFile,
     onSaveDraft: onSave

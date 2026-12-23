@@ -162,9 +162,11 @@ export function mergeQubixNodeCatalogs<const TCatalogs extends readonly (readonl
   const merged: QubixNodeCatalogItem[] = [];
   for (let index = flat.length - 1; index >= 0; index -= 1) {
     const item = flat[index]!;
+
     if (added.has(item.type)) {
       continue;
     }
+
     added.add(item.type);
     merged.push(item);
   }

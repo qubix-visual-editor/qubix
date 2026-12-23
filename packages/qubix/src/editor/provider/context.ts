@@ -71,8 +71,10 @@ export function useEnvironment(): EmbeddedEnvironment {
   const display = useContext(DisplayContext);
   const session = useContext(SessionContext);
   const catalog = useContext(CatalogContext);
+
   if (!doc || !display || !session || !catalog)
     throw Error("useEditor requires the editor Provider");
+
   return { ...catalog, ...doc, ...display, ...session };
 }
 export type { QubixNode };

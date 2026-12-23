@@ -13,10 +13,10 @@ import {
 } from "./provider/context";
 import { useCanvasSelection } from "./provider/useCanvasSelection";
 
-import type { CreateQubixNodeFromCatalog } from "../catalog/documentCatalog";
-import type { PageConfig, QubixNode } from "../validation";
 import type { QubixEditorProviderProps } from "./types";
+import type { CreateQubixNodeFromCatalog } from "../catalog/documentCatalog";
 import type { createRenderPageFromCatalog } from "../runtime/createRendererFromCatalog";
+import type { PageConfig, QubixNode } from "../validation";
 
 export function QubixEditorProvider<
   Node extends QubixNode,

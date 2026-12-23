@@ -42,6 +42,7 @@ export function QubixProvider<TData extends QubixContextData = QubixContextData>
         openModalProp(modalId);
         return;
       }
+
       setUncontrolledModalId(modalId);
     },
     [openModalProp],
@@ -51,6 +52,7 @@ export function QubixProvider<TData extends QubixContextData = QubixContextData>
       closeModalProp();
       return;
     }
+
     setUncontrolledModalId(null);
   }, [closeModalProp]);
 

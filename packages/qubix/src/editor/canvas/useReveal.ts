@@ -15,9 +15,11 @@ export function useReveal(session: Session) {
 
     const tryReveal = () => {
       const target = findTarget(scope, selected);
+
       if (!target) {
         return false;
       }
+
       scrollTargetIntoView(target);
       return true;
     };

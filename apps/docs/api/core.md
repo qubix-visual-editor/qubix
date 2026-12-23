@@ -62,3 +62,11 @@ Fetch data before calling `batch`. Only synchronous document commands participat
 - [Server-side automation](/guides/server-automation) — cron, webhooks, AI pages, and bulk edits
 - [Architecture](/overview/architecture) — catalog, JSON, and runtimes
 - [Page config JSON](/guides/page-config) — document shape
+
+## Document state and React
+
+Each call to `createEditorCore` creates an independent document store and undo history. Subscribe with `editor.subscribe` and read `editor.getSnapshot()` for the current document and history flags. Dispose the instance when the host releases it.
+
+The React editor creates its own store using the same implementation. It subscribes through `useSyncExternalStore` and receives the controlled document through the provider. Keep selection, active panels and other UI state in React. Opening the editor builds commands from the current session on each render. The inspector, toolbar and shortcuts use these commands. Drag and drop resolves its own position and commits through the same session history.
+
+Use a separate headless instance only when you need an independent editing session. Passing its JSON into a React provider transfers the document without sharing undo history or selection.

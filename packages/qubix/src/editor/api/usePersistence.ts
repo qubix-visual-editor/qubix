@@ -12,6 +12,7 @@ export function usePersistence(
 
   const persist = async (kind: "onSaveDraft" | "onPublish") => {
     const callback = environment.persistence?.[kind];
+
     if (!callback || busy.current) {
       return;
     }

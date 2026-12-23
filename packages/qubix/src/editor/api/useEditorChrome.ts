@@ -25,6 +25,7 @@ export function useEditorChrome(
     if (active) {
       setHelpOpen(false);
     }
+
     change(!active);
   };
 
@@ -32,6 +33,7 @@ export function useEditorChrome(
     setHelpOpen(false);
     setTab(next);
     collapse(false);
+
     if (!active) {
       change(true);
     }
@@ -40,6 +42,7 @@ export function useEditorChrome(
   const toggleHelp = () => {
     collapse(false);
     setHelpOpen((open) => !open);
+
     if (!active) {
       change(true);
     }
