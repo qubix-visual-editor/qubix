@@ -29,14 +29,17 @@ const editor = createEditorFromCatalog({ catalog });
 
 function pageOf(blocks: NonNullable<Parameters<typeof editor.validateConfig>[0]["blocks"]>) {
   const result = editor.validateConfig({ version: "1.0.0", blocks, modals: {} });
+
   if (!result.success) {
     throw new Error("invalid fixture");
   }
+
   return result.data;
 }
 
 function Harness({ initial }: { initial: ReturnType<typeof pageOf> }) {
   const [page, setPage] = useState(initial);
+
   return (
     <editor.Provider config={page} onChange={setPage}>
       <editor.Controls defaultActive />
@@ -69,6 +72,7 @@ async function openEditor() {
       ])}
     />,
   );
+
   await screen.findByRole("button", { name: /keyboard shortcuts/i });
 }
 
@@ -80,6 +84,7 @@ function click(element: Element) {
 
 async function openRichText() {
   click(screen.getByText("Hello"));
+
   return waitFor(() => {
     const node = document.querySelector<HTMLElement>(".ProseMirror");
     expect(node).toBeTruthy();
@@ -92,6 +97,7 @@ describe("rich text canvas editing", () => {
     await openEditor();
 
     const prose = await openRichText();
+
     expect(document.querySelector("[data-rich-text-format-toolbar]")).toBeTruthy();
 
     act(() => {
@@ -131,5 +137,17 @@ describe("rich text canvas editing", () => {
         .dispatchEvent(new MouseEvent("dblclick", { bubbles: true, cancelable: true }));
     });
     await waitFor(() => expect(document.querySelector(".ProseMirror")).toBeTruthy());
+  });
+
+  it("closes TipTap when the edited block is no longer the active target", async () => {
+    await openEditor();
+    await openRichText();
+
+    click(screen.getByRole("button", { name: "Layers" }));
+    await waitFor(() => expect(document.querySelector(".ProseMirror")).toBeNull());
+
+    await openRichText();
+    click(screen.getByText("Other"));
+    await waitFor(() => expect(document.querySelector(".ProseMirror")).toBeNull());
   });
 });

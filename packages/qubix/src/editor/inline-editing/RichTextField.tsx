@@ -58,6 +58,7 @@ export default function RichTextField({
       if (isRichTextChromeTarget(event.relatedTarget)) {
         return;
       }
+
       onExitRef.current();
     },
   });
@@ -65,6 +66,7 @@ export default function RichTextField({
     if (!editor || editor.isDestroyed) {
       return;
     }
+
     if (variant) {
       editor.view.dom.setAttribute("data-variant", variant);
     } else {
@@ -86,6 +88,7 @@ export default function RichTextField({
     if (editor && !editor.isDestroyed && sanitizeRichTextHtml(editor.getHTML()) !== value)
       editor.commands.setContent(sanitizeRichTextHtml(value), { emitUpdate: false });
   }, [editor, value]);
+
   if (!editor) return null;
 
   const overlay = document.querySelector(

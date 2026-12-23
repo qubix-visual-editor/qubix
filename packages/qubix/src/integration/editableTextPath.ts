@@ -21,6 +21,7 @@ export function parseEditableTextPath(prop: string): ParsedEditableTextProp {
 
   for (const part of parts) {
     const indexMatch = /^\[idx-(\d+)\]$/.exec(part);
+
     if (indexMatch?.[1] !== undefined) {
       indices.push(Number.parseInt(indexMatch[1], 10));
       continue;

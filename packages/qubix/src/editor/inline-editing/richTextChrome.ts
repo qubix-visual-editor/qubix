@@ -12,6 +12,7 @@ export function isRichTextChromeTarget(target: EventTarget | null): boolean {
 
 export function preventRichTextToolbarBlur(event: MouseEvent) {
   const target = event.target;
+
   if (target instanceof HTMLElement && target.closest(ALLOW_NATIVE_FOCUS_SELECTOR)) {
     return;
   }

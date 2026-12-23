@@ -18,6 +18,7 @@ export function resolveTypographyTextAlign(
 
     if (props.textAlign.length > 0) {
       const fromProp = getValueForMode(props.textAlign as DeviceTuple<TextAlign>, mode);
+
       if (fromProp !== undefined) {
         return fromProp;
       }
