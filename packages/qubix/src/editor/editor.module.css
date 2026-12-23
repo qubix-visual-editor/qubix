@@ -109,25 +109,6 @@
   margin: 0 3px;
   background: var(--line);
 }
-.root .toolbar .save,
-.root .toolbar .publish {
-  min-height: 30px;
-  padding: 0 9px;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--ink);
-  font-size: 12px;
-  font-weight: 650;
-}
-.root .toolbar .publish {
-  padding: 0;
-  width: 30px;
-}
-.root .toolbar .save:hover,
-.root .toolbar .publish:hover {
-  background: var(--surface-muted);
-}
-
 .frame {
   position: absolute;
   top: 0;
@@ -296,49 +277,65 @@
 .toolbar {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 12px 4px;
   flex-wrap: wrap;
+  gap: 8px;
+  padding: 5px 10px;
+  border-block: 1px solid var(--line);
+  background: color-mix(in srgb, var(--surface-muted) 50%, var(--surface));
 }
 .toolbarGroup,
 .toolbarActions,
 .segment {
   display: flex;
   align-items: center;
-}
-.toolbarGroup {
-  gap: 1px;
+  gap: 2px;
 }
 .toolbarActions {
   margin-left: auto;
-  gap: 4px;
+  gap: 5px;
 }
 .toolbar button {
-  min-height: 30px;
-  padding: 6px;
-  border-radius: 8px;
-}
-.segment {
-  padding: 0;
-  gap: 1px;
-  border-radius: 8px;
-  background: transparent;
-}
-.toolbar .segment button {
-  width: 28px;
-  min-height: 26px;
-  padding: 0;
-  border-radius: 8px;
+  min-height: 28px;
+  min-width: 28px;
+  padding: 4px;
+  border-radius: 6px;
   color: var(--muted);
 }
-.toolbar .segment button:hover {
-  background: var(--surface-muted);
+.toolbar button:hover {
+  background: var(--surface-hover);
   color: var(--ink);
 }
-.root .toolbar .segment button[aria-pressed="true"],
-.root .toolbar .segment button[aria-pressed="true"]:hover {
-  background: var(--tint);
+.segment {
+  padding: 2px;
+  border-radius: 7px;
+  background: var(--surface-hover);
+}
+.toolbar .segment button {
+  min-height: 24px;
+  border-radius: 5px;
+}
+.toolbar .segment button[aria-pressed="true"] {
+  background: var(--surface);
   color: var(--accent);
+  box-shadow: 0 1px 3px #18181b24;
+}
+.toolbar .save {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: 0 1px 2px #18181b08;
+  padding-inline: 8px;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+@media (max-width: 360px) {
+  .toolbar {
+    padding-inline: 5px;
+    gap: 4px;
+  }
+  .toolbar .save {
+    padding-inline: 5px;
+  }
 }
 :global([data-qubix-canvas][data-editor-editing]) {
   --qubix-link-accent: #2563eb;
