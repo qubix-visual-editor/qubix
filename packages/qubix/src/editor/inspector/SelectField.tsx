@@ -74,6 +74,11 @@ export function SelectField({
   }
 
   if (field.display === "typographyVariant") {
+    const selectOption = (key: string) => {
+      const option = field.options.find((entry) => String(entry) === key);
+
+      if (option !== undefined) onChange(option);
+    };
     const selectedKey = value != null ? String(value) : null;
     const selected = field.options.find((option) => String(option) === selectedKey);
     const preview = selected != null ? optionPreview(field, selected) : undefined;
@@ -91,13 +96,7 @@ export function SelectField({
         selectedKey={selectedKey}
         variant="secondary"
         fullWidth
-        onSelectionChange={(key) => {
-          const option = field.options.find((entry) => String(entry) === String(key ?? ""));
-          if (option === undefined) {
-            return;
-          }
-          onChange(option);
-        }}
+        onSelectionChange={(key) => selectOption(String(key ?? ""))}
       >
         <EditorSelect
           value={
@@ -116,10 +115,10 @@ export function SelectField({
               ? field.optionGroups.map((group) => (
                   <ListBox.Section key={group.title}>
                     <Header>{group.title}</Header>
-                    {group.options.map((option) => renderItem(option))}
+                    {group.options.map(renderItem)}
                   </ListBox.Section>
                 ))
-              : field.options.map((option) => renderItem(option))}
+              : field.options.map(renderItem)}
           </ListBox>
         </EditorSelect>
       </Select>

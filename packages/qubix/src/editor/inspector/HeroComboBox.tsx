@@ -26,6 +26,7 @@ export function HeroComboBox({
 }) {
   const scope = useContext(DisplayContext)?.scope;
   const input = usePresetInput(value, presets, onChange);
+
   return (
     <ComboBox
       allowsCustomValue

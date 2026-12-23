@@ -27,15 +27,18 @@ function cssColorToHex(color: string): string {
 
   if (trimmed.startsWith("#")) {
     const hex = trimmed.slice(1);
+
     if (hex.length === 3) {
       return `#${hex[0]}${hex[0]}${hex[1]}${hex[1]}${hex[2]}${hex[2]}`;
     }
+
     if (hex.length >= 6) {
       return `#${hex.slice(0, 6)}`;
     }
   }
 
   const rgbMatch = trimmed.match(/^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})/i);
+
   if (rgbMatch) {
     return rgbToHex(Number(rgbMatch[1]), Number(rgbMatch[2]), Number(rgbMatch[3]));
   }

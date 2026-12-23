@@ -60,13 +60,34 @@
   box-shadow: none;
 }
 
-[data-inspector] .select__trigger {
+:is([data-inspector], [data-rich-text-format-toolbar]) .select__trigger {
+  display: flex;
+  align-items: center;
   min-height: 1.75rem;
   height: 1.75rem;
   padding-block: 0;
   padding-inline: 0.5rem;
   font-size: 0.75rem;
+  line-height: 1.25rem;
   box-shadow: none;
+}
+
+:is([data-inspector], [data-rich-text-format-toolbar]) .select__trigger:has(.select__indicator) {
+  padding-inline-end: 1.5rem;
+}
+
+:is([data-inspector], [data-rich-text-format-toolbar]) .select__value {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 0.75rem;
+  line-height: 1.25rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+:is([data-inspector], [data-rich-text-format-toolbar]) .select__indicator {
+  width: 0.875rem;
+  height: 0.875rem;
 }
 
 [data-inspector] :is(.input-group, .combo-box__input-group) {

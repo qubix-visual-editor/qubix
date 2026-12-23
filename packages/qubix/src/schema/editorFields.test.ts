@@ -304,7 +304,9 @@ describe("field builders", () => {
       searchPicker,
     });
     expect(metadata?.type).toBe("unwrapObject");
+
     if (metadata?.type !== "unwrapObject") return;
+
     expect(metadata.getOptionLabel?.({ name: "Sneakers" })).toBe("Sneakers");
   });
 
@@ -316,6 +318,7 @@ describe("field builders", () => {
 
     const metadata = getEditorFieldMetadata(schema as unknown as z.core.$ZodType);
     expect(metadata?.type).toBe("input");
+
     if (metadata?.type !== "input") return;
 
     expect(metadata.parse?.("10")).toBe(10);
@@ -332,6 +335,7 @@ describe("field builders", () => {
 
     const metadata = getEditorFieldMetadata(schema as unknown as z.core.$ZodType);
     expect(metadata?.type).toBe("input");
+
     if (metadata?.type !== "input") return;
 
     expect(metadata.parse).toBe(customParse);
@@ -530,6 +534,7 @@ describe("field builders", () => {
       name: "Product name",
     });
     expect(withoutAlt.success).toBe(true);
+
     if (withoutAlt.success) {
       expect(withoutAlt.data.alt).toBeUndefined();
     }
@@ -539,6 +544,7 @@ describe("field builders", () => {
       alt: "Product alt text",
     });
     expect(withAlt.success).toBe(true);
+
     if (withAlt.success) {
       expect(withAlt.data.alt).toBe("Product alt text");
     }
@@ -587,6 +593,7 @@ describe("field builders", () => {
       slug: "product",
     });
     expect(withoutImage.success).toBe(true);
+
     if (withoutImage.success) {
       expect(withoutImage.data.image).toBeUndefined();
     }
@@ -596,6 +603,7 @@ describe("field builders", () => {
       image: "https://example.com/product.png",
     });
     expect(withImage.success).toBe(true);
+
     if (withImage.success) {
       expect(withImage.data.image).toBe("https://example.com/product.png");
     }
@@ -661,6 +669,7 @@ describe("field builders", () => {
       slug: "product",
     });
     expect(withoutImage.success).toBe(true);
+
     if (withoutImage.success) {
       expect(withoutImage.data.image).toBeUndefined();
     }
@@ -670,6 +679,7 @@ describe("field builders", () => {
       image: "https://example.com/product.png",
     });
     expect(withImage.success).toBe(true);
+
     if (withImage.success) {
       expect(withImage.data.image).toBe("https://example.com/product.png");
     }
@@ -752,6 +762,7 @@ describe("field builders", () => {
       title: "Hero",
     });
     expect(withoutTextAlign.success).toBe(true);
+
     if (withoutTextAlign.success) {
       expect(withoutTextAlign.data.textAlign).toBeUndefined();
     }
@@ -761,6 +772,7 @@ describe("field builders", () => {
       textAlign: ["center"],
     });
     expect(withTextAlign.success).toBe(true);
+
     if (withTextAlign.success) {
       expect(withTextAlign.data.textAlign).toEqual(["center"]);
     }
@@ -797,6 +809,7 @@ describe("field builders", () => {
       showControls: [true],
     });
     expect(withoutAutoplay.success).toBe(true);
+
     if (withoutAutoplay.success) {
       expect(withoutAutoplay.data.autoplay).toBeUndefined();
     }
@@ -807,6 +820,7 @@ describe("field builders", () => {
       autoplay: [true],
     });
     expect(withAutoplay.success).toBe(true);
+
     if (withAutoplay.success) {
       expect(withAutoplay.data.autoplay).toEqual([true]);
     }
@@ -854,6 +868,7 @@ describe("field builders", () => {
       showArrows: [true],
     });
     expect(withoutSlideCount.success).toBe(true);
+
     if (withoutSlideCount.success) {
       expect(withoutSlideCount.data.slideCount).toBeUndefined();
     }
@@ -863,6 +878,7 @@ describe("field builders", () => {
       slideCount: [4, 2],
     });
     expect(withSlideCount.success).toBe(true);
+
     if (withSlideCount.success) {
       expect(withSlideCount.data.slideCount).toEqual([4, 2]);
     }

@@ -57,6 +57,7 @@ export function validateFieldDefault(
   }
 
   const isTuple = isDeviceTuple(defaultValue);
+
   if (responsive && !isTuple) {
     throw new Error(
       `Field "${label}": responsive fields require tuple default [T] or [T, T], got scalar.`,

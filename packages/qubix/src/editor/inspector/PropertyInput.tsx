@@ -80,19 +80,21 @@ export function PropertyInput({
     return null;
   }
 
+  const changeInput = (raw: string) => {
+    if (field.parse) return onChange(field.parse(raw));
+
+    if (field.inputType !== "number") return onChange(raw);
+
+    onChange(raw === "" ? undefined : Number(raw));
+  };
+
   if (field.inputType !== "number") {
     return (
       <AutoHeightTextArea
         value={String(value ?? "")}
         placeholder={field.placeholder}
         disabled={field.isDisabled}
-        onChange={(raw) => {
-          if (field.parse) {
-            onChange(field.parse(raw));
-            return;
-          }
-          onChange(raw);
-        }}
+        onChange={changeInput}
       />
     );
   }
@@ -105,14 +107,7 @@ export function PropertyInput({
       variant="secondary"
       fullWidth
       value={String(value ?? "")}
-      onChange={(event) => {
-        const raw = event.target.value;
-        if (field.parse) {
-          onChange(field.parse(raw));
-          return;
-        }
-        onChange(raw === "" ? undefined : Number(raw));
-      }}
+      onChange={(event) => changeInput(event.target.value)}
     />
   );
 }

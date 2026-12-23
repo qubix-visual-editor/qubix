@@ -185,6 +185,7 @@ function buildNumberField(config: FieldNumberConfig) {
   };
 
   const innerSchema = responsive ? deviceTupleSchema(z.number()) : z.number();
+
   if (config.default === undefined) {
     const schema = editorField.input(z.optional(innerSchema), metadata);
     return defineField<
@@ -212,6 +213,7 @@ function buildBooleanField(config: FieldBooleanConfig) {
   };
 
   const innerSchema = responsive ? deviceTupleSchema(z.boolean()) : z.boolean();
+
   if (config.default === undefined) {
     const schema = editorField.switch(z.optional(innerSchema), metadata);
     return defineField<
@@ -247,6 +249,7 @@ function buildSelectField<TOption extends SelectOption>(config: FieldSelectConfi
   };
 
   const innerSchema = responsive ? deviceTupleSchema(optionSchema) : optionSchema;
+
   if (config.default === undefined) {
     const schema = editorField.select(z.optional(innerSchema), metadata);
     return defineField<
@@ -584,6 +587,7 @@ function buildUrlField(config: FieldUrlConfig) {
 
   const valueSchema = trackAspect ? imageAspectValueSchema : z.string();
   const innerSchema = responsive ? deviceTupleSchema(valueSchema) : valueSchema;
+
   if (config.default === undefined) {
     const schema = editorField.url(z.optional(innerSchema), metadata);
     return defineField<

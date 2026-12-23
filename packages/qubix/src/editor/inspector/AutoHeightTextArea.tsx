@@ -13,6 +13,7 @@ function syncTextAreaHeight(element: HTMLTextAreaElement, maxRows?: number) {
 
   if (maxRows && maxRows > 0) {
     const maxHeight = lineHeight * maxRows + padding + border;
+
     if (nextHeight > maxHeight) {
       element.style.height = `${maxHeight}px`;
       element.style.overflowY = "auto";
@@ -44,6 +45,7 @@ export function AutoHeightTextArea({
 
   useLayoutEffect(() => {
     const element = hostRef.current?.querySelector("textarea");
+
     if (element) {
       syncTextAreaHeight(element, maxRows);
     }

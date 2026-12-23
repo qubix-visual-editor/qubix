@@ -1,0 +1,128 @@
+import { t } from "@qubix-editor/locale";
+
+import { getArrayElementSchema } from "../../document/schema/schemaIntrospection";
+import { getLayoutForMode } from "../../integration/utils";
+
+import { fieldValues, listDefaults, type FieldAccess, type Values } from "./fieldValues";
+import { ListField } from "./ListField";
+import { PropertyInput } from "./PropertyInput";
+
+import styles from "../editor.module.css";
+
+import type { Patch } from "./LayoutFields";
+import type { EditorFieldMetadata } from "../../schema/editorFields";
+import type { QubixNode } from "../../validation";
+import type { EmbeddedEnvironment } from "../provider/context";
+
+type FieldContext = {
+  block: QubixNode;
+  environment: EmbeddedEnvironment;
+  onPatch: Patch;
+};
+
+type Props = FieldContext & {
+  schema: unknown;
+  values: Values;
+  write: (key: string, value: unknown) => void;
+  draft?: Values;
+};
+
+export function SchemaFields({ schema, values, write, draft, ...context }: Props) {
+  const mode = context.environment.mode ?? "desktop";
+  const access = fieldValues(schema, values, mode, write);
+  return access.fields.map(({ name: key, definition, field }) => {
+    if (
+      !field ||
+      field.visibility === false ||
+      (field.when && !field.when({ getProp: access.getProp }))
+    )
+      return null;
+
+    if (draft && context.block.type === "richText" && key === "content") return null;
+
+    const showLabel = field.type !== "unwrapObject" && field.type !== "list";
+    return (
+      <div key={key} className={styles.field}>
+        {showLabel && <span>{field.label ?? key}</span>}
+        <FieldControl
+          context={context}
+          access={access}
+          name={key}
+          field={field}
+          definition={definition}
+        />
+        {draft && key in draft ? <small role="alert">{t("embedded.invalid")}</small> : null}
+      </div>
+    );
+  });
+}
+
+type ControlProps = {
+  context: FieldContext;
+  access: FieldAccess;
+  name: string;
+  field: EditorFieldMetadata;
+  definition: unknown;
+};
+
+function FieldControl({ context, access, name, field, definition }: ControlProps) {
+  const { block, environment, onPatch } = context;
+  const { values, mode, getProp, setProp } = access;
+  const { value, setValue } = access.bind(name, field);
+
+  function nested(schema: unknown, current: unknown, change: (next: unknown) => void) {
+    const objectValue = (current ?? {}) as Values;
+    return (
+      <SchemaFields
+        schema={schema}
+        values={objectValue}
+        {...context}
+        write={(key, value) => change({ ...objectValue, [key]: value })}
+      />
+    );
+  }
+
+  if (field.type === "unwrapObject") {
+    return nested(definition, value, setValue);
+  }
+
+  if (field.type === "list") {
+    const sub = getArrayElementSchema(definition);
+    const createItem = listDefaults(sub);
+    return (
+      <ListField
+        field={field}
+        environment={environment}
+        value={value}
+        onChange={setValue}
+        create={field.createDefaultItem ?? createItem}
+        render={createItem ? (row, change) => nested(sub, row, change) : undefined}
+      />
+    );
+  }
+
+  if (field.type === "custom") {
+    return field.render({
+      block,
+      props: values,
+      qubixMode: mode,
+      getProp,
+      setProp,
+      changeFrame: (next) => onPatch({ props: next.props, layout: next.layout, attrs: next.attrs }),
+      uploadFile: environment.persistence?.uploadFile,
+      createBlock: environment.createBlock,
+    });
+  }
+
+  return (
+    <PropertyInput
+      field={field}
+      value={value}
+      onChange={setValue}
+      presets={environment.colorPresets}
+      upload={environment.persistence?.uploadFile}
+      environment={environment}
+      fallbackValue={getLayoutForMode(block.layout, mode).alignment ?? "left"}
+    />
+  );
+}

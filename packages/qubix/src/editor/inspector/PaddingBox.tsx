@@ -73,6 +73,7 @@ function PaddingSideControl({
     const trigger = event.currentTarget
       .closest(".combo-box")
       ?.querySelector<HTMLButtonElement>(".combo-box__trigger");
+
     if (trigger && trigger.getAttribute("aria-expanded") !== "true") {
       trigger.click();
     }

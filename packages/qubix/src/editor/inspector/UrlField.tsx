@@ -16,12 +16,15 @@ function acceptKind(accept?: string[]): AcceptKind {
   if (!accept?.length) {
     return "file";
   }
+
   if (accept.some((entry) => entry.startsWith("video/"))) {
     return "video";
   }
+
   if (accept.some((entry) => entry.startsWith("image/"))) {
     return "image";
   }
+
   return "file";
 }
 
@@ -88,6 +91,7 @@ export function UrlField({
 
     if (field.trackAspect) {
       latest.current({ url: raw });
+
       if (!raw) {
         return;
       }
@@ -112,6 +116,13 @@ export function UrlField({
     latest.current(raw);
   }
 
+  function chooseFile(input: HTMLInputElement) {
+    const file = input.files?.[0];
+    input.value = "";
+
+    if (file) void handleFile(file);
+  }
+
   async function handleFile(file: File) {
     if (!upload) {
       return;
@@ -124,6 +135,7 @@ export function UrlField({
       const task = new AbortController();
       pending.current = task;
       const url = await upload(file);
+
       if (!task.signal.aborted) {
         write(url);
       }
@@ -168,13 +180,7 @@ export function UrlField({
           type="file"
           accept={field.accept?.join(",")}
           className={styles.hiddenFileInput}
-          onChange={(event) => {
-            const file = event.target.files?.[0];
-            event.target.value = "";
-            if (file) {
-              void handleFile(file);
-            }
-          }}
+          onChange={(event) => chooseFile(event.currentTarget)}
         />
       ) : null}
       {uploading ? <small role="status">{t("embedded.uploading")}</small> : null}

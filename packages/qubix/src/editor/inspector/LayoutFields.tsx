@@ -47,6 +47,12 @@ export function LayoutFields({
     onPatch({ layout: patch });
   }
 
+  function updateAttribute(index: number, part: "key" | "value", value: string) {
+    const next = [...attrs];
+    next[index] = { ...next[index], [part]: value };
+    onPatch({ attrs: next });
+  }
+
   const height =
     !isContentSizedBlock(block.type) &&
     (environment.supportsHeight ?? defaultSupportsHeight)(block.type);
@@ -153,13 +159,7 @@ export function LayoutFields({
                   fullWidth
                   aria-label={t(`embedded.${part}`)}
                   value={attr[part]}
-                  onChange={(event) =>
-                    onPatch({
-                      attrs: attrs.map((entry, entryIndex) =>
-                        index === entryIndex ? { ...entry, [part]: event.target.value } : entry,
-                      ),
-                    })
-                  }
+                  onChange={(event) => updateAttribute(index, part, event.target.value)}
                 />
               ))}
               <Button

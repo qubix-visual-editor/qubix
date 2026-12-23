@@ -95,6 +95,7 @@ export function usePresetInput(
     onChange,
     normalizeValue: normalize,
   });
+
   return {
     inputValue: draft ?? committed,
     selectedKey: usePresetSelectedKey(draft, committed, presets),

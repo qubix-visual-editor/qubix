@@ -331,7 +331,9 @@ export function createSchemaAndDefaultsFromFields<TFields extends FieldDefinitio
 
   for (const [key, item] of Object.entries(fields)) {
     if (item.isOptional) continue;
+
     if (item.defaultValue === undefined) continue;
+
     defaultProps[key] = item.defaultValue;
   }
 

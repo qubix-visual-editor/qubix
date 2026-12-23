@@ -4,9 +4,9 @@ import { ArrowUpRight } from "lucide-react";
 
 import {
   getModalLinkDisplayValue,
-  normalizeActionNames,
+  linkTypeOptions,
+  type LinkInputType,
 } from "../../document/links/linkTypeOptions";
-import { parseActionNameFromHref, parseModalIdFromHref } from "../../document/links/modalLinkHref";
 
 import { HeroSelect } from "./HeroSelect";
 
@@ -20,10 +20,9 @@ type LinkValue = {
   isNewTab?: boolean;
 };
 
-type LinkInputType = "url" | "modal" | "action";
-
 function isValidLinkHref(href: string): boolean {
   const value = href.trim();
+
   if (!value) {
     return true;
   }
@@ -44,24 +43,19 @@ export function LinkField({
 }) {
   const link = (typeof value === "object" && value !== null ? value : {}) as LinkValue;
   const href = link.href ?? "";
-  const selectedModalId = parseModalIdFromHref(href);
-  const selectedActionName = parseActionNameFromHref(href);
-  const isModalSelected = selectedModalId.length > 0;
-  const isActionSelected = selectedActionName.length > 0;
-  const selectedType: LinkInputType = isModalSelected
-    ? "modal"
-    : isActionSelected
-      ? "action"
-      : "url";
-  const actionNames = normalizeActionNames(environment.actionNames ?? []);
-  const modalOptions = Object.entries(environment.pageConfig.modals ?? {}).map(([id, modal]) => ({
-    id,
-    title: modal.title?.trim() || id,
-  }));
-  const hasModalOptions = modalOptions.length > 0;
-  const hasActionOptions = actionNames.length > 0;
-  const firstModalId = modalOptions[0]?.id;
-  const firstActionName = actionNames[0];
+  const {
+    selectedModalId,
+    selectedActionName,
+    isModalSelected,
+    isActionSelected,
+    selectedType,
+    actionNames,
+    modalOptions,
+    hasModalOptions,
+    hasActionOptions,
+    firstModalId,
+    firstActionName,
+  } = linkTypeOptions(href, environment.pageConfig.modals ?? {}, environment.actionNames);
   const warning = selectedType === "url" && !isValidLinkHref(href);
   const newTabDisabled = field.isDisabled || !href;
 
