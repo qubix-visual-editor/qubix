@@ -94,6 +94,8 @@ export const ru: Record<MessageKey, string> = {
   "shortcuts.desc.dragGroup":
     "Перетащить один из выбранных блоков в группу (flex на холсте или внутрь в слоях) — переместятся все выбранные",
   "shortcuts.desc.clearSelection": "Сбросить выделение",
+  "shortcuts.desc.group": "Сгруппировать выделенные блоки",
+  "shortcuts.desc.ungroup": "Разгруппировать выбранный контейнер",
   "shortcuts.desc.duplicate": "Дублировать активный блок",
   "shortcuts.desc.copy": "Копировать активный блок",
   "shortcuts.desc.paste": "Вставить блок после активного",

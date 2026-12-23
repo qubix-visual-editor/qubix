@@ -119,6 +119,20 @@ function handleCanvasShortcut(event: KeyboardEvent, state: EditorHotkeyState) {
   const selected = session.selected;
   const letter = letterKey(event);
 
+  if (
+    isMod(event) &&
+    !event.altKey &&
+    (event.code === "KeyG" || letter === "g" || letter === "п")
+  ) {
+    consume(event);
+    if (event.shiftKey) {
+      commands.ungroup();
+    } else {
+      commands.group();
+    }
+    return;
+  }
+
   if (isPlainMod(event) && letter === "d" && selected) {
     consume(event);
     commands.duplicate(selected);

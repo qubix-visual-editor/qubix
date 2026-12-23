@@ -1,7 +1,8 @@
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { useState, type ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { Box, defaultBoxProps, type SlotBlockProps } from "../../integration";
 import { defineQubixNodes } from "../../runtime/blockCatalog";
 import { field } from "../../schema/editorFields";
 import { createEditorFromCatalog } from "../createEditorFromCatalog";
@@ -18,9 +19,9 @@ const catalog = defineQubixNodes({
   },
   box: {
     name: "Box",
-    component: (({ children }: { children?: ReactNode }) => <div>{children}</div>) as (
-      props: Record<string, unknown>,
-    ) => ReactNode,
+    component: ({ children }: SlotBlockProps) => (
+      <Box {...defaultBoxProps} children={Array.isArray(children) ? children : [children]} />
+    ),
     props: {},
   },
 });
@@ -118,6 +119,38 @@ describe("embedded editor hotkeys", () => {
     expect(event.defaultPrevented).toBe(false);
   });
 
+  it.each([
+    { key: "g", modifier: { metaKey: true } },
+    { key: "п", modifier: { ctrlKey: true, code: "KeyG" } },
+  ])(
+    "groups and ungroups with $key, keeping selection and single-step history",
+    async ({ key, modifier }) => {
+      const page = pageOf([
+        { id: "a", type: "text", props: { text: "One" }, layout: {} },
+        { id: "b", type: "text", props: { text: "Two" }, layout: {} },
+      ]);
+      await openEditor(page);
+      await selectText("Two");
+      fireEvent.click(screen.getByText("One"), modifier);
+
+      press(key, modifier);
+      const grouped = currentPage().blocks;
+      expect(grouped).toEqual([expect.objectContaining({ type: "box", children: page.blocks })]);
+
+      press(key.toUpperCase(), { ...modifier, shiftKey: true });
+      expect(currentPage().blocks).toEqual(page.blocks);
+      press(key, modifier);
+      expect(currentPage().blocks).toHaveLength(1);
+
+      press("z", modifier);
+      expect(currentPage().blocks).toEqual(page.blocks);
+      press("z", modifier);
+      expect(currentPage().blocks).toEqual(grouped);
+      press("z", { ...modifier, shiftKey: true });
+      expect(currentPage().blocks).toEqual(page.blocks);
+    },
+  );
+
   it("duplicates, undoes, and redoes the selected block", async () => {
     await openEditor(pageOf([{ id: "a", type: "text", props: { text: "Hello" }, layout: {} }]));
     await selectText("Hello");
@@ -139,6 +172,8 @@ describe("embedded editor hotkeys", () => {
     const input = document.createElement("input");
     document.body.append(input);
     input.focus();
+    expect(fireEvent.keyDown(input, { key: "g", metaKey: true })).toBe(true);
+    expect(fireEvent.keyDown(input, { key: "G", metaKey: true, shiftKey: true })).toBe(true);
     press("Backspace");
     expect(currentPage().blocks).toHaveLength(1);
     input.remove();

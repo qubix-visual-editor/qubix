@@ -14,6 +14,7 @@ import {
   renameBlock,
   selectionAfterRemove,
 } from "../core/commands/blockMutations";
+import { groupBlocks, ungroupBlock } from "../core/commands/groupBlocks";
 import { movableSelectedIds } from "../core/selection/selection";
 
 import { editingModalId, type SelectedBlock } from "./getSelectedBlock";
@@ -49,6 +50,24 @@ export function createBlockMutations(session: Session, selectedBlock: SelectedBl
 
     if (copies.length && commit(config)) {
       selectIds(copies, copies.at(-1));
+    }
+  };
+
+  const group = () => {
+    if (!environment.resolvedCatalog.some((item) => item.type === "box")) return;
+
+    const result = groupBlocks(pageConfig, selectedIds, (children) =>
+      environment.createBlock("box", {}, {}, children),
+    );
+    if (result && commit(result.config)) {
+      selectBlock(result.id);
+    }
+  };
+
+  const ungroup = () => {
+    const result = ungroupBlock(pageConfig, selected);
+    if (result && commit(result.config)) {
+      selectIds(result.ids, result.ids.at(-1));
     }
   };
 
@@ -134,6 +153,8 @@ export function createBlockMutations(session: Session, selectedBlock: SelectedBl
     insert,
     rename,
     duplicate,
+    group,
+    ungroup,
     remove,
     patch,
     move,

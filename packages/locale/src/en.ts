@@ -92,6 +92,8 @@ export const en = {
   "shortcuts.desc.dragGroup":
     "Drag one of the selected blocks into a group (flex on canvas or inside in layers) — all selected blocks will move",
   "shortcuts.desc.clearSelection": "Clear selection",
+  "shortcuts.desc.group": "Group selected blocks",
+  "shortcuts.desc.ungroup": "Ungroup the selected box",
   "shortcuts.desc.duplicate": "Duplicate the active block",
   "shortcuts.desc.copy": "Copy the active block",
   "shortcuts.desc.paste": "Paste block after the active one",

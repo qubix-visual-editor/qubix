@@ -12,6 +12,7 @@ import {
   renameBlock,
   selectionAfterRemove,
 } from "./blockMutations";
+import { groupBlocks, ungroupBlock } from "./groupBlocks";
 
 import type { PageConfig, QubixNode } from "../../../validation";
 
@@ -39,6 +40,37 @@ const environment = {
 };
 
 describe("block mutations", () => {
+  const createBox = (children: QubixNode[]) => node("new-box", { children });
+
+  it("groups nonadjacent siblings at the first position in document order", () => {
+    const result = groupBlocks(page, ["b", "a"], createBox);
+    expect(result?.config.blocks).toEqual([createBox([node("a"), node("b")]), page.blocks[1]]);
+  });
+
+  it("round-trips nested siblings in a modal without changing the page", () => {
+    const outer = node("outer", { children: [node("before"), node("one"), node("two")] });
+    const config = {
+      ...page,
+      modals: { dialog: { ...page.modals.dialog, blocks: [outer] } },
+    };
+    const grouped = groupBlocks(config, ["two", "one"], createBox)!;
+    expect(grouped.config.blocks).toBe(page.blocks);
+    expect(getBlockChildren(grouped.config.modals.dialog.blocks[0]!)).toEqual([
+      node("before"),
+      createBox([node("one"), node("two")]),
+    ]);
+    const result = ungroupBlock(grouped.config, grouped.id);
+    expect(result?.ids).toEqual(["one", "two"]);
+    expect(result?.config).toEqual(config);
+  });
+
+  it("rejects single blocks, mixed parents, mixed canvases and non-box ungrouping", () => {
+    expect(groupBlocks(page, ["a"], createBox)).toBeUndefined();
+    expect(groupBlocks(page, ["a", "child"], createBox)).toBeUndefined();
+    expect(groupBlocks(page, ["a", "modal-text"], createBox)).toBeUndefined();
+    expect(ungroupBlock(page, "a")).toBeUndefined();
+  });
+
   it("duplicates a block after the original and keeps nested copies independent", () => {
     const { config, copies } = duplicateBlocks(page, ["group"]);
     expect(copies).toHaveLength(1);

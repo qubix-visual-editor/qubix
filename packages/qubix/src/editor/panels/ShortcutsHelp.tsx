@@ -19,6 +19,8 @@ const shortcuts: ShortcutItem[] = [
   { keys: ["Ctrl", "Click"], descriptionKey: "shortcuts.desc.toggleSelection", category: "canvas" },
   { keys: ["Drag"], descriptionKey: "shortcuts.desc.dragGroup", category: "canvas" },
   { keys: ["Esc"], descriptionKey: "shortcuts.desc.clearSelection", category: "canvas" },
+  { keys: ["Ctrl", "G"], descriptionKey: "shortcuts.desc.group", category: "blocks" },
+  { keys: ["Ctrl", "Shift", "G"], descriptionKey: "shortcuts.desc.ungroup", category: "blocks" },
   { keys: ["Ctrl", "D"], descriptionKey: "shortcuts.desc.duplicate", category: "blocks" },
   { keys: ["Ctrl", "C"], descriptionKey: "shortcuts.desc.copy", category: "blocks" },
   { keys: ["Ctrl", "V"], descriptionKey: "shortcuts.desc.paste", category: "blocks" },
