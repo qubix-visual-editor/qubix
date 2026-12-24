@@ -10,7 +10,8 @@ The website app (`apps/website`) demonstrates a production-style integration wit
 ## What it demonstrates
 
 - Live editor demo embedded in the marketing site
-- Tailwind + SCSS hybrid styling
+- Tailwind + SCSS hybrid styling that follows the named `qubix` page container
+- Mobile and Desktop preview from the editor widget, without an iframe
 - Slot block (Tabs) with nested children
 - npm registry list search adapter
 - Marketing sections exported as catalog blocks

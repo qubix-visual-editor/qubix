@@ -68,7 +68,7 @@ renderPage(pageConfig, {
 | Param | Type | Description |
 | --- | --- | --- |
 | `catalog` | `QubixNodeCatalogItem[]` | Merged catalog |
-| `mode` | `"mobile"` \| `"desktop"` | Default device mode |
+| `mode` | `"mobile"` \| `"desktop"` | Initial device mode before the container is measured |
 | `className` | `string` | Wrapper class on page root |
 | `renderModal` | `(params: RenderModalParams) => ReactNode` | Custom modal host |
 
@@ -76,7 +76,7 @@ renderPage(pageConfig, {
 
 | Option | Type | Description |
 | --- | --- | --- |
-| `mode` | `"mobile"` \| `"desktop"` | Override device mode for this render |
+| `mode` | `"mobile"` \| `"desktop"` | Initial device mode for this render, before container measurement |
 | `providerData` | `Record<string, unknown>` | Context data for blocks |
 | `actions` | `QubixActionsMap` | Handlers for `action://` links |
 

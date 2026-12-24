@@ -86,7 +86,7 @@ src/blocks/MySection/
 | Style | Style file | Notes |
 | --- | --- | --- |
 | `scss` | `*.module.scss` | Qubix layout mixins + `@include qubix-desktop` |
-| `css` | `*.module.css` | Plain CSS with `@media (min-width: 1025px)` |
+| `css` | `*.module.css` | Plain CSS with `@container qubix (min-width: 1025px)` |
 | `tailwind` | none | `lg:` utilities and `responsiveClass()` via `useDevice()` |
 
 Generated components import from `@qubix-editor/editor/schema` and `@qubix-editor/editor/integration`. They use `clsx` — add it to your project if not already available.

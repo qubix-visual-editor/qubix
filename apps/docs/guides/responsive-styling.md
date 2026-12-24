@@ -41,30 +41,24 @@ return (
 
 ## How it works
 
-Layout source depends on the environment:
+`QubixProvider` wraps each page in a named container `qubix` with `container-type: inline-size`. Layout follows that container's width in the editor and on the published site.
 
 | Environment | Layout mode source | Frame width |
 | --- | --- | --- |
-| **Editor preview** | `QubixDeviceProvider` / `[data-preview-device]` on preview viewport | Configurable per device tab |
-| **Modal preview** | same `QubixDeviceProvider` / `data-preview-device` on modal viewport | Matches active device tab width |
-| **Published site** | `@media` breakpoint (SCSS) | browser width |
+| **Published site** | Container width (`@container qubix` and `useDevice()`) | Natural page width |
+| **Editor preview** | Same container width after Mobile / Desktop change the canvas | Mobile up to 390px; Desktop fills the parent, or stays 1025px and scales down |
+| **Modal preview** | Same page container, unless the host portals content to `body` | Matches the open page canvas |
 
-In the editor, **layout mode and frame width are separate**:
+**Breakpoint:**
 
-- preview device — which responsive layout to show (always desktop on desktop tab, mobile on mobile tab)
-- frame width — visual size of the preview canvas only (1024 / 1144 / 1200 on desktop does not switch layout to mobile). This is not the selection “frame” chrome around a block — see [Architecture — Editor vocabulary](/overview/architecture#editor-vocabulary)
+- container `<= 1024px` → mobile layout
+- container `>= 1025px` → desktop layout
 
-**Preview width options:**
+The editor Mobile and Desktop buttons change canvas width. They do not force a layout independent of that width. A Desktop preview on a parent narrower than 1025px keeps a 1025px canvas and scales it to the available width. CSS and React both read the width before that visual scale.
 
-| Tab | Available widths | Default | CSS layout |
-| --- | --- | --- | --- |
-| mobile | 375, 430, 480 | 375 | mobile |
-| desktop | 1024, 1144, 1200 | 1200 | desktop |
+The floating editor panel overlays the page. Its width is not subtracted from the canvas.
 
-**Breakpoint (published site only):**
-
-- `<= 1024px` → mobile layout
-- `>= 1025px` → desktop layout
+Arbitrary site rules based on the browser window, such as `md:` utilities, keep following the viewport.
 
 ---
 
@@ -87,15 +81,21 @@ Import responsive mixins alongside layout mixins. Use a **mobile-first** pattern
 }
 ```
 
-Mixins use `[data-preview-device]` in the editor and `@media` on the published site — never both at once.
+The mixin emits `@container qubix (min-width: 1025px)`. Keep block styles inside the Qubix page container.
 
 ### Custom breakpoint
 
-Override the variable before `@use`:
+Override the Sass variable before `@use`, and set the same pixel value on the container so React uses it too:
 
 ```scss
 $qubix-breakpoint-md: 768px;
 @use "@qubix-editor/editor/integration/qubix-responsive.scss" as *;
+```
+
+```css
+[data-qubix-container] {
+  --qubix-desktop-min: 769px;
+}
 ```
 
 ---
@@ -122,11 +122,21 @@ function MyBlock({ mode }: { mode: "mobile" | "desktop" }) {
 
 | Export | Purpose |
 | --- | --- |
-| `useDevice()` | Device from `QubixProvider` / `QubixDeviceProvider` |
+| `useDevice()` | Device from the measured `qubix` container |
 | `responsiveClass()` | Build `className` from base / mobile / desktop |
 | `parsePreviewDeviceAttr()` | Parse `data-preview-device` value |
 | `getPreviewDeviceFromElement()` | Nearest preview device from a DOM element |
 | `PREVIEW_DEVICE_ATTR` | `"data-preview-device"` |
+
+`mode` on `qubix.Page` / `renderPage` is the value used before the first measurement and during SSR. After the container is measured, width becomes the source of truth so JS tuples stay aligned with `@container` styles. `QubixDeviceProvider` can still override a subtree.
+
+`data-preview-device` remains on the canvas while editing and records the chosen preview. Layout no longer keys off that attribute.
+
+---
+
+## Portals outside the page container
+
+Content portaled to `document.body` leaves the `qubix` container, so `@container` rules do not apply. React context still flows through the portal. To keep CSS aligned with the canvas, make the portal root a `qubix` container with the same logical width as the page container before scale, and keep `useQubixDropOwnerProps()` for drops.
 
 ---
 
@@ -157,16 +167,16 @@ This resolves **what** to show, not **how** to lay it out. For grids, spacing, a
 ```
 Mobile-first SCSS:
   base styles             → mobile (always applied)
-  @include qubix-desktop  → desktop via [data-preview-device] in editor, @media on publish
+  @include qubix-desktop  → desktop when the qubix container is at least 1025px
+
+Published site and editor:
+  layout follows the named container width
 
 Editor preview:
-  QubixDeviceProvider + [data-preview-device] on PreviewViewport
-  layout follows preview device, not frame width
+  Mobile canvas up to 390px
+  Desktop canvas fills the parent, or stays 1025px and scales down
 
-Published site:
-  @media breakpoint only (SCSS mixins)
-
-Breakpoint (published only):
+Breakpoint:
   <= 1024px mobile  |  >= 1025px desktop
 
 Editor layout (padding, maxWidth, alignment):

@@ -68,12 +68,12 @@ Use the **same catalog** in both runtimes so blocks render identically in the ed
 
 ## Device mode
 
-On published pages, responsive layout follows CSS breakpoints (see [Responsive styling](/guides/responsive-styling)):
+On published pages, responsive layout follows the named `qubix` container (see [Responsive styling](/guides/responsive-styling)):
 
-- `<= 1024px` → mobile layout
-- `>= 1025px` → desktop layout
+- container `<= 1024px` → mobile layout
+- container `>= 1025px` → desktop layout
 
-Pass `mode` to `renderPage` for JS-driven responsive classes via `useDevice()`.
+`useDevice()` reads the same measured width. `mode` on `renderPage` is the initial value before measurement and the SSR fallback. After measurement, container width is the source of truth.
 
 ## Modal and action links
 

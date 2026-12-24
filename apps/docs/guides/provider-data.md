@@ -45,7 +45,7 @@ import { useDevice } from "@qubix-editor/editor/integration";
 const device = useDevice(); // "mobile" | "desktop"
 ```
 
-On published pages, device comes from `renderPage({ mode })` or CSS breakpoints.
+On published pages, device comes from the measured `qubix` container. `renderPage({ mode })` is the initial value before that measurement.
 
 ## QubixProvider
 
@@ -54,14 +54,14 @@ The page runtime wraps output in `QubixProvider` automatically. For manual contr
 ```tsx
 import { QubixProvider } from "@qubix-editor/editor/integration";
 
-<QubixProvider data={{ products }} mode="desktop">
+<QubixProvider data={{ products }} device="desktop">
   {children}
 </QubixProvider>
 ```
 
 ## QubixDeviceProvider
 
-Scope device context to a subtree (used internally by preview viewports):
+Scope device context to a subtree:
 
 ```tsx
 import { QubixDeviceProvider } from "@qubix-editor/editor/integration";

@@ -47,7 +47,7 @@ SCSS mixins for mobile-first responsive layout:
 
 | Mixin | Purpose |
 | --- | --- |
-| `qubix-desktop` | Desktop overrides (editor: `[data-preview-device]`, publish: `@media`) |
+| `qubix-desktop` | Desktop overrides when the named `qubix` container is at least 1025px |
 
 ```scss
 @use "@qubix-editor/editor/integration/qubix-responsive.scss" as *;
@@ -61,7 +61,9 @@ SCSS mixins for mobile-first responsive layout:
 }
 ```
 
-Default breakpoint: `1025px`. Override with `$qubix-breakpoint-md` before `@use`.
+Default breakpoint: `1025px`. Override with `$qubix-breakpoint-md` before `@use`, and set `--qubix-desktop-min` on `[data-qubix-container]` to the same desktop minimum so React uses that threshold too.
+
+The mixin queries the page container created by `QubixProvider`. Window-based site rules keep their previous behavior.
 
 ## Package exports map
 
