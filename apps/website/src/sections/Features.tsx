@@ -168,10 +168,7 @@ export function FeaturesSection({
             const spanLast = !isHeroCard && trailingCount % 2 === 1 && index === items.length - 1;
 
             return (
-              <li
-                key={index}
-                className={isHeroCard || spanLast ? "feature-span" : undefined}
-              >
+              <li key={index} className={isHeroCard || spanLast ? "feature-span" : undefined}>
                 <div className={isHeroCard ? "feature-hero-grid" : undefined}>
                   <div>
                     {Icon ? (
