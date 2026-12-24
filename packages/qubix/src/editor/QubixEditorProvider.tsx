@@ -119,29 +119,27 @@ export function QubixEditorProvider<
       <CatalogContext.Provider value={catalogState}>
         <SessionContext.Provider value={selection}>
           <DisplayContext.Provider value={display}>
-            <div
-              data-qubix-canvas={editing ? scope : undefined}
-              data-editor-editing={editing ? "" : undefined}
-              data-preview-device={preview}
-              style={
-                preview === "mobile"
-                  ? { maxWidth: 390, marginInline: "auto" }
-                  : pageConfig.blocks.length
-                    ? { display: "contents" }
-                    : undefined
-              }
-            >
-              {renderPage(renderedPage, {
-                mode,
-                className,
-                providerData: data as Data,
-                actions,
-                nodeScope: editing ? scope : undefined,
-                openedModalId: selection.openedModalId,
-                openModal: selection.openModal,
-                closeModal: selection.closeModal,
-              })}
-            </div>
+            {renderPage(renderedPage, {
+              mode,
+              className,
+              providerData: data as Data,
+              actions,
+              nodeScope: editing ? scope : undefined,
+              canvasProps: editing
+                ? {
+                    "data-qubix-canvas": scope,
+                    "data-editor-editing": "",
+                    "data-preview-device": preview,
+                    style:
+                      preview === "mobile"
+                        ? { display: "block", maxWidth: 390, marginInline: "auto" }
+                        : { display: pageConfig.blocks.length ? "contents" : "block" },
+                  }
+                : undefined,
+              openedModalId: selection.openedModalId,
+              openModal: selection.openModal,
+              closeModal: selection.closeModal,
+            })}
             {props.children}
           </DisplayContext.Provider>
         </SessionContext.Provider>

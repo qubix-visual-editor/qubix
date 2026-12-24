@@ -2,6 +2,7 @@ import { type JSX, type ReactNode, useCallback, useMemo } from "react";
 
 import { type QubixNodeCatalogItem } from "../catalog";
 import {
+  getLayoutForMode,
   getQubixDropCellProps,
   getQubixDropParentProps,
   QubixProvider,
@@ -25,6 +26,8 @@ import {
   type ValidateConfigFn,
 } from "./publicCatalogTypes";
 import { createPageConfigValidatorFromCatalog } from "./validatePageConfigFromCatalog";
+
+import type { CanvasProps } from "../integration/QubixProvider";
 
 export type {
   CreateRendererFromCatalogParams,
@@ -60,13 +63,24 @@ function indexBlocksById<Node extends QubixNode = QubixNode>(
 }
 
 // Keep the same host element when editing toggles so nested components retain state.
-function wrapBlock(id: string, content: ReactNode, scope?: string, root = false) {
+function wrapBlock(
+  block: QubixNode,
+  content: ReactNode,
+  mode: QubixDevice,
+  scope?: string,
+  root = false,
+) {
+  const { id } = block;
+  const layout = scope ? getLayoutForMode(block.layout, mode) : undefined;
+
   return (
     <div
       key={id}
       style={{ display: "contents" }}
       data-qubix-node-id={id}
       data-qubix-node-scope={scope}
+      data-overlay-max-width={layout?.maxWidth}
+      data-overlay-alignment={layout?.alignment}
       {...(root && scope ? getQubixDropCellProps() : {})}
     >
       <DropOwnerContext.Provider value={scope ? { id, scope } : null}>
@@ -79,6 +93,7 @@ function wrapBlock(id: string, content: ReactNode, scope?: string, root = false)
 export type EditorRenderPageParams<TData extends QubixProviderData = QubixProviderData> =
   RenderPageFromCatalogParams<TData> & {
     className?: string;
+    canvasProps?: CanvasProps;
     openedModalId?: string | null;
     openModal?: (modalId: string) => void;
     closeModal?: () => void;
@@ -111,9 +126,9 @@ export function createRenderPageFromCatalog<Node extends QubixNode = QubixNode>(
       (block, options) => {
         const content = renderQubixNode(block as Node, options);
 
-        return content && wrapBlock(block.id, content, nodeScope);
+        return content && wrapBlock(block, content, options.mode ?? currentMode, nodeScope);
       },
-      [nodeScope],
+      [nodeScope, currentMode],
     );
     const rawProviderData = params?.providerData;
 
@@ -146,6 +161,7 @@ export function createRenderPageFromCatalog<Node extends QubixNode = QubixNode>(
       <SlotTitlesContext.Provider value={titles}>
         <QubixProvider
           data={data}
+          canvasProps={params?.canvasProps}
           device={currentMode}
           renderQubixNode={renderChild}
           resolveNodeById={resolveNodeById}
@@ -202,7 +218,7 @@ function RendererContent<Node extends QubixNode = QubixNode>({
   );
 
   function renderRootBlock(block: Node) {
-    return wrapBlock(block.id, renderNode(block, { mode }), nodeScope, true);
+    return wrapBlock(block, renderNode(block, { mode }), mode, nodeScope, true);
   }
   const rootProps = nodeScope
     ? { ...getQubixDropParentProps(), "data-qubix-drop-root": nodeScope }

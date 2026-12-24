@@ -56,6 +56,12 @@ describe("Qubix Page", () => {
     const input = screen.getByLabelText("Local");
     const child = input.closest("[data-qubix-node-id]")!;
     const root = child.parentElement!;
+    const page = root.parentElement!;
+    const canvas = page.parentElement!;
+
+    expect(canvas.parentElement).toBe(view.container);
+    expect(canvas.style.display).toBe("contents");
+    expect(canvas.hasAttribute("data-qubix-canvas")).toBe(false);
 
     expect(root.getAttribute("data-qubix-node-id")).toBe(config.blocks[0].id);
     expect(child.getAttribute("data-qubix-node-id")).toBe(config.blocks[0].children![0].id);
@@ -74,8 +80,23 @@ describe("Qubix Page", () => {
     const scope = root.getAttribute("data-qubix-node-scope");
 
     expect(scope).toBeTruthy();
+    expect(page.parentElement).toBe(canvas);
+    expect(canvas.dataset.qubixCanvas).toBe(scope);
+    expect(canvas.dataset.editorEditing).toBe("");
+    fireEvent.click(screen.getByTitle("Mobile"));
+    expect(canvas.dataset.previewDevice).toBe("mobile");
+    expect(canvas.style.display).toBe("block");
+    expect(canvas.style.maxWidth).toBe("390px");
+    expect(canvas.style.marginInline).toBe("auto");
+    fireEvent.click(screen.getByTitle("Desktop"));
+    expect(canvas.style.display).toBe("contents");
+    expect(canvas.style.maxWidth).toBe("");
     expect(child.getAttribute("data-qubix-node-scope")).toBe(scope);
     fireEvent.click(button);
+    expect(page.parentElement).toBe(canvas);
+    expect(canvas.hasAttribute("data-qubix-canvas")).toBe(false);
+    expect(canvas.hasAttribute("data-editor-editing")).toBe(false);
+    expect(canvas.hasAttribute("data-preview-device")).toBe(false);
     expect(input.closest("[data-qubix-node-id]")).toBe(child);
     expect(
       view.container.querySelector("[data-qubix-node-scope], [data-qubix-drop-cell]"),
@@ -85,6 +106,20 @@ describe("Qubix Page", () => {
     expect(screen.getByText("Tab 2")).toBeTruthy();
     expect(loadEditorOptions).toHaveBeenCalledTimes(1);
   });
+  it("keeps an empty editor canvas measurable for dropping the first block", async () => {
+    const q = createQubix({ catalog });
+    const config = { version: "1.0.0", blocks: [], modals: {} };
+    const view = render(
+      <q.Page config={config} onChange={vi.fn()}>
+        <q.Editor defaultActive />
+      </q.Page>,
+    );
+    await close();
+    const canvas = view.container.querySelector<HTMLElement>("[data-qubix-canvas]")!;
+    expect(canvas.style.display).toBe("block");
+    expect(canvas.firstElementChild?.hasAttribute("data-qubix-drop-root")).toBe(true);
+  });
+
   it("keeps the page mounted on failed lazy imports and allows retry", async () => {
     const load = vi.fn(async () => ({})).mockRejectedValueOnce(Error("offline"));
     const q = createQubix({ catalog, loadEditorOptions: load });

@@ -1,4 +1,11 @@
-import { useCallback, useMemo, useState, type MouseEvent, type ReactNode } from "react";
+import {
+  useCallback,
+  useMemo,
+  useState,
+  type CSSProperties,
+  type MouseEvent,
+  type ReactNode,
+} from "react";
 
 import { captureRuntimeLinkClickFromEvent, type RuntimeNodeResolver } from "./modalLinkClick";
 import {
@@ -8,8 +15,16 @@ import {
   type RenderQubixNodeFn,
 } from "./qubixContext";
 
+export type CanvasProps = {
+  "data-qubix-canvas": string;
+  "data-editor-editing": "";
+  "data-preview-device"?: QubixContextValue["device"];
+  style: CSSProperties;
+};
+
 type QubixProviderProps<TData extends QubixContextData = QubixContextData> = {
   data: TData;
+  canvasProps?: CanvasProps;
   children: ReactNode;
   device?: QubixContextValue["device"];
   previewEnabled?: boolean;
@@ -23,6 +38,7 @@ type QubixProviderProps<TData extends QubixContextData = QubixContextData> = {
 
 export function QubixProvider<TData extends QubixContextData = QubixContextData>({
   data,
+  canvasProps,
   device,
   children,
   previewEnabled = true,
@@ -93,7 +109,7 @@ export function QubixProvider<TData extends QubixContextData = QubixContextData>
 
   return (
     <QubixContext.Provider value={value as QubixContextValue<QubixContextData>}>
-      <div style={{ display: "contents" }} onClickCapture={handleClickCapture}>
+      <div style={{ display: "contents" }} {...canvasProps} onClickCapture={handleClickCapture}>
         {children}
       </div>
     </QubixContext.Provider>

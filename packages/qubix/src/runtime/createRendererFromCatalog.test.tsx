@@ -83,7 +83,14 @@ describe("createRendererFromCatalog", () => {
           blocks: [],
           modals: {
             promo: {
-              blocks: [{ id: "inside", type: "hero", layout: {}, props: { title: "Promo" } }],
+              blocks: [
+                {
+                  id: "inside",
+                  type: "hero",
+                  layout: { maxWidth: [1000], alignment: ["center"] },
+                  props: { title: "Promo" },
+                },
+              ],
             },
           },
         },
@@ -99,7 +106,10 @@ describe("createRendererFromCatalog", () => {
     view.rerender(page("local"));
     expect(screen.getByText("Promo")).toBe(content);
     expect(wrapper.matches("[data-qubix-drop-cell][data-qubix-node-scope=local]")).toBe(true);
+    expect(wrapper.dataset.overlayMaxWidth).toBe("1000");
+    expect(wrapper.dataset.overlayAlignment).toBe("center");
     view.rerender(page());
+    expect(wrapper.dataset.overlayMaxWidth).toBeUndefined();
     expect(screen.getByText("Promo")).toBe(content);
     expect(
       view.container.querySelector("[data-qubix-drop-cell], [data-qubix-node-scope]"),
