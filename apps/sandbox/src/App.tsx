@@ -36,7 +36,6 @@ export default function App() {
       canEdit
       initial={initial.data}
       storage={storage}
-      mode="desktop"
       qubix={runtime}
       className="sandbox-page"
       providerData={{ products: {} }}

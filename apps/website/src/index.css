@@ -315,140 +315,71 @@ section[id] {
   padding: 24px 22px 26px;
 }
 
-/*
- * Desktop layout follows the editor preview device, not the browser width.
- * Published pages have no [data-preview-device], so they use the 1025px breakpoint.
- */
-[data-preview-device="desktop"] .site-container {
-  padding-inline: 2rem;
-}
-
-[data-preview-device="desktop"] .section-pad {
-  padding-block: 104px;
-}
-
-[data-preview-device="desktop"] .hero-pad {
-  padding-bottom: 5rem;
-}
-
-[data-preview-device="desktop"] .hero-title {
-  font-size: clamp(38px, 5vw, 68px);
-}
-
-[data-preview-device="desktop"] .section-title {
-  font-size: clamp(28px, 3vw, 40px);
-}
-
-[data-preview-device="desktop"] .cta-title {
-  font-size: clamp(34px, 4.4vw, 58px);
-}
-
-[data-preview-device="desktop"] .design-canvas-pad {
-  padding: 2rem;
-}
-
-[data-preview-device="desktop"] .feature-split {
-  grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
-  gap: 64px;
-}
-
-[data-preview-device="desktop"] .feature-split-rev {
-  grid-template-columns: minmax(0, 1.14fr) minmax(0, 0.86fr);
-}
-
-[data-preview-device="desktop"] .feature-split-rev > :first-child {
-  order: 2;
-}
-
-[data-preview-device="desktop"] .feature-hero-grid {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-[data-preview-device="desktop"] .detail-grid {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-[data-preview-device="desktop"] .detail-grid > .feature-span {
-  grid-column: span 2;
-}
-
-[data-preview-device="desktop"] .canvas-mock-body {
-  grid-template-columns: 140px 1fr;
-}
-
-[data-preview-device="desktop"] .canvas-mock-layers {
-  border-right: 1px solid var(--qubix-border);
-  border-bottom: 0;
-}
-
-[data-preview-device="desktop"] .npm-window-pad {
-  padding-inline: 1.25rem;
-}
-
-@media (width >= 1025px) {
-  html:not(:has([data-preview-device])) .site-container {
+/* Desktop layout follows the named Qubix container width in both editor and publish. */
+@container qubix (min-width: 1025px) {
+  .site-container {
     padding-inline: 2rem;
   }
 
-  html:not(:has([data-preview-device])) .section-pad {
+  .section-pad {
     padding-block: 104px;
   }
 
-  html:not(:has([data-preview-device])) .hero-pad {
+  .hero-pad {
     padding-bottom: 5rem;
   }
 
-  html:not(:has([data-preview-device])) .hero-title {
+  .hero-title {
     font-size: clamp(38px, 5vw, 68px);
   }
 
-  html:not(:has([data-preview-device])) .section-title {
+  .section-title {
     font-size: clamp(28px, 3vw, 40px);
   }
 
-  html:not(:has([data-preview-device])) .cta-title {
+  .cta-title {
     font-size: clamp(34px, 4.4vw, 58px);
   }
 
-  html:not(:has([data-preview-device])) .design-canvas-pad {
+  .design-canvas-pad {
     padding: 2rem;
   }
 
-  html:not(:has([data-preview-device])) .feature-split {
+  .feature-split {
     grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
     gap: 64px;
   }
 
-  html:not(:has([data-preview-device])) .feature-split-rev {
+  .feature-split-rev {
     grid-template-columns: minmax(0, 1.14fr) minmax(0, 0.86fr);
   }
 
-  html:not(:has([data-preview-device])) .feature-split-rev > :first-child {
+  .feature-split-rev > :first-child {
     order: 2;
   }
 
-  html:not(:has([data-preview-device])) .feature-hero-grid {
+  .feature-hero-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  html:not(:has([data-preview-device])) .detail-grid {
+  .detail-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  html:not(:has([data-preview-device])) .detail-grid > .feature-span {
+  .detail-grid > .feature-span {
     grid-column: span 2;
   }
 
-  html:not(:has([data-preview-device])) .canvas-mock-body {
+  .canvas-mock-body {
     grid-template-columns: 140px 1fr;
   }
 
-  html:not(:has([data-preview-device])) .canvas-mock-layers {
+  .canvas-mock-layers {
     border-right: 1px solid var(--qubix-border);
     border-bottom: 0;
   }
 
-  html:not(:has([data-preview-device])) .npm-window-pad {
+  .npm-window-pad {
     padding-inline: 1.25rem;
   }
 }

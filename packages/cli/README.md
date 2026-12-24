@@ -78,7 +78,7 @@ src/blocks/MySection/
 | Style | Style file | Notes |
 |-------|------------|-------|
 | `scss` | `*.module.scss` | Qubix layout mixins + `@include qubix-desktop` for desktop overrides |
-| `css` | `*.module.css` | Plain CSS with `@media (min-width: 1025px)` matching the Qubix desktop breakpoint |
+| `css` | `*.module.css` | Plain CSS with `@container qubix (min-width: 1025px)` matching the Qubix desktop breakpoint |
 | `tailwind` | none | `lg:` utilities and `responsiveClass()` driven by `useDevice()` |
 
 Generated components import from `@qubix-editor/editor/schema` and `@qubix-editor/editor/integration`. They also use `clsx` — add it to your project if it is not already available.
@@ -106,7 +106,7 @@ Generated blocks demonstrate how Qubix handles mobile vs desktop:
 **CSS** — equivalent media query:
 
 ```css
-@media (min-width: 1025px) {
+@container qubix (min-width: 1025px) {
   .container {
     padding: 4rem 2rem 5rem;
   }

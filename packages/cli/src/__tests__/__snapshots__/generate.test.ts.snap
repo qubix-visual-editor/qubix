@@ -103,7 +103,7 @@ exports[`generateBlock > generates css block files > css-styles 1`] = `
   padding: 3rem 1.5rem 4rem;
 }
 
-@media (min-width: 1025px) {
+@container qubix (min-width: 1025px) {
   .container {
     padding: 4rem 2rem 5rem;
   }
@@ -117,7 +117,7 @@ exports[`generateBlock > generates css block files > css-styles 1`] = `
   color: #1a1a1a;
 }
 
-@media (min-width: 1025px) {
+@container qubix (min-width: 1025px) {
   .heading {
     font-size: 1.75rem;
   }
@@ -130,7 +130,7 @@ exports[`generateBlock > generates css block files > css-styles 1`] = `
   color: #5c5c5c;
 }
 
-@media (min-width: 1025px) {
+@container qubix (min-width: 1025px) {
   .description {
     font-size: 0.9375rem;
   }

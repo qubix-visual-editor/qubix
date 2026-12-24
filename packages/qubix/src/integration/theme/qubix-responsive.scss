@@ -2,13 +2,7 @@ $qubix-breakpoint-md: 1024px !default;
 $qubix-breakpoint-desktop-min: $qubix-breakpoint-md + 1px;
 
 @mixin qubix-desktop {
-  [data-preview-device="desktop"] & {
+  @container qubix (min-width: #{$qubix-breakpoint-desktop-min}) {
     @content;
-  }
-
-  @media (min-width: #{$qubix-breakpoint-desktop-min}) {
-    html:not(:has([data-preview-device])) & {
-      @content;
-    }
   }
 }

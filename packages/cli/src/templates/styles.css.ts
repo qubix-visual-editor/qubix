@@ -11,7 +11,7 @@ function renderTextFieldStyles(field: BlockField): string {
   color: #1a1a1a;
 }
 
-@media (min-width: ${DESKTOP_MIN_WIDTH}) {
+@container qubix (min-width: ${DESKTOP_MIN_WIDTH}) {
   .${field.name} {
     font-size: 1.75rem;
   }
@@ -27,7 +27,7 @@ function renderTextareaFieldStyles(field: BlockField): string {
   color: #5c5c5c;
 }
 
-@media (min-width: ${DESKTOP_MIN_WIDTH}) {
+@container qubix (min-width: ${DESKTOP_MIN_WIDTH}) {
   .${field.name} {
     font-size: 0.9375rem;
   }
@@ -59,7 +59,7 @@ export function renderCssStylesTemplate(fields: BlockField[]): string {
   padding: 3rem 1.5rem 4rem;
 }
 
-@media (min-width: ${DESKTOP_MIN_WIDTH}) {
+@container qubix (min-width: ${DESKTOP_MIN_WIDTH}) {
   .container {
     padding: 4rem 2rem 5rem;
   }
