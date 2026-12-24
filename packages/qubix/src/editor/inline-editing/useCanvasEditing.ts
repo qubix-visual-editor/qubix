@@ -1,6 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
-
-import { findTarget } from "../canvas/selection";
+import { useLayoutEffect, useRef, useState } from "react";
 
 import { useCanvasEditingListeners } from "./useCanvasEditingListeners";
 import { useRichCanvasEdit } from "./useRichCanvasEdit";
@@ -12,7 +10,7 @@ export { textPatch } from "./inlineTextEdit";
 export function useCanvasEditing(session: Session) {
   const { scope, setPreview, setEditing } = session.environment;
   const latest = useRef(session);
-  const { hover, onHover } = useCanvasHover(scope, session.selected, session.selectedIds);
+  const [hover, onHover] = useState<string>();
   const { rich, setRich, closeRich } = useRichCanvasEdit(session, latest);
 
   useLayoutEffect(() => {
@@ -30,23 +28,4 @@ export function useCanvasEditing(session: Session) {
   }, [setPreview, setEditing]);
 
   return { hover, onHover, rich, closeRich };
-}
-
-function useCanvasHover(
-  scope: string,
-  selected: string | undefined,
-  selectedIds: readonly string[],
-) {
-  const [hover, onHover] = useState<string>();
-
-  useEffect(() => {
-    if (!hover || selected === hover || selectedIds.includes(hover)) return;
-
-    const target = findTarget(scope, hover);
-
-    target?.setAttribute("data-qubix-hover", "");
-    return () => target?.removeAttribute("data-qubix-hover");
-  }, [hover, scope, selected, selectedIds]);
-
-  return { hover, onHover };
 }

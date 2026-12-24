@@ -29,6 +29,7 @@ export default function EmbeddedEditor({
   onClose?: () => void;
 }) {
   const RichTextField = useLazyPanel(() => import("./inline-editing/RichTextField"));
+
   const commands = createCommands(session);
   const editing = useCanvasEditing(session);
   const drag = useDrag(session);
@@ -48,6 +49,11 @@ export default function EmbeddedEditor({
     >
       <div ref={overlays} data-dragging={drag.dragging}>
         <VisibilityOverlays environment={session.environment} />
+        {editing.hover &&
+          editing.hover !== session.selected &&
+          !session.selectedIds.includes(editing.hover) && (
+            <div className={styles.hoverFrame} data-overlay-for={editing.hover} />
+          )}
         {session.selectedIds
           .filter((id) => id !== session.selected)
           .map((id) => (
@@ -61,6 +67,7 @@ export default function EmbeddedEditor({
         />
       </div>
       <Panel {...{ session, commands, editing, drag, options, onClose }} />
+
       {editing.rich && commands.block?.type === "richText" ? (
         <Suspense fallback={null}>
           <RichTextField
@@ -73,6 +80,7 @@ export default function EmbeddedEditor({
           />
         </Suspense>
       ) : null}
+
       {drag.overlay}
     </div>,
     document.body,

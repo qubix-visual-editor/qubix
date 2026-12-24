@@ -78,7 +78,7 @@
   border: 1px solid var(--line);
   padding: 8px 10px;
   border-radius: 8px;
-  background: var(--surface);
+  background: var(--field);
   font: inherit;
   color: var(--ink);
 }
@@ -114,9 +114,9 @@
   top: 0;
   left: 0;
   visibility: hidden;
-  border: 2px solid var(--accent);
+  border: 2px solid var(--qubix-outline);
   border-radius: 3px;
-  box-shadow: 0 0 0 1px #fff8;
+  box-shadow: 0 0 0 1px #fffc;
   pointer-events: none;
 }
 .sectionTitle {
@@ -166,9 +166,16 @@
   gap: 2px;
   margin-top: 5px;
 }
-:global([data-qubix-hover]),
-:global([data-qubix-hover][style*="contents"] > *) {
-  outline: 1px solid #2563eb;
+/* Nested custom blocks must not inherit their parent's container marker. */
+:global([data-qubix-node-scope]) {
+  --qubix-overlay-container: initial;
+}
+.hoverFrame {
+  position: absolute;
+  inset: 0 auto auto 0;
+  visibility: hidden;
+  pointer-events: none;
+  outline: 1px solid var(--qubix-outline);
   outline-offset: -1px;
 }
 .root :where(button:not([data-inspector] button)) svg {
@@ -317,12 +324,20 @@
 .toolbar .segment button[aria-pressed="true"] {
   background: var(--surface);
   color: var(--accent);
-  box-shadow: 0 1px 3px #18181b24;
+  box-shadow: 0 1px 3px #2d2d2b24;
+}
+.toolbar .publish {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+.toolbar .publish:enabled:hover {
+  background: var(--qubix-outline);
+  color: var(--accent-foreground);
 }
 .toolbar .save {
   background: var(--surface);
   border: 1px solid var(--line);
-  box-shadow: 0 1px 2px #18181b08;
+  box-shadow: 0 1px 2px #2d2d2b08;
   padding-inline: 8px;
   color: var(--ink);
   font-size: 12px;
@@ -338,9 +353,9 @@
   }
 }
 :global([data-qubix-canvas][data-editor-editing]) {
-  --qubix-link-accent: #2563eb;
-  --qubix-link-success: #138752;
-  --qubix-link-warning: #d17a00;
+  --qubix-link-accent: var(--qubix-outline);
+  --qubix-link-success: var(--qubix-outline);
+  --qubix-link-warning: var(--qubix-outline);
   min-height: 70px;
 }
 :global([data-qubix-canvas][data-editor-editing] [data-editable-text]) {
@@ -351,7 +366,7 @@
 }
 :global([data-qubix-canvas][data-editor-editing] [data-inline-input]),
 :global([data-qubix-canvas][data-editor-editing] .ProseMirror) {
-  outline: 2px solid #2563eb66;
+  outline: 2px solid var(--qubix-outline);
   white-space: pre-wrap;
   min-width: 1ch;
   min-height: 1em;
@@ -362,7 +377,7 @@
     [data-qubix-root][data-type="box"]:not(:has([data-qubix-node-scope]))
 ) {
   min-height: 44px;
-  outline: 1px dashed #2563eb66;
+  outline: 1px dashed var(--qubix-outline);
   outline-offset: -1px;
 }
 
