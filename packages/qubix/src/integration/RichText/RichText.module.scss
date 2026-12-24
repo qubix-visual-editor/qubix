@@ -1,0 +1,15 @@
+@use "../theme/qubix-layout.scss" as *;
+@use "../theme/qubix-rich-text.scss" as *;
+
+.root {
+  @include qubix-layout-root();
+}
+
+.container {
+  @include qubix-layout-container(none, fit);
+  @include qubix-rich-text-align;
+}
+
+.prose {
+  @include qubix-rich-text-prose;
+}

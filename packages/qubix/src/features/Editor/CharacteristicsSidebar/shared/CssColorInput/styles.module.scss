@@ -1,0 +1,32 @@
+.colorDot {
+  height: 1.25rem;
+  width: 1.25rem;
+  flex-shrink: 0;
+  border-radius: var(--radius);
+  border: 2px solid transparent;
+
+  &.light {
+    border-color: color-mix(in oklch, var(--default) 70%, transparent);
+  }
+}
+
+.swatchButton {
+  height: 1.75rem;
+  width: 1.75rem;
+  flex-shrink: 0;
+  cursor: pointer;
+  border-radius: var(--radius);
+  border: 2px solid color-mix(in oklch, var(--default) 80%, transparent);
+
+  &:hover {
+    opacity: 0.9;
+  }
+}
+
+.hiddenColorInput {
+  position: absolute;
+  height: 0;
+  width: 0;
+  opacity: 0;
+  pointer-events: none;
+}

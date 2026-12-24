@@ -1,0 +1,62 @@
+@use "@qubix-editor/editor/integration/qubix-layout.scss" as *;
+@use "@qubix-editor/editor/integration/qubix-responsive.scss" as *;
+@use "../../utils/landingTheme.scss" as theme;
+
+.root {
+  @include qubix-layout-root();
+  @include theme.landing-body();
+  @include theme.landing-container-padding();
+  background: theme.$landing-cream;
+  padding-block: 1.5rem 4rem;
+
+  @include qubix-desktop {
+    padding-block: 2rem 5rem;
+  }
+}
+
+.container {
+  @include qubix-layout-container(100%, stretch);
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+}
+
+.header {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+  align-items: start;
+
+  @include qubix-desktop {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: 3rem;
+  }
+}
+
+.heading {
+  @include theme.landing-serif-heading();
+  margin: 0;
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  line-height: 1.15;
+  color: theme.$landing-text;
+}
+
+.finePrint {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  color: theme.$landing-text-muted;
+}
+
+.bannerWrap {
+  overflow: hidden;
+  aspect-ratio: 3 / 1;
+  background: theme.$landing-purple;
+}
+
+.banner {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}

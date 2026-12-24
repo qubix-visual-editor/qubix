@@ -1,0 +1,38 @@
+@use "./landingTheme.scss" as theme;
+
+.outline,
+.solid,
+.ghost {
+  @include theme.landing-pill-button();
+}
+
+.outline {
+  background: transparent;
+  color: theme.$landing-text;
+  border: 1.5px solid theme.$landing-text;
+
+  &:hover {
+    background: rgb(0 0 0 / 5%);
+  }
+}
+
+.solid {
+  background: theme.$landing-green;
+  color: theme.$landing-white;
+  border: 1.5px solid theme.$landing-green;
+
+  &:hover {
+    background: theme.$landing-green-hover;
+    border-color: theme.$landing-green-hover;
+  }
+}
+
+.ghost {
+  background: transparent;
+  color: theme.$landing-text;
+  border: 1.5px solid theme.$landing-text;
+
+  &:hover {
+    background: rgb(0 0 0 / 5%);
+  }
+}

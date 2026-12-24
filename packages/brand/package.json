@@ -1,0 +1,42 @@
+{
+  "name": "@qubix-editor/brand",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Internal monorepo brand assets (not published).",
+  "type": "module",
+  "files": [
+    "dist",
+    "assets"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node ./scripts/sync-assets.mjs",
+    "dev": "tsc -p tsconfig.json --watch",
+    "sync-assets": "node ./scripts/sync-assets.mjs",
+    "format": "prettier --write \"src/**/*.{ts,tsx}\" \"scripts/**/*.mjs\"",
+    "test:lint": "echo \"No code tests yet\"",
+    "test:tsc": "tsc --noEmit -p tsconfig.json",
+    "test:code": "echo \"No code tests yet\""
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./logo.svg": "./assets/logo.svg",
+    "./og.svg": "./assets/og.svg"
+  },
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2",
+    "@types/react": "^19.2.5",
+    "react": "^19.2.0",
+    "typescript": "~5.9.3"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

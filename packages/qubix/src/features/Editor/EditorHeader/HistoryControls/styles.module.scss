@@ -1,0 +1,23 @@
+@use "mixins" as *;
+
+.root {
+  @include flex-row;
+  align-items: center;
+  gap: 0.125rem;
+}
+
+.historyButton {
+  transition:
+    color var(--transition-fast),
+    background-color var(--transition-fast);
+
+  &:disabled {
+    cursor: default;
+    opacity: 0.3;
+  }
+}
+
+.icon {
+  height: 1rem;
+  width: 1rem;
+}

@@ -1,0 +1,43 @@
+{
+  "name": "qubix-editor",
+  "version": "1.0.0",
+  "author": "Dmitry Shelomanov <dmitryshelomanov@mail.ru>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dmitryshelomanov/qubix-editor.git"
+  },
+  "homepage": "https://qubix-editor.dev",
+  "bugs": {
+    "url": "https://github.com/dmitryshelomanov/qubix-editor/issues"
+  },
+  "private": true,
+  "packageManager": "yarn@1.22.22",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "sandbox": "turbo run dev --filter=@qubix-editor/editor --filter=sandbox --ui=stream",
+    "website": "turbo run dev --filter=@qubix-editor/editor --filter=website --ui=stream",
+    "docs": "turbo run dev --filter=docs --ui=stream",
+    "qubix": "node packages/cli/dist/index.js",
+    "build": "turbo run build",
+    "analyze": "turbo run analyze",
+    "test:lint": "turbo run test:lint",
+    "test:tsc": "turbo run test:tsc",
+    "test:code": "turbo run test:code",
+    "format": "turbo run format",
+    "changeset": "changeset",
+    "version-packages": "changeset version",
+    "release": "yarn build && changeset publish"
+  },
+  "devDependencies": {
+    "@changesets/cli": "^2.29.8",
+    "rollup-plugin-visualizer": "6.0.11",
+    "turbo": "^2.3.3"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

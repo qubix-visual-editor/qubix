@@ -1,0 +1,68 @@
+{
+  "name": "@qubix-editor/locale",
+  "version": "1.0.0",
+  "author": "Dmitry Shelomanov <dmitryshelomanov@mail.ru>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dmitryshelomanov/qubix-editor.git",
+    "directory": "packages/locale"
+  },
+  "homepage": "https://docs.qubix-editor.dev",
+  "bugs": {
+    "url": "https://github.com/dmitryshelomanov/qubix-editor/issues"
+  },
+  "private": false,
+  "publishConfig": {
+    "access": "public"
+  },
+  "type": "module",
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsc -p tsconfig.json --watch",
+    "format": "prettier --write \"src/**/*.{ts,json}\"",
+    "test:lint": "eslint .",
+    "test:tsc": "tsc --noEmit -p tsconfig.json",
+    "test:code": "vitest run"
+  },
+  "sideEffects": [
+    "./dist/en.js",
+    "./dist/ru.js"
+  ],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./ru": {
+      "types": "./dist/ru.d.ts",
+      "import": "./dist/ru.js"
+    }
+  },
+  "typesVersions": {
+    "*": {
+      "ru": [
+        "./dist/ru.d.ts"
+      ]
+    }
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.1",
+    "@types/node": "^24.10.1",
+    "eslint": "^9.39.1",
+    "globals": "^16.5.0",
+    "prettier": "^3.7.4",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.46.4",
+    "vitest": "^4.0.16"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

@@ -1,0 +1,146 @@
+.typeBadges {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0.25rem;
+  margin-bottom: 0.25rem;
+  overflow-x: auto;
+  scrollbar-width: thin;
+
+  &::-webkit-scrollbar {
+    height: 4px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    border-radius: 9999px;
+    background: var(--scrollbar);
+  }
+}
+
+.typeBadge {
+  flex-shrink: 0;
+  cursor: pointer;
+  border-radius: var(--radius);
+  border: 1px solid var(--separator);
+  background: var(--background-secondary);
+  padding: 0.0625rem 0.4375rem;
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--muted);
+  transition:
+    background 0.15s ease,
+    color 0.15s ease,
+    border-color 0.15s ease;
+
+  &:hover:not(:disabled) {
+    color: var(--foreground);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.4;
+  }
+}
+
+.typeBadgeActive {
+  border-color: var(--foreground);
+  background: var(--foreground);
+  color: var(--background);
+
+  &:hover:not(:disabled) {
+    color: var(--background);
+  }
+}
+
+.inputGroup {
+  display: flex;
+  min-width: 0;
+  width: 100%;
+  align-items: center;
+  gap: 0.125rem;
+  overflow: hidden;
+  border-radius: var(--radius);
+  border: 1px solid transparent;
+  background: var(--editor-field-bg);
+  padding-inline-end: 0.125rem;
+}
+
+.inputGroupWarning {
+  border-color: var(--warning);
+  background: color-mix(in oklch, var(--warning) 10%, var(--editor-field-bg));
+}
+
+.urlInput {
+  min-width: 0;
+  flex: 1 1 0%;
+  border-radius: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.warning {
+  margin: 0.25rem 0 0;
+  font-size: 0.75rem;
+  line-height: 1.25;
+  color: var(--warning);
+}
+
+.optionSelect {
+  min-width: 0;
+  flex: 1 1 0%;
+}
+
+.optionSelectTrigger {
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.newTabButton {
+  display: flex;
+  height: 1.5rem;
+  width: 1.5rem;
+  flex-shrink: 0;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--muted);
+  padding: 0;
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast);
+
+  &:hover:not(:disabled) {
+    background: var(--editor-hover-bg);
+    color: var(--foreground);
+  }
+}
+
+.newTabButtonActive {
+  color: var(--foreground);
+  background: color-mix(in oklch, var(--foreground) 8%, transparent);
+
+  &:hover:not(:disabled) {
+    background: color-mix(in oklch, var(--foreground) 12%, transparent);
+    color: var(--foreground);
+  }
+}
+
+.newTabButtonDisabled {
+  cursor: not-allowed;
+  opacity: 0.35;
+
+  &:hover {
+    background: transparent;
+    color: var(--muted);
+  }
+}
+
+.newTabIcon {
+  height: 0.875rem;
+  width: 0.875rem;
+}

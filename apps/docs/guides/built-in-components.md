@@ -1,0 +1,213 @@
+# Built-in components
+
+`@qubix-editor/editor/integration` ships four core block components: **Box**, **Text**, **RichText**, and **Image**. Bind them to the core catalog with `withCatalogComponents`.
+
+## Wiring core blocks
+
+```tsx
+import { coreQubixNodesCatalog } from "@qubix-editor/editor/catalog";
+import { Box, Image, RichText, Text } from "@qubix-editor/editor/integration";
+import { withCatalogComponents } from "@qubix-editor/editor/runtime";
+
+const basicCatalog = withCatalogComponents(coreQubixNodesCatalog, {
+  box: Box,
+  text: Text,
+  richText: RichText,
+  image: Image,
+});
+```
+
+## Box
+
+Layout container with flex/grid support and an optional `link` field. Uses `.qubix-*` classes from `editor.css`.
+
+```tsx
+import { Box, BoxCell } from "@qubix-editor/editor/integration";
+```
+
+Box supports nested children and editor layout settings (padding, max width, alignment). Nested blocks are rendered with [`RenderBlockChildren`](/guides/slots#renderblockchildren) (optional `mapChild` for row flex wrappers). When `link.href` is set (and not `#`), the layout container renders as an `<a>`. Custom blocks should use `getQubixRootProps()` + SCSS modules instead of copying Box internals.
+
+## Text
+
+Plain text block with alignment props. Built-in `Text` does **not** ship a `variant` field — add one via `field.*` if you need a type scale. When present, `Text` resolves the device tuple and sets `data-variant` on `p[data-text]`.
+
+```tsx
+import { Box, Image, RichText, Text, textCatalogProps } from "@qubix-editor/editor/integration";
+import { field } from "@qubix-editor/editor/schema";
+
+const appTypographyVariantField = field.select({
+  label: "Text style",
+  options: ["heading", "body", "caption"] as const,
+  default: ["body"],
+  display: "typographyVariant",
+  getOptionLabel: (value) =>
+    ({ heading: "Heading", body: "Body", caption: "Caption" })[value],
+  // Sidebar preview class — share the same CSS rules as canvas (see Style below).
+  getOptionPreview: (value) => ({ className: `app-type-${value}` }),
+});
+
+const appTextCatalogProps = {
+  ...textCatalogProps,
+  variant: appTypographyVariantField,
+} as const;
+
+withCatalogComponents(
+  catalog,
+  {
+    box: Box,
+    text: Text,
+    richText: RichText,
+    image: Image,
+  },
+  {
+    text: { props: appTextCatalogProps },
+  },
+);
+```
+
+Style via host CSS on `p[data-text][data-variant="…"]` (and the shared preview class). See [RichText → Style](#style) for the full multi-surface selector pattern used in the sandbox.
+
+Real example: [`textCatalogOverride.ts`](https://github.com/dmitryshelomanov/qubix-editor/blob/master/apps/sandbox/src/features/customBlocks/textCatalogOverride.ts) and wiring in [`index.ts`](https://github.com/dmitryshelomanov/qubix-editor/blob/master/apps/sandbox/src/features/customBlocks/index.ts).
+
+## RichText
+
+Formatted HTML block (`type: "richText"`). Catalog props: `content`, `color`, `textAlign`. Layout works like other core blocks.
+
+### Add
+
+Bind the public `RichText` component with the rest of the core catalog (see [Wiring core blocks](#wiring-core-blocks)).
+
+`createEditorFromCatalog` always swaps `type: "richText"` to TipTap-backed `EditableRichText` on the canvas (lazy-loaded, one active instance). `createRendererFromCatalog` keeps your catalog component — usually the public `RichText`, which renders sanitized HTML via `dangerouslySetInnerHTML`.
+
+Do not import TipTap/`EditableRichText` on public routes; keep editor-only code behind `@qubix-editor/editor/editor`.
+
+### Style
+
+`RichText` ships default prose styles for allowed tags (`p`, `h1`–`h3`, lists, tables, links). You do **not** need to reimplement those for a basic look. The editor canvas uses a parallel module on `EditableRichText` so WYSIWYG matches the runtime defaults.
+
+- **Color / align** — catalog props (`color`, `textAlign`); layout via shared CSS vars from `getQubixRootProps`.
+- **`className` / `style`** — apply only to the **root** layout node, not the prose container. To restyle HTML inside the block, use selectors on `[data-rich-text]` (and nested tags), not the catalog `className`.
+- **Typography / branding** — add an app `variant` field (same pattern as Text; not in default `richTextCatalogProps`). Built-in `RichText` already accepts optional `variant` and sets `data-variant` on `[data-rich-text]`. TipTap editing uses `.ProseMirror[data-variant]`. You do **not** pass inline styles into the component — host CSS owns the look.
+
+`display: "typographyVariant"` sidebar previews live **outside** the canvas, so canvas-only selectors like `.doc-editor [data-rich-text]…` do not apply there. Use `getOptionPreview: (v) => ({ className: \`app-type-${v}\` })` (or `{ style }`) and put the **same** font metrics on that class and the canvas hooks in one rule:
+
+| Surface | Selector | When |
+| --- | --- | --- |
+| Sidebar preview | `.app-type-heading` (from `getOptionPreview`) | Characteristics select |
+| Text block | `p[data-text][data-variant="heading"]` | Plain text |
+| RichText (idle / publish) | `[data-rich-text][data-variant="heading"]` | Runtime + non-editing canvas |
+| TipTap editing | `.ProseMirror[data-variant="heading"]` | Active rich-text editor |
+
+```css
+/* One declaration block → sidebar preview + Text + RichText + TipTap */
+.app-type-heading,
+.doc-editor p[data-text][data-variant="heading"],
+.doc-editor [data-rich-text][data-variant="heading"],
+.doc-editor .ProseMirror[data-variant="heading"] {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+/* Nested tags inside rich text (optional) */
+.doc-editor [data-rich-text] h1,
+.doc-editor .ProseMirror h1 {
+  font-size: 2rem;
+}
+```
+
+Keep the built-in `RichText` / `Text` or swap a custom published component — as long as publish DOM keeps `data-rich-text` / `data-text` and `data-variant`. The editor still uses TipTap/`EditableRichText` for `type: "richText"`; your public component does not replace canvas prose styles.
+
+Sandbox reference: [`App.css`](https://github.com/dmitryshelomanov/qubix-editor/blob/master/apps/sandbox/src/App.css) and [`textCatalogOverride.ts`](https://github.com/dmitryshelomanov/qubix-editor/blob/master/apps/sandbox/src/features/customBlocks/textCatalogOverride.ts).
+
+Allowed HTML (enforced at write time by `sanitizeRichTextHtml` on editor commit / `patchRichTextInPageConfig`; runtime `RichText` trusts stored content): paragraphs, `h1`–`h3`, `br`, bold/italic/underline, links (`http` / `https` / `mailto` / `modal`), lists, tables. Scripts, event handlers, and higher headings (`h4`+) are stripped or unwrapped before persist.
+
+### Custom props and component
+
+```tsx
+import { richTextCatalogProps, RichText } from "@qubix-editor/editor/integration";
+
+const appRichTextCatalogProps = {
+  ...richTextCatalogProps,
+  variant: appTypographyVariantField,
+} as const;
+
+withCatalogComponents(
+  coreQubixNodesCatalog,
+  { box: Box, text: Text, richText: RichText, image: Image },
+  { richText: { props: appRichTextCatalogProps } },
+);
+```
+
+| Goal | Approach |
+| --- | --- |
+| Extra fields (`variant`, …) | Spread `richTextCatalogProps` + `withCatalogComponents` props override |
+| Tune look without a new component | Host CSS on `[data-rich-text]` / `p[data-text]` / `.ProseMirror` + preview `className` (see above) |
+| Custom **published** look | Pass your own component as `richText:` in `withCatalogComponents` (keep `data-rich-text` + `data-variant` if you want the same CSS hooks; sanitize HTML yourself if it did not come from the editor write path) |
+| Custom **editing** UX | New block `type` via `defineQubixNodes` — TipTap swap is hard-coded only for `"richText"`; a custom published `RichText` does **not** change the canvas editor |
+
+| Export | Use |
+| --- | --- |
+| `RichText` | Runtime / catalog binding |
+| `richTextCatalogProps`, `richTextCatalogMeta`, `richTextPropsSchema`, `defaultRichTextProps` | Extend and register |
+| `sanitizeRichTextHtml` | Sanitize HTML before persist when writing outside the editor commit path |
+
+## Image
+
+Image block with src, alt, and aspect ratio.
+
+```tsx
+import { Image, imageCatalogProps } from "@qubix-editor/editor/integration";
+```
+
+Image fields support responsive src via device tuples when `responsive: true` is set on the field.
+
+## Catalog metadata exports
+
+Each component exports catalog wiring helpers:
+
+| Component | Exports |
+| --- | --- |
+| Box | `boxCatalogMeta`, `boxCatalogProps`, `boxPropsSchema`, `defaultBoxProps` |
+| Text | `textCatalogMeta`, `textCatalogProps`, `textPropsSchema`, `defaultTextProps` |
+| RichText | `richTextCatalogMeta`, `richTextCatalogProps`, `richTextPropsSchema`, `defaultRichTextProps` |
+| Image | `imageCatalogMeta`, `imageCatalogProps`, `imagePropsSchema`, `defaultImageProps` |
+
+Use these when extending or overriding core block definitions. RichText also exports `sanitizeRichTextHtml`.
+
+## Layout helpers
+
+All block components should use `getQubixRootProps()` for editor layout integration:
+
+```tsx
+import { getQubixRootProps } from "@qubix-editor/editor/integration";
+
+const rootProps = getQubixRootProps(layout, { type: "myBlock" });
+
+return <div {...rootProps} className={styles.root}>...</div>;
+```
+
+Container blocks that nest other blocks should render children with `RenderBlockChildren` instead of calling `useRenderQubixNode` by hand:
+
+```tsx
+import { getQubixRootProps, RenderBlockChildren } from "@qubix-editor/editor/integration";
+
+const rootProps = getQubixRootProps(layout, { type: "myBlock" });
+
+return (
+  <div {...rootProps} className={styles.root}>
+    <RenderBlockChildren children={children} />
+  </div>
+);
+```
+
+For labeled slots (tabs, panels), use `useLabeledSlotItems` — see [Slots & composition](/guides/slots).
+
+## Related
+
+- [Catalog & custom blocks](/guides/catalog) — register components
+- [Slots & composition](/guides/slots) — `RenderBlockChildren`, labeled slots
+- [Responsive styling](/guides/responsive-styling) — layout mixins
+- [Editor styles](/guides/editor-styles) — Box vs custom block styling
+- [Inline text editing](/guides/inline-editing) — plain-text canvas editing (vs RichText)
+- [@qubix-editor/editor/integration](/api/integration) — Box, Text, RichText, Image, `RenderBlockChildren`

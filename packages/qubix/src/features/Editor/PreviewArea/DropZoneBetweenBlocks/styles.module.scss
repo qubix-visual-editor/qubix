@@ -1,0 +1,20 @@
+.root {
+  pointer-events: auto;
+  position: relative;
+}
+
+.rootDragging {
+  z-index: 5;
+}
+
+.dropOverlay {
+  position: relative;
+  z-index: 10;
+  margin-block: 0.5rem;
+  display: flex;
+  min-height: 60px;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  transition: all 200ms;
+}

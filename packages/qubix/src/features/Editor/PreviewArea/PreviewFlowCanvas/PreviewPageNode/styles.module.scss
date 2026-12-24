@@ -1,0 +1,194 @@
+@use "mixins" as *;
+
+.root {
+  pointer-events: all;
+  @include flex-col;
+  gap: 0.125rem;
+}
+
+.headerRow {
+  pointer-events: all;
+  @include flex-row;
+  height: 2rem;
+  width: 100%;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.25rem;
+  overflow: hidden;
+  border-radius: var(--radius);
+  border: none;
+  padding-inline: 0.25rem;
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.dragHandle {
+  @include flex-center;
+  height: 100%;
+  flex-shrink: 0;
+  cursor: grab;
+  color: inherit;
+  padding-inline: 0.125rem;
+  opacity: 0.7;
+  transition: opacity var(--transition-fast);
+
+  &:hover {
+    opacity: 1;
+  }
+
+  &:active {
+    cursor: grabbing;
+  }
+}
+
+.dragHandleIcon {
+  height: 1rem;
+  width: 1rem;
+  flex-shrink: 0;
+}
+
+.headerModeButton {
+  pointer-events: all;
+  @include flex-row;
+  height: 100%;
+  min-width: 0;
+  flex: 1 1 0%;
+  cursor: pointer;
+  align-items: center;
+  gap: 0.375rem;
+  overflow: hidden;
+  border-radius: var(--radius);
+  border: none;
+  background: transparent;
+  color: inherit;
+  padding-inline: 0.375rem;
+  text-align: left;
+  transition: opacity var(--transition-fast);
+
+  &:hover {
+    opacity: 0.85;
+  }
+}
+
+.headerWidthTrigger {
+  pointer-events: all;
+  display: inline-flex;
+  height: 100%;
+  flex-shrink: 0;
+  cursor: pointer;
+  align-items: center;
+  gap: 0.25rem;
+  border-radius: var(--radius);
+  border: none;
+  background: transparent !important;
+  color: inherit !important;
+  box-shadow: none !important;
+  outline: none !important;
+  padding-inline: 0.375rem;
+  transition: opacity var(--transition-fast);
+
+  &:hover,
+  &:focus,
+  &:focus-visible,
+  &[data-hovered="true"],
+  &[data-focus-visible="true"],
+  &[data-pressed="true"] {
+    background: transparent !important;
+    color: inherit !important;
+    box-shadow: none !important;
+    outline: none !important;
+    opacity: 0.85;
+  }
+}
+
+.headerInactive {
+  background: transparent;
+  color: var(--foreground-muted);
+}
+
+.headerActive {
+  background: var(--background-secondary);
+  font-weight: 500;
+  color: var(--foreground);
+}
+
+.canvasShell {
+  pointer-events: all;
+  @include flex-col;
+  width: 100%;
+  align-items: flex-start;
+  gap: 0.125rem;
+}
+
+.canvasBase {
+  pointer-events: all;
+  min-height: 100%;
+  width: 100%;
+  flex: 1 0 auto;
+  border: 1px solid var(--separator);
+  --background: oklch(1 0 0);
+  background: oklch(1 0 0);
+}
+
+.modeIcon {
+  height: 1rem;
+  width: 1rem;
+  flex-shrink: 0;
+  opacity: 0.8;
+}
+
+.modeLabel {
+  @include truncate;
+  font-size: 0.75rem;
+}
+
+.widthLabel {
+  max-width: 9rem;
+  @include truncate;
+  font-size: 0.75rem;
+}
+
+.modalWidthLabel {
+  display: inline-flex;
+  height: 100%;
+  flex-shrink: 0;
+  align-items: center;
+  padding-inline: 0.375rem;
+  max-width: 9rem;
+  @include truncate;
+  font-size: 0.75rem;
+}
+
+.chevronIcon {
+  height: 0.75rem;
+  width: 0.75rem;
+  flex-shrink: 0;
+  opacity: 0.7;
+}
+
+.widthMenuRow {
+  @include flex-row;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.checkSlot {
+  @include flex-center;
+  height: 0.75rem;
+  width: 0.75rem;
+}
+
+.checkIcon {
+  height: 0.75rem;
+  width: 0.75rem;
+}
+
+.menuLabel {
+  white-space: nowrap;
+}
+
+.popover {
+  width: max-content;
+  padding: 0.25rem;
+}

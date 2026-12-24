@@ -1,0 +1,11 @@
+.anchor {
+  pointer-events: none;
+  position: fixed;
+  z-index: 20;
+  transform: translateX(-50%);
+}
+
+.anchorHidden {
+  visibility: hidden;
+  pointer-events: none;
+}

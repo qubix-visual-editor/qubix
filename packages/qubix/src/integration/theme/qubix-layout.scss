@@ -1,0 +1,35 @@
+@mixin qubix-layout-root() {
+  display: flex;
+  width: 100%;
+  box-sizing: border-box;
+
+  &[data-layout="left"],
+  &:not([data-layout]) {
+    justify-content: flex-start;
+  }
+
+  &[data-layout="center"] {
+    justify-content: center;
+  }
+
+  &[data-layout="right"] {
+    justify-content: flex-end;
+  }
+}
+
+@mixin qubix-layout-container($max-width-fallback: 100%, $sizing: stretch) {
+  box-sizing: border-box;
+  height: var(--qubix-height, auto);
+  max-width: var(--qubix-max-width, #{$max-width-fallback});
+  padding-top: var(--qubix-padding-top, 0);
+  padding-bottom: var(--qubix-padding-bottom, 0);
+  padding-left: var(--qubix-padding-left, 0);
+  padding-right: var(--qubix-padding-right, 0);
+
+  @if $sizing ==stretch {
+    width: min(100%, var(--qubix-max-width, 100%));
+  } @else if $sizing ==fit {
+    width: fit-content;
+    max-width: min(100%, var(--qubix-max-width, 100%));
+  }
+}

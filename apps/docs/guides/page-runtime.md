@@ -1,0 +1,102 @@
+# Page runtime
+
+`createRendererFromCatalog` from `@qubix-editor/editor/runtime` renders published pages without editor chrome.
+
+## Basic usage
+
+```tsx
+import { createRendererFromCatalog } from "@qubix-editor/editor/runtime";
+
+const { renderPage, validateConfig } = createRendererFromCatalog({
+  catalog: appQubixNodesCatalog,
+});
+
+const result = validateConfig(savedPageConfig);
+
+function PublishedPage() {
+  if (!result.success) return null;
+
+  return renderPage(result.data, {
+    mode: "desktop",
+    providerData: { products },
+    actions: {
+      addToCart: (ctx) => {
+        console.log("addToCart", ctx.nodeId, ctx.node);
+      },
+    },
+  });
+}
+```
+
+## Parameters
+
+| Param | Description |
+| --- | --- |
+| `catalog` | Merged catalog (same blocks as the editor) |
+| `mode` | Default device mode: `"mobile"` or `"desktop"` |
+| `className` | Optional wrapper class on the page root |
+| `renderModal` | Custom modal host for published pages |
+
+## renderPage options
+
+```tsx
+renderPage(pageConfig, {
+  mode: "desktop",
+  providerData: { user, products },
+  actions: {
+    addToCart: (ctx) => cart.add(ctx.nodeId),
+  },
+});
+```
+
+The renderer wraps output in `QubixProvider` and recursively renders the block tree with your catalog components.
+
+When a block link is configured as `action://addToCart`, the matching handler from `actions` is invoked.
+
+## Editor vs page runtime
+
+| | Editor | Page |
+| --- | --- | --- |
+| Factory | `createEditorFromCatalog` | `createRendererFromCatalog` |
+| Import | `@qubix-editor/editor/editor` | `@qubix-editor/editor/runtime` |
+| Output | Full editor UI | Block tree only |
+| CSS | Requires `editor.css` | Block styles only (host catalog CSS) |
+| `action://` | Preview stub (alert) — pass `actionNames` for the link picker only | Real handlers via `renderPage({ actions })` |
+| Use case | Content authoring | Public routes |
+
+Use the **same catalog** in both runtimes so blocks render identically in the editor preview and on published pages.
+
+## Device mode
+
+On published pages, responsive layout follows CSS breakpoints (see [Responsive styling](/guides/responsive-styling)):
+
+- `<= 1024px` → mobile layout
+- `>= 1025px` → desktop layout
+
+Pass `mode` to `renderPage` for JS-driven responsive classes via `useDevice()`.
+
+## Modal and action links
+
+`QubixProvider` inside `renderPage` captures clicks on `modal://` and `action://` anchors automatically. Pass handlers via `renderPage({ actions })` and optionally `renderModal` — block components only need a normal `<a href={...}>`.
+
+See [Modals & modal links](/guides/modals).
+
+## Standalone validator
+
+Create a validator without a full renderer:
+
+```tsx
+import { createPageConfigValidatorFromCatalog } from "@qubix-editor/editor/runtime";
+
+const validate = createPageConfigValidatorFromCatalog({ catalog });
+const result = validate(apiResponse);
+```
+
+## Related
+
+- [Editor runtime](/guides/editor-runtime) — authoring path (`actionNames`)
+- [Modals & modal links](/guides/modals) — `modal://` and `action://`
+- [Page config JSON](/guides/page-config) — JSON shape
+- [Validation & typing](/guides/validation) — safe-parse patterns
+- [@qubix-editor/editor/runtime](/api/runtime) — `createRendererFromCatalog` API
+- [@qubix-editor/editor/integration](/api/integration) — `QubixActionsMap`, `RuntimeActionContext`

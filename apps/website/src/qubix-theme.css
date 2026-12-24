@@ -1,0 +1,33 @@
+/**
+ * Qubix website theme — olive neutrals (hue ~107), green accent (hue ~131).
+ * Light-only, aligned with packages/qubix editor light theme.
+ */
+:root {
+  color-scheme: light;
+
+  /* Brand — green accent */
+  --qubix-accent: oklch(0.55 0.18 131);
+  --qubix-accent-foreground: oklch(0.99 0.02 131);
+  --qubix-accent-hover: oklch(0.48 0.17 131);
+
+  /* Canvas & ink — olive neutrals */
+  --qubix-background: oklch(1 0 0);
+  --qubix-background-secondary: oklch(0.966 0.005 106.5);
+  --qubix-foreground: oklch(0.153 0.006 107.1);
+  --qubix-muted: oklch(0.58 0.031 107.3);
+
+  /* Surfaces */
+  --qubix-surface: oklch(1 0 0);
+  --qubix-surface-secondary: oklch(0.966 0.005 106.5);
+  --qubix-surface-tertiary: oklch(0.93 0.007 106.5);
+  --qubix-default: oklch(0.967 0.001 286.375);
+  --qubix-border: oklch(0.93 0.007 106.5);
+  --qubix-radius: 0.625rem;
+
+  /* Derived */
+  --qubix-foreground-muted: color-mix(in oklch, var(--qubix-foreground) 58%, transparent);
+  --qubix-border-subtle: color-mix(in oklch, var(--qubix-foreground) 14%, transparent);
+  --qubix-hover-bg: color-mix(in oklch, var(--qubix-foreground) 7%, transparent);
+  --qubix-brand-soft: color-mix(in oklch, var(--qubix-accent) 10%, var(--qubix-background));
+  --qubix-accent-border: color-mix(in oklch, var(--qubix-accent) 42%, transparent);
+}

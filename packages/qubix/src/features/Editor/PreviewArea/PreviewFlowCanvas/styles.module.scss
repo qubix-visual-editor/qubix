@@ -1,0 +1,9 @@
+@use "mixins" as *;
+
+.root {
+  position: relative;
+  height: 100%;
+  @include min-h-0-flex-1;
+  flex: 1 1 0%;
+  background: var(--background);
+}

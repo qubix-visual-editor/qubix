@@ -1,0 +1,65 @@
+@use "mixins" as *;
+
+.root {
+  @include flex-col;
+  @include min-h-0-flex-1;
+  gap: 0.75rem;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding-inline: 0.625rem;
+  padding-top: 0.625rem;
+}
+
+.breadcrumb {
+  margin-bottom: 1rem;
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  column-gap: 0.25rem;
+  row-gap: 0.125rem;
+  text-align: left;
+}
+
+.breadcrumbSeparator {
+  flex-shrink: 0;
+  font-size: 0.75rem;
+  line-height: 1.25;
+  color: var(--foreground);
+}
+
+.breadcrumbLink {
+  flex: 0 1 auto;
+  max-width: 100%;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  padding: 0;
+  text-align: left;
+  font-size: 0.75rem;
+  line-height: 1.25;
+  color: var(--editor-link);
+  white-space: nowrap;
+  transition: color var(--transition-fast);
+
+  &:hover {
+    color: color-mix(in oklch, var(--editor-link) 80%, var(--foreground));
+    text-decoration: underline;
+  }
+}
+
+.breadcrumbCurrent {
+  flex: 0 1 auto;
+  max-width: 100%;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--foreground);
+  white-space: nowrap;
+}
+
+.mutedMessage {
+  font-size: 0.75rem;
+  color: var(--muted);
+}

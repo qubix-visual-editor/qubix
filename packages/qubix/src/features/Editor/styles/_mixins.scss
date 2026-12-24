@@ -1,0 +1,167 @@
+@mixin flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@mixin flex-col {
+  display: flex;
+  flex-direction: column;
+}
+
+@mixin flex-row {
+  display: flex;
+  flex-direction: row;
+}
+
+@mixin min-h-0-flex-1 {
+  min-height: 0;
+  flex: 1 1 0%;
+}
+
+@mixin floating-chrome-base {
+  pointer-events: auto;
+  overflow: visible;
+  border-radius: var(--radius);
+  border: 1px solid var(--editor-border);
+  background: var(--editor-chrome-bg, var(--surface));
+  -webkit-backdrop-filter: var(--editor-chrome-blur, none);
+  backdrop-filter: var(--editor-chrome-blur, none);
+  box-shadow: var(--editor-floating-shadow);
+}
+
+/** Solid bubble menus over content — same surface as toolbar chrome. */
+@mixin floating-chrome-popover {
+  @include floating-chrome-base;
+  background: var(--editor-chrome-popover-bg, var(--surface));
+  -webkit-backdrop-filter: var(--editor-chrome-popover-blur, none);
+  backdrop-filter: var(--editor-chrome-popover-blur, none);
+}
+
+@mixin icon-button {
+  @include flex-center;
+  height: 1.75rem;
+  width: 1.75rem;
+  cursor: pointer;
+  border-radius: var(--radius);
+  border: none;
+  color: var(--muted);
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast),
+    box-shadow var(--transition-fast);
+
+  &:hover {
+    color: var(--foreground);
+  }
+}
+
+@mixin icon-button-inactive {
+  @include icon-button;
+  background: transparent;
+  color: var(--muted);
+
+  &:hover {
+    background: var(--editor-hover-bg);
+    color: var(--foreground);
+  }
+}
+
+@mixin icon-button-active {
+  @include icon-button;
+  background: var(--editor-active-ring);
+  color: var(--accent);
+  box-shadow: none;
+  outline: none;
+
+  &:hover {
+    background: var(--editor-active-ring);
+    color: var(--accent);
+  }
+}
+
+@mixin resize-handle-bar-vertical {
+  &::before {
+    content: "";
+    height: 2rem;
+    width: 0.25rem;
+    border-radius: 0.125rem;
+    background: var(--editor-size-resize-handle);
+    opacity: 0.8;
+    transition:
+      opacity var(--transition-fast),
+      height var(--transition-fast);
+  }
+
+  &:hover::before {
+    height: 3rem;
+    opacity: 1;
+  }
+}
+
+@mixin resize-handle-bar-horizontal {
+  &::before {
+    content: "";
+    height: 0.25rem;
+    width: 2rem;
+    border-radius: 0.125rem;
+    background: var(--editor-size-resize-handle);
+    opacity: 0.8;
+    transition:
+      opacity var(--transition-fast),
+      width var(--transition-fast);
+  }
+
+  &:hover::before {
+    width: 3rem;
+    opacity: 1;
+  }
+}
+
+@mixin padding-resize-handle-bar-vertical {
+  &::before {
+    content: "";
+    height: 2rem;
+    width: 0.25rem;
+    border-radius: 0.125rem;
+    background: var(--editor-padding-highlight);
+    opacity: 0.9;
+    transition:
+      opacity var(--transition-fast),
+      height var(--transition-fast);
+  }
+
+  &:hover::before {
+    height: 3rem;
+    opacity: 1;
+  }
+}
+
+@mixin padding-resize-handle-bar-horizontal {
+  &::before {
+    content: "";
+    height: 0.25rem;
+    width: 2rem;
+    border-radius: 0.125rem;
+    background: var(--editor-padding-highlight);
+    opacity: 0.9;
+    transition:
+      opacity var(--transition-fast),
+      width var(--transition-fast);
+  }
+
+  &:hover::before {
+    width: 3rem;
+    opacity: 1;
+  }
+}
+
+@mixin truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@mixin pointer-events-none {
+  pointer-events: none;
+}

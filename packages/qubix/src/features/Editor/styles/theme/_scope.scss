@@ -1,0 +1,32 @@
+@mixin qubix-theme-portals($theme) {
+  html:has([data-qubix-editor][data-theme="#{$theme}"])
+    :is(
+      .popover,
+      .dropdown__popover,
+      .select__popover,
+      .combo-box__popover,
+      .autocomplete__popover,
+      .tooltip
+    ) {
+    @content;
+  }
+}
+
+@mixin qubix-theme-scope($theme) {
+  [data-qubix-editor][data-theme="#{$theme}"],
+  [data-qubix-editor][data-theme="#{$theme}"]
+    :is(
+      .light,
+      .dark,
+      .default,
+      [data-theme="light"],
+      [data-theme="dark"],
+      [data-theme="default"]
+    ) {
+    @content;
+  }
+
+  @include qubix-theme-portals($theme) {
+    @content;
+  }
+}

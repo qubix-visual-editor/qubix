@@ -1,0 +1,56 @@
+@use "mixins" as *;
+
+.layerNameInput {
+  position: relative;
+  z-index: 1;
+  height: 1.25rem;
+  min-width: 0;
+  flex: 1 1 0%;
+  border-radius: var(--radius);
+  border: 1px solid var(--separator);
+  background: transparent;
+  padding-inline: 0.25rem;
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--foreground);
+  outline: none;
+}
+
+.layerNameWrap {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  min-width: 0;
+  flex: 1 1 0%;
+  align-items: center;
+  gap: 0.25rem;
+  overflow: hidden;
+}
+
+.layerDisplayName {
+  min-width: 0;
+  @include truncate;
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--foreground);
+}
+
+.layerDisplayNameEmphasized {
+  font-weight: 500;
+}
+
+.childCountBadge {
+  margin-left: 0.25rem;
+  display: inline-flex;
+  height: 15px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius);
+  border: 1px solid var(--separator);
+  background: var(--default);
+  padding-inline: 0.375rem;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--muted);
+}

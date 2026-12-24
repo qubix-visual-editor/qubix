@@ -1,0 +1,45 @@
+@mixin modal-size($max-width) {
+  width: calc(100vw - 32px);
+  max-width: $max-width !important;
+}
+
+.width375 {
+  @include modal-size(375px);
+}
+
+.width430 {
+  @include modal-size(430px);
+}
+
+.width480 {
+  @include modal-size(480px);
+}
+
+.width400 {
+  @include modal-size(400px);
+}
+
+.width600 {
+  @include modal-size(600px);
+}
+
+.width800 {
+  @include modal-size(800px);
+}
+
+.width1024 {
+  @include modal-size(1024px);
+}
+
+.width1144 {
+  @include modal-size(1144px);
+}
+
+.width1200 {
+  @include modal-size(1200px);
+}
+
+.widthFull {
+  width: calc(100vw - 32px);
+  max-width: 100% !important;
+}

@@ -1,0 +1,81 @@
+# Learning path
+
+Recommended reading order for integrating Qubix into a React app. You can follow it top to bottom or jump to a section that matches your current task.
+
+## 1. Understand the model
+
+Start with the big picture — what a catalog, page config, and the two runtimes are:
+
+1. [Introduction](/overview/introduction) — concepts and package overview
+2. [Getting Started](/overview/getting-started) — install, import CSS, minimal editor embed
+3. [Architecture](/overview/architecture) — data flow, import paths, styling zones
+
+## 2. Install and configure
+
+Set up your host app before defining custom blocks:
+
+1. [Packages & peer dependencies](/installation/packages) — npm package, peers, export subpaths
+2. [Vite / React setup](/installation/vite-react-setup) — entry point, editor shell, SCSS/Tailwind
+3. [Editor CSS](/installation/editor-css) — when and where to import editor styles
+
+## 3. Core concepts
+
+Define blocks and page data:
+
+1. [Catalog & custom blocks](/guides/catalog) — `defineQubixNodes`, catalog groups, insert templates
+2. [Field schema (field.*)](/guides/field-schema) — prop definitions and Zod schemas
+3. [Page config JSON](/guides/page-config) — block tree, layout, modals
+4. [Validation & typing](/guides/validation) — safe-parse and typed unions
+
+## 4. Runtimes
+
+Wire the editor for authors and the renderer for published pages:
+
+1. [Editor runtime](/guides/editor-runtime) — `createEditorFromCatalog`, `actionNames`, templates
+2. [Page runtime](/guides/page-runtime) — `createRendererFromCatalog`, `renderPage({ actions })`
+
+## 5. Components, styling, and advanced topics
+
+Pick guides as needed:
+
+| Topic | Guide |
+| --- | --- |
+| Box, Text, RichText, Image | [Built-in components](/guides/built-in-components) |
+| Nested content | [Slots & composition](/guides/slots) |
+| Modal pages | [Modals & modal links](/guides/modals) |
+| Editor chrome vs block CSS | [Editor styles](/guides/editor-styles) |
+| Mobile / desktop layout | [Responsive styling](/guides/responsive-styling) |
+| Canvas text editing | [Inline text editing](/guides/inline-editing) |
+| External list search | [List search adapters](/guides/list-search-adapters) |
+| App context in blocks | [Provider data & context](/guides/provider-data) |
+| Editor language | [Locales](/guides/locales) |
+
+Scaffold a new block with the CLI: [qubix create block](/cli/create-block).
+
+## 6. API reference
+
+Use guides for concepts and API pages for exports and types:
+
+| Import path | API page |
+| --- | --- |
+| `@qubix-editor/editor/editor` | [@qubix-editor/editor/editor](/api/editor) |
+| `@qubix-editor/editor/catalog` | [@qubix-editor/editor/catalog](/api/catalog) |
+| `@qubix-editor/editor/runtime` | [@qubix-editor/editor/runtime](/api/runtime) |
+| `@qubix-editor/editor/schema` | [@qubix-editor/editor/schema](/api/schema) |
+| `@qubix-editor/editor/validation` | [@qubix-editor/editor/validation](/api/validation) |
+| `@qubix-editor/editor/integration` | [@qubix-editor/editor/integration](/api/integration) |
+| `@qubix-editor/locale` | [@qubix-editor/locale](/api/locale) |
+| CSS & SCSS assets | [CSS & SCSS assets](/api/assets) |
+
+## 7. Examples
+
+Study reference apps in the monorepo:
+
+1. [Sandbox walkthrough](/examples/sandbox) — minimal Vite + React integration
+2. [Website demo walkthrough](/examples/website-demo) — marketing site with live editor
+3. [Recipes](/examples/recipes) — focused patterns (Hero, Tabs, npm search)
+
+## Related
+
+- [Getting Started](/overview/getting-started) — hands-on first embed
+- [Architecture](/overview/architecture) — mental model diagram

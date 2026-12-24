@@ -1,0 +1,18 @@
+.emptyCell {
+  flex: 1 1 0%;
+}
+
+.emptyPlaceholder {
+  min-height: 100px;
+  width: 100%;
+  margin: 0.5rem;
+  border-radius: var(--radius);
+  background-color: var(--background-secondary);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    var(--editor-border) 0,
+    var(--editor-border) 1px,
+    transparent 1px,
+    transparent 6px
+  );
+}

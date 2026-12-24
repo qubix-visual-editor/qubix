@@ -1,0 +1,1 @@
+export { CharacteristicsSidebar } from "./shell";

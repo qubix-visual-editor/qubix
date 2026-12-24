@@ -1,0 +1,62 @@
+.link {
+  width: 100%;
+  color: inherit;
+  text-decoration: none;
+}
+
+.flexCol {
+  display: flex;
+  flex-direction: column;
+}
+
+.flexColReverse {
+  display: flex;
+  flex-direction: column-reverse;
+}
+
+.flexRow {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+}
+
+.flexRowReverse {
+  display: flex;
+  flex-direction: row-reverse;
+  flex-wrap: nowrap;
+}
+
+.rowChild {
+  min-width: 0;
+  flex: 1 1 0;
+}
+
+.layoutCell {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+}
+
+.gridContainer {
+  display: grid;
+  width: 100%;
+  align-items: stretch;
+}
+
+.stretchChildren {
+  > * {
+    height: 100%;
+  }
+
+  .layoutCell {
+    height: 100%;
+  }
+
+  [data-qubix-root] {
+    height: 100%;
+
+    :global(.qubix-layout-container) {
+      flex: 1 1 auto;
+    }
+  }
+}

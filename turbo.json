@@ -1,0 +1,45 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "tasks": {
+    "build": {
+      "dependsOn": ["^build"],
+      "outputs": ["dist/**", ".vitepress/dist/**", ".next/**", "build/**"],
+      "outputLogs": "new-only"
+    },
+    "analyze": {
+      "dependsOn": ["^analyze"],
+      "outputs": ["dist/analyze/**", "build/analyze/**"],
+      "outputLogs": "new-only"
+    },
+    "dev": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "persistent": true,
+      "outputLogs": "new-only"
+    },
+    "@qubix-editor/editor#dev": {
+      "dependsOn": ["build"],
+      "outputLogs": "full"
+    },
+    "test:lint": {
+      "outputLogs": "new-only"
+    },
+    "test:tsc": {
+      "outputLogs": "new-only"
+    },
+    "test:code": {
+      "cache": true,
+      "outputs": ["coverage/**"],
+      "outputLogs": "new-only"
+    },
+    "format": {
+      "cache": false,
+      "outputLogs": "new-only"
+    },
+    "publish": {
+      "dependsOn": ["build"],
+      "cache": false,
+      "outputLogs": "new-only"
+    }
+  }
+}

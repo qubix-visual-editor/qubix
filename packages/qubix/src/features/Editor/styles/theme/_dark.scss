@@ -1,0 +1,40 @@
+@mixin qubix-theme-primitives-dark {
+  --accent: oklch(0.62 0.18 131);
+  --accent-foreground: oklch(0.18 0.05 131);
+
+  --background: oklch(0.153 0.006 107.1);
+  --background-secondary: oklch(0.228 0.013 107.4);
+  --surface: oklch(0.228 0.013 107.4);
+  --surface-secondary: oklch(0.286 0.016 107.4);
+  --surface-tertiary: oklch(0.32 0.018 107.4);
+  --border: oklch(1 0 0 / 10%);
+
+  --foreground: oklch(0.988 0.003 106.5);
+  --default: oklch(0.274 0.006 286.033);
+  --default-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.737 0.021 106.9);
+  --field-placeholder: oklch(0.737 0.021 106.9);
+
+  --editor-field-bg: oklch(0.286 0.016 107.4);
+  --editor-layer-selected-bg: var(--surface-tertiary);
+  --input-border: oklch(1 0 0 / 15%);
+  --input-border-focus: oklch(0.58 0.031 107.3);
+  --input-bg: oklch(0.153 0.006 107.1);
+  --input-shadow: 0 1px 2px oklch(0 0 0 / 0.4), 0 4px 8px oklch(0 0 0 / 0.3);
+
+  --danger: oklch(0.704 0.191 22.216);
+  --danger-foreground: oklch(0.99 0 0);
+  --success: oklch(0.696 0.17 162.48);
+  --success-foreground: oklch(0.153 0.006 107.1);
+  --warning: oklch(0.82 0.15 75);
+  --warning-foreground: oklch(0.153 0.006 107.1);
+
+  --editor-chrome-bg: var(--surface);
+  --editor-chrome-blur: none;
+  --editor-chrome-popover-bg: var(--surface);
+  --editor-chrome-popover-blur: none;
+  --editor-floating-shadow: 0 1px 2px oklch(0 0 0 / 0.25);
+  --editor-inactive-track: color-mix(in oklch, var(--foreground) 20%, transparent);
+  --editor-padding-highlight: oklch(0.696 0.17 162.48);
+  --editor-size-resize-handle: var(--accent);
+}

@@ -1,0 +1,132 @@
+@mixin qubix-rich-text-align {
+  &[data-text-align="left"] {
+    text-align: left;
+  }
+
+  &[data-text-align="center"] {
+    text-align: center;
+  }
+
+  &[data-text-align="right"] {
+    text-align: right;
+  }
+
+  &[data-text-align="justify"] {
+    text-align: justify;
+  }
+}
+
+@mixin qubix-rich-text-prose {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  outline: none;
+
+  p {
+    margin: 0;
+  }
+
+  // TipTap serializes empty blocks as <p></p> (trailing break is editor-only).
+  :is(p, h1, h2, h3):empty::before {
+    content: "\200B";
+  }
+
+  p + p {
+    margin-top: 0.5em;
+  }
+
+  h1,
+  h2,
+  h3 {
+    margin: 0;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  h1 {
+    font-size: 1.75em;
+  }
+
+  h2 {
+    font-size: 1.375em;
+  }
+
+  h3 {
+    font-size: 1.125em;
+  }
+
+  h1 + p,
+  h2 + p,
+  h3 + p,
+  p + h1,
+  p + h2,
+  p + h3,
+  h1 + h2,
+  h1 + h3,
+  h2 + h1,
+  h2 + h3,
+  h3 + h1,
+  h3 + h2,
+  h1 + ul,
+  h1 + ol,
+  h1 + table,
+  h2 + ul,
+  h2 + ol,
+  h2 + table,
+  h3 + ul,
+  h3 + ol,
+  h3 + table,
+  ul + h1,
+  ul + h2,
+  ul + h3,
+  ol + h1,
+  ol + h2,
+  ol + h3,
+  table + h1,
+  table + h2,
+  table + h3 {
+    margin-top: 0.5em;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: underline;
+  }
+
+  ul,
+  ol {
+    margin: 0.5em 0;
+    padding-left: 1.5em;
+  }
+
+  li {
+    margin: 0.15em 0;
+  }
+
+  li > p {
+    margin: 0;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0.5em 0;
+  }
+
+  th,
+  td {
+    border: 1px solid currentColor;
+    padding: 0.25em 0.5em;
+    vertical-align: top;
+  }
+
+  th {
+    font-weight: 600;
+  }
+
+  caption {
+    caption-side: bottom;
+    margin-top: 0.25em;
+    opacity: 0.8;
+  }
+}

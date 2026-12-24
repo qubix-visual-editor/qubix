@@ -1,0 +1,464 @@
+/* eslint-disable react-refresh/only-export-components */
+
+import { Plus, Search } from "lucide-react";
+import { useState } from "react";
+
+import { getQubixRootProps, buildListEditableTextPath } from "@qubix-editor/editor/integration";
+import type { DeviceLayout } from "@qubix-editor/editor/schema";
+import {
+  createSchemaFromFields,
+  field,
+  type InferPropsFromFieldDefinitions,
+} from "@qubix-editor/editor/schema";
+
+import { Cm, CodeBlock, Fn, Kw, Str } from "../components/CodeBlock";
+import { Container } from "../components/Container";
+import { SectionHeading } from "../components/SectionHeading";
+import { useInView } from "../hooks/useInView";
+
+const defaultPackages = [
+  {
+    name: "react",
+    version: "19.0.0",
+    size: "163 KB",
+    description: "React is a JavaScript library for building user interfaces.",
+  },
+  {
+    name: "vue",
+    version: "3.5.13",
+    size: "2.4 MB",
+    description: "The progressive JavaScript framework for building UI on the web.",
+  },
+  {
+    name: "lodash",
+    version: "4.17.21",
+    size: "1.4 MB",
+    description: "Lodash modular utilities.",
+  },
+  {
+    name: "axios",
+    version: "1.7.9",
+    size: "2.0 MB",
+    description: "Promise based HTTP client for the browser and node.js.",
+  },
+  {
+    name: "zod",
+    version: "3.24.1",
+    size: "3.1 MB",
+    description: "TypeScript-first schema validation with static type inference.",
+  },
+  {
+    name: "typescript",
+    version: "5.7.3",
+    size: "22.7 MB",
+    description: "TypeScript is a language for application scale JavaScript development.",
+  },
+  {
+    name: "tailwindcss",
+    version: "4.0.0",
+    size: "6.8 MB",
+    description: "A utility-first CSS framework for rapid UI development.",
+  },
+  {
+    name: "vite",
+    version: "6.0.7",
+    size: "3.2 MB",
+    description: "Native-ESM powered web dev build tool.",
+  },
+] as const;
+
+const integrationsCopyText = `import { createEditorFromCatalog } from "@qubix-editor/editor/editor";
+import { catalog } from "./catalog";
+import { npmSearchAdapter } from "./npmSearchAdapter";
+
+const { renderEditor } = createEditorFromCatalog({
+  catalog,
+  listSearchAdapters: [npmSearchAdapter],
+});
+
+// field.list({ searchPicker: { adapterKey: "npm" } })`;
+
+const npmSearchAdapterCopyText = `import type { ListSearchAdapter } from "@qubix-editor/editor/editor";
+
+const NPM_SEARCH_URL = "https://registry.npmjs.org/-/v1/search";
+
+type NpmPackageItem = {
+  name: string;
+  version: string;
+  size: string;
+  description: string;
+};
+
+type NpmSearchResult = {
+  name: string;
+  version: string;
+  description: string;
+  unpackedSize?: number;
+};
+
+function formatBytes(bytes: number): string {
+  if (bytes < 1024) return \`\${bytes} B\`;
+  if (bytes < 1024 * 1024) return \`\${(bytes / 1024).toFixed(1)} KB\`;
+  return \`\${(bytes / (1024 * 1024)).toFixed(1)} MB\`;
+}
+
+export const npmSearchAdapter: ListSearchAdapter<NpmPackageItem, NpmSearchResult> = {
+  key: "npm",
+  hint: "Searches the public npm registry",
+  search: async ({ query, signal }) => {
+    const response = await fetch(
+      \`\${NPM_SEARCH_URL}?text=\${encodeURIComponent(query)}&size=12\`,
+      { signal },
+    );
+    const data = await response.json();
+    return data.objects?.map(({ package: pkg }) => ({
+      name: pkg.name,
+      version: pkg.version,
+      description: pkg.description ?? "",
+    })) ?? [];
+  },
+  mapResultToListItem: (result) => ({
+    name: result.name,
+    version: result.version,
+    size: result.unpackedSize != null ? formatBytes(result.unpackedSize) : "—",
+    description: result.description,
+  }),
+  getResultTitle: (item) => item.name,
+  getResultSubtitle: (result) =>
+    \`\${result.version} · \${
+      result.unpackedSize != null ? formatBytes(result.unpackedSize) : "Size unknown"
+    }\`,
+  getListItemId: (item) => item.name,
+};`;
+
+const INTEGRATIONS_TABS = [
+  { id: "editor", label: "EditorDemo.tsx" },
+  { id: "adapter", label: "npmSearchAdapter.ts" },
+] as const;
+
+type IntegrationsTabId = (typeof INTEGRATIONS_TABS)[number]["id"];
+
+const packageItemSchema = createSchemaFromFields({
+  name: field.text({ label: "Package", default: "react" }),
+  version: field.text({ label: "Version", default: "19.0.0" }),
+  size: field.text({ label: "Unpacked size", default: "163 KB" }),
+  description: field.text({
+    label: "Description",
+    default: "React is a JavaScript library for building user interfaces.",
+  }),
+});
+
+export const integrationsSectionCatalogProps = {
+  label: field.text({ label: "Section label", default: "Integrations" }),
+  title: field.text({
+    label: "Section title",
+    default: "Connect external APIs to list fields",
+  }),
+  description: field.text({
+    label: "Section description",
+    default:
+      "Register a listSearchAdapter when creating the editor, reference it by key in searchPicker, and map API results to list items.",
+  }),
+  packages: field.list({
+    label: "npm packages",
+    itemSchema: packageItemSchema,
+    getOptionLabel: (item) => String((item as { name?: string }).name ?? "Package"),
+    getOptionSubtitle: (item) => String((item as { size?: string }).size ?? ""),
+    searchPicker: {
+      adapterKey: "npm",
+      title: "Search npm",
+      searchPlaceholder: "react, lodash, zod…",
+      keepOpenOnAdd: true,
+    },
+    default: [...defaultPackages],
+  }),
+} as const;
+
+export type IntegrationsSectionProps = InferPropsFromFieldDefinitions<
+  typeof integrationsSectionCatalogProps
+>;
+
+type IntegrationsSectionComponentProps = IntegrationsSectionProps & {
+  layout?: DeviceLayout;
+  className?: string;
+};
+
+function EditorDemoPanel() {
+  return (
+    <CodeBlock filename="EditorDemo.tsx" size="showcase" copyText={integrationsCopyText}>
+      <Kw>import</Kw> {"{ createEditorFromCatalog }"} <Kw>from</Kw>{" "}
+      <Str>"@qubix-editor/editor/editor"</Str>;{"\n"}
+      <Kw>import</Kw> {"{ catalog }"} <Kw>from</Kw> <Str>"./catalog"</Str>;{"\n"}
+      <Kw>import</Kw> {"{ npmSearchAdapter }"} <Kw>from</Kw> <Str>"./npmSearchAdapter"</Str>;
+      {"\n\n"}
+      <Kw>const</Kw> {"{ renderEditor }"} = <Fn>createEditorFromCatalog</Fn>(
+      {"{\n  catalog,\n  listSearchAdapters: [npmSearchAdapter],\n}"});{"\n\n"}
+      <Cm>{'// field.list({ searchPicker: { adapterKey: "npm" } })'}</Cm>
+    </CodeBlock>
+  );
+}
+
+function NpmSearchAdapterPanel() {
+  return (
+    <CodeBlock filename="npmSearchAdapter.ts" size="showcase" copyText={npmSearchAdapterCopyText}>
+      <Kw>import type</Kw> {"{ ListSearchAdapter }"} <Kw>from</Kw>{" "}
+      <Str>"@qubix-editor/editor/editor"</Str>;{"\n\n"}
+      <Kw>const</Kw> NPM_SEARCH_URL = <Str>"https://registry.npmjs.org/-/v1/search"</Str>;{"\n\n"}
+      <Kw>type</Kw> NpmPackageItem ={" "}
+      {"{\n  name: string;\n  version: string;\n  size: string;\n  description: string;\n}"}
+      {"\n\n"}
+      <Kw>type</Kw> NpmSearchResult ={" "}
+      {
+        "{\n  name: string;\n  version: string;\n  description: string;\n  unpackedSize?: number;\n}"
+      }
+      {"\n\n"}
+      <Kw>function</Kw> <Fn>formatBytes</Fn>(bytes: number): string {"{"}
+      {"\n  "}
+      <Kw>if</Kw> (bytes {"<"} 1024) <Kw>return</Kw> <Str>`${"${bytes} B"}`</Str>;{"\n  "}
+      <Kw>if</Kw> (bytes {"<"} 1024 * 1024) <Kw>return</Kw>{" "}
+      <Str>`${"${(bytes / 1024).toFixed(1)} KB"}`</Str>;{"\n  "}
+      <Kw>return</Kw> <Str>`${"${(bytes / (1024 * 1024)).toFixed(1)} MB"}`</Str>;{"\n}"}
+      {"\n\n"}
+      <Kw>export const</Kw> npmSearchAdapter: ListSearchAdapter{"<"}
+      NpmPackageItem, NpmSearchResult{">"} = {"{"}
+      {"\n  "}
+      key: <Str>"npm"</Str>,{"\n  "}
+      hint: <Str>"Searches the public npm registry"</Str>,{"\n  "}
+      search: <Kw>async</Kw> (query, signal) {"=> {"}
+      {"\n    "}
+      <Kw>const</Kw> response = <Kw>await</Kw> <Fn>fetch</Fn>({"\n      "}
+      <Str>`${"${NPM_SEARCH_URL}?text=${encodeURIComponent(query)}&size=12"}`</Str>,
+      {"\n      { signal },\n    );"}
+      {"\n    "}
+      <Kw>const</Kw> data = <Kw>await</Kw> response.json();{"\n    "}
+      <Kw>return</Kw> data.objects?.map({"({ package: pkg })"} {"=> ({"}
+      {
+        "\n      name: pkg.name,\n      version: pkg.version,\n      description: pkg.description ?? "
+      }
+      <Str>""</Str>
+      {",\n    })) ?? [];"}
+      {"\n  }"},{"\n  "}
+      mapResultToListItem: (result) {"=> ({"}
+      {
+        "\n    name: result.name,\n    version: result.version,\n    size: result.unpackedSize != null ? "
+      }
+      <Fn>formatBytes</Fn>
+      (result.unpackedSize) : <Str>"—"</Str>,{"\n    description: result.description,\n  }),"}
+      {"\n  "}
+      getResultTitle: (item) {"=> item.name"},{"\n  "}
+      getResultSubtitle: (result) {"=>\n    "}
+      <Str>
+        `$
+        {
+          '${result.version} · ${result.unpackedSize != null ? formatBytes(result.unpackedSize) : "Size unknown"}'
+        }
+        `
+      </Str>
+      ,{"\n  "}
+      getListItemId: (item) {"=> item.name"},{"\n}"}
+    </CodeBlock>
+  );
+}
+
+function IntegrationsCodePanel({ tab }: { tab: IntegrationsTabId }) {
+  switch (tab) {
+    case "editor":
+      return <EditorDemoPanel />;
+    case "adapter":
+      return <NpmSearchAdapterPanel />;
+    default:
+      return null;
+  }
+}
+
+export function IntegrationsSection({
+  label,
+  title,
+  description,
+  packages,
+  layout,
+  className,
+}: IntegrationsSectionComponentProps) {
+  const { ref, isVisible } = useInView<HTMLElement>();
+  const rootProps = getQubixRootProps(layout, { type: "docIntegrationsSection" });
+  const [activeTab, setActiveTab] = useState<IntegrationsTabId>("editor");
+
+  return (
+    <section
+      {...rootProps}
+      ref={ref}
+      data-visible={isVisible}
+      id="integrations"
+      className={`reveal-on-scroll bg-site-surface py-24 sm:py-28 ${className ?? ""}`}
+    >
+      <Container>
+        <SectionHeading label={label} title={title} description={description} />
+
+        <div className="mt-10">
+          <div className="flex flex-wrap gap-2" role="tablist" aria-label="Integration code files">
+            {INTEGRATIONS_TABS.map((tab) => {
+              const isActive = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  aria-controls={`integrations-panel-${tab.id}`}
+                  id={`integrations-tab-${tab.id}`}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`rounded-[4px] border px-3.5 py-1.5 font-mono text-xs font-medium transition-colors ${
+                    isActive
+                      ? "border-site-accent-border bg-site-brand-soft text-site-ink"
+                      : "border-site-line bg-site-surface text-site-muted hover:border-site-accent-border hover:text-site-ink"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
+
+          <div
+            id={`integrations-panel-${activeTab}`}
+            role="tabpanel"
+            aria-labelledby={`integrations-tab-${activeTab}`}
+            className="tab-panel-enter mt-6"
+            key={activeTab}
+          >
+            <IntegrationsCodePanel tab={activeTab} />
+          </div>
+        </div>
+
+        <p className="mt-8 text-sm text-site-muted">
+          Switch to <span className="font-medium text-site-ink">Editor demo</span> (toggle
+          bottom-left), open the Packages list, and search for{" "}
+          <span className="font-mono text-site-ink">react</span> or{" "}
+          <span className="font-mono text-site-ink">lodash</span> for live npm results.
+        </p>
+
+        <div className="glow-border mt-6 overflow-hidden rounded-[6px] border border-site-line bg-site-surface">
+          <div className="border-b border-site-line bg-site-surface-muted/80 px-4 py-3.5 sm:px-5">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-site-muted">
+                  Search npm
+                </p>
+                <p className="mt-0.5 font-mono text-[11px] text-site-muted">
+                  field.list · searchPicker
+                </p>
+              </div>
+              <p className="font-mono text-[11px] tabular-nums text-site-muted">
+                {packages.length} results
+              </p>
+            </div>
+
+            <div className="mt-3 flex items-center gap-2.5 rounded-[4px] border border-site-line bg-site-surface px-3 py-2.5">
+              <Search className="size-3.5 shrink-0 text-site-muted" aria-hidden />
+              <span className="flex-1 font-mono text-xs text-site-ink">react</span>
+              <span className="rounded-[4px] border border-site-line bg-site-surface-muted px-1.5 py-0.5 font-mono text-[10px] text-site-muted">
+                npm
+              </span>
+            </div>
+          </div>
+
+          <ul className="divide-y divide-site-line" role="list">
+            {packages.map((pkg, index) => {
+              const initial = pkg.name.trim().charAt(0).toUpperCase() || "?";
+              const isSelected = index === 0;
+
+              return (
+                <li
+                  key={`${pkg.name}-${index}`}
+                  className={`group relative px-4 py-3.5 transition-colors sm:px-5 ${
+                    isSelected ? "bg-site-brand-soft/60" : "hover:bg-site-surface-muted/80"
+                  }`}
+                >
+                  {isSelected ? (
+                    <span className="absolute inset-y-2 left-0 w-0.5 bg-site-accent" aria-hidden />
+                  ) : null}
+
+                  <div className="flex items-center gap-3">
+                    <div
+                      className={`flex size-9 shrink-0 items-center justify-center rounded-[4px] font-mono text-xs font-bold ${
+                        isSelected
+                          ? "bg-site-accent text-site-accent-foreground"
+                          : "border border-site-line bg-site-surface-muted text-site-ink group-hover:border-site-accent-border group-hover:bg-site-brand-soft"
+                      }`}
+                      aria-hidden
+                    >
+                      {initial}
+                    </div>
+
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                        <p
+                          className="truncate font-mono text-sm font-semibold text-site-ink"
+                          data-editable-text={buildListEditableTextPath("packages", "name", index)}
+                        >
+                          {pkg.name}
+                        </p>
+                        <p
+                          className="font-mono text-[11px] tabular-nums text-site-muted"
+                          data-editable-text={buildListEditableTextPath(
+                            "packages",
+                            "version",
+                            index,
+                          )}
+                        >
+                          v{pkg.version}
+                        </p>
+                        <span className="text-site-line" aria-hidden>
+                          ·
+                        </span>
+                        <p
+                          className="font-mono text-[11px] tabular-nums text-site-muted"
+                          data-editable-text={buildListEditableTextPath("packages", "size", index)}
+                        >
+                          {pkg.size}
+                        </p>
+                      </div>
+                      <p
+                        className="mt-0.5 line-clamp-1 text-sm leading-5 text-site-muted"
+                        data-editable-text={buildListEditableTextPath(
+                          "packages",
+                          "description",
+                          index,
+                        )}
+                      >
+                        {pkg.description}
+                      </p>
+                    </div>
+
+                    <span
+                      className={`inline-flex size-8 shrink-0 items-center justify-center rounded-[4px] border transition-colors ${
+                        isSelected
+                          ? "border-site-accent-border bg-site-surface text-site-accent"
+                          : "border-site-line bg-site-surface text-site-muted opacity-0 group-hover:opacity-100"
+                      }`}
+                      aria-hidden
+                    >
+                      <Plus className="size-3.5" strokeWidth={2.25} />
+                    </span>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </Container>
+    </section>
+  );
+}
+
+export const integrationsSectionDefaultProps: IntegrationsSectionProps = {
+  label: "Integrations",
+  title: "Connect external APIs to list fields",
+  description:
+    "Register a listSearchAdapter when creating the editor, reference it by key in searchPicker, and map API results to list items.",
+  packages: [...defaultPackages],
+};
+
+export function Integrations() {
+  return <IntegrationsSection {...integrationsSectionDefaultProps} />;
+}

@@ -1,0 +1,372 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`generateBlock > generates css block files > css-component 1`] = `
+"import clsx from "clsx";
+import type { MouseEventHandler } from "react";
+import { getQubixRootProps } from "@qubix-editor/editor/integration";
+import type { DeviceLayout } from "@qubix-editor/editor/schema";
+
+import type { TestBlockProps } from "./TestBlock.config";
+import styles from "./TestBlock.module.css";
+
+type TestBlockComponentProps = TestBlockProps & {
+  layout?: DeviceLayout;
+  className?: string;
+  onClick?: MouseEventHandler<HTMLDivElement>;
+};
+
+export function TestBlock({
+  heading,
+  description,
+  layout,
+  className,
+  onClick,
+}: TestBlockComponentProps) {
+  const rootProps = getQubixRootProps(layout, { type: "docTestBlock" });
+
+  return (
+    <div
+      {...rootProps}
+      className={clsx(styles.root, className)}
+      onClick={onClick}
+    >
+      <div className={styles.container}>
+        <h2 className={styles.heading} data-editable-text="heading">
+          {heading}
+        </h2>
+        <p className={styles.description} data-editable-text="description">
+          {description}
+        </p>
+      </div>
+    </div>
+  );
+}
+"
+`;
+
+exports[`generateBlock > generates css block files > css-config 1`] = `
+"import { field, type InferPropsFromFieldDefinitions } from "@qubix-editor/editor/schema";
+
+export const testBlockCatalogProps = {
+  heading: field.text({
+    label: "Heading",
+    default: "Section heading",
+  }),
+  description: field.textarea({
+    label: "Description",
+    default: "Add a short description for this section.",
+  }),
+} as const;
+
+export type TestBlockProps = InferPropsFromFieldDefinitions<typeof testBlockCatalogProps>;
+"
+`;
+
+exports[`generateBlock > generates css block files > css-registration 1`] = `
+"import { TestBlock } from "./src/blocks/TestBlock/TestBlock";
+import { testBlockCatalogProps } from "./src/blocks/TestBlock/TestBlock.config";
+
+// Add to defineQubixNodes:
+docTestBlock: {
+  name: "Test block",
+  description: "Test block custom block",
+  layerIcon: (
+    <span aria-hidden style={{ fontSize: "0.65rem", fontWeight: 700 }}>
+      TES
+    </span>
+  ),
+  getLayerName: () => "Test block",
+  component: TestBlock,
+  props: testBlockCatalogProps,
+  createQubixNode: () => ({ layout: { alignment: ["center"] } }),
+},
+
+// Add to your CustomQubixNode union:
+// QubixNode<"docTestBlock", TestBlockProps>"
+`;
+
+exports[`generateBlock > generates css block files > css-styles 1`] = `
+".root {
+  width: 100%;
+  background: #f5f0e8;
+  color: #1a1a1a;
+}
+
+.container {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 64rem;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 3rem 1.5rem 4rem;
+}
+
+@media (min-width: 1025px) {
+  .container {
+    padding: 4rem 2rem 5rem;
+  }
+}
+
+.heading {
+  margin: 0;
+  font-size: 1.5rem;
+  line-height: 1.25;
+  font-weight: 600;
+  color: #1a1a1a;
+}
+
+@media (min-width: 1025px) {
+  .heading {
+    font-size: 1.75rem;
+  }
+}
+
+.description {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.65;
+  color: #5c5c5c;
+}
+
+@media (min-width: 1025px) {
+  .description {
+    font-size: 0.9375rem;
+  }
+}
+"
+`;
+
+exports[`generateBlock > generates scss block files > scss-component 1`] = `
+"import clsx from "clsx";
+import type { MouseEventHandler } from "react";
+import { getQubixRootProps } from "@qubix-editor/editor/integration";
+import type { DeviceLayout } from "@qubix-editor/editor/schema";
+
+import type { TestBlockProps } from "./TestBlock.config";
+import styles from "./TestBlock.module.scss";
+
+type TestBlockComponentProps = TestBlockProps & {
+  layout?: DeviceLayout;
+  className?: string;
+  onClick?: MouseEventHandler<HTMLDivElement>;
+};
+
+export function TestBlock({
+  heading,
+  description,
+  layout,
+  className,
+  onClick,
+}: TestBlockComponentProps) {
+  const rootProps = getQubixRootProps(layout, { type: "docTestBlock" });
+
+  return (
+    <div
+      {...rootProps}
+      className={clsx(styles.root, className)}
+      onClick={onClick}
+    >
+      <div className={styles.container}>
+        <h2 className={styles.heading} data-editable-text="heading">
+          {heading}
+        </h2>
+        <p className={styles.description} data-editable-text="description">
+          {description}
+        </p>
+      </div>
+    </div>
+  );
+}
+"
+`;
+
+exports[`generateBlock > generates scss block files > scss-config 1`] = `
+"import { field, type InferPropsFromFieldDefinitions } from "@qubix-editor/editor/schema";
+
+export const testBlockCatalogProps = {
+  heading: field.text({
+    label: "Heading",
+    default: "Section heading",
+  }),
+  description: field.textarea({
+    label: "Description",
+    default: "Add a short description for this section.",
+  }),
+} as const;
+
+export type TestBlockProps = InferPropsFromFieldDefinitions<typeof testBlockCatalogProps>;
+"
+`;
+
+exports[`generateBlock > generates scss block files > scss-registration 1`] = `
+"import { TestBlock } from "./src/blocks/TestBlock/TestBlock";
+import { testBlockCatalogProps } from "./src/blocks/TestBlock/TestBlock.config";
+
+// Add to defineQubixNodes:
+docTestBlock: {
+  name: "Test block",
+  description: "Test block custom block",
+  layerIcon: (
+    <span aria-hidden style={{ fontSize: "0.65rem", fontWeight: 700 }}>
+      TES
+    </span>
+  ),
+  getLayerName: () => "Test block",
+  component: TestBlock,
+  props: testBlockCatalogProps,
+  createQubixNode: () => ({ layout: { alignment: ["center"] } }),
+},
+
+// Add to your CustomQubixNode union:
+// QubixNode<"docTestBlock", TestBlockProps>"
+`;
+
+exports[`generateBlock > generates scss block files > scss-styles 1`] = `
+"@use "@qubix-editor/editor/integration/qubix-layout.scss" as *;
+@use "@qubix-editor/editor/integration/qubix-responsive.scss" as *;
+
+.root {
+  @include qubix-layout-root();
+  background: #f5f0e8;
+  color: #1a1a1a;
+}
+
+.container {
+  @include qubix-layout-container(100%, stretch);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 3rem 1.5rem 4rem;
+
+  @include qubix-desktop {
+    padding: 4rem 2rem 5rem;
+  }
+}
+
+.heading {
+  margin: 0;
+  font-size: 1.5rem;
+  line-height: 1.25;
+  font-weight: 600;
+  color: #1a1a1a;
+
+  @include qubix-desktop {
+    font-size: 1.75rem;
+  }
+}
+
+.description {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.65;
+  color: #5c5c5c;
+
+  @include qubix-desktop {
+    font-size: 0.9375rem;
+  }
+}
+"
+`;
+
+exports[`generateBlock > generates tailwind block files without a style module > tailwind-component 1`] = `
+"import clsx from "clsx";
+import type { MouseEventHandler } from "react";
+import {
+  getQubixRootProps,
+  responsiveClass,
+  useDevice,
+} from "@qubix-editor/editor/integration";
+import type { DeviceLayout } from "@qubix-editor/editor/schema";
+
+import type { TestBlockProps } from "./TestBlock.config";
+
+type TestBlockComponentProps = TestBlockProps & {
+  layout?: DeviceLayout;
+  className?: string;
+  onClick?: MouseEventHandler<HTMLDivElement>;
+};
+
+export function TestBlock({
+  heading,
+  description,
+  layout,
+  className,
+  onClick,
+}: TestBlockComponentProps) {
+  const mode = useDevice();
+  const rootProps = getQubixRootProps(layout, { type: "docTestBlock" });
+
+  return (
+    <div
+      {...rootProps}
+      className={clsx(
+        responsiveClass(mode, {
+          base: "bg-[#f5f0e8] text-neutral-900",
+        }),
+        className,
+      )}
+      data-layout-mode={mode}
+      onClick={onClick}
+    >
+      <div
+        className={responsiveClass(mode, {
+          base: "mx-auto flex w-full max-w-5xl flex-col gap-4",
+          mobile: "px-6 py-12",
+          desktop: "px-8 py-16",
+        })}
+      >
+        <h2 className={"text-2xl font-semibold leading-tight text-neutral-900 lg:text-3xl"} data-editable-text="heading">
+          {heading}
+        </h2>
+        <p className={"text-sm leading-relaxed text-neutral-600 lg:text-base"} data-editable-text="description">
+          {description}
+        </p>
+      </div>
+    </div>
+  );
+}
+"
+`;
+
+exports[`generateBlock > generates tailwind block files without a style module > tailwind-config 1`] = `
+"import { field, type InferPropsFromFieldDefinitions } from "@qubix-editor/editor/schema";
+
+export const testBlockCatalogProps = {
+  heading: field.text({
+    label: "Heading",
+    default: "Section heading",
+  }),
+  description: field.textarea({
+    label: "Description",
+    default: "Add a short description for this section.",
+  }),
+} as const;
+
+export type TestBlockProps = InferPropsFromFieldDefinitions<typeof testBlockCatalogProps>;
+"
+`;
+
+exports[`generateBlock > generates tailwind block files without a style module > tailwind-registration 1`] = `
+"import { TestBlock } from "./src/blocks/TestBlock/TestBlock";
+import { testBlockCatalogProps } from "./src/blocks/TestBlock/TestBlock.config";
+
+// Add to defineQubixNodes:
+docTestBlock: {
+  name: "Test block",
+  description: "Test block custom block",
+  layerIcon: (
+    <span aria-hidden style={{ fontSize: "0.65rem", fontWeight: 700 }}>
+      TES
+    </span>
+  ),
+  getLayerName: () => "Test block",
+  component: TestBlock,
+  props: testBlockCatalogProps,
+  createQubixNode: () => ({ layout: { alignment: ["center"] } }),
+},
+
+// Add to your CustomQubixNode union:
+// QubixNode<"docTestBlock", TestBlockProps>"
+`;

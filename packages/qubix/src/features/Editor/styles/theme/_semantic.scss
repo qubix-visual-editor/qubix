@@ -1,0 +1,14 @@
+@mixin qubix-theme-semantic {
+  --focus: color-mix(in oklch, var(--foreground) 18%, transparent);
+  --overlay: var(--surface);
+  --overlay-foreground: var(--foreground);
+  --segment: var(--surface);
+  --segment-foreground: var(--foreground);
+  --scrollbar: var(--border);
+  --separator: var(--border);
+  --surface-foreground: var(--foreground);
+  --surface-secondary-foreground: var(--foreground);
+  --surface-tertiary-foreground: var(--foreground);
+  --editor-toolbar-bg: var(--editor-chrome-bg);
+  --editor-panel-bg: var(--editor-chrome-bg);
+}

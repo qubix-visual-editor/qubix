@@ -1,0 +1,180 @@
+{
+  "name": "@qubix-editor/editor",
+  "private": false,
+  "version": "1.0.0",
+  "publishConfig": {
+    "access": "public"
+  },
+  "author": "Dmitry Shelomanov <dmitryshelomanov@mail.ru>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dmitryshelomanov/qubix-editor.git",
+    "directory": "packages/qubix"
+  },
+  "homepage": "https://docs.qubix-editor.dev",
+  "bugs": {
+    "url": "https://github.com/dmitryshelomanov/qubix-editor/issues"
+  },
+  "type": "module",
+  "scripts": {
+    "dev": "vite build --mode lib --watch",
+    "build": "vite build --mode lib",
+    "analyze": "ANALYZE=true vite build --mode lib",
+    "format": "prettier --write \"src/**/*.{ts,tsx,js,jsx,json,scss,css}\"",
+    "test:lint": "eslint .",
+    "test:tsc": "tsc --noEmit --project tsconfig.app.json",
+    "test:code": "vitest run"
+  },
+  "dependencies": {
+    "@heroui/react": "^3",
+    "@heroui/styles": "^3",
+    "@qubix-editor/locale": "*",
+    "@tiptap/extension-color": "^3.27.4",
+    "@tiptap/extension-link": "^3.27.4",
+    "@tiptap/extension-table": "^3.27.4",
+    "@tiptap/extension-text-style": "^3.27.4",
+    "@tiptap/extension-underline": "^3.27.4",
+    "@tiptap/react": "^3.27.4",
+    "@tiptap/starter-kit": "^3.27.4",
+    "@withease/factories": "^1.0.5",
+    "@xyflow/react": "^12.11.1",
+    "clsx": "^2.1.1",
+    "lucide-react": "^1.17.0",
+    "re-resizable": "^6.11.2",
+    "react-dnd": "^16.0.1",
+    "react-dnd-html5-backend": "^16.0.1",
+    "react-resizable-panels": "^4.18.0"
+  },
+  "peerDependencies": {
+    "effector": ">=23.4.4",
+    "effector-react": ">=23.3.0",
+    "react": ">=18",
+    "react-dom": ">=18",
+    "zod": "^4.1.5"
+  },
+  "peerDependenciesMeta": {
+    "effector": {
+      "optional": false
+    },
+    "effector-react": {
+      "optional": false
+    },
+    "react": {
+      "optional": false
+    },
+    "react-dom": {
+      "optional": false
+    },
+    "zod": {
+      "optional": false
+    }
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.1",
+    "@microsoft/api-extractor": "^7.50.1",
+    "@qubix-editor/brand": "*",
+    "@tailwindcss/vite": "^4.1.18",
+    "@testing-library/dom": "^10.4.1",
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.1",
+    "@testing-library/user-event": "^14.6.1",
+    "@types/node": "^24.10.1",
+    "@types/react": "^19.2.5",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^5.1.1",
+    "autoprefixer": "^10.4.23",
+    "effector": "^23.4.4",
+    "effector-react": "^23.3.0",
+    "eslint": "^9.39.1",
+    "eslint-import-resolver-typescript": "^4.4.4",
+    "eslint-plugin-effector": "^0.16.0",
+    "eslint-plugin-import": "^2.32.0",
+    "eslint-plugin-react-compiler": "^19.1.0-rc.2",
+    "eslint-plugin-react-hooks": "^7.0.1",
+    "eslint-plugin-react-refresh": "^0.4.24",
+    "globals": "^16.5.0",
+    "happy-dom": "^20.0.11",
+    "prettier": "^3.7.4",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "sass": "^1.83.0",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.46.4",
+    "vite": "^7.2.4",
+    "vite-plugin-dts": "^4.5.4",
+    "vite-plugin-lib-inject-css": "^2.2.2",
+    "vite-plugin-svgr": "^4.5.0",
+    "vitest": "^4.0.16",
+    "zod": "^4.1.5"
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": [
+    "**/*.css",
+    "**/*.scss"
+  ],
+  "main": "./dist/lib/editor.cjs",
+  "module": "./dist/lib/editor.js",
+  "types": "./dist/lib/types/editor.d.ts",
+  "exports": {
+    "./catalog": {
+      "types": "./dist/lib/types/catalog/index.d.ts",
+      "import": "./dist/lib/catalog/index.js",
+      "require": "./dist/lib/catalog/index.cjs"
+    },
+    "./integration": {
+      "types": "./dist/lib/types/integration/index.d.ts",
+      "import": "./dist/lib/integration/index.js",
+      "require": "./dist/lib/integration/index.cjs"
+    },
+    "./integration/qubix-layout.scss": "./dist/lib/integration/theme/qubix-layout.scss",
+    "./integration/_qubix-layout.scss": "./dist/lib/integration/theme/qubix-layout.scss",
+    "./integration/qubix-responsive.scss": "./dist/lib/integration/theme/qubix-responsive.scss",
+    "./integration/_qubix-responsive.scss": "./dist/lib/integration/theme/qubix-responsive.scss",
+    "./runtime": {
+      "types": "./dist/lib/types/runtime/index.d.ts",
+      "import": "./dist/lib/runtime/index.js",
+      "require": "./dist/lib/runtime/index.cjs"
+    },
+    "./editor": {
+      "types": "./dist/lib/types/editor.d.ts",
+      "import": "./dist/lib/editor.js",
+      "require": "./dist/lib/editor.cjs"
+    },
+    "./editor.css": "./dist/lib/editor.css",
+    "./validation": {
+      "types": "./dist/lib/types/validation/index.d.ts",
+      "import": "./dist/lib/validation/index.js",
+      "require": "./dist/lib/validation/index.cjs"
+    },
+    "./schema": {
+      "types": "./dist/lib/types/schema/index.d.ts",
+      "import": "./dist/lib/schema/index.js",
+      "require": "./dist/lib/schema/index.cjs"
+    }
+  },
+  "typesVersions": {
+    "*": {
+      "catalog": [
+        "./dist/lib/types/catalog/index.d.ts"
+      ],
+      "runtime": [
+        "./dist/lib/types/runtime/index.d.ts"
+      ],
+      "integration": [
+        "./dist/lib/types/integration/index.d.ts"
+      ],
+      "editor": [
+        "./dist/lib/types/editor.d.ts"
+      ],
+      "schema": [
+        "./dist/lib/types/schema/index.d.ts"
+      ],
+      "validation": [
+        "./dist/lib/types/validation/index.d.ts"
+      ]
+    }
+  }
+}

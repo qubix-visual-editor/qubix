@@ -1,0 +1,24 @@
+@use "../theme/qubix-layout.scss" as *;
+
+.root {
+  @include qubix-layout-root();
+  overflow: hidden;
+}
+
+.container {
+  @include qubix-layout-container(none);
+}
+
+.link {
+  display: block;
+  width: 100%;
+  color: inherit;
+  text-decoration: none;
+}
+
+.image {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: var(--image-object-fit, cover);
+}
