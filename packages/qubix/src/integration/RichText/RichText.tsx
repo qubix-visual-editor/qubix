@@ -1,7 +1,7 @@
 import clsx from "clsx";
 import { forwardRef, useMemo, type ComponentPropsWithoutRef } from "react";
 
-import { type DeviceLayout } from "@/validation";
+import { type DeviceStyles, type DeviceLayout } from "@/validation";
 
 import { getQubixRootProps } from "../qubixSurface";
 import { resolveTypographyTextAlign } from "../typographyTextAlign";
@@ -17,6 +17,7 @@ type RichTextVariantProp = readonly [string] | readonly [string, string];
 type RichTextQubixProps = RichTextProps & {
   variant?: RichTextVariantProp;
   layout?: DeviceLayout;
+  styles?: DeviceStyles;
 };
 
 export type RichTextComponentProps = RichTextQubixProps &
@@ -31,14 +32,25 @@ export type RichTextComponentProps = RichTextQubixProps &
  * outside that path.
  */
 export const RichText = forwardRef<HTMLDivElement, RichTextComponentProps>(function RichText(
-  { content, color, textAlign, variant, layout, className, style, ...divProps },
+  {
+    content,
+    color,
+    textAlign,
+    variant,
+    layout,
+    styles: blockStyles,
+    className,
+    style,
+    ...divProps
+  },
   ref,
 ) {
   const device = useDevice();
   const colorValue = color ? getValueForMode(color, device) : undefined;
   const resolvedVariant = variant ? getValueForMode(variant, device) : undefined;
   const resolvedTextAlign = resolveTypographyTextAlign({ textAlign }, layout, device);
-  const rootProps = getQubixRootProps(layout, { type: "richText" });
+
+  const rootProps = getQubixRootProps(layout, { type: "richText", styles: blockStyles });
   const containerStyle = useMemo(
     () => (colorValue ? { color: colorValue } : undefined),
     [colorValue],

@@ -1,7 +1,8 @@
 import * as React from "react";
 
-import { type QubixNode, type DeviceLayout } from "@/validation";
+import { type QubixNode, type DeviceStyles, type DeviceLayout } from "@/validation";
 
+import { getStylesForMode } from "./qubixStyles";
 import { type BlockRegistry, type BlockRegistryEntry, type RenderOptions } from "./types";
 import { getLayoutForMode } from "./utils";
 
@@ -20,7 +21,7 @@ type BivariantComponent<Props> = {
 
 export type ComponentsMap<Node extends QubixNode = QubixNode> = {
   [Type in Node["type"]]: BivariantComponent<
-    QubixNodeByType<Node, Type>["props"] & { layout: DeviceLayout }
+    QubixNodeByType<Node, Type>["props"] & { layout: DeviceLayout; styles?: DeviceStyles }
   >;
 };
 
@@ -43,6 +44,7 @@ export function createQubixNodeRegistry<Node extends QubixNode = QubixNode>(
           <Component
             {...(block.props as Record<string, unknown>)}
             layout={layout}
+            {...(block.styles && { styles: getStylesForMode(block.styles, mode) })}
             children={block.children}
           />
         );

@@ -37,3 +37,4 @@ export {
   attrSchema,
 } from "./commonSchemas";
 export { deviceTupleSchema, deviceLayoutSchema, qubixLayoutSchema } from "./schemas";
+export { qubixStylesSchema, type DeviceStyles, type QubixStyles } from "./styles";

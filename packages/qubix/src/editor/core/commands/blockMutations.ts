@@ -109,7 +109,9 @@ export function removeBlocks(config: PageConfig, ids: string[]) {
   return next;
 }
 
-export function patchBlocks(config: PageConfig, ids: string[], changes: FramePatch) {
+export type SelectionPatch = FramePatch | ((block: QubixNode) => FramePatch);
+
+export function patchBlocks(config: PageConfig, ids: string[], changes: SelectionPatch) {
   let next = config;
 
   for (const id of ids) {
@@ -120,7 +122,11 @@ export function patchBlocks(config: PageConfig, ids: string[], changes: FramePat
     }
 
     next = changeCanvas(next, current.modalId, (canvas) =>
-      updateFrame(canvas, { ...changes, id, type: current.block.type }),
+      updateFrame(canvas, {
+        ...(typeof changes === "function" ? changes(current.block) : changes),
+        id,
+        type: current.block.type,
+      }),
     );
 
     const patched = locate(next, id);

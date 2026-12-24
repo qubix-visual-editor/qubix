@@ -5,6 +5,8 @@ import { useState } from "react";
 
 import { LayoutFields, type Patch } from "./LayoutFields";
 import { SchemaFields } from "./SchemaFields";
+import { StyleFields } from "./styles/StyleFields";
+import ui from "./styles/styles.module.css";
 
 import styles from "../editor.module.css";
 
@@ -16,12 +18,24 @@ export default function PropertiesPanel({
   block,
   environment,
   onPatch,
+  styleBlockTypes = ["box"],
+  showStyles,
+  onTab,
 }: {
   block: QubixNode;
   environment: EmbeddedEnvironment;
   onPatch: Patch;
+  styleBlockTypes?: readonly string[];
+  showStyles?: boolean;
+  onTab?: (styles: boolean) => void;
 }) {
+  const [local, set] = useState(false);
+
+  const enabled = styleBlockTypes.includes(block.type);
+  const active = enabled && (showStyles ?? local);
+
   const [draft, setDraft] = useState<Values>({});
+
   const item = environment.resolvedCatalog.find(({ type }) => type === block.type);
 
   if (!item) {
@@ -46,21 +60,42 @@ export default function PropertiesPanel({
 
   return (
     <div className={styles.inspector} data-inspector="" data-theme="light">
-      <details open>
-        <summary>{t("embedded.content")}</summary>
-        <div className={styles.fields}>
-          <SchemaFields
-            schema={item.schema}
-            block={block}
-            environment={environment}
-            onPatch={onPatch}
-            values={{ ...block.props, ...draft }}
-            write={write}
-            draft={draft}
-          />
+      {enabled && (
+        <div className={ui.tabs}>
+          {[t("styles.base"), t("styles.styles")].map((name, i) => (
+            <button
+              type="button"
+              key={name}
+              aria-pressed={Boolean(i) === active}
+              onClick={() => (onTab ?? set)(Boolean(i))}
+            >
+              {name}
+            </button>
+          ))}
         </div>
-      </details>
-      <LayoutFields block={block} environment={environment} onPatch={onPatch} />
+      )}
+
+      {active ? (
+        <StyleFields styles={block.styles} environment={environment} onPatch={onPatch} />
+      ) : (
+        <>
+          <details open>
+            <summary>{t("embedded.content")}</summary>
+            <div className={styles.fields}>
+              <SchemaFields
+                schema={item.schema}
+                block={block}
+                environment={environment}
+                onPatch={onPatch}
+                values={{ ...block.props, ...draft }}
+                write={write}
+                draft={draft}
+              />
+            </div>
+          </details>
+          <LayoutFields block={block} environment={environment} onPatch={onPatch} />
+        </>
+      )}
     </div>
   );
 }

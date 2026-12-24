@@ -95,6 +95,7 @@ const [pageConfig, setPageConfig] = useState(initialPageConfig);
 | --- | --- |
 | `placement` | `"top-right"` (default) or `"top-left"` |
 | `draggable` | Move the panel by its header. Default `true` |
+| `styleBlockTypes` | Block types with a Styles tab. Defaults to `["box"]`. Pass `[]` to hide the tabs. |
 | `defaultActive` | Start with the panel open |
 | `active` / `onActiveChange` | Controlled visibility |
 

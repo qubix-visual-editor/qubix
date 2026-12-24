@@ -311,3 +311,26 @@ describe("patch children", () => {
     expect(notify).not.toHaveBeenCalled();
   });
 });
+
+it("validates, saves, undoes and removes optional styles", () => {
+  const editor = make();
+  const node = editor.insert("hero");
+
+  if ("error" in node) throw Error(node.error.message);
+
+  expect(editor.patch(node.id, { styles: { borderRadius: [16, null] } })).toBe(true);
+  expect(editor.patch(node.id, { styles: { opacity: [2] } })).toMatchObject({
+    error: { code: "invalid" },
+  });
+
+  editor.undo();
+  expect(editor.getConfig().blocks[0].styles).toBeUndefined();
+
+  editor.redo();
+  expect(JSON.parse(JSON.stringify(editor.getConfig())).blocks[0].styles).toEqual({
+    borderRadius: [16, null],
+  });
+
+  editor.patch(node.id, { styles: { borderRadius: undefined } });
+  expect(editor.getConfig().blocks[0]).not.toHaveProperty("styles");
+});

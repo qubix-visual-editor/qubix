@@ -15,13 +15,10 @@ import { PaddingBox } from "./PaddingBox";
 import styles from "./inspector.module.css";
 
 import type { DeviceTuple, QubixLayout, QubixNode } from "../../validation";
+import type { SelectionPatch } from "../core/commands/blockMutations";
 import type { EmbeddedEnvironment } from "../provider/context";
 
-export type Patch = (changes: {
-  props?: Record<string, unknown>;
-  layout?: Partial<QubixLayout>;
-  attrs?: QubixNode["attrs"];
-}) => boolean;
+export type Patch = (changes: SelectionPatch) => boolean;
 
 export function LayoutFields({
   block,

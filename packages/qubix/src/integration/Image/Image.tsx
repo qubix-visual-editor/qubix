@@ -1,6 +1,6 @@
 import { useMemo, type CSSProperties } from "react";
 
-import { type DeviceLayout } from "@/validation";
+import { type DeviceStyles, type DeviceLayout } from "@/validation";
 
 import { getQubixRootProps } from "../qubixSurface";
 import { useDevice } from "../useQubix";
@@ -12,6 +12,7 @@ import styles from "./Image.module.scss";
 
 type ImageQubixProps = ImageProps & {
   layout?: DeviceLayout;
+  styles?: DeviceStyles;
 };
 
 export function Image({
@@ -20,6 +21,7 @@ export function Image({
   loading = ["lazy"],
   objectFit = ["cover"],
   layout,
+  styles: blockStyles,
 }: ImageQubixProps) {
   const device = useDevice();
   const { imageUrl, aspectStr } = resolveImagePropForMode(url, device);
@@ -45,7 +47,7 @@ export function Image({
     "--image-object-fit": getValueForMode(objectFit, device),
   } as CSSProperties;
 
-  const container = getQubixRootProps(layout, { type: "image" });
+  const container = getQubixRootProps(layout, { type: "image", styles: blockStyles });
 
   return (
     <div className={styles.root} {...container} style={{ ...container.style, ...imageFrameStyle }}>

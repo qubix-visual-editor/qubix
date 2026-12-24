@@ -29,9 +29,19 @@ Pass `catalog` or `catalogGroups` and optionally `renderModal` and `loadEditorOp
 | Component | Props |
 | --- | --- |
 | `qubix.Page` | `config`, `onChange`, `mode`, `providerData`, `actions`, `className`, `children` |
-| `qubix.Editor` | `onSave`, `onPublish`, `uploadFile`, `placement`, `draggable`, `active`, `defaultActive`, `onActiveChange`, `defaultTab` |
+| `qubix.Editor` | `onSave`, `onPublish`, `uploadFile`, `placement`, `draggable`, `active`, `defaultActive`, `onActiveChange`, `defaultTab`, `styleBlockTypes` |
 
 Without `onChange` the page is read-only. Reflect the emitted object back into `config` to retain undo history. Use `qubix.validateConfig(input)` before rendering external documents and `qubix.createBlock(type, props?, layout?, children?)` for typed defaults. `onSave` and `onPublish` receive the current page. `uploadFile(file)` returns a promise for the file URL.
+
+### Block styles
+
+The Properties panel shows Base and Styles for Box by default. Pass a replacement list to enable other block types. An empty list hides the tabs. Saved styles still render on read-only pages.
+
+```tsx
+<qubix.Editor styleBlockTypes={["box", "text", "richText", "image"]} />
+```
+
+For custom blocks, pass the resolved `styles` prop to [getQubixRootProps](/api/integration) along with the layout.
 
 ## createRendererFromCatalog
 

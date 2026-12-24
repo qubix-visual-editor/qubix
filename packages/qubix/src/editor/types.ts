@@ -36,6 +36,8 @@ export type QubixEditorProviderProps<
 export type EditorTab = "layers" | "components" | "modals" | "json" | "edit";
 
 export type UseEditorOptions = {
+  /** Inspector only. Defaults to ["box"]. */
+  styleBlockTypes?: readonly string[];
   placement?: "top-right" | "top-left";
   draggable?: boolean;
   defaultTab?: EditorTab;

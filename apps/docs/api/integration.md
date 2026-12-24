@@ -43,7 +43,8 @@ Wire handlers with `renderPage({ actions })` — see [Page runtime](/guides/page
 
 | Export | Description |
 | --- | --- |
-| `getQubixRootProps(layout, meta)` | Layout CSS vars + data attributes for block root |
+| `getQubixRootProps(layout, { type, styles })` | Layout variables, resolved styles and data attributes for the block root |
+| `getStylesForMode(styles, device)` | Resolve a block’s `QubixStyles` to `DeviceStyles`. Components receive resolved values automatically. |
 | `getQubixDropParentProps(layout?, { reverse }?)` | Marks a column (default), row or grid. Set `reverse: true` for a reversed flex axis |
 | `getQubixDropCellProps()` | Drop-cell marker around one nested block |
 | `responsiveClass(mode, classes)` | Device-aware className builder |

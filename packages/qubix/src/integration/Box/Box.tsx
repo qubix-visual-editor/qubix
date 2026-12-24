@@ -1,7 +1,12 @@
 import clsx from "clsx";
 import { forwardRef, type ComponentPropsWithoutRef } from "react";
 
-import { type QubixNode, type QubixLayout, type DeviceLayout } from "@/validation";
+import {
+  type QubixNode,
+  type QubixLayout,
+  type DeviceStyles,
+  type DeviceLayout,
+} from "@/validation";
 
 import { getQubixRootProps } from "../qubixSurface";
 import { useDevice } from "../useQubix";
@@ -12,6 +17,7 @@ import { type BoxProps } from "./types";
 
 type BoxQubixProps = BoxProps & {
   layout?: DeviceLayout;
+  styles?: DeviceStyles;
   children?: React.ReactNode[] | QubixNode[];
   childLayouts?: QubixLayout[];
   childrenMaxWidths?: (number | null | undefined)[];
@@ -23,6 +29,7 @@ export type BoxComponentProps = BoxQubixProps &
 export const Box = forwardRef<HTMLDivElement, BoxComponentProps>(function Box(
   {
     layout,
+    styles: blockStyles,
     children,
     childLayouts,
     childrenMaxWidths,
@@ -44,7 +51,8 @@ export const Box = forwardRef<HTMLDivElement, BoxComponentProps>(function Box(
   const device = useDevice();
 
   const layoutTypeVal = getValueForMode(layoutType, device);
-  const rootProps = getQubixRootProps(layout, { type: "box" });
+
+  const rootProps = getQubixRootProps(layout, { type: "box", styles: blockStyles });
   const rootDivProps = {
     ref,
     ...rootProps,

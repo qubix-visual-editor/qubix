@@ -6,11 +6,13 @@ Page config types, Zod schemas, and validation utilities.
 
 | Type | Description |
 | --- | --- |
-| `QubixNode` | Block: `{ id, type, props, layout, children? }` (`layout` may be `{}`) |
+| `QubixNode` | Block: `{ id, type, props, layout, styles?, children? }` (`layout` may be `{}`) |
 | `PageConfig` | Page: `{ version, blocks, modals, pageSettings? }` |
 | `PageConfigWithQubixNodes<Node>` | Typed page config |
 | `ModalConfig` | Modal overlay config |
 | `ModalConfigWithQubixNodes<Node>` | Typed modal config |
+| `QubixStyles` | Optional per-device fields for fills, opacity, overflow, borders, corners and shadows |
+| `DeviceStyles` | Values for the current device |
 | `QubixLayout` | Layout settings (padding, alignment, maxWidth) |
 | `DeviceLayout` | `"mobile"` \| `"desktop"` |
 | `DeviceTuple<T>` | `[]` \| `[T \| null]` \| `[T \| null, T \| null]` |
@@ -31,10 +33,27 @@ Page config types, Zod schemas, and validation utilities.
 | `linkSchema` | Link sub-schema |
 | `deviceTupleSchema` | Device tuple sub-schema |
 | `deviceLayoutSchema` | Device layout enum |
+| `qubixStylesSchema` | Optional block style fields |
 | `qubixLayoutSchema` | Full layout schema |
 | `idSchema` | Block id schema |
 | `textAlignSchema` | Text align enum |
 | `attrSchema` | Block `attrs` sub-schema |
+
+## Responsive styles
+
+Each field uses a device tuple. A single value applies to both devices. A second value overrides it on mobile. A second slot of `null` disables the field on mobile. Remove that slot to restore inheritance.
+
+```ts
+const styles: QubixStyles = {
+  borderRadius: [16, 8],
+  backgroundColor: ["#ffffff"],
+  backgroundImage: ["/cover.jpg", null],
+  background: ["linear-gradient(180deg, #00000000 0%, #00000099 100%)"],
+  boxShadow: ["0px 4px 12px 0px #00000033"],
+}
+```
+
+Lengths use pixels and opacity ranges from 0 to 1. Corner and side values override the shared radius and width. A gradient sits above the image, with the color underneath. Store a plain image URL in `backgroundImage`. Use `backgroundSize: ["tile"]` with `backgroundTileSize` for repeating tiles.
 
 ## Constants
 

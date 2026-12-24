@@ -1,8 +1,10 @@
-import { type DeviceLayout } from "@/validation";
+import { type DeviceStyles, type DeviceLayout } from "@/validation";
 
 import { QUBIX_LAYOUT_VAR_DEFAULTS, getQubixLayoutStyle } from "./qubixLayout";
+import { getQubixStyle } from "./qubixStyles";
 
 type GetQubixRootPropsOptions = {
+  styles?: DeviceStyles;
   alignment?: boolean;
   type?: string;
 };
@@ -22,6 +24,7 @@ export function getQubixRootProps(
     style: {
       ...QUBIX_LAYOUT_VAR_DEFAULTS,
       ...getQubixLayoutStyle(layout),
+      ...(options.styles && getQubixStyle(options.styles)),
     },
     ...(alignment && layout?.alignment != null ? { "data-layout": layout.alignment } : {}),
     ...(type != null ? { "data-type": type } : {}),

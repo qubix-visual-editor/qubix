@@ -22,7 +22,7 @@ import { editingModalId, type SelectedBlock } from "./getSelectedBlock";
 import type { CatalogTemplate } from "../../runtime/publicCatalogTypes";
 import type { QubixNode } from "../../validation";
 import type { Session } from "../api/useSession";
-import type { FramePatch } from "../core/commands/blockMutations";
+import type { SelectionPatch } from "../core/commands/blockMutations";
 
 export function createBlockMutations(session: Session, selectedBlock: SelectedBlock) {
   const { environment, selected, selectedIds, select, selectBlock, selectIds, commit } = session;
@@ -97,7 +97,7 @@ export function createBlockMutations(session: Session, selectedBlock: SelectedBl
     select(undefined);
   };
 
-  const patch = (changes: FramePatch) => {
+  const patch = (changes: SelectionPatch) => {
     const ids = patchTargetIds(pageConfig, selectedIds, selected);
 
     if (!ids.length) {

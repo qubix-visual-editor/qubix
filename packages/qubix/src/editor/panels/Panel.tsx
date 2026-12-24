@@ -31,7 +31,9 @@ type Props = {
 };
 
 export function Panel({ session, commands, options, onClose, drag, editing }: Props) {
+  const [showStyles, onTab] = useState(false);
   const [draft, setDraft] = useState<JsonDraft>();
+
   const JsonPanel = useLazyPanel(() => import("./JsonPanel"));
   const LayersPanel = useLazyPanel(() => import("../layers/LayersPanel"));
   const Catalog = useLazyPanel(() => import("../catalog/CatalogPanel"));
@@ -139,6 +141,9 @@ export function Panel({ session, commands, options, onClose, drag, editing }: Pr
                 key={[block.id, selectedIds.join(","), environment.mode, revision].join(":")}
                 block={block}
                 environment={environment}
+                showStyles={showStyles}
+                onTab={onTab}
+                styleBlockTypes={options.styleBlockTypes}
                 onPatch={commands.patch}
               />
             </>

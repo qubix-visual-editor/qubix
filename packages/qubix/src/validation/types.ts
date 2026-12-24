@@ -11,6 +11,7 @@ import {
   textAlignSchema,
   attrSchema,
 } from "./schemas";
+import { qubixStylesSchema } from "./styles";
 
 const _empty = {};
 
@@ -33,6 +34,7 @@ export const qubixNodeSchema = z.object({
   type: z.string(),
   id: idSchema,
   layout: qubixLayoutSchema,
+  styles: z.optional(qubixStylesSchema),
   layerTitle: z.optional(z.string()),
   props: z.any(),
   attrs: z.optional(attrSchema),

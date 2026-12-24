@@ -86,3 +86,5 @@ export {
   parseEditableTextPath,
   type ParsedEditableTextProp,
 } from "./editableTextPath";
+export type { DeviceStyles, QubixStyles } from "../validation/styles";
+export { getStylesForMode } from "./qubixStyles";

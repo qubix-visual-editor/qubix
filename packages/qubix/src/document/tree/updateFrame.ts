@@ -35,6 +35,7 @@ export function updateFrame(
     children?: QubixNode[];
     props?: QubixNode["props"];
     layout?: Partial<QubixLayout>;
+    styles?: QubixNode["styles"];
     attrs?: AttrsPatch;
     layerTitle?: string;
   },
@@ -73,6 +74,13 @@ export function updateFrame(
       attrs: nextAttrs,
     }),
   } as QubixNode;
+
+  if (update.styles) {
+    const styles = mergePartialRecord(currentBlock.styles, update.styles);
+
+    if (Object.keys(styles).length) updatedBlock.styles = styles;
+    else delete updatedBlock.styles;
+  }
 
   return {
     ...config,
