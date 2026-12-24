@@ -1,0 +1,88 @@
+import { afterEach, describe, expect, it } from "vitest";
+
+import { overlayRect, targetRect } from "./selection";
+
+function box(parent: HTMLElement, x: number, width: number) {
+  const element = document.createElement("div");
+  element.style.visibility = "visible";
+  element.getBoundingClientRect = () => new DOMRect(x, 30, width, 100);
+  parent.append(element);
+  return element;
+}
+
+function block(width = 1600) {
+  const target = document.createElement("div");
+  document.body.append(target);
+  target.style.display = "contents";
+  target.dataset.overlayMaxWidth = "1000";
+  const root = box(target, 10, width);
+  return { target, root };
+}
+
+describe("canvas overlay bounds", () => {
+  afterEach(() => document.body.replaceChildren());
+  it.each([
+    [10, 350],
+    [310, 1000],
+    [1260, 350],
+  ])("tracks a container at %i with width %i without shrinking drop targets", (x, width) => {
+    const { target, root } = block();
+    const container = box(root, x, width);
+    container.style.setProperty("--qubix-overlay-container", "1");
+    const observed: Element[] = [];
+    expect(overlayRect(target, observed)).toMatchObject({ left: x, width });
+    expect(observed).toEqual([root, container]);
+    expect(targetRect(target)).toMatchObject({ left: 10, width: 1600 });
+  });
+
+  it.each([
+    ["left", 10],
+    ["center", 310],
+    ["right", 610],
+  ] as const)("limits custom blocks aligned %s", (alignment, left) => {
+    const { target, root } = block();
+    target.dataset.overlayAlignment = alignment;
+    const nested = box(root, 1, 200);
+    nested.dataset.qubixNodeId = "child";
+    nested.dataset.qubixNodeScope = "editor";
+    box(nested, 1, 150).style.setProperty("--qubix-overlay-container", "1");
+    expect(overlayRect(target, [])).toMatchObject({ left, width: 1000 });
+  });
+
+  it("includes the mobile hero root padding on all four sides", () => {
+    const { target, root } = block(390);
+    delete target.dataset.overlayMaxWidth;
+    root.style.padding = "24px 16px 64px";
+    root.getBoundingClientRect = () => new DOMRect(10, 30, 390, 940.53);
+    const container = box(root, 26, 358);
+    container.style.setProperty("--qubix-overlay-container", "1");
+    container.getBoundingClientRect = () => new DOMRect(26, 54, 358, 852.53);
+
+    expect(overlayRect(target, [])).toMatchObject({
+      left: 10,
+      top: 30,
+      width: 390,
+      height: 940.53,
+    });
+  });
+
+  it("adds only root padding to a narrow container and respects the width limit", () => {
+    const { target, root } = block();
+    target.dataset.overlayAlignment = "center";
+    root.style.padding = "0px 24px 0px 8px";
+    const container = box(root, 602, 400);
+    container.style.setProperty("--qubix-overlay-container", "1");
+    container.style.padding = "12px";
+
+    expect(overlayRect(target, [])).toMatchObject({ left: 594, width: 432 });
+    target.dataset.overlayMaxWidth = "400";
+    expect(overlayRect(target, [])).toMatchObject({ left: 610, width: 400 });
+  });
+
+  it("preserves narrower layouts and unrestricted blocks", () => {
+    expect(overlayRect(block(390).target, [])?.width).toBe(390);
+    const { target } = block();
+    delete target.dataset.overlayMaxWidth;
+    expect(overlayRect(target, [])?.width).toBe(1600);
+  });
+});

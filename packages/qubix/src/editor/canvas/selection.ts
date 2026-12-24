@@ -33,10 +33,16 @@ export function scrollTargetIntoView(target: HTMLElement) {
 }
 
 export function targetRect(target: HTMLElement) {
-  const boxes = renderedBoxes(target);
+  return bounds(renderedBoxes(target));
+}
+
+function bounds(
+  boxes: Element[],
+  measure: (box: Element) => DOMRect = (box) => box.getBoundingClientRect(),
+) {
   const rects = boxes
     .filter((box) => getComputedStyle(box).visibility === "visible")
-    .map((box) => box.getBoundingClientRect())
+    .map(measure)
     .filter((rect) => rect.width && rect.height);
 
   if (!rects.length) return null;
@@ -47,6 +53,54 @@ export function targetRect(target: HTMLElement) {
   const bottom = Math.max(...rects.map((rect) => rect.bottom));
 
   return new DOMRect(left, top, right - left, bottom - top);
+}
+
+// Keep drag targets on the full row. Only the overlay follows the aligned container.
+export function overlayRect(target: HTMLElement, observed: Element[]) {
+  const roots = renderedBoxes(target);
+
+  observed.push(...roots);
+
+  const rect = bounds(roots, (root) => {
+    const container = Array.from(root.children).find(
+      (child) =>
+        !child.matches(marker) &&
+        getComputedStyle(child).getPropertyValue("--qubix-overlay-container").trim() === "1",
+    );
+
+    if (!container) return root.getBoundingClientRect();
+
+    observed.push(container);
+
+    const inner = container.getBoundingClientRect();
+    if (!inner.width || !inner.height || getComputedStyle(container).visibility !== "visible") {
+      return new DOMRect();
+    }
+
+    // The container's border box includes its own padding, but not the root's gutters.
+    const style = getComputedStyle(root);
+    const left = parseFloat(style.paddingLeft) || 0;
+    const right = parseFloat(style.paddingRight) || 0;
+    const top = parseFloat(style.paddingTop) || 0;
+    const bottom = parseFloat(style.paddingBottom) || 0;
+
+    return new DOMRect(
+      inner.left - left,
+      inner.top - top,
+      inner.width + left + right,
+      inner.height + top + bottom,
+    );
+  });
+
+  const maxWidth = Number(target.dataset.overlayMaxWidth);
+
+  if (!rect || !(maxWidth > 0) || rect.width <= maxWidth) return rect;
+
+  const alignment = target.dataset.overlayAlignment;
+  const extra = rect.width - maxWidth;
+  const offset = alignment === "right" ? extra : alignment === "center" ? extra / 2 : 0;
+
+  return new DOMRect(rect.left + offset, rect.top, maxWidth, rect.height);
 }
 
 function placeOverlay(frame: HTMLElement, rect: DOMRect | null) {
@@ -121,9 +175,7 @@ export function useOverlayPositions(scope: string, rootRef: RefObject<HTMLDivEle
       const positions = frames.map((frame) => {
         const target = targets.get(frame.dataset.overlayFor!);
 
-        if (target) boxes.push(...renderedBoxes(target));
-
-        return { frame, rect: target ? targetRect(target) : null };
+        return { frame, rect: target ? overlayRect(target, boxes) : null };
       });
 
       if (boxes.length !== observed.length || boxes.some((el, i) => observed[i] !== el)) {
@@ -155,7 +207,15 @@ export function useOverlayPositions(scope: string, rootRef: RefObject<HTMLDivEle
       subtree: true,
       childList: true,
       attributes: true,
-      attributeFilter: ["style", "class", "hidden", "data-overlay-for"],
+      attributeFilter: [
+        "style",
+        "class",
+        "hidden",
+        "data-overlay-for",
+        "data-layout",
+        "data-overlay-max-width",
+        "data-overlay-alignment",
+      ],
     });
     measure();
     window.addEventListener("scroll", schedule, true);

@@ -1,4 +1,5 @@
 @mixin qubix-layout-root() {
+  --qubix-overlay-container: initial;
   display: flex;
   width: 100%;
   box-sizing: border-box;
@@ -19,6 +20,7 @@
 
 @mixin qubix-layout-container($max-width-fallback: 100%, $sizing: stretch) {
   box-sizing: border-box;
+  --qubix-overlay-container: 1;
   height: var(--qubix-height, auto);
   max-width: var(--qubix-max-width, #{$max-width-fallback});
   padding-top: var(--qubix-padding-top, 0);
