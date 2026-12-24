@@ -47,14 +47,15 @@ export function Launcher({
         top: 16,
         [placement === "top-left" ? "left" : "right"]: 16,
         zIndex: 2147483000,
-        background: "#ffffff",
-        color: "#18181b",
-        border: "1px solid #e4e4e7",
+        background: "#f9f9f8",
+        color: "#2d2d2b",
+        border: "1px solid #e5e5e3",
+        outlineColor: "#454543",
         borderRadius: 12,
         padding: "10px 15px",
         cursor: loading ? "progress" : "pointer",
         font: "600 14px system-ui",
-        boxShadow: "0 16px 46px #18181b14, 0 2px 6px #18181b0f",
+        boxShadow: "0 16px 46px #2d2d2b14, 0 2px 6px #2d2d2b0f",
       }}
     >
       {loading ? (

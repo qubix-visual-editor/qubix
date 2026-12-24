@@ -516,7 +516,7 @@
   padding: 10px;
   border-left: 2px solid color-mix(in srgb, var(--accent) 45%, transparent);
   border-radius: 0 8px 8px 0;
-  background: #f5f6f8;
+  background: var(--surface-muted);
 }
 .itemEditor .itemEditor {
   margin-left: 2px;
@@ -676,5 +676,5 @@
   cursor: default;
 }
 .suggestion:disabled svg {
-  color: #147047;
+  color: var(--ink);
 }

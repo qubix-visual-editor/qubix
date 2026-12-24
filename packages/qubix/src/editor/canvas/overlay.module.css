@@ -8,16 +8,16 @@
 .visibility[data-hatched="true"] {
   outline: 1.5px dashed var(--muted);
   outline-offset: -2px;
-  background: repeating-linear-gradient(135deg, #18181b14 0 2px, transparent 2px 9px), #f4f4f588;
+  background: repeating-linear-gradient(135deg, #2d2d2b14 0 2px, transparent 2px 9px), #f5f5f488;
 }
 .visibility > [data-hidden-on] {
   position: absolute;
   top: var(--badge-top, 5px);
   left: 6px;
   color: var(--accent-foreground);
-  background: #18181bf0;
+  background: #2d2d2bf0;
   border: 1px solid #ffffff44;
-  box-shadow: 0 2px 6px #18181b25;
+  box-shadow: 0 2px 6px #2d2d2b25;
   padding: 4px 8px;
   border-radius: 6px;
 }
@@ -58,8 +58,8 @@
   background: var(--surface-muted);
 }
 .toolbar.toolbar button:last-child:hover {
-  background: color-mix(in srgb, var(--danger) 12%, var(--surface));
-  color: var(--danger);
+  background: var(--danger);
+  color: var(--accent-foreground);
 }
 .toolbar.toolbar button:focus-visible {
   outline: 2px solid var(--accent);

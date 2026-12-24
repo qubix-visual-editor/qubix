@@ -175,7 +175,7 @@
   width: 16px;
   height: 16px;
   border-radius: 6px;
-  border: 1px solid #18181b1f;
+  border: 1px solid #2d2d2b1f;
   background: var(--ink);
   flex-shrink: 0;
 }
@@ -190,15 +190,15 @@
     linear-gradient(
       to top left,
       transparent calc(50% - 0.6px),
-      #71717acc 50%,
+      #696967cc 50%,
       transparent calc(50% + 0.6px)
     ),
     var(--field);
-  border-color: #71717a8c;
+  border-color: #6969678c;
 }
 
 .swatchLight {
-  border-color: #71717a8c;
+  border-color: #6969678c;
 }
 
 .grid {

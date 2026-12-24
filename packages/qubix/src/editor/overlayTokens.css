@@ -1,22 +1,40 @@
+/* Canvas elements live outside the editor portal. Avoid overriding page tokens. */
+[data-qubix-canvas][data-editor-editing],
 [data-qubix-embedded-ui],
 [data-qubix-launcher],
 [data-qubix-popover] {
-  --surface: #ffffff;
-  --surface-muted: #f4f4f5;
-  --surface-hover: #ececee;
-  --ink: #18181b;
-  --muted: #71717a;
-  --line: #e4e4e7;
-  --field: #f4f4f5;
-  --accent: #2563eb;
+  --qubix-outline: #454543;
+}
+
+[data-qubix-embedded-ui],
+[data-qubix-launcher],
+[data-qubix-popover],
+[data-qubix-popover][data-theme="light"],
+[data-qubix-embedded-ui] [data-theme="light"] {
+  --surface: #f9f9f8;
+  --surface-muted: #f5f5f4;
+  --surface-hover: #e8e8e6;
+  --ink: #2d2d2b;
+  --muted: #696967;
+  --line: #e5e5e3;
+  --field: #eeeeec;
+  --accent: var(--ink);
+  --focus: var(--qubix-outline);
   --accent-foreground: #ffffff;
-  --tint: color-mix(in srgb, var(--accent) 12%, var(--surface));
-  --danger: #dc2626;
-  --shadow: 0 16px 46px #18181b14, 0 2px 6px #18181b0f;
+  --tint: var(--surface-hover);
+  --danger: var(--ink);
+  --success: var(--ink);
+  --warning: var(--ink);
+  --warning-foreground: var(--accent-foreground);
+  --shadow: 0 16px 46px #2d2d2b14, 0 2px 6px #2d2d2b0f;
   --editor-field-bg: var(--field);
   --editor-hover-bg: color-mix(in srgb, var(--ink) 6%, transparent);
   --background: var(--surface);
   --foreground: var(--ink);
+  --field-foreground: var(--ink);
+  --surface-foreground: var(--ink);
+  --overlay-foreground: var(--ink);
+  --default-foreground: var(--ink);
   --border: var(--line);
   --separator: var(--line);
   --background-secondary: var(--surface-muted);

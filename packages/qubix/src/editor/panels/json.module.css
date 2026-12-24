@@ -49,14 +49,14 @@
   border: 0;
   border-block: 1px solid var(--line);
   border-radius: 0;
-  background: #f8f9fc;
+  background: var(--field);
   padding: 14px 16px;
   font:
     400 13px/1.6 ui-monospace,
     "SFMono-Regular",
     Consolas,
     monospace;
-  color: #273248;
+  color: var(--ink);
   caret-color: var(--accent);
   white-space: pre;
   overflow: auto;
@@ -86,7 +86,7 @@
   background: color-mix(in srgb, var(--accent) 90%, black);
 }
 .panel .valid {
-  color: #147047;
+  color: var(--ink);
 }
 .result {
   width: 100%;

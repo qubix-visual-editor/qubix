@@ -19,10 +19,10 @@
   border-radius: 8px;
   background-color: transparent;
   background-image:
-    linear-gradient(45deg, #d4d4d8 25%, transparent 25%),
-    linear-gradient(-45deg, #d4d4d8 25%, transparent 25%),
-    linear-gradient(45deg, transparent 75%, #d4d4d8 75%),
-    linear-gradient(-45deg, transparent 75%, #d4d4d8 75%);
+    linear-gradient(45deg, #d4d4d2 25%, transparent 25%),
+    linear-gradient(-45deg, #d4d4d2 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #d4d4d2 75%),
+    linear-gradient(-45deg, transparent 75%, #d4d4d2 75%);
   background-size: 8px 8px;
   background-position:
     0 0,

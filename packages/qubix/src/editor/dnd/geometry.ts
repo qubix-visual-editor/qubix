@@ -86,8 +86,8 @@ function dropMarker(rect: DOMRect) {
     top: rect.top,
     width: rect.width,
     height: rect.height,
-    background: "#2563eb19",
-    outline: "2px solid #2563eb",
+    background: "color-mix(in srgb, var(--qubix-outline) 10%, transparent)",
+    outline: "2px solid var(--qubix-outline)",
   };
 }
 
