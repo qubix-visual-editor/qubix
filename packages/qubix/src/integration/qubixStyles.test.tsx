@@ -1,4 +1,4 @@
-import { render } from "@testing-library/react";
+import { act, render } from "@testing-library/react";
 import { expect, it } from "vitest";
 
 import { withCatalogComponents } from "../runtime/blockCatalog";
@@ -7,6 +7,15 @@ import { createQubix } from "../runtime/createQubix";
 import { coreQubixNodesCatalog } from "./coreBlocks";
 
 import { Box, Image, RichText, Text } from "./index";
+
+function setContainerWidth(container: HTMLElement, width: number) {
+  const viewport = container.querySelector<HTMLElement>("[data-qubix-viewport]")!;
+  const canvas = container.querySelector<HTMLElement>("[data-qubix-container]")!;
+
+  Object.defineProperty(viewport, "clientWidth", { configurable: true, value: width });
+  Object.defineProperty(canvas, "offsetWidth", { configurable: true, value: width });
+  window.dispatchEvent(new Event("resize"));
+}
 
 it("renders desktop and mobile styles without mounting the editor on all core blocks", () => {
   const catalog = withCatalogComponents(coreQubixNodesCatalog, {
@@ -26,9 +35,10 @@ it("renders desktop and mobile styles without mounting the editor on all core bl
     })),
   };
 
-  const { container, rerender } = render(<q.Page config={config} mode="desktop" />);
+  const { container } = render(<q.Page config={config} mode="desktop" />);
   const roots = () => Array.from(container.querySelectorAll<HTMLElement>("[data-qubix-root]"));
 
+  act(() => setContainerWidth(container, 1100));
   expect(roots()).toHaveLength(4);
 
   for (const el of roots()) {
@@ -37,7 +47,7 @@ it("renders desktop and mobile styles without mounting the editor on all core bl
     expect(el.hasAttribute("styles")).toBe(false);
   }
 
-  rerender(<q.Page config={config} mode="mobile" />);
+  act(() => setContainerWidth(container, 390));
 
   for (const el of roots()) {
     expect(el.style.borderTopLeftRadius).toBe("8px");

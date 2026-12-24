@@ -1,5 +1,7 @@
 import { useLayoutEffect, type RefObject } from "react";
 
+import { canvasScale } from "../../integration/qubixContainer";
+
 const marker = "[data-qubix-node-id][data-qubix-node-scope]";
 
 export function findTarget(scope: string, id: string): HTMLElement | null {
@@ -79,10 +81,11 @@ export function overlayRect(target: HTMLElement, observed: Element[]) {
 
     // The container's border box includes its own padding, but not the root's gutters.
     const style = getComputedStyle(root);
-    const left = parseFloat(style.paddingLeft) || 0;
-    const right = parseFloat(style.paddingRight) || 0;
-    const top = parseFloat(style.paddingTop) || 0;
-    const bottom = parseFloat(style.paddingBottom) || 0;
+    const scale = canvasScale(root);
+    const left = (parseFloat(style.paddingLeft) || 0) * scale;
+    const right = (parseFloat(style.paddingRight) || 0) * scale;
+    const top = (parseFloat(style.paddingTop) || 0) * scale;
+    const bottom = (parseFloat(style.paddingBottom) || 0) * scale;
 
     return new DOMRect(
       inner.left - left,
@@ -92,7 +95,7 @@ export function overlayRect(target: HTMLElement, observed: Element[]) {
     );
   });
 
-  const maxWidth = Number(target.dataset.overlayMaxWidth);
+  const maxWidth = Number(target.dataset.overlayMaxWidth) * canvasScale(target);
 
   if (!rect || !(maxWidth > 0) || rect.width <= maxWidth) return rect;
 
@@ -171,7 +174,8 @@ export function useOverlayPositions(scope: string, rootRef: RefObject<HTMLDivEle
         )
         .forEach((target) => targets.set(target.dataset.qubixNodeId!, target));
       const selected = root.querySelector<HTMLElement>("[data-selected-frame]")?.dataset.overlayFor;
-      const boxes: Element[] = [document.body];
+      const canvas = document.querySelector(`[data-qubix-canvas="${CSS.escape(scope)}"]`);
+      const boxes: Element[] = canvas ? [document.body, canvas] : [document.body];
       const positions = frames.map((frame) => {
         const target = targets.get(frame.dataset.overlayFor!);
 

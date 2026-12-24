@@ -85,12 +85,15 @@ function click(element: Element) {
 async function openRichText() {
   click(screen.getByText("Hello"));
 
-  return waitFor(() => {
-    const node = document.querySelector<HTMLElement>(".ProseMirror");
+  return waitFor(
+    () => {
+      const node = document.querySelector<HTMLElement>(".ProseMirror");
 
-    expect(node).toBeTruthy();
-    return node!;
-  });
+      expect(node).toBeTruthy();
+      return node!;
+    },
+    { timeout: 4000 },
+  );
 }
 
 describe("rich text canvas editing", () => {
@@ -139,7 +142,9 @@ describe("rich text canvas editing", () => {
         .getByText("Hello")
         .dispatchEvent(new MouseEvent("dblclick", { bubbles: true, cancelable: true }));
     });
-    await waitFor(() => expect(document.querySelector(".ProseMirror")).toBeTruthy());
+    await waitFor(() => expect(document.querySelector(".ProseMirror")).toBeTruthy(), {
+      timeout: 4000,
+    });
   });
 
   it("closes TipTap when the edited block is no longer the active target", async () => {

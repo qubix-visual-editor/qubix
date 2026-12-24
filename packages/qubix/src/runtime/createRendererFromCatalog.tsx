@@ -1,4 +1,4 @@
-import { type JSX, type ReactNode, useCallback, useMemo } from "react";
+import { type JSX, type ReactNode, useCallback, useMemo, useState } from "react";
 
 import { type QubixNodeCatalogItem } from "../catalog";
 import {
@@ -27,6 +27,7 @@ import {
 } from "./publicCatalogTypes";
 import { createPageConfigValidatorFromCatalog } from "./validatePageConfigFromCatalog";
 
+import type { CanvasPreview } from "../integration/qubixContainer";
 import type { CanvasProps } from "../integration/QubixProvider";
 
 export type {
@@ -94,9 +95,11 @@ export type EditorRenderPageParams<TData extends QubixProviderData = QubixProvid
   RenderPageFromCatalogParams<TData> & {
     className?: string;
     canvasProps?: CanvasProps;
+    preview?: CanvasPreview;
     openedModalId?: string | null;
     openModal?: (modalId: string) => void;
     closeModal?: () => void;
+    onDeviceChange?: (device: QubixDevice) => void;
   };
 
 export function createRenderPageFromCatalog<Node extends QubixNode = QubixNode>(
@@ -116,12 +119,22 @@ export function createRenderPageFromCatalog<Node extends QubixNode = QubixNode>(
   };
 
   function RenderPageHost({ pageConfig, params }: RenderPageHostProps): JSX.Element {
-    const currentMode = params?.mode ?? mode;
+    const fallbackMode = params?.mode ?? mode;
+    const [measuredMode, setMeasuredMode] = useState(fallbackMode);
+    const currentMode = measuredMode;
     const actions = params?.actions;
     const nodeScope = params?.nodeScope;
     const openedModalId = params?.openedModalId;
     const openModal = params?.openModal;
     const closeModal = params?.closeModal;
+    const onDeviceChange = params?.onDeviceChange;
+    const handleDeviceChange = useCallback(
+      (device: QubixDevice) => {
+        setMeasuredMode(device);
+        onDeviceChange?.(device);
+      },
+      [onDeviceChange],
+    );
     const renderChild = useCallback<RenderQubixNodeFn>(
       (block, options) => {
         const content = renderQubixNode(block as Node, options);
@@ -162,12 +175,14 @@ export function createRenderPageFromCatalog<Node extends QubixNode = QubixNode>(
         <QubixProvider
           data={data}
           canvasProps={params?.canvasProps}
-          device={currentMode}
+          device={fallbackMode}
+          preview={params?.preview}
           renderQubixNode={renderChild}
           resolveNodeById={resolveNodeById}
           openedModalId={openedModalId}
           openModal={openModal}
           closeModal={closeModal}
+          onDeviceChange={handleDeviceChange}
         >
           <RendererContent
             blocks={pageConfig.blocks}

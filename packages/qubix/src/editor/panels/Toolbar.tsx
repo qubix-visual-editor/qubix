@@ -9,9 +9,10 @@ import type { Session } from "../api/useSession";
 
 export function Toolbar({ session }: { session: Session }) {
   const {
-    environment: { mode = "desktop", setPreview, persistence },
+    environment: { preview, mode = "desktop", setPreview, persistence },
     api: { undo, redo, canUndo, canRedo, save, isSaving },
   } = session;
+  const desired = preview ?? mode;
   const mod = modifierLabel();
 
   return (
@@ -38,7 +39,7 @@ export function Toolbar({ session }: { session: Session }) {
         <button
           type="button"
           title={t("embedded.desktop")}
-          aria-pressed={mode === "desktop"}
+          aria-pressed={desired === "desktop"}
           onClick={() => setPreview("desktop")}
         >
           <Monitor />
@@ -46,7 +47,7 @@ export function Toolbar({ session }: { session: Session }) {
         <button
           type="button"
           title={t("embedded.mobile")}
-          aria-pressed={mode === "mobile"}
+          aria-pressed={desired === "mobile"}
           onClick={() => setPreview("mobile")}
         >
           <Smartphone />

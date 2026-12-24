@@ -20,6 +20,7 @@ export type EmbeddedEnvironment = Omit<
   onChange: (config: PageConfig) => void;
   scope: string;
   mode?: "desktop" | "mobile";
+  preview?: "desktop" | "mobile";
   openedModalId: string | null;
   openModal: (modalId: string) => void;
   closeModal: () => void;
@@ -44,7 +45,14 @@ type DocumentState = Pick<
 > & { writable: boolean };
 type DisplayState = Pick<
   EmbeddedEnvironment,
-  "scope" | "mode" | "setEditing" | "setPreview" | "providerData" | "actions" | "className"
+  | "scope"
+  | "mode"
+  | "preview"
+  | "setEditing"
+  | "setPreview"
+  | "providerData"
+  | "actions"
+  | "className"
 >;
 type SessionState = Pick<
   EmbeddedEnvironment,
@@ -77,4 +85,5 @@ export function useEnvironment(): EmbeddedEnvironment {
 
   return { ...catalog, ...doc, ...display, ...session };
 }
+
 export type { QubixNode };

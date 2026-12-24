@@ -58,9 +58,12 @@ describe("Qubix Page", () => {
     const root = child.parentElement!;
     const page = root.parentElement!;
     const canvas = page.parentElement!;
+    const viewport = canvas.parentElement!;
 
-    expect(canvas.parentElement).toBe(view.container);
-    expect(canvas.style.display).toBe("contents");
+    expect(viewport.parentElement).toBe(view.container);
+    expect(canvas.hasAttribute("data-qubix-container")).toBe(true);
+    expect(canvas.style.display).toBe("block");
+    expect(canvas.style.containerName).toBe("qubix");
     expect(canvas.hasAttribute("data-qubix-canvas")).toBe(false);
 
     expect(root.getAttribute("data-qubix-node-id")).toBe(config.blocks[0].id);
@@ -89,14 +92,19 @@ describe("Qubix Page", () => {
     expect(canvas.style.maxWidth).toBe("390px");
     expect(canvas.style.marginInline).toBe("auto");
     fireEvent.click(screen.getByTitle("Desktop"));
-    expect(canvas.style.display).toBe("contents");
+    expect(canvas.dataset.previewDevice).toBe("desktop");
+    expect(canvas.style.display).toBe("block");
     expect(canvas.style.maxWidth).toBe("");
+    expect(canvas.style.transform).toBe("");
     expect(child.getAttribute("data-qubix-node-scope")).toBe(scope);
     fireEvent.click(button);
     expect(page.parentElement).toBe(canvas);
     expect(canvas.hasAttribute("data-qubix-canvas")).toBe(false);
     expect(canvas.hasAttribute("data-editor-editing")).toBe(false);
     expect(canvas.hasAttribute("data-preview-device")).toBe(false);
+    expect(canvas.style.transform).toBe("");
+    expect(canvas.style.maxWidth).toBe("");
+    expect(viewport.style.height).toBe("");
     expect(input.closest("[data-qubix-node-id]")).toBe(child);
     expect(
       view.container.querySelector("[data-qubix-node-scope], [data-qubix-drop-cell]"),
@@ -191,5 +199,6 @@ describe("Qubix Page", () => {
     await waitFor(() =>
       expect(screen.getAllByText("Second page", { selector: "p" })).toHaveLength(1),
     );
+    expect(document.querySelectorAll("[data-qubix-container]")).toHaveLength(2);
   });
 });

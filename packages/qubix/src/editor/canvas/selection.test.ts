@@ -85,4 +85,26 @@ describe("canvas overlay bounds", () => {
     delete target.dataset.overlayMaxWidth;
     expect(overlayRect(target, [])?.width).toBe(1600);
   });
+
+  it("converts local padding and max width into screen units when the canvas is scaled", () => {
+    const host = document.createElement("div");
+    host.setAttribute("data-qubix-container", "");
+    Object.defineProperty(host, "offsetWidth", { value: 1000 });
+    host.getBoundingClientRect = () => new DOMRect(0, 0, 500, 400);
+    document.body.append(host);
+
+    const { target, root } = block();
+    host.append(target);
+    target.dataset.overlayAlignment = "center";
+    root.style.padding = "0px 24px 0px 8px";
+    root.getBoundingClientRect = () => new DOMRect(10, 30, 800, 100);
+    const container = box(root, 602, 200);
+    container.style.setProperty("--qubix-overlay-container", "1");
+    container.getBoundingClientRect = () => new DOMRect(301, 30, 200, 100);
+
+    expect(overlayRect(target, [])).toMatchObject({ left: 297, width: 216 });
+    target.dataset.overlayMaxWidth = "400";
+    expect(overlayRect(target, [])).toMatchObject({ width: 200 });
+  });
 });
+

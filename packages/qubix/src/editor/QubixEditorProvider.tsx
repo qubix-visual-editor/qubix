@@ -1,4 +1,4 @@
-import { useId, useMemo, useState } from "react";
+import { useCallback, useId, useMemo, useState } from "react";
 
 import { revealHidden } from "../document/visibility";
 import { BASE_COLORS_PRESETS } from "../shared/colorPresets";
@@ -43,11 +43,16 @@ export function QubixEditorProvider<
   } = props;
   const [editing, setEditing] = useState(false);
   const [preview, setPreview] = useState<"desktop" | "mobile">();
+  const [mode, setMode] = useState<"desktop" | "mobile">(hostMode ?? "desktop");
   const selection = useCanvasSelection(pageConfig);
-  const mode = preview ?? hostMode ?? "desktop";
+  const desiredPreview = editing ? (preview ?? mode) : undefined;
+  const canvasPreview = editing ? preview : undefined;
   const scope = useId();
   const resolvedCatalog = catalog as EmbeddedEnvironment["resolvedCatalog"];
   const createBlock = props.createBlock as EmbeddedEnvironment["createBlock"];
+  const onDeviceChange = useCallback((device: "desktop" | "mobile") => {
+    setMode(device);
+  }, []);
   const renderedPage = useMemo(() => {
     if (!editing) {
       return pageConfig;
@@ -100,8 +105,17 @@ export function QubixEditorProvider<
     [providerData, actionNames],
   );
   const display = useMemo(
-    () => ({ scope, mode, setEditing, setPreview, providerData: data, actions, className }),
-    [scope, mode, data, actions, className],
+    () => ({
+      scope,
+      mode,
+      preview: desiredPreview,
+      setEditing,
+      setPreview,
+      providerData: data,
+      actions,
+      className,
+    }),
+    [scope, mode, desiredPreview, data, actions, className],
   );
   const doc = useMemo(
     () => ({
@@ -121,19 +135,17 @@ export function QubixEditorProvider<
           <DisplayContext.Provider value={display}>
             {renderPage(renderedPage, {
               mode,
+              preview: canvasPreview,
               className,
               providerData: data as Data,
               actions,
+              onDeviceChange,
               nodeScope: editing ? scope : undefined,
               canvasProps: editing
                 ? {
                     "data-qubix-canvas": scope,
                     "data-editor-editing": "",
-                    "data-preview-device": preview,
-                    style:
-                      preview === "mobile"
-                        ? { display: "block", maxWidth: 390, marginInline: "auto" }
-                        : { display: pageConfig.blocks.length ? "contents" : "block" },
+                    "data-preview-device": desiredPreview,
                   }
                 : undefined,
               openedModalId: selection.openedModalId,
