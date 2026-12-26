@@ -2,6 +2,7 @@ import { t } from "@qubix-editor/locale";
 import { Suspense, useState } from "react";
 
 import { useSession } from "./api/useSession";
+import { EditorSessionContext } from "./provider/editorSession";
 import { useLazyPanel } from "./react/useLazyPanel";
 
 import styles from "./launcher.module.css";
@@ -36,11 +37,9 @@ export function useEditor(options: UseEditorOptions = {}) {
         </div>
       }
     >
-      <Editor
-        session={session}
-        options={options}
-        onClose={canToggle ? session.api.close : undefined}
-      />
+      <EditorSessionContext.Provider value={session}>
+        <Editor options={options} onClose={canToggle ? session.api.close : undefined} />
+      </EditorSessionContext.Provider>
     </Suspense>
   ) : canToggle ? (
     <button

@@ -3,25 +3,27 @@ import { Plus, Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
 
 import { missingPageVariables, variableName, type VariableDraft } from "../../document/variables";
+import { useEditorSession } from "../provider/editorSession";
 
 import styles from "./variables.module.css";
 
-import type { Session } from "../api/useSession";
-
 type Variables = Record<string, string>;
 
-export default function VariablesPanel({ session }: { session: Session }) {
-  const page = session.environment.pageConfig;
+export default function VariablesPanel() {
+  const {
+    api: { core },
+    environment: { pageConfig: page },
+  } = useEditorSession();
   const vars = page.vars ?? {};
   const missing = useMemo(() => missingPageVariables(page), [page]);
   const [draft, setDraft] = useState<VariableDraft>();
 
   function save(next: VariableDraft) {
-    if (session.api.core.saveVariable(next) === true) setDraft(undefined);
+    if (core.saveVariable(next) === true) setDraft(undefined);
   }
 
   function remove(name: string) {
-    session.api.core.removeVariable(name);
+    core.removeVariable(name);
   }
 
   return (

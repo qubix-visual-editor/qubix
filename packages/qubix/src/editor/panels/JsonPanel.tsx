@@ -3,6 +3,8 @@ import { printParseErrorCode, visit } from "jsonc-parser";
 import { CircleAlert, CircleCheck, Copy, FileJson2 } from "lucide-react";
 import { useMemo, useState } from "react";
 
+import { useEditorSession } from "../provider/editorSession";
+
 import styles from "./json.module.css";
 
 import type { Session } from "../api/useSession";
@@ -10,7 +12,6 @@ import type { Session } from "../api/useSession";
 export type JsonDraft = { base: string; text: string };
 
 type Props = {
-  session: Session;
   draft?: JsonDraft;
   setDraft: (draft?: JsonDraft) => void;
 };
@@ -76,8 +77,13 @@ function formatPath(path: PropertyKey[]) {
   );
 }
 
-export default function JsonPanel({ session, draft, setDraft }: Props) {
-  const { pageConfig, validateConfig, openedModalId } = session.environment;
+export default function JsonPanel({ draft, setDraft }: Props) {
+  const {
+    api: { core },
+    environment: { pageConfig, validateConfig, openedModalId },
+    select,
+    closeModal,
+  } = useEditorSession();
   const current = useMemo(() => JSON.stringify(pageConfig, null, 2), [pageConfig]);
   const text = draft?.text ?? current;
   const result = useMemo(() => validateJson(text, validateConfig), [text, validateConfig]);
@@ -107,11 +113,11 @@ export default function JsonPanel({ session, draft, setDraft }: Props) {
       return;
     }
 
-    if (session.api.core.applyConfig(result.data) !== true) return;
+    if (core.applyConfig(result.data) !== true) return;
 
-    session.select(undefined);
+    select(undefined);
 
-    if (openedModalId && !result.data.modals[openedModalId]) session.closeModal();
+    if (openedModalId && !result.data.modals[openedModalId]) closeModal();
 
     setDraft();
     setCopyStatus(undefined);

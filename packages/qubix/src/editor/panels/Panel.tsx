@@ -14,6 +14,7 @@ import { Suspense, useState } from "react";
 
 import { activeCanvas, ancestorChain } from "../../document/canvas";
 import { editableSelectedIds } from "../core/selection/selection";
+import { useEditorSession } from "../provider/editorSession";
 import { useLazyPanel } from "../react/useLazyPanel";
 import { ModalMark } from "../ui/ModalMark";
 
@@ -25,14 +26,12 @@ import { usePlacement } from "./usePlacement";
 import styles from "./panel.module.css";
 
 import type { JsonDraft } from "./JsonPanel";
-import type { Session } from "../api/useSession";
 import type { Commands } from "../commands/createCommands";
 import type { useDrag } from "../dnd/useDrag";
 import type { useCanvasEditing } from "../inline-editing/useCanvasEditing";
 import type { UseEditorOptions } from "../types";
 
 type Props = {
-  session: Session;
   commands: Commands;
   options: UseEditorOptions;
   onClose?: () => void;
@@ -40,7 +39,7 @@ type Props = {
   editing: ReturnType<typeof useCanvasEditing>;
 };
 
-export function Panel({ session, commands, options, onClose, drag, editing }: Props) {
+export function Panel({ commands, options, onClose, drag, editing }: Props) {
   const [showStyles, onTab] = useState(false);
   const [draft, setDraft] = useState<JsonDraft>();
 
@@ -57,6 +56,9 @@ export function Panel({ session, commands, options, onClose, drag, editing }: Pr
     api,
     selected,
     selectedIds,
+    selectBlock,
+    selectFromEvent,
+    tab: activeTab,
     collapsed,
     collapse,
     helpOpen,
@@ -65,10 +67,9 @@ export function Panel({ session, commands, options, onClose, drag, editing }: Pr
     notice,
     setNotice,
     revision,
-  } = session;
+  } = useEditorSession();
   const { block, duplicate, remove } = commands;
-  const { selectBlock, selectFromEvent } = session;
-  const tab = drag.dragging ? "layers" : session.tab;
+  const tab = drag.dragging ? "layers" : activeTab;
   const canvas = activeCanvas(environment.pageConfig, environment.openedModalId);
   const canEditSelection =
     editableSelectedIds(environment.pageConfig, selectedIds, selected).length > 0;
@@ -114,8 +115,8 @@ export function Panel({ session, commands, options, onClose, drag, editing }: Pr
       );
     }
 
-    if (tab === "variables") return <VariablesPanel key={revision} session={session} />;
-    if (tab === "json") return <JsonPanel session={session} draft={draft} setDraft={setDraft} />;
+    if (tab === "variables") return <VariablesPanel key={revision} />;
+    if (tab === "json") return <JsonPanel draft={draft} setDraft={setDraft} />;
 
     const { modalId } = canvas;
 
@@ -262,7 +263,7 @@ export function Panel({ session, commands, options, onClose, drag, editing }: Pr
         ) : null}
       </header>
       <div className={styles.contents}>
-        <Toolbar session={session} />
+        <Toolbar />
         {notice ? (
           <div role="status" className={styles.notice}>
             {notice}

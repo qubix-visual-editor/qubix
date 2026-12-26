@@ -10,22 +10,22 @@ import { useDrag } from "./dnd/useDrag";
 import { useEditorHotkeys } from "./hotkeys/useEditorHotkeys";
 import { useCanvasEditing } from "./inline-editing/useCanvasEditing";
 import { Panel } from "./panels/Panel";
+import { useEditorSession } from "./provider/editorSession";
 import { useLazyPanel } from "./react/useLazyPanel";
 
 import "./overlayTokens.css";
 import "./linkTypeIndicators.css";
 import styles from "./editor.module.css";
 
-import type { Session } from "./api/useSession";
 import type { UseEditorOptions } from "./types";
 
 type Props = {
-  session: Session;
   options: UseEditorOptions;
   onClose?: () => void;
 };
 
-export default function EmbeddedEditor({ session, options, onClose }: Props) {
+export default function EmbeddedEditor({ options, onClose }: Props) {
+  const session = useEditorSession();
   const RichTextField = useLazyPanel(() => import("./inline-editing/RichTextField"));
 
   const commands = createCommands(session);
@@ -64,7 +64,7 @@ export default function EmbeddedEditor({ session, options, onClose }: Props) {
           selectBlock={session.selectBlock}
         />
       </div>
-      <Panel {...{ session, commands, editing, drag, options, onClose }} />
+      <Panel {...{ commands, editing, drag, options, onClose }} />
 
       {editing.rich && commands.block?.type === "richText" ? (
         <Suspense fallback={null}>

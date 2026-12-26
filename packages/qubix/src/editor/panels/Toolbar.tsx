@@ -2,16 +2,16 @@ import { t } from "@qubix-editor/locale";
 import { Monitor, Redo2, Save, Smartphone, Undo2, Upload } from "lucide-react";
 
 import { modifierLabel, shortcutTitle } from "../hotkeys/keys";
+import { useEditorSession } from "../provider/editorSession";
 
 import styles from "../editor.module.css";
 
-import type { Session } from "../api/useSession";
-
-export function Toolbar({ session }: { session: Session }) {
+export function Toolbar() {
   const {
     environment: { preview, mode = "desktop", setPreview, persistence },
     api: { undo, redo, canUndo, canRedo, save, isSaving },
-  } = session;
+    persist,
+  } = useEditorSession();
   const desired = preview ?? mode;
   const mod = modifierLabel();
 
@@ -74,7 +74,7 @@ export function Toolbar({ session }: { session: Session }) {
             className={styles.publish}
             title={t("embedded.publish")}
             disabled={isSaving}
-            onClick={() => void session.persist("onPublish")}
+            onClick={() => void persist("onPublish")}
           >
             <Upload />
           </button>
