@@ -27,6 +27,7 @@ export const websiteCatalogGroups = [
   { title: "Custom", catalog: websiteQubixNodesCatalog },
   ...shadcnCatalogGroups,
 ] as QubixCatalogGroup<WebsiteAppQubixNode>[];
+
 export const qubix = createQubix<WebsiteAppQubixNode>({
   catalogGroups: websiteCatalogGroups,
   loadEditorOptions: () => import("./websiteEditor").then((module) => module.options),
