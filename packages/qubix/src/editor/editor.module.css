@@ -116,6 +116,7 @@
   visibility: hidden;
   border: 2px solid var(--qubix-outline);
   border-radius: 3px;
+  background: color-mix(in srgb, var(--qubix-outline) 6%, transparent);
   box-shadow: 0 0 0 1px #fffc;
   pointer-events: none;
 }
