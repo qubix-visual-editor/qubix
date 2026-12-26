@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { applyDrop, positionFor } from "./drop";
+import { applyDrop, positionFor } from "../core/commands/drop";
 
 import type { PageConfig, QubixNode } from "../../validation";
 

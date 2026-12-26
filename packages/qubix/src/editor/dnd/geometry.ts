@@ -21,7 +21,7 @@ import {
   type CanvasDestination,
 } from "./dropLayout";
 
-import type { Target } from "./drop";
+import type { Target } from "../core/commands/drop";
 import type { EmbeddedEnvironment } from "../provider/context";
 
 export function sideFor(ratio: number, container: boolean): Target["side"] {

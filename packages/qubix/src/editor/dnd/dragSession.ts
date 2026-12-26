@@ -1,7 +1,8 @@
-import { applyPreparedDrop } from "./drop";
+import { applyPreparedDrop } from "../core/commands/drop";
+import { prepareDrop, type PreparedDrop } from "../core/commands/dropPosition";
+
 import { createDropGap } from "./dropGap";
 import { visibleChildIds } from "./dropLayout";
-import { prepareDrop, type PreparedDrop } from "./dropPosition";
 import { hitTest, type DropHit } from "./geometry";
 
 import type { EditorDragItem } from "../../document/layerDnDTypes";

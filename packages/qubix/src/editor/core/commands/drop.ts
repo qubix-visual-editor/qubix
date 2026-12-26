@@ -1,11 +1,11 @@
-import { changeCanvas } from "../../document/canvas";
-import { deleteFrame } from "../../document/tree/deleteFrame";
-import { updateBlockInTree } from "../../document/tree/treeUtils";
+import { changeCanvas } from "../../../document/canvas";
+import { deleteFrame } from "../../../document/tree/deleteFrame";
+import { updateBlockInTree } from "../../../document/tree/treeUtils";
 
 import { prepareDrop, type PreparedDrop, type Target } from "./dropPosition";
 
-import type { EditorDragItem } from "../../document/layerDnDTypes";
-import type { PageConfig, QubixNode } from "../../validation";
+import type { EditorDragItem } from "../../../document/layerDnDTypes";
+import type { PageConfig, QubixNode } from "../../../validation";
 
 export { positionFor, type Target } from "./dropPosition";
 

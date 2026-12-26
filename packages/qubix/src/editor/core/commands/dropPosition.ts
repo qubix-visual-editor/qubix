@@ -1,11 +1,11 @@
-import { walkBlockTree } from "../../document/blockTreeTraversal";
-import { canvasFor } from "../../document/canvas";
-import { isBlockSlot } from "../../document/isSlot";
-import { findBlockById } from "../../document/tree/treeUtils";
+import { walkBlockTree } from "../../../document/blockTreeTraversal";
+import { canvasFor } from "../../../document/canvas";
+import { isBlockSlot } from "../../../document/isSlot";
+import { findBlockById } from "../../../document/tree/treeUtils";
 
-import type { EditorDragItem, LayerDragItem } from "../../document/layerDnDTypes";
-import type { BlockLocation } from "../../document/tree/types";
-import type { PageConfig, QubixNode } from "../../validation";
+import type { EditorDragItem, LayerDragItem } from "../../../document/layerDnDTypes";
+import type { BlockLocation } from "../../../document/tree/types";
+import type { PageConfig, QubixNode } from "../../../validation";
 
 export type Target = {
   modalId?: string;
@@ -31,12 +31,16 @@ function movingLayers(blocks: QubixNode[], item: LayerDragItem) {
   const moving: BlockLocation[] = [];
 
   walkBlockTree(blocks, (location) => {
-    if (!remaining.delete(location.block.id)) return;
+    if (!remaining.delete(location.block.id)) {
+      return;
+    }
 
     // In depth-first order only the last selected ancestor can contain this row.
     const previous = moving.at(-1);
 
-    if (!previous || !containsPath(previous, location)) moving.push(location);
+    if (!previous || !containsPath(previous, location)) {
+      moving.push(location);
+    }
 
     return remaining.size === 0;
   });
@@ -48,23 +52,31 @@ function dropIndex(target: Target, siblings: QubixNode[], dest: BlockLocation | 
   const visible = !tree && visibleIds ? new Set(visibleIds) : undefined;
 
   if (side === "inside") {
-    if (!visible?.size) return siblings.length;
+    if (!visible?.size) {
+      return siblings.length;
+    }
 
     for (let i = siblings.length - 1; i >= 0; i--) {
-      if (visible.has(siblings[i].id)) return i + 1;
+      if (visible.has(siblings[i].id)) {
+        return i + 1;
+      }
     }
     return siblings.length;
   }
 
   const index = dest?.index ?? 0;
 
-  if (side === "before") return index;
+  if (side === "before") {
+    return index;
+  }
 
   // After A and before C share a slot even if B is hidden between them.
   if (dest && visible?.has(dest.block.id)) {
     const next = siblings.findIndex((block, i) => i > index && visible.has(block.id));
 
-    if (next >= 0) return next;
+    if (next >= 0) {
+      return next;
+    }
   }
 
   return index + 1;
@@ -73,20 +85,28 @@ function dropIndex(target: Target, siblings: QubixNode[], dest: BlockLocation | 
 export function prepareDrop(config: PageConfig, item: EditorDragItem, target: Target) {
   const { modalId, id, side } = target;
 
-  if (modalId && !config.modals?.[modalId]) return;
+  if (modalId && !config.modals?.[modalId]) {
+    return;
+  }
 
   const { blocks } = canvasFor(config, modalId);
   const dest = id ? findBlockById(blocks, id) : null;
 
-  if (id && !dest) return;
+  if (id && !dest) {
+    return;
+  }
 
-  if (side === "inside" && dest && !isBlockSlot(dest.block)) return;
+  if (side === "inside" && dest && !isBlockSlot(dest.block)) {
+    return;
+  }
 
   const parent = side === "inside" ? dest?.block : dest?.parent;
   const siblings = parent?.children ?? blocks;
   const moving = item.type === "layer" ? movingLayers(blocks, item) : [];
 
-  if (!moving || (dest && moving.some((source) => containsPath(source, dest)))) return;
+  if (!moving || (dest && moving.some((source) => containsPath(source, dest)))) {
+    return;
+  }
 
   const beforeRemoval = dropIndex(target, siblings, dest);
   const removedBefore = moving.filter(
@@ -99,8 +119,9 @@ export function prepareDrop(config: PageConfig, item: EditorDragItem, target: Ta
     moving.every(
       (source, offset) => source.siblings === siblings && source.index === index + offset,
     )
-  )
+  ) {
     return;
+  }
 
   const position: DropPosition = parent
     ? { parentBlockId: parent.id, childIndex: index }

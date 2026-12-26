@@ -1,6 +1,7 @@
 import { afterEach, expect, it, vi } from "vitest";
 
-import { positionFor } from "./drop";
+import { positionFor } from "../core/commands/drop";
+
 import { createDropGap } from "./dropGap";
 import { hitTest } from "./geometry";
 
