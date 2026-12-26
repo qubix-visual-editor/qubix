@@ -17,6 +17,8 @@ export type {
   RenderPageFromCatalogParams,
   RenderModalParams,
   RenderRendererModalParams,
+  SupportsHeightFn,
+  UploadFileHandler,
   ValidateConfigFn,
   ValidateConfigInput,
 } from "./publicCatalogTypes";

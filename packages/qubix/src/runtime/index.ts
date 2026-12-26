@@ -9,6 +9,8 @@ export type {
   RenderPageFromCatalogParams,
   RenderModalParams,
   RenderRendererModalParams,
+  SupportsHeightFn,
+  UploadFileHandler,
   QubixCatalogGroup,
   CatalogTemplate,
   QubixActionHandler,
