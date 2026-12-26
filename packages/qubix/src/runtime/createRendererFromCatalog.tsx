@@ -1,6 +1,7 @@
 import { type JSX, type ReactNode, useCallback, useMemo, useState } from "react";
 
 import { type QubixNodeCatalogItem } from "../catalog";
+import { resolveVariables } from "../document/variables";
 import {
   getLayoutForMode,
   getQubixDropCellProps,
@@ -118,7 +119,9 @@ export function createRenderPageFromCatalog<Node extends QubixNode = QubixNode>(
     params?: EditorRenderPageParams;
   };
 
-  function RenderPageHost({ pageConfig, params }: RenderPageHostProps): JSX.Element {
+  function RenderPageHost({ pageConfig: source, params }: RenderPageHostProps): JSX.Element {
+    const pageConfig = useMemo(() => resolveVariables(source), [source]);
+
     const fallbackMode = params?.mode ?? mode;
     const [measuredMode, setMeasuredMode] = useState(fallbackMode);
     const currentMode = measuredMode;

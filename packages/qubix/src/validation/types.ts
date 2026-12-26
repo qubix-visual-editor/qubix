@@ -1,5 +1,7 @@
 import * as z from "zod/mini";
 
+import { variableName } from "../document/variables";
+
 import {
   qubixLayoutSchema,
   deviceLayoutSchema,
@@ -72,8 +74,20 @@ export const modalConfigSchema = z.object({
   width: z.optional(modalWidthSchema),
 });
 
+// z.record silently drops the valid string key "__proto__".
+const variablesSchema = z.custom<Record<string, string>>(
+  (value) =>
+    value !== null &&
+    typeof value === "object" &&
+    (Object.getPrototypeOf(value) === Object.prototype || Object.getPrototypeOf(value) === null) &&
+    Object.entries(value).every(
+      ([key, entry]) => variableName.test(key) && typeof entry === "string",
+    ),
+);
+
 export const pageConfigSchema = z.object({
   version: z.string(),
+  vars: z.optional(variablesSchema),
   createdAt: z.optional(z.iso.datetime()),
   updatedAt: z.optional(z.iso.datetime()),
   blocks: z.array(qubixNodeSchema),

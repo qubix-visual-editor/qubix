@@ -6,6 +6,7 @@ import type { PageConfigWithQubixNodes } from "../validation";
 import type * as z from "zod/mini";
 export type ValidateConfigInput<Node extends QubixNode = QubixNode> = {
   version?: string;
+  vars?: Record<string, string>;
   blocks: Node[];
   modals?: PageConfigWithQubixNodes<Node>["modals"];
 };
