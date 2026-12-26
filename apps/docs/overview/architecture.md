@@ -9,8 +9,7 @@ Qubix separates **block definitions** (catalog), **page data** (JSON config), an
 
 <ArchitectureFlow />
 
-`createQubix` prepares the catalog and validator once. Every `Page` provides its own document, display settings, catalog and selection. Its optional `Editor` loads React bindings, commands and panels on activation. React subscribes to the document store with `useSyncExternalStore`. The [Node.js API](/api/core) uses the same document operations, validator and history.
-
+`createQubix` prepares the catalog and validator once. Every `Page` provides its own document, display settings, catalog and selection. Its optional `Editor` loads the editing UI on activation.
 
 ## Catalog
 
@@ -54,6 +53,20 @@ Each block has `id`, `type`, `props`, `layout` (may be `{}`), and optional `chil
 | **frame** | Editor chrome around a selected block (selection overlay). Not a separate persisted entity |
 | **canvas** | The live page: `blocks`, or the block list of an open modal |
 
+## Shared editor core
+
+The React editor and [`createEditorCore`](/api/core) use the same commands and validation rules. Each editing session owns its document store and undo history.
+
+| Part | Responsibility |
+| --- | --- |
+| React | Handles selection, panels and pointer events. Subscribes to the store through `useSyncExternalStore`. |
+| Core session | Runs commands, stages edits in `batch` and commits the result. |
+| Commands | Check targets and use document operations to edit blocks, insert content, move layers, and manage variables and modals. |
+| Document store | Holds the current document, publishes snapshots and notifies subscribers. |
+| History | Validates changes on commit, undo and redo. Groups related edits into undo steps. |
+
+For example, a toolbar action and a call to [`useEditor().core`](/api/editor#useeditor) change the same document and share one undo stack. Calling `createEditorCore` with that document starts an independent session, even when both sessions start with identical JSON.
+
 ## Editor runtime
 
 `createEditorFromCatalog` from `@qubix-editor/editor/editor` returns:
@@ -78,7 +91,7 @@ Use this on public-facing routes.
 | Path | Use for |
 | --- | --- |
 | `@qubix-editor/editor/catalog` | Core catalog, `defineBlock`, `defineCatalog`, `withCatalogComponents` |
-| `@qubix-editor/editor/editor` | `createEditorFromCatalog`, list search adapters |
+| `@qubix-editor/editor/editor` | `createEditorFromCatalog`, `useEditor`, list search adapters |
 | `@qubix-editor/editor/core` | `createEditorCore` for headless commands |
 | `@qubix-editor/editor/runtime` | `createQubix`, `createRendererFromCatalog`, re-exports catalog helpers |
 | `@qubix-editor/editor/schema` | `field.*` builders, `InferPropsFromFieldDefinitions` |

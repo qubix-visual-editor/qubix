@@ -28,12 +28,21 @@ Pass `createEditorCore<MyNode>` for a typed block union. The initial document mu
 
 | Method | Behavior |
 | --- | --- |
-| `batch(run)` | Stage synchronous block and modal commands. Validate once and publish one undo step. |
+| `batch(run)` | Stage synchronous commands and publish the validated document as one undo step. |
+| `applyConfig(config, operationId?)` | Apply an entire JSON document as an undoable edit. IDs must be unique across page and modal trees. |
 | `insert(type, props?, { after?, modalId? }?)` | Returns the validated block. Omit the position to append to the page. |
 | `update(id, props, operationId?)` | Merges props. Consecutive changes with the same operation ID share one undo step. |
 | `patch(id, changes, operationId?)` | Changes props, layout, layerTitle, attrs or a container's children. |
 | `duplicate(id)`, `remove(id)`, `move(id, -1 or 1)` | Clone a subtree, delete it or move it among siblings. Duplicate returns the copy. |
-| `createModal(title?)`, `renameModal(id, title)`, `removeModal(id)` | Create returns the modal ID. |
+| `patchMany(ids, patch, operationId?)` | Apply a patch or a function returning a patch per block in one undo step. |
+| `duplicateMany(ids)`, `removeMany(ids)`, `moveMany(ids, direction)` | Edit several blocks together. Duplication returns the new IDs. |
+| `rename(id, title)`, `toggleVisibility(id, mode?, ids?)` | Set a layer title or toggle desktop/mobile visibility. Pass a selection to apply the active block's new visibility to all selected blocks. |
+| `group(ids)`, `ungroup(id)` | Wrap siblings in a catalog `box` and return its ID, or unwrap a box and return child IDs. |
+| `paste(block, position?)` | Clone a block with fresh IDs. Returns the new root ID. An `after` anchor that is a container receives the pasted block as a child. |
+| `insertTemplate({ kind, blocks }, position?)` | Insert a section at `{ after?, modalId? }` or use `kind: "page"` to replace the page blocks. |
+| `drop(item, target)` | Move `{ type: "layer", id, ids }` or insert `{ type: "component", componentType }`. The target specifies `side` (before, after, inside), optional `id` and `modalId`. Returns the active block ID. |
+| `saveVariable({ name, value, original? })`, `removeVariable(name)` | Save or delete a variable. Pass its previous name as `original` to update references throughout the document. |
+| `createModal(title?)`, `renameModal(id, title, operationId?)`, `removeModal(id)` | Create, rename or remove a modal. Creation returns the modal ID. |
 | `undo()`, `redo()`, `canUndo()`, `canRedo()`, `clearHistory()` | History holds the last 50 steps. |
 | `getConfig()`, `setConfig(config)` | Replacing the document clears history. Passing the current object back preserves it. |
 | `subscribe(listener)`, `getSnapshot()` | Subscribe returns an unsubscribe function. The snapshot reference stays stable until the next change. Treat snapshots and JSON as immutable. |
@@ -79,6 +88,6 @@ Fetch data before calling `batch`. Only synchronous document commands participat
 
 Each call to `createEditorCore` creates an independent document store and undo history. Subscribe with `editor.subscribe` and read `editor.getSnapshot()` for the current document and history flags. Dispose the instance when the host releases it.
 
-The React editor creates its own store using the same implementation. It subscribes through `useSyncExternalStore` and receives the controlled document through the provider. Keep selection, active panels and other UI state in React. Opening the editor builds commands from the current session on each render. The inspector, toolbar and shortcuts use these commands. Drag and drop resolves its own position and commits through the same session history.
+Use [`useEditor().core`](/api/editor#useeditor) to edit the document shown by that hook's `editor`. The UI and your commands share a single history. React handles selection, active panels and pointer events. It subscribes through `useSyncExternalStore` and manages disposal. Return the same object from `onChange` to the provider to preserve undo history. Passing a replacement document starts a fresh history.
 
 Use a separate headless instance only when you need an independent editing session. Passing its JSON into a React provider transfers the document without sharing undo history or selection.

@@ -12,7 +12,7 @@ On-page editor factory. The host owns page JSON. Published pages render separate
 | Export | Description |
 | --- | --- |
 | `createEditorFromCatalog(params)` | Returns `{ Provider, Controls, validateConfig }` |
-| `useEditor()` | Optional hook for `open` / `undo` / `save` |
+| `useEditor()` | Hook for the editor UI, its document core and controls |
 | `registerListSearchAdapter(adapter)` | Register a global list search adapter |
 | `LIST_SEARCH_REFRESH_CONTEXT` | Constant `"refresh"` — special search context that forces a reload |
 
@@ -99,15 +99,28 @@ const [pageConfig, setPageConfig] = useState(initialPageConfig);
 | `defaultActive` | Start with the panel open |
 | `active` / `onActiveChange` | Controlled visibility |
 
-The panel header has Layers, Components, and Modals. Clicking a block on the page opens its properties. Reorder, duplicate and delete live on the canvas toolbar.
+The panel header includes Properties, Layers, Components, Modals, Variables and Page JSON. Use **Variables** to create, rename or delete page variables and find references to undefined variables. Renaming a variable updates its references on the page and in modals.
+
+Clicking a block on the page opens its properties. Use the canvas toolbar to reorder, duplicate or delete blocks.
 
 ## useEditor
 
 ```tsx
-const { open, undo, save, canUndo } = useEditor();
+function PageTools() {
+  const { editor, core, undo, canUndo } = useEditor();
+  return (
+    <>
+      {editor}
+      <button onClick={() => core.saveVariable({ name: "city", value: "Oslo" })}>
+        Set city
+      </button>
+      <button disabled={!canUndo} onClick={undo}>Undo</button>
+    </>
+  );
+}
 ```
 
-Call it under `Provider` when the host needs imperative controls. Saving uses `persistence.onSaveDraft`.
+Render this component under `Provider` in place of `Controls`. Each hook owns one [editor core](/api/core) for its lifetime. Closing and reopening the panel preserves the same core and undo history. React releases the session on unmount, so the hook omits `dispose`. Saving uses `persistence.onSaveDraft`.
 
 ## Types
 
