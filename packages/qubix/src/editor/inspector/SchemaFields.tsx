@@ -2,6 +2,7 @@ import { t } from "@qubix-editor/locale";
 
 import { getArrayElementSchema } from "../../document/schema/schemaIntrospection";
 import { getLayoutForMode } from "../../integration/utils";
+import { variableWarning } from "../ui/variableWarning";
 
 import { fieldValues, listDefaults, type FieldAccess, type Values } from "./fieldValues";
 import { ListField } from "./ListField";
@@ -39,21 +40,28 @@ export function SchemaFields({ schema, values, write, draft, ...context }: Props
     )
       return null;
 
-    if (draft && context.block.type === "richText" && key === "content") return null;
+    const warning = variableWarning(values[key], context.environment.pageConfig?.vars);
+    const inlineOnly = draft && context.block.type === "richText" && key === "content";
+    if (inlineOnly && !warning) return null;
 
     const showLabel = field.type !== "unwrapObject" && field.type !== "list";
 
     return (
-      <div key={key} className={styles.field}>
-        {showLabel && <span>{field.label ?? key}</span>}
-        <FieldControl
-          context={context}
-          access={access}
-          name={key}
-          field={field}
-          definition={definition}
-        />
-        {draft && key in draft ? <small role="alert">{t("embedded.invalid")}</small> : null}
+      <div key={key} className={styles.field} data-variable-error={warning ? "" : undefined}>
+        {!inlineOnly && (
+          <>
+            {showLabel && <span>{field.label ?? key}</span>}
+            <FieldControl
+              context={context}
+              access={access}
+              name={key}
+              field={field}
+              definition={definition}
+            />
+            {draft && key in draft && <small role="alert">{t("embedded.invalid")}</small>}
+          </>
+        )}
+        {warning && <small role="alert">{warning}</small>}
       </div>
     );
   });

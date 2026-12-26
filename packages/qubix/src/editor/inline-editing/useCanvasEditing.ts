@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 
 import { useCanvasEditingListeners } from "./useCanvasEditingListeners";
 import { useRichCanvasEdit } from "./useRichCanvasEdit";
+import { useVariableHighlights } from "./useVariableHighlights";
 
 import type { Session } from "../api/useSession";
 
@@ -17,6 +18,7 @@ export function useCanvasEditing(session: Session) {
     latest.current = session;
   });
 
+  useVariableHighlights(session.environment.pageConfig, scope);
   useCanvasEditingListeners({ latest, scope, revision: session.revision, setRich, onHover });
 
   useLayoutEffect(() => {

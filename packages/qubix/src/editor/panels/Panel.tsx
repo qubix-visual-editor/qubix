@@ -1,5 +1,15 @@
 import { t } from "@qubix-editor/locale";
-import { AppWindow, Box, Keyboard, Layers, LayoutGrid, Minus, Plus, X } from "lucide-react";
+import {
+  AppWindow,
+  Box,
+  Keyboard,
+  Layers,
+  LayoutGrid,
+  Minus,
+  Plus,
+  Variable,
+  X,
+} from "lucide-react";
 import { Suspense, useState } from "react";
 
 import { activeCanvas, ancestorChain } from "../../document/canvas";
@@ -34,6 +44,7 @@ export function Panel({ session, commands, options, onClose, drag, editing }: Pr
   const [showStyles, onTab] = useState(false);
   const [draft, setDraft] = useState<JsonDraft>();
 
+  const VariablesPanel = useLazyPanel(() => import("./VariablesPanel"));
   const JsonPanel = useLazyPanel(() => import("./JsonPanel"));
   const LayersPanel = useLazyPanel(() => import("../layers/LayersPanel"));
   const Catalog = useLazyPanel(() => import("../catalog/CatalogPanel"));
@@ -103,6 +114,7 @@ export function Panel({ session, commands, options, onClose, drag, editing }: Pr
       );
     }
 
+    if (tab === "variables") return <VariablesPanel key={revision} session={session} />;
     if (tab === "json") return <JsonPanel session={session} draft={draft} setDraft={setDraft} />;
 
     const { modalId } = canvas;
@@ -202,6 +214,15 @@ export function Panel({ session, commands, options, onClose, drag, editing }: Pr
             onClick={() => api.openTab("modals")}
           >
             <AppWindow />
+          </button>
+          <button
+            type="button"
+            title={t("variables.title")}
+            aria-label={t("variables.title")}
+            aria-current={tab === "variables" ? true : undefined}
+            onClick={() => api.openTab("variables")}
+          >
+            <Variable />
           </button>
           <button
             type="button"

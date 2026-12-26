@@ -33,7 +33,7 @@ export type QubixEditorProviderProps<
   children?: ReactNode;
 };
 
-export type EditorTab = "layers" | "components" | "modals" | "json" | "edit";
+export type EditorTab = "layers" | "components" | "modals" | "variables" | "json" | "edit";
 
 export type UseEditorOptions = {
   /** Inspector only. Defaults to ["box"]. */

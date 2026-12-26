@@ -1,0 +1,59 @@
+.variables > header,
+.variables > div,
+.variables form > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 36px;
+}
+.variables > div {
+  border-bottom: 1px solid var(--line);
+}
+.variables > div button:first-child {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 6px;
+  text-align: left;
+  padding-block: 8px;
+}
+.variables > div button:first-child > svg {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  align-self: center;
+}
+.variables strong,
+.variables span {
+  grid-column: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.variables span {
+  color: var(--muted);
+}
+.variables form,
+.variables label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.variables form {
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  margin-block: 8px;
+}
+.variables textarea {
+  resize: vertical;
+}
+.variables form button[type="submit"] {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+.variables .error,
+.variables small {
+  color: #c42626;
+}

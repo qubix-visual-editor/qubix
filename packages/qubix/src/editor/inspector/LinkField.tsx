@@ -7,6 +7,7 @@ import {
   linkTypeOptions,
   type LinkInputType,
 } from "../../document/links/linkTypeOptions";
+import { variableToken } from "../../document/variables";
 
 import { HeroSelect } from "./HeroSelect";
 
@@ -43,6 +44,7 @@ export function LinkField({
 }) {
   const link = (typeof value === "object" && value !== null ? value : {}) as LinkValue;
   const href = link.href ?? "";
+  const literalHref = href.match(variableToken) ? "" : href;
   const {
     selectedModalId,
     selectedActionName,
@@ -55,8 +57,8 @@ export function LinkField({
     hasActionOptions,
     firstModalId,
     firstActionName,
-  } = linkTypeOptions(href, environment.pageConfig.modals ?? {}, environment.actionNames);
-  const warning = selectedType === "url" && !isValidLinkHref(href);
+  } = linkTypeOptions(literalHref, environment.pageConfig.modals ?? {}, environment.actionNames);
+  const warning = selectedType === "url" && !isValidLinkHref(literalHref);
   const newTabDisabled = field.isDisabled || !href;
 
   function selectType(type: LinkInputType) {

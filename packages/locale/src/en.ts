@@ -2,6 +2,17 @@ import { launcherMessages } from "./launcher";
 
 export const en = {
   ...launcherMessages,
+  "variables.title": "Variables",
+  "variables.add": "Add variable",
+  "variables.key": "Name",
+  "variables.value": "Value",
+  "variables.missing": "Undefined",
+  "variables.error": "Undefined variables: {names}",
+  "variables.uses": "Uses: {count}",
+  "variables.invalid": "Use letters, numbers, _, - or .",
+  "variables.duplicate": "Name already in use",
+  "variables.apply": "Apply",
+  "variables.cancel": "Cancel",
   "styles.base": "Base",
   "styles.styles": "Styles",
   "styles.appearance": "Appearance",

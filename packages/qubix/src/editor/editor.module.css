@@ -403,3 +403,18 @@
 :global([data-qubix-canvas][data-editor-editing] [data-qubix-drop-parent]:empty) {
   min-height: 44px;
 }
+
+.field[data-variable-error] {
+  outline: 1px solid #d52323;
+  outline-offset: 2px;
+  border-radius: 5px;
+}
+.field[data-variable-error] small[role="alert"] {
+  color: #bf2020;
+  overflow-wrap: anywhere;
+}
+
+::highlight(qubix-missing-variable) {
+  color: #d52323;
+  background-color: #ffeded;
+}

@@ -2,6 +2,17 @@ import type { MessageKey } from "./en";
 import { registerLocale } from "./registry";
 
 export const ru: Record<MessageKey, string> = {
+  "variables.title": "Переменные",
+  "variables.add": "Добавить переменную",
+  "variables.key": "Имя",
+  "variables.value": "Значение",
+  "variables.missing": "Не определены",
+  "variables.error": "Не определены переменные: {names}",
+  "variables.uses": "Использований: {count}",
+  "variables.invalid": "Допустимы буквы, цифры, _, - и .",
+  "variables.duplicate": "Такое имя уже занято",
+  "variables.apply": "Применить",
+  "variables.cancel": "Отмена",
   "styles.base": "База",
   "styles.styles": "Стили",
   "styles.appearance": "Внешний вид",

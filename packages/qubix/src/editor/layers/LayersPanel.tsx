@@ -1,5 +1,5 @@
 import { t } from "@qubix-editor/locale";
-import { ChevronDown, ChevronRight, Copy, Pencil, Trash2 } from "lucide-react";
+import { CircleAlert, ChevronDown, ChevronRight, Copy, Pencil, Trash2 } from "lucide-react";
 import { useRef, useState, useEffect } from "react";
 
 import { activeCanvas } from "../../document/canvas";
@@ -11,6 +11,7 @@ import { selectionForDrag } from "../core/selection/selection";
 import { modifierLabel, shortcutTitle } from "../hotkeys/keys";
 import { modalContextLabel } from "../ui/modalContextLabel";
 import { SearchField } from "../ui/SearchField";
+import { variableWarning } from "../ui/variableWarning";
 import { VisibilityBadge } from "../ui/VisibilityBadge";
 
 import styles from "./layers.module.css";
@@ -69,6 +70,7 @@ function Row(props: RowProps) {
     setCollapsed(next ? undefined : { selected });
   };
   const hidden = node && hiddenOn(node);
+  const warning = variableWarning(node?.props, environment.pageConfig.vars);
   const raw = (node?.props as Record<string, unknown>)?.text;
   const text = typeof raw === "string" ? raw.slice(0, 55) : "";
   const name = node ? blockName(environment, node) : props.title;
@@ -174,6 +176,11 @@ function Row(props: RowProps) {
                 {text && <small> · {text}</small>}
               </span>
             </button>
+            {warning && (
+              <span title={warning}>
+                <CircleAlert color="#c42626" size={15} aria-label={warning} />
+              </span>
+            )}
             {hidden && <VisibilityBadge hidden={hidden} compact />}
             <div className={styles.actions}>
               <button
