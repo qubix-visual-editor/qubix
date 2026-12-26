@@ -141,12 +141,13 @@ For responsive **props** (different values per device in the schema), use tuple 
 
 The CLI prints a catalog snippet after generation. Wire the block into your app manually:
 
-```typescript
+```tsx
+import { defineBlock, defineCatalog } from "@qubix-editor/editor/catalog";
 import { MySection } from "./src/blocks/MySection/MySection";
 import { mySectionCatalogProps } from "./src/blocks/MySection/MySection.config";
 
-// In defineQubixNodes:
-docMySection: {
+const mySectionBlock = defineBlock({
+  type: "docMySection",
   name: "My section",
   description: "My section custom block",
   layerIcon: (
@@ -158,10 +159,9 @@ docMySection: {
   component: MySection,
   props: mySectionCatalogProps,
   createQubixNode: () => ({ layout: { alignment: ["center"] } }),
-},
+});
 
-// In your CustomQubixNode union:
-// QubixNode<"docMySection", MySectionProps>
+export const catalog = defineCatalog([mySectionBlock]);
 ```
 
 ## Development (monorepo)

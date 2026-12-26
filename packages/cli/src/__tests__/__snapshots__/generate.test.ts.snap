@@ -63,11 +63,12 @@ export type TestBlockProps = InferPropsFromFieldDefinitions<typeof testBlockCata
 `;
 
 exports[`generateBlock > generates css block files > css-registration 1`] = `
-"import { TestBlock } from "./src/blocks/TestBlock/TestBlock";
+"import { defineBlock, defineCatalog } from "@qubix-editor/editor/catalog";
+import { TestBlock } from "./src/blocks/TestBlock/TestBlock";
 import { testBlockCatalogProps } from "./src/blocks/TestBlock/TestBlock.config";
 
-// Add to defineQubixNodes:
-docTestBlock: {
+const testBlockBlock = defineBlock({
+  type: "docTestBlock",
   name: "Test block",
   description: "Test block custom block",
   layerIcon: (
@@ -79,10 +80,9 @@ docTestBlock: {
   component: TestBlock,
   props: testBlockCatalogProps,
   createQubixNode: () => ({ layout: { alignment: ["center"] } }),
-},
+});
 
-// Add to your CustomQubixNode union:
-// QubixNode<"docTestBlock", TestBlockProps>"
+export const catalog = defineCatalog([testBlockBlock]);"
 `;
 
 exports[`generateBlock > generates css block files > css-styles 1`] = `
@@ -201,11 +201,12 @@ export type TestBlockProps = InferPropsFromFieldDefinitions<typeof testBlockCata
 `;
 
 exports[`generateBlock > generates scss block files > scss-registration 1`] = `
-"import { TestBlock } from "./src/blocks/TestBlock/TestBlock";
+"import { defineBlock, defineCatalog } from "@qubix-editor/editor/catalog";
+import { TestBlock } from "./src/blocks/TestBlock/TestBlock";
 import { testBlockCatalogProps } from "./src/blocks/TestBlock/TestBlock.config";
 
-// Add to defineQubixNodes:
-docTestBlock: {
+const testBlockBlock = defineBlock({
+  type: "docTestBlock",
   name: "Test block",
   description: "Test block custom block",
   layerIcon: (
@@ -217,10 +218,9 @@ docTestBlock: {
   component: TestBlock,
   props: testBlockCatalogProps,
   createQubixNode: () => ({ layout: { alignment: ["center"] } }),
-},
+});
 
-// Add to your CustomQubixNode union:
-// QubixNode<"docTestBlock", TestBlockProps>"
+export const catalog = defineCatalog([testBlockBlock]);"
 `;
 
 exports[`generateBlock > generates scss block files > scss-styles 1`] = `
@@ -349,11 +349,12 @@ export type TestBlockProps = InferPropsFromFieldDefinitions<typeof testBlockCata
 `;
 
 exports[`generateBlock > generates tailwind block files without a style module > tailwind-registration 1`] = `
-"import { TestBlock } from "./src/blocks/TestBlock/TestBlock";
+"import { defineBlock, defineCatalog } from "@qubix-editor/editor/catalog";
+import { TestBlock } from "./src/blocks/TestBlock/TestBlock";
 import { testBlockCatalogProps } from "./src/blocks/TestBlock/TestBlock.config";
 
-// Add to defineQubixNodes:
-docTestBlock: {
+const testBlockBlock = defineBlock({
+  type: "docTestBlock",
   name: "Test block",
   description: "Test block custom block",
   layerIcon: (
@@ -365,8 +366,7 @@ docTestBlock: {
   component: TestBlock,
   props: testBlockCatalogProps,
   createQubixNode: () => ({ layout: { alignment: ["center"] } }),
-},
+});
 
-// Add to your CustomQubixNode union:
-// QubixNode<"docTestBlock", TestBlockProps>"
+export const catalog = defineCatalog([testBlockBlock]);"
 `;

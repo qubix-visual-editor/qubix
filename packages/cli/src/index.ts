@@ -292,8 +292,7 @@ function printSuccess(generated: ReturnType<typeof generateBlock>): void {
   }
 
   console.log("\nNext steps:");
-  console.log("  1. Register the block in your defineQubixNodes catalog.");
-  console.log("  2. Add the node type to your CustomQubixNode union.\n");
+  console.log("Register the generated block in your catalog with defineCatalog.");
   console.log("Registration snippet:\n");
   console.log(generated.registrationSnippet);
 }

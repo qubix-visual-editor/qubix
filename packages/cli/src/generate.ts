@@ -71,16 +71,17 @@ export function toRegistrationImportBase(
 
 function renderRegistrationSnippet(options: BlockGeneratorOptions): string {
   const catalogPropsName = `${toCamelCase(options.blockName)}CatalogProps`;
-  const propsTypeName = `${options.blockName}Props`;
+  const variable = `${toCamelCase(options.blockName)}Block`;
   const displayName = toDisplayName(options.blockName);
   const layerAbbrev = toLayerAbbrev(options.blockName);
   const importBase = toRegistrationImportBase(options.outputDir, options.blockName);
 
-  return `import { ${options.blockName} } from "${importBase}";
+  return `import { defineBlock, defineCatalog } from "@qubix-editor/editor/catalog";
+import { ${options.blockName} } from "${importBase}";
 import { ${catalogPropsName} } from "${importBase}.config";
 
-// Add to defineQubixNodes:
-${options.nodeType}: {
+const ${variable} = defineBlock({
+  type: ${JSON.stringify(options.nodeType)},
   name: ${JSON.stringify(displayName)},
   description: ${JSON.stringify(`${displayName} custom block`)},
   layerIcon: (
@@ -92,8 +93,7 @@ ${options.nodeType}: {
   component: ${options.blockName},
   props: ${catalogPropsName},
   createQubixNode: () => ({ layout: { alignment: ["center"] } }),
-},
+});
 
-// Add to your CustomQubixNode union:
-// QubixNode<"${options.nodeType}", ${propsTypeName}>`;
+export const catalog = defineCatalog([${variable}]);`;
 }
