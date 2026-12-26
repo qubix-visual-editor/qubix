@@ -1,21 +1,13 @@
 import { t } from "@qubix-editor/locale";
 
-import { changeCanvas, locate } from "../../document/canvas";
-import { insertTemplate } from "../../document/tree/insertTemplate";
-import { toggleHidden } from "../../document/visibility";
+import { locate } from "../../document/canvas";
 import {
   actionBlockIds,
-  duplicateBlocks,
-  insertNewBlock,
-  moveSelectedBlocks,
-  patchBlocks,
   patchTargetIds,
-  removeBlocks,
-  renameBlock,
   selectionAfterRemove,
 } from "../core/commands/blockMutations";
-import { groupBlocks, ungroupBlock } from "../core/commands/groupBlocks";
 import { movableSelectedIds } from "../core/selection/selection";
+import { liveEditGroup } from "../react/liveEditGroup";
 
 import { editingModalId, type SelectedBlock } from "./getSelectedBlock";
 
@@ -25,51 +17,56 @@ import type { Session } from "../api/useSession";
 import type { SelectionPatch } from "../core/commands/blockMutations";
 
 export function createBlockMutations(session: Session, selectedBlock: SelectedBlock) {
-  const { environment, selected, selectedIds, select, selectBlock, selectIds, commit } = session;
+  const {
+    environment,
+    selected,
+    selectedIds,
+    select,
+    selectBlock,
+    selectIds,
+    api: { core },
+  } = session;
   const { pageConfig } = environment;
   const { block } = selectedBlock;
   const modalId = editingModalId(selectedBlock);
 
   const insert = (type: string) => {
-    const node = environment.createBlock(type);
+    const node = core.insert(type, undefined, { modalId, after: selected });
 
-    if (commit(insertNewBlock(pageConfig, modalId, node, selected))) {
+    if (!("error" in node)) {
       selectBlock(node.id);
     }
   };
 
   const rename = (id: string, value: string) => {
-    commit(renameBlock(pageConfig, environment, id, value));
+    core.rename(id, value);
   };
 
   const duplicate = (id: string) => {
-    const { config, copies } = duplicateBlocks(
-      pageConfig,
-      actionBlockIds(pageConfig, selectedIds, id),
-    );
+    const copies = core.duplicateMany(actionBlockIds(pageConfig, selectedIds, id));
 
-    if (copies.length && commit(config)) {
+    if (Array.isArray(copies)) {
       selectIds(copies, copies.at(-1));
     }
   };
 
   const group = () => {
-    if (!environment.resolvedCatalog.some((item) => item.type === "box")) return;
+    const id = core.group(selectedIds);
 
-    const result = groupBlocks(pageConfig, selectedIds, (children) =>
-      environment.createBlock("box", { children }),
-    );
-
-    if (result && commit(result.config)) {
-      selectBlock(result.id);
+    if (typeof id === "string") {
+      selectBlock(id);
     }
   };
 
   const ungroup = () => {
-    const result = ungroupBlock(pageConfig, selected);
+    if (!selected) {
+      return;
+    }
 
-    if (result && commit(result.config)) {
-      selectIds(result.ids, result.ids.at(-1));
+    const ids = core.ungroup(selected);
+
+    if (Array.isArray(ids)) {
+      selectIds(ids, ids.at(-1));
     }
   };
 
@@ -81,13 +78,16 @@ export function createBlockMutations(session: Session, selectedBlock: SelectedBl
       return;
     }
 
-    const next = removeBlocks(pageConfig, ids);
-
-    if (!commit(next)) {
+    if (core.removeMany(ids) !== true) {
       return;
     }
 
-    const selection = selectionAfterRemove(next, selectedIds, selected, source.parent?.id);
+    const selection = selectionAfterRemove(
+      core.getConfig(),
+      selectedIds,
+      selected,
+      source.parent?.id,
+    );
 
     if (selection.ids.length) {
       selectIds(selection.ids, selection.active);
@@ -104,7 +104,7 @@ export function createBlockMutations(session: Session, selectedBlock: SelectedBl
       return false;
     }
 
-    return commit(patchBlocks(pageConfig, ids, changes), true);
+    return core.patchMany(ids, changes, liveEditGroup()) === true;
   };
 
   const move = (direction: 1 | -1) => {
@@ -117,7 +117,7 @@ export function createBlockMutations(session: Session, selectedBlock: SelectedBl
       return;
     }
 
-    commit(moveSelectedBlocks(pageConfig, ids, direction));
+    core.moveMany(ids, direction);
   };
 
   const insertCatalogTemplate = (value: CatalogTemplate<QubixNode>) => {
@@ -125,16 +125,7 @@ export function createBlockMutations(session: Session, selectedBlock: SelectedBl
       return;
     }
 
-    const targetModalId = value.kind === "page" ? undefined : modalId;
-    const next = changeCanvas(pageConfig, targetModalId, (canvas) =>
-      insertTemplate(canvas, {
-        kind: value.kind,
-        blocks: value.blocks,
-        selectedBlockId: selected,
-      }),
-    );
-
-    if (commit(next)) {
+    if (core.insertTemplate(value, { modalId, after: selected }) === true) {
       select(undefined);
     }
   };
@@ -144,11 +135,11 @@ export function createBlockMutations(session: Session, selectedBlock: SelectedBl
       return;
     }
 
-    patch({
-      layout: {
-        hidden: toggleHidden(block, environment.mode ?? "desktop"),
-      },
-    });
+    core.toggleVisibility(
+      block.id,
+      environment.mode,
+      patchTargetIds(pageConfig, selectedIds, selected),
+    );
   };
 
   return {

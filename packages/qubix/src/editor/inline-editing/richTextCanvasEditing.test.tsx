@@ -2,11 +2,26 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { useState } from "react";
 import { describe, expect, it } from "vitest";
 
+import { buildListEditableTextPath } from "../../integration/editableTextPath";
 import { RichText } from "../../integration/RichText/RichText";
 import { richTextCatalogProps } from "../../integration/RichText/types";
 import { defineBlock, defineCatalog } from "../../runtime/blockCatalog";
 import { field } from "../../schema/editorFields";
 import { createEditorFromCatalog } from "../createEditorFromCatalog";
+
+import { readTextTemplate, textPatch } from "./inlineTextEdit";
+
+it("reads and writes the same template in nested list items", () => {
+  const props = { groups: [{ items: [{ title: "Plain" }, { title: "Hello {{company}}" }] }] };
+  const block = { id: "list", type: "list", layout: {}, props };
+  const path = buildListEditableTextPath(["groups", "items"], "title", [0, 1]);
+  expect(readTextTemplate(block, path)).toBe("Hello {{company}}");
+  expect(textPatch(block, path, "Hi {{company}}")).toEqual({
+    groups: [{ items: [{ title: "Plain" }, { title: "Hi {{company}}" }] }],
+  });
+  const plainPath = buildListEditableTextPath(["groups", "items"], "title", [0, 0]);
+  expect(readTextTemplate(block, plainPath)).toBeUndefined();
+});
 
 const catalog = defineCatalog([
   defineBlock({
@@ -97,6 +112,27 @@ async function openRichText() {
 }
 
 describe("rich text canvas editing", () => {
+  it("renders variables as text and opens the original rich text template", async () => {
+    const page = pageOf([
+      {
+        id: "rt",
+        type: "richText",
+        layout: {},
+        props: { content: "<p>Hello <strong>{{company}}</strong></p>" },
+      },
+    ]);
+    render(<Harness initial={{ ...page, vars: { company: "<em>Qubix</em>" } }} />);
+    await screen.findByRole("button", { name: /keyboard shortcuts/i });
+    const label = screen.getByText("<em>Qubix</em>");
+    expect(label.tagName).toBe("STRONG");
+    click(label);
+    await waitFor(
+      () => expect(document.querySelector(".ProseMirror")?.textContent).toBe("Hello {{company}}"),
+      { timeout: 4000 },
+    );
+    expect(richTextContent()).toContain("{{company}}");
+  });
+
   it("opens TipTap on click, writes content, and commits on Escape", async () => {
     await openEditor();
 

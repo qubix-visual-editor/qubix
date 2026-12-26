@@ -1,10 +1,34 @@
-import { changeCanvas, locate } from "../../document/canvas";
+import { locate } from "../../document/canvas";
 import { updateNestedListField } from "../../document/listFieldUtils";
-import { updateFrame } from "../../document/tree/updateFrame";
 import { parseEditableTextPath } from "../../integration/editableTextPath";
+import { liveEditGroup } from "../react/liveEditGroup";
 
 import type { InlineEditSession } from "./useCanvasEditingListeners";
 import type { QubixNode } from "../../validation";
+
+export function readTextTemplate(block: QubixNode | undefined, path: string) {
+  if (!block?.props) return;
+  const key = parseEditableTextPath(path);
+
+  let source: Record<string, unknown> = block.props;
+
+  if (key.kind === "listField") {
+    for (const [level, name] of key.listPath.entries()) {
+      const list = source[name];
+
+      if (!Array.isArray(list)) return;
+      const item = list[key.indices[level]];
+
+      if (!item || typeof item !== "object") return;
+      source = item;
+    }
+  }
+
+  const field = key.kind === "plain" ? key.prop : key.field;
+  const text = source[field];
+
+  if (typeof text === "string" && text.includes("{{")) return text;
+}
 
 export function textPatch(node: QubixNode, path: string, value: string) {
   const key = parseEditableTextPath(path);
@@ -25,7 +49,10 @@ export const startInlineEdit = (
   const input = original.cloneNode(false) as HTMLElement;
 
   input.removeAttribute("id");
-  input.textContent = original.textContent;
+
+  const block = locate(session.latest.current.environment.pageConfig, id)?.block;
+  input.textContent = readTextTemplate(block, path) ?? original.textContent;
+
   input.contentEditable = "plaintext-only";
   input.dataset.inlineInput = "";
   original.after(input);
@@ -34,8 +61,8 @@ export const startInlineEdit = (
   window.getSelection()?.selectAllChildren(input);
 
   const write = () => {
-    const { environment, commit } = session.latest.current;
-    const source = locate(environment.pageConfig, id);
+    const { core } = session.latest.current.api;
+    const source = locate(core.getConfig(), id);
 
     if (!source) return;
 
@@ -43,12 +70,7 @@ export const startInlineEdit = (
 
     if (!props) return;
 
-    commit(
-      changeCanvas(environment.pageConfig, source.modalId, (canvas) =>
-        updateFrame(canvas, { id, type: source.block.type, props }),
-      ),
-      true,
-    );
+    core.update(id, props, liveEditGroup());
   };
 
   const onKeyDown = (event: KeyboardEvent) => {

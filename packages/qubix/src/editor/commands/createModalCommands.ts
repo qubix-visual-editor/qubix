@@ -1,18 +1,17 @@
 import { t } from "@qubix-editor/locale";
 
-import {
-  countModalReferences,
-  deleteModal,
-  locate,
-  modalTitle,
-  renameModal,
-} from "../../document/canvas";
-import { createModal } from "../../document/modals";
+import { countModalReferences, locate, modalTitle } from "../../document/canvas";
+import { liveEditGroup } from "../react/liveEditGroup";
 
 import type { Session } from "../api/useSession";
 
 export function createModalCommands(session: Session) {
-  const { environment, selected, select, commit } = session;
+  const {
+    environment,
+    selected,
+    select,
+    api: { core },
+  } = session;
   const { pageConfig } = environment;
 
   const openModalCanvas = (modalId: string) => {
@@ -41,19 +40,19 @@ export function createModalCommands(session: Session) {
   };
 
   const addModal = () => {
-    const created = createModal(pageConfig, t("context.defaultModalTitle"));
+    const id = core.createModal(t("context.defaultModalTitle"));
 
-    if (!commit(created.config)) {
+    if (typeof id !== "string") {
       return;
     }
 
     select(undefined);
-    environment.openModal(created.modalId);
+    environment.openModal(id);
     session.api.openTab("edit");
   };
 
   const renameModalTitle = (modalId: string, title: string) => {
-    commit(renameModal(pageConfig, modalId, title), true);
+    core.renameModal(modalId, title, liveEditGroup());
   };
 
   const removeModal = (modalId: string) => {
@@ -73,7 +72,7 @@ export function createModalCommands(session: Session) {
       return;
     }
 
-    if (!commit(deleteModal(pageConfig, modalId))) {
+    if (core.removeModal(modalId) !== true) {
       return;
     }
 

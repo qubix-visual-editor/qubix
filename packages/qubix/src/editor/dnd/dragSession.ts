@@ -1,4 +1,3 @@
-import { applyPreparedDrop } from "../core/commands/drop";
 import { prepareDrop, type PreparedDrop } from "../core/commands/dropPosition";
 
 import { createDropGap } from "./dropGap";
@@ -86,16 +85,6 @@ function samePosition(a: DropHit["position"], b: DropHit["position"]) {
     a.visibleIds?.length === b.visibleIds?.length &&
     (!a.visibleIds || a.visibleIds.every((id, i) => id === b.visibleIds?.[i]))
   );
-}
-
-function commitDrop(session: Session, drop: PreparedDrop) {
-  const { item } = drop;
-  const { next, id } = applyPreparedDrop(drop, (type) => session.environment.createBlock(type));
-
-  if (!session.commit(next)) return;
-
-  if (item.type === "layer") session.selectIds(item.ids, item.id);
-  else session.selectBlock(id);
 }
 
 export function startDragSession(
@@ -224,12 +213,11 @@ export function startDragSession(
     if (!target) return;
 
     const session = getSession();
-    const config = session.environment.pageConfig;
-    // A controlled host can replace the document between paint and pointerup.
-    const drop =
-      target.drop.config === config ? target.drop : prepareDrop(config, item, target.hit.position);
-
-    if (drop) commitDrop(session, drop);
+    // Recheck the target against the latest document, even after a painted preview.
+    const id = session.api.core.drop(item, target.hit.position);
+    if (typeof id !== "string") return;
+    if (item.type === "layer") session.selectIds(item.ids, item.id);
+    else session.selectBlock(id);
   };
 
   const refresh = () => {

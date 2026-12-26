@@ -18,6 +18,7 @@ import "./linkTypeIndicators.css";
 export function useEditor(options: UseEditorOptions = {}) {
   const Editor = useLazyPanel(() => import("./EmbeddedEditor"));
   const [localActive, setLocalActive] = useState(options.defaultActive ?? false);
+
   const active = options.active ?? localActive;
   const change = (next: boolean) => {
     if (options.active === undefined) setLocalActive(next);
@@ -26,6 +27,7 @@ export function useEditor(options: UseEditorOptions = {}) {
   };
   const session = useSession(options, active, change);
   const canToggle = options.active === undefined || !!options.onActiveChange;
+
   const editor = active ? (
     <Suspense
       fallback={

@@ -4,11 +4,13 @@ import { describe, expect, it, vi } from "vitest";
 
 import {
   DocumentContext,
+  useEnvironment,
   DisplayContext,
   SessionContext,
   CatalogContext,
   type EmbeddedEnvironment,
 } from "../provider/context";
+import { liveEditGroup } from "../react/liveEditGroup";
 import { useEditor } from "../useEditor";
 
 import { useSession } from "./useSession";
@@ -82,7 +84,7 @@ describe("embedded public controls", () => {
 
     for (const version of ["2", "3"]) {
       act(() => {
-        result.current.commit({ ...initial, version }, true);
+        result.current.api.core.applyConfig({ ...initial, version }, liveEditGroup());
       });
     }
 
@@ -93,4 +95,53 @@ describe("embedded public controls", () => {
     await act(async () => result.current.api.save());
     expect(save).toHaveBeenCalledWith({ ...initial, version: "3" });
   });
+});
+
+it("shares edits, history and persistence across panel toggles and releases the core on unmount", async () => {
+  const { wrapper, save } = harness();
+  const { result, unmount } = renderHook(() => useEditor(), { wrapper, reactStrictMode: true });
+  const { core } = result.current;
+  act(() => {
+    core.applyConfig({ ...initial, version: "2" });
+  });
+  act(() => result.current.open());
+  act(() => result.current.close());
+  act(() => result.current.open());
+  expect(result.current.core).toBe(core);
+  expect(result.current.canUndo).toBe(true);
+  act(() => {
+    result.current.undo();
+  });
+  expect(core.getConfig()).toEqual(initial);
+  expect(core.canUndo()).toBe(false);
+  expect(result.current.canRedo).toBe(true);
+  act(() => {
+    core.setConfig({ ...initial, version: "3" });
+  });
+  expect(result.current.canRedo).toBe(false);
+  await act(async () => {
+    core.applyConfig({ ...initial, version: "4" });
+    await result.current.save();
+  });
+  expect(save).toHaveBeenCalledWith({ ...initial, version: "4" });
+  unmount();
+  await Promise.resolve();
+  expect(core.applyConfig(initial)).toMatchObject({ error: { code: "disposed" } });
+});
+
+it("keeps controlled feedback in the current history and resets it on an external document", () => {
+  const { wrapper } = harness();
+  const { result } = renderHook(() => ({ ...useEditor(), replace: useEnvironment().onChange }), {
+    wrapper,
+  });
+  const { core } = result.current;
+  act(() => {
+    core.applyConfig({ ...initial, version: "2" });
+  });
+  expect(result.current.canUndo).toBe(true);
+  act(() => result.current.replace({ ...initial, version: "external" }));
+  expect(result.current.core).toBe(core);
+  expect(core.getConfig().version).toBe("external");
+  expect(result.current.canUndo).toBe(false);
+  expect(core.undo()).toMatchObject({ error: { code: "unchanged" } });
 });

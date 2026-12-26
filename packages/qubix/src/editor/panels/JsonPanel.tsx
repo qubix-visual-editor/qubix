@@ -107,7 +107,7 @@ export default function JsonPanel({ session, draft, setDraft }: Props) {
       return;
     }
 
-    if (!session.commit(result.data)) return;
+    if (session.api.core.applyConfig(result.data) !== true) return;
 
     session.select(undefined);
 

@@ -18,10 +18,16 @@ export function useSession(
   const [notice, setNotice] = useState("");
   const chrome = useEditorChrome(options, active, change);
   const selection = useBlockSelection(environment);
-  const persistence = usePersistence(environment, setNotice);
   const history = useHistory(environment, setNotice, environment.suspendHistory);
 
+  const persistence = usePersistence(
+    environment,
+    setNotice,
+    () => history.core.getSnapshot().config,
+  );
+
   const api = {
+    core: history.core,
     active,
     open: chrome.open,
     close: chrome.close,
@@ -55,7 +61,6 @@ export function useSession(
     notice,
     setNotice,
     persist: persistence.persist,
-    commit: history.commit,
     finish: history.finish,
     revision: history.revision,
   };

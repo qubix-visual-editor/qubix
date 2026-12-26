@@ -1,10 +1,7 @@
 import { useLayoutEffect, useState, useSyncExternalStore } from "react";
 
-import { createDocumentStore } from "../core/store/documentStore";
+import { createCoreSession } from "../core/createEditorCore";
 
-import { liveEditGroup } from "./liveEditGroup";
-
-import type { HistoryHost } from "../core/history/historyStore";
 import type { EmbeddedEnvironment } from "../provider/context";
 
 export function useHistory(
@@ -12,26 +9,51 @@ export function useHistory(
   setNotice: (message: string) => void,
   suspended = false,
 ) {
-  const [store] = useState(() => createDocumentStore(environment, setNotice));
-  const snapshot = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot);
-  const commit = (config: HistoryHost["pageConfig"], live = false) => {
-    return store.commit(config, live ? liveEditGroup() : undefined);
-  };
+  const [session] = useState(() => {
+    const {
+      core: { dispose, ...core },
+      bind,
+      finish,
+    } = createCoreSession(environment, setNotice);
+
+    // Strict Mode can reconnect the same session immediately after cleanup.
+    let connected = false;
+
+    function connect() {
+      connected = true;
+
+      return () => {
+        connected = false;
+
+        queueMicrotask(() => {
+          if (!connected) {
+            dispose();
+          }
+        });
+      };
+    }
+
+    return { core, bind, finish, connect };
+  });
+
+  const { core, finish } = session;
+  const snapshot = useSyncExternalStore(core.subscribe, core.getSnapshot, core.getSnapshot);
+
+  useLayoutEffect(() => session.connect(), [session]);
 
   useLayoutEffect(() => {
     if (suspended) {
-      store.finish();
-      return;
+      finish();
+    } else {
+      session.bind(environment, setNotice);
     }
-
-    store.bind(environment, setNotice);
   });
 
   return {
-    commit,
-    undo: store.undo,
-    redo: store.redo,
-    finish: store.finish,
+    core,
+    undo: () => core.undo() === true,
+    redo: () => core.redo() === true,
+    finish,
     canUndo: snapshot.canUndo,
     canRedo: snapshot.canRedo,
     revision: snapshot.revision,

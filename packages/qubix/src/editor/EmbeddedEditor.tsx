@@ -19,15 +19,13 @@ import styles from "./editor.module.css";
 import type { Session } from "./api/useSession";
 import type { UseEditorOptions } from "./types";
 
-export default function EmbeddedEditor({
-  session,
-  options,
-  onClose,
-}: {
+type Props = {
   session: Session;
   options: UseEditorOptions;
   onClose?: () => void;
-}) {
+};
+
+export default function EmbeddedEditor({ session, options, onClose }: Props) {
   const RichTextField = useLazyPanel(() => import("./inline-editing/RichTextField"));
 
   const commands = createCommands(session);

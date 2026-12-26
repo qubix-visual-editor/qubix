@@ -6,6 +6,7 @@ import type { EmbeddedEnvironment } from "../provider/context";
 export function usePersistence(
   environment: EmbeddedEnvironment,
   setNotice: (message: string) => void,
+  getConfig: () => EmbeddedEnvironment["pageConfig"],
 ) {
   const [isSaving, setSaving] = useState(false);
   const busy = useRef(false);
@@ -22,7 +23,7 @@ export function usePersistence(
     setNotice("");
 
     try {
-      await callback(environment.pageConfig);
+      await callback(getConfig());
       setNotice(kind === "onPublish" ? t("embedded.published") : t("embedded.saved"));
     } catch (error) {
       setNotice(error instanceof Error ? error.message : t("embedded.failed"));

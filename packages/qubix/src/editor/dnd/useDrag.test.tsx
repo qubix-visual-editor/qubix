@@ -1,11 +1,26 @@
 import { act, render, renderHook } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 
-import * as dropPosition from "./dropPosition";
+import * as dropPosition from "../core/commands/dropPosition";
+import { createCoreSession } from "../core/createEditorCore";
+
 import { useDrag } from "./useDrag";
 
 import type { Session } from "../api/useSession";
 import type { PointerEvent as ReactPointerEvent } from "react";
+
+function withCore(session: Session, onChange: () => void) {
+  const { core } = createCoreSession(
+    {
+      ...session.environment,
+      resolvedCatalog: [{ type: "text" }],
+      validateConfig: (data) => ({ success: true, data: { version: "1", modals: {}, ...data } }),
+      onChange,
+    },
+    vi.fn(),
+  );
+  return { ...session, api: { ...session.api, core } };
+}
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -22,11 +37,11 @@ it("keeps the drag when switching from the focused catalog card to the tree", ()
       resolvedCatalog: [],
       pageConfig: { blocks: [{ id: "a" }, { id: "b" }] },
     },
-    commit,
+
     selectBlock,
     selectIds,
   } as unknown as Session;
-  const { result } = renderHook(() => useDrag(session));
+  const { result } = renderHook(() => useDrag(withCore(session, commit)));
   const card = document.createElement("button");
 
   document.body.append(card);
@@ -62,9 +77,9 @@ it("keeps the drag when switching from the focused catalog card to the tree", ()
 
 it("cancels the queued frame and ignores pointerup after Escape", () => {
   const commit = vi.fn();
-  const session = { commit } as unknown as Session;
+  const session = {} as unknown as Session;
   const cancelFrame = vi.spyOn(window, "cancelAnimationFrame");
-  const { result } = renderHook(() => useDrag(session));
+  const { result } = renderHook(() => useDrag(withCore(session, commit)));
   const start = {
     button: 0,
     isPrimary: true,
@@ -101,10 +116,10 @@ it.each([true, false])(
         },
         createBlock: () => ({ id: "new" }),
       },
-      commit,
+
       selectBlock: vi.fn(),
     } as unknown as Session;
-    const { result } = renderHook(() => useDrag(session));
+    const { result } = renderHook(() => useDrag(withCore(session, commit)));
 
     document.body.innerHTML = ["first", "second"]
       .map(
@@ -163,6 +178,8 @@ it.each([true, false])(
       ),
     );
     expect(commit).toHaveBeenCalledWith({
+      version: "1",
+      modals: {},
       blocks: [
         { id: "first", children: [] },
         { id: "second", children: [{ id: "new" }] },
@@ -180,13 +197,13 @@ it("moves only the overlay within a slot and refreshes the drop when visible chi
       pageConfig: { blocks: [{ id: "box", children: [{ id: "a" }, { id: "b" }] }] },
       createBlock: () => ({ id: "new" }),
     },
-    commit,
+
     selectBlock: vi.fn(),
   } as unknown as Session;
   const rendered = vi.fn();
 
   function Editor() {
-    const drag = useDrag(session);
+    const drag = useDrag(withCore(session, commit));
 
     rendered(drag.dragging);
     return (
@@ -247,6 +264,8 @@ it("moves only the overlay within a slot and refreshes the drop when visible chi
     window.dispatchEvent(pointer("pointerup", 52));
   });
   expect(commit).toHaveBeenCalledWith({
+    version: "1",
+    modals: {},
     blocks: [{ id: "box", children: [{ id: "a" }, { id: "new" }, { id: "b" }] }],
   });
   expect(rendered).toHaveBeenLastCalledWith(false);

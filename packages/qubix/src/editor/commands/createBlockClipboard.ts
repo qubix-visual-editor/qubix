@@ -1,7 +1,5 @@
 import { t } from "@qubix-editor/locale";
 
-import { pasteBlock } from "../core/commands/blockMutations";
-import { sanitizeRichTextPage } from "../core/commands/sanitizeRichTextBlock";
 import { copyBlockToClipboard, parseClipboardPayload } from "../hotkeys/clipboard";
 
 import { editingModalId, type SelectedBlock } from "./getSelectedBlock";
@@ -9,7 +7,14 @@ import { editingModalId, type SelectedBlock } from "./getSelectedBlock";
 import type { Session } from "../api/useSession";
 
 export function createBlockClipboard(session: Session, selectedBlock: SelectedBlock) {
-  const { environment, selected, select, selectBlock, commit, setNotice } = session;
+  const {
+    environment,
+    selected,
+    select,
+    selectBlock,
+    api: { core },
+    setNotice,
+  } = session;
   const { block } = selectedBlock;
 
   const copy = async () => {
@@ -44,7 +49,7 @@ export function createBlockClipboard(session: Session, selectedBlock: SelectedBl
         return false;
       }
 
-      if (!commit(sanitizeRichTextPage(payload.config))) {
+      if (core.applyConfig(payload.config) !== true) {
         return false;
       }
 
@@ -52,18 +57,16 @@ export function createBlockClipboard(session: Session, selectedBlock: SelectedBl
       return true;
     }
 
-    const next = pasteBlock(
-      environment.pageConfig,
-      payload.block,
-      selected,
-      editingModalId(selectedBlock),
-    );
+    const id = core.paste(payload.block, {
+      after: selected,
+      modalId: editingModalId(selectedBlock),
+    });
 
-    if (!commit(next.config)) {
+    if (typeof id !== "string") {
       return false;
     }
 
-    selectBlock(next.id);
+    selectBlock(id);
     return true;
   };
 
