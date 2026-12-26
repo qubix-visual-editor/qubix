@@ -107,4 +107,3 @@ describe("canvas overlay bounds", () => {
     expect(overlayRect(target, [])).toMatchObject({ width: 200 });
   });
 });
-

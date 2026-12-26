@@ -6,7 +6,7 @@ const appTypographyVariantField = field.select({
   options: ["heading", "body", "caption"] as const,
   default: ["body"],
   display: "typographyVariant",
-  getOptionLabel: (value) => ({ heading: "Heading", body: "Body", caption: "Caption" }[value]),
+  getOptionLabel: (value) => ({ heading: "Heading", body: "Body", caption: "Caption" })[value],
   getOptionPreview: (value) => ({ className: `app-type-${value}` }),
 });
 

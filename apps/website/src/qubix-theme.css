@@ -35,5 +35,6 @@
   --qubix-accent-border: #4f46e55c;
   --qubix-nav: #ffffffd9;
   --qubix-glow: #4f46e51f;
-  --qubix-window-shadow: 0 1px 2px #09090b0f, 0 4px 10px -4px #09090b14, 0 36px 72px -28px #09090b47;
+  --qubix-window-shadow:
+    0 1px 2px #09090b0f, 0 4px 10px -4px #09090b14, 0 36px 72px -28px #09090b47;
 }

@@ -16,9 +16,11 @@ describe("qubix container layout", () => {
   });
 
   it("keeps a published canvas at its natural width", () => {
-    expect(
-      resolveCanvasLayout({ availableWidth: 900, containerWidth: 900 }),
-    ).toMatchObject({ canvasWidth: 900, scale: 1, device: "mobile" });
+    expect(resolveCanvasLayout({ availableWidth: 900, containerWidth: 900 })).toMatchObject({
+      canvasWidth: 900,
+      scale: 1,
+      device: "mobile",
+    });
   });
 
   it("scales a desktop preview when the parent is narrower than the desktop threshold", () => {
