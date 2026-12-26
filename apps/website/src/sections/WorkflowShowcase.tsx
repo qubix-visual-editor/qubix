@@ -37,18 +37,19 @@ const stepsDefaults = [
 
 type WorkflowStepId = (typeof stepsDefaults)[number]["step"];
 
-const catalogCopyText = `import { defineQubixNodes } from "@qubix-editor/editor/runtime";
+const catalogCopyText = `import { defineBlock, defineCatalog } from "@qubix-editor/editor/runtime";
 import { field } from "@qubix-editor/editor/schema";
 import { HeroSection } from "./sections/Hero";
 
-const hero = {
+const hero = defineBlock({
+  type: "hero", name: "Hero",
   component: HeroSection,
   props: {
-    title: field.text({ default: "Hello" }),
+    title: field.text({ label: "Title", default: "Hello" }),
   },
-};
+});
 
-export const catalog = defineQubixNodes({ hero });`;
+export const catalog = defineCatalog([hero]);`;
 
 const setup = `import { createQubix } from "@qubix-editor/editor/runtime";
 import { catalog } from "./catalog";
@@ -101,21 +102,23 @@ type WorkflowShowcaseSectionComponentProps = WorkflowShowcaseSectionProps & {
 function CatalogPanel() {
   return (
     <CodeBlock filename="catalog.tsx" size="showcase" copyText={catalogCopyText}>
-      <Kw>import</Kw> {"{ defineQubixNodes }"} <Kw>from</Kw>{" "}
+      <Kw>import</Kw> {"{ defineBlock, defineCatalog }"} <Kw>from</Kw>{" "}
       <Str>"@qubix-editor/editor/runtime"</Str>;{"\n"}
       <Kw>import</Kw> {"{ field }"} <Kw>from</Kw> <Str>"@qubix-editor/editor/schema"</Str>;{"\n"}
       <Kw>import</Kw> {"{ HeroSection }"} <Kw>from</Kw> <Str>"./sections/Hero"</Str>;{"\n\n"}
-      <Kw>const</Kw> hero = {"{"}
-      {"\n  "}
+      <Kw>const</Kw> hero = <Fn>defineBlock</Fn>({"{"}
+      {"\n  "}type: <Str>"hero"</Str>, name: <Str>"Hero"</Str>,{"\n  "}
       component: HeroSection,
       {"\n  "}
       props: {"{"}
       {"\n    "}
-      title: <Fn>field.text</Fn>({"{ default: "}
+      title: <Fn>field.text</Fn>({"{ label: "}
+      <Str>"Title"</Str>
+      {", default: "}
       <Str>"Hello"</Str>
       {" }"}),
-      {"\n  }"},{"\n}"};{"\n\n"}
-      <Kw>export const</Kw> catalog = <Fn>defineQubixNodes</Fn>({"{ hero }"});
+      {"\n  }"},{"\n}"});{"\n\n"}
+      <Kw>export const</Kw> catalog = <Fn>defineCatalog</Fn>([hero]);
     </CodeBlock>
   );
 }

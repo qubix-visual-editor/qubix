@@ -1,14 +1,13 @@
 /* eslint-disable react-refresh/only-export-components */
 
 import { buildListEditableTextPath } from "@qubix-editor/editor/integration";
-import { defineQubixNodes } from "@qubix-editor/editor/runtime";
+import { defineBlock, defineCatalog } from "@qubix-editor/editor/runtime";
 import type { DeviceLayout } from "@qubix-editor/editor/schema";
 import {
   createSchemaFromFields,
   field,
   type InferPropsFromFieldDefinitions,
 } from "@qubix-editor/editor/schema";
-import type { QubixNode } from "@qubix-editor/editor/validation";
 import { useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
@@ -26,7 +25,6 @@ import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 
-import { asCatalogComponent } from "../../../features/editorDemo/utils/asCatalogComponent";
 import { ShadcnBlockShell } from "../lib/ShadcnBlockShell";
 import { shadcnLayerIcon } from "../lib/layerIcon";
 
@@ -286,73 +284,77 @@ function ShadcnSeparatorBlock({
   );
 }
 
-export const shadcnActionsFormsCatalog = defineQubixNodes({
-  shadcnButton: {
+export const shadcnActionsFormsCatalog = defineCatalog([
+  defineBlock({
+    type: "shadcnButton",
     name: "Shadcn Button",
     description: "Label editable on canvas — drop into Card/Dialog slots",
     layerIcon: shadcnLayerIcon("BTN"),
-    getLayerName: (block: QubixNode) =>
-      String((block.props as ShadcnButtonProps | undefined)?.label || "Button"),
-    component: asCatalogComponent(ShadcnButtonBlock),
+    getLayerName: (block) => String(block.props.label || "Button"),
+    component: ShadcnButtonBlock,
     props: shadcnButtonCatalogProps,
-  },
-  shadcnBadge: {
+  }),
+  defineBlock({
+    type: "shadcnBadge",
     name: "Shadcn Badge",
     description: "Status badge — edit label on canvas",
     layerIcon: shadcnLayerIcon("BDG"),
-    getLayerName: (block: QubixNode) =>
-      String((block.props as ShadcnBadgeProps | undefined)?.label || "Badge"),
-    component: asCatalogComponent(ShadcnBadgeBlock),
+    getLayerName: (block) => String(block.props.label || "Badge"),
+    component: ShadcnBadgeBlock,
     props: shadcnBadgeCatalogProps,
-  },
-  shadcnInput: {
+  }),
+  defineBlock({
+    type: "shadcnInput",
     name: "Shadcn Input",
     description: "Text input — placeholder editable on canvas",
     layerIcon: shadcnLayerIcon("INP"),
     getLayerName: () => "Input",
-    component: asCatalogComponent(ShadcnInputBlock),
+    component: ShadcnInputBlock,
     props: shadcnInputCatalogProps,
-  },
-  shadcnTextarea: {
+  }),
+  defineBlock({
+    type: "shadcnTextarea",
     name: "Shadcn Textarea",
     description: "Multiline field — placeholder editable on canvas",
     layerIcon: shadcnLayerIcon("TXA"),
     getLayerName: () => "Textarea",
-    component: asCatalogComponent(ShadcnTextareaBlock),
+    component: ShadcnTextareaBlock,
     props: shadcnTextareaCatalogProps,
-  },
-  shadcnCheckbox: {
+  }),
+  defineBlock({
+    type: "shadcnCheckbox",
     name: "Shadcn Checkbox",
     description: "Checkbox — label editable on canvas",
     layerIcon: shadcnLayerIcon("CHK"),
-    getLayerName: (block: QubixNode) =>
-      String((block.props as ShadcnCheckboxProps | undefined)?.label || "Checkbox"),
-    component: asCatalogComponent(ShadcnCheckboxBlock),
+    getLayerName: (block) => String(block.props.label || "Checkbox"),
+    component: ShadcnCheckboxBlock,
     props: shadcnCheckboxCatalogProps,
-  },
-  shadcnSelect: {
+  }),
+  defineBlock({
+    type: "shadcnSelect",
     name: "Shadcn Select",
     description: "Select — option labels editable on canvas",
     layerIcon: shadcnLayerIcon("SEL"),
     getLayerName: () => "Select",
-    component: asCatalogComponent(ShadcnSelectBlock),
+    component: ShadcnSelectBlock,
     props: shadcnSelectCatalogProps,
-  },
-  shadcnSwitch: {
+  }),
+  defineBlock({
+    type: "shadcnSwitch",
     name: "Shadcn Switch",
     description: "Toggle — label editable on canvas",
     layerIcon: shadcnLayerIcon("SW"),
-    getLayerName: (block: QubixNode) =>
-      String((block.props as ShadcnSwitchProps | undefined)?.label || "Switch"),
-    component: asCatalogComponent(ShadcnSwitchBlock),
+    getLayerName: (block) => String(block.props.label || "Switch"),
+    component: ShadcnSwitchBlock,
     props: shadcnSwitchCatalogProps,
-  },
-  shadcnSeparator: {
+  }),
+  defineBlock({
+    type: "shadcnSeparator",
     name: "Shadcn Separator",
     description: "Visual divider for grouping content",
     layerIcon: shadcnLayerIcon("SEP"),
     getLayerName: () => "Separator",
-    component: asCatalogComponent(ShadcnSeparatorBlock),
+    component: ShadcnSeparatorBlock,
     props: shadcnSeparatorCatalogProps,
-  },
-});
+  }),
+]);

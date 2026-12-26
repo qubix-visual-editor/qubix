@@ -1,26 +1,25 @@
 import { render, screen } from "@testing-library/react";
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { describe, expect, it } from "vitest";
 
 import { useLabeledSlotItems } from "../integration/useSlotItems";
-import { createQubixNodeFactory, defineQubixNodes } from "../runtime/blockCatalog";
+import { createQubixNodeFactory, defineBlock, defineCatalog } from "../runtime/blockCatalog";
 import { field } from "../schema/editorFields";
 import { getListSearchAdapter } from "../shared/searchAdapters";
 
 import { createEditorFromCatalog } from "./createEditorFromCatalog";
 
-const catalog = defineQubixNodes({
-  hero: {
+const catalog = defineCatalog([
+  defineBlock({
+    type: "hero",
     name: "Hero",
     description: "Hero section",
-    component: ((props: { title: string }) => <div>{props.title}</div>) as (
-      props: Record<string, unknown>,
-    ) => ReactNode,
+    component: (props) => <div>{props.title}</div>,
     props: {
       title: field.text({ label: "Title", default: "Default title" }),
     },
-  },
-});
+  }),
+]);
 
 describe("createEditorFromCatalog", () => {
   it("renders the page through Provider and exposes Controls", () => {
@@ -62,10 +61,16 @@ it("keeps slot names and private adapters local to each editor", () => {
     return <div>{items[0]?.title}</div>;
   }
   function instance(titlePrefix: string) {
-    const entries = defineQubixNodes({
-      box: { name: "Box", component: () => null, props: {} },
-      tabs: { name: "Tabs", component: Tabs, props: {}, slot: { titlePrefix } },
-    });
+    const entries = defineCatalog([
+      defineBlock({ type: "box", name: "Box", component: () => null, props: {} }),
+      defineBlock({
+        type: "tabs",
+        name: "Tabs",
+        component: Tabs,
+        props: {},
+        slot: { titlePrefix },
+      }),
+    ]);
     const create = createQubixNodeFactory(entries);
     const editor = createEditorFromCatalog({
       catalog: entries,

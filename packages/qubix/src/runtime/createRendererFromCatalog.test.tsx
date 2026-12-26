@@ -1,33 +1,30 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import React from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import { field } from "../schema/editorFields";
 
-import { defineQubixNodes } from "./blockCatalog";
+import { defineBlock, defineCatalog } from "./blockCatalog";
 import { createRendererFromCatalog } from "./createRendererFromCatalog";
 
-const catalog = defineQubixNodes({
-  hero: {
+const catalog = defineCatalog([
+  defineBlock({
+    type: "hero",
     name: "Hero",
-    component: ((props: { title: string }) => <div>{props.title}</div>) as (
-      props: Record<string, unknown>,
-    ) => React.ReactNode,
+    component: (props) => <div>{props.title}</div>,
     props: {
       title: field.text({ label: "Title", default: "Default title" }),
     },
-  },
-  cta: {
+  }),
+  defineBlock({
+    type: "cta",
     name: "CTA",
-    component: ((props: { href: string; label: string }) => (
-      <a href={props.href}>{props.label}</a>
-    )) as (props: Record<string, unknown>) => React.ReactNode,
+    component: (props) => <a href={props.href}>{props.label}</a>,
     props: {
       href: field.text({ label: "Href", default: "https://example.com" }),
       label: field.text({ label: "Label", default: "Open" }),
     },
-  },
-});
+  }),
+]);
 
 describe("createRendererFromCatalog", () => {
   it("renders page blocks through runtime registry", () => {

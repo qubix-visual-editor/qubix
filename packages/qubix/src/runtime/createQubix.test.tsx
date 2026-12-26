@@ -4,7 +4,7 @@ import { describe, it, expect, vi } from "vitest";
 
 import { RenderBlockChildren } from "../integration/RenderBlockChildren";
 
-import { defineQubixNodes } from "./blockCatalog";
+import { defineBlock, defineCatalog } from "./blockCatalog";
 import { createQubix } from "./createQubix";
 
 import type { QubixNode } from "../validation";
@@ -19,16 +19,17 @@ function Tabs() {
     </>
   );
 }
-const catalog = defineQubixNodes({
-  box: {
+const catalog = defineCatalog([
+  defineBlock({
+    type: "box",
     name: "Box",
     component: ({ children }: Record<string, unknown>) => (
       <RenderBlockChildren>{children as QubixNode[]}</RenderBlockChildren>
     ),
     props: {},
-  },
-  tabs: { name: "Tabs", component: Tabs, props: {} },
-});
+  }),
+  defineBlock({ type: "tabs", name: "Tabs", component: Tabs, props: {} }),
+]);
 const launcher = () => screen.getByRole("button", { name: "Open editor" });
 const close = () => screen.findByRole("button", { name: /^close$/i }, { timeout: 4000 });
 
@@ -154,9 +155,9 @@ describe("Qubix Page", () => {
   it("isolates matching IDs across catalogs and restores history on reopen", async () => {
     function make(label: string) {
       const q = createQubix({
-        catalog: defineQubixNodes({
-          item: { name: label, props: {}, component: () => <p>{label}</p> },
-        }),
+        catalog: defineCatalog([
+          defineBlock({ type: "item", name: label, props: {}, component: () => <p>{label}</p> }),
+        ]),
       });
 
       return function Widget() {

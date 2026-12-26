@@ -1,9 +1,6 @@
-import { defineQubixNodes } from "@qubix-editor/editor/runtime";
-import type { CreateQubixNodeFromCatalog } from "@qubix-editor/editor/runtime";
-import type { QubixNode } from "@qubix-editor/editor/validation";
+import { defineBlock, defineCatalog } from "@qubix-editor/editor/runtime";
 
-import { asCatalogComponent } from "../../../features/editorDemo/utils/asCatalogComponent";
-import { seedNode, seedTextPanel } from "../lib/seedPanel";
+import { seedTextPanel } from "../lib/seedPanel";
 import { shadcnLayerIcon } from "../lib/layerIcon";
 
 import {
@@ -32,115 +29,122 @@ export {
   shadcnTabsCatalogProps,
 };
 
-function asCreate(create: CreateQubixNodeFromCatalog<QubixNode>): CreateQubixNodeFromCatalog {
-  return create as CreateQubixNodeFromCatalog;
-}
-
-export const shadcnDisplayCatalog = defineQubixNodes({
-  shadcnCard: {
+export const shadcnDisplayCatalog = defineCatalog([
+  defineBlock({
+    type: "shadcnCard",
     name: "Shadcn Card",
     description: "Container slot — nest Button, Text, Accordion, anything",
     layerIcon: shadcnLayerIcon("CRD"),
-    getLayerName: (block: QubixNode) =>
-      String((block.props as ShadcnCardProps | undefined)?.title || "Card"),
-    component: asCatalogComponent(ShadcnCardBlock),
+    getLayerName: (block) => String(block.props.title || "Card"),
+    component: ShadcnCardBlock,
     props: shadcnCardCatalogProps,
     slot: { titlePrefix: "Body" },
     defaultChildren: (create) => {
-      const c = asCreate(create);
       return [
         seedTextPanel(
-          c,
+          create,
           "Drop blocks into this card body. Edit this text inline on the canvas.",
           "Intro",
         ),
-        seedNode(c, "shadcnTabs", {}, [
-          {
-            ...seedNode(c, "box", { gap: ["8"] }, [
-              seedNode(c, "shadcnInput", { placeholder: "Display name" }),
-              seedNode(c, "shadcnCheckbox", { label: "Show on profile" }),
-              seedNode(c, "shadcnButton", { label: "Save", variant: "default" }),
-            ]),
-            layerTitle: "Profile",
-          },
-          {
-            ...seedNode(c, "box", { gap: ["8"] }, [
-              seedNode(c, "shadcnSwitch", { label: "Email digests" }),
-              seedNode(c, "shadcnSelect", { placeholder: "Timezone" }),
-            ]),
-            layerTitle: "Preferences",
-          },
-        ]),
+        create("shadcnTabs", {
+          children: [
+            {
+              ...create("box", {
+                props: { gap: ["8"] },
+                children: [
+                  create("shadcnInput", { props: { placeholder: "Display name" } }),
+                  create("shadcnCheckbox", { props: { label: "Show on profile" } }),
+                  create("shadcnButton", { props: { label: "Save", variant: "default" } }),
+                ],
+              }),
+              layerTitle: "Profile",
+            },
+            {
+              ...create("box", {
+                props: { gap: ["8"] },
+                children: [
+                  create("shadcnSwitch", { props: { label: "Email digests" } }),
+                  create("shadcnSelect", { props: { placeholder: "Timezone" } }),
+                ],
+              }),
+              layerTitle: "Preferences",
+            },
+          ],
+        }),
       ];
     },
-  },
-  shadcnAccordion: {
+  }),
+  defineBlock({
+    type: "shadcnAccordion",
     name: "Shadcn Accordion",
     description: "Each section is a slot — nest any blocks; rename in Layers",
     layerIcon: shadcnLayerIcon("ACC"),
     getLayerName: () => "Accordion",
-    component: asCatalogComponent(ShadcnAccordionBlock),
+    component: ShadcnAccordionBlock,
     props: shadcnAccordionCatalogProps,
     slot: { titlePrefix: "Section" },
     defaultChildren: (create) => {
-      const c = asCreate(create);
       return [
         seedTextPanel(
-          c,
+          create,
           "Section body is a real slot. Add Text, Image, Button, or nest another Card.",
           "What is this?",
         ),
         seedTextPanel(
-          c,
+          create,
           "Rename sections in the Layers panel. Titles drive accordion triggers.",
           "How slots work",
         ),
         seedTextPanel(
-          c,
+          create,
           "Click nested Text on the canvas to edit with data-editable-text.",
           "Inline editing",
         ),
       ];
     },
-  },
-  shadcnTabs: {
+  }),
+  defineBlock({
+    type: "shadcnTabs",
     name: "Shadcn Tabs",
     description: "Tab panels as slots — drop any catalog blocks inside",
     layerIcon: shadcnLayerIcon("TAB"),
     getLayerName: () => "Tabs",
-    component: asCatalogComponent(ShadcnTabsBlock),
+    component: ShadcnTabsBlock,
     props: shadcnTabsCatalogProps,
     slot: { titlePrefix: "Tab" },
     defaultChildren: (create) => {
-      const c = asCreate(create);
       return [
-        seedTextPanel(c, "First tab content — nest anything here.", "Overview"),
-        seedTextPanel(c, "Second tab — try dropping a Card or Form fields.", "Details"),
-        seedNode(c, "box", {}, [
-          seedNode(c, "shadcnAlert", {
-            title: "Nested alert",
-            description: "Alerts and other primitives compose inside slots.",
-          }),
-        ]),
+        seedTextPanel(create, "First tab content — nest anything here.", "Overview"),
+        seedTextPanel(create, "Second tab — try dropping a Card or Form fields.", "Details"),
+        create("box", {
+          children: [
+            create("shadcnAlert", {
+              props: {
+                title: "Nested alert",
+                description: "Alerts and other primitives compose inside slots.",
+              },
+            }),
+          ],
+        }),
       ];
     },
-  },
-  shadcnAvatar: {
+  }),
+  defineBlock({
+    type: "shadcnAvatar",
     name: "Shadcn Avatar",
     description: "Avatar with canvas-editable fallback / alt",
     layerIcon: shadcnLayerIcon("AVT"),
-    getLayerName: (block: QubixNode) =>
-      String((block.props as ShadcnAvatarProps | undefined)?.fallback || "Avatar"),
-    component: asCatalogComponent(ShadcnAvatarBlock),
+    getLayerName: (block) => String(block.props.fallback || "Avatar"),
+    component: ShadcnAvatarBlock,
     props: shadcnAvatarCatalogProps,
-  },
-  shadcnAlert: {
+  }),
+  defineBlock({
+    type: "shadcnAlert",
     name: "Shadcn Alert",
     description: "Title & description editable on canvas",
     layerIcon: shadcnLayerIcon("ALT"),
-    getLayerName: (block: QubixNode) =>
-      String((block.props as ShadcnAlertProps | undefined)?.title || "Alert"),
-    component: asCatalogComponent(ShadcnAlertBlock),
+    getLayerName: (block) => String(block.props.title || "Alert"),
+    component: ShadcnAlertBlock,
     props: shadcnAlertCatalogProps,
-  },
-});
+  }),
+]);

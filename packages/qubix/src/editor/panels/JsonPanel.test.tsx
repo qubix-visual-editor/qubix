@@ -2,18 +2,19 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 
-import { defineQubixNodes } from "../../runtime/blockCatalog";
+import { defineBlock, defineCatalog } from "../../runtime/blockCatalog";
 import { field } from "../../schema/editorFields";
 import { createEditorFromCatalog } from "../createEditorFromCatalog";
 
-const catalog = defineQubixNodes({
-  hero: {
+const catalog = defineCatalog([
+  defineBlock({
+    type: "hero",
     name: "Hero",
     component: () => null,
     props: { title: field.text({ label: "Title", default: "Title" }) },
-  },
-  box: { name: "Box", component: () => null, props: {} },
-});
+  }),
+  defineBlock({ type: "box", name: "Box", component: () => null, props: {} }),
+]);
 const editor = createEditorFromCatalog({ catalog });
 const hero = { type: "hero" as const, id: "hero", layout: {}, props: { title: "Hello" } };
 const box = { type: "box" as const, id: "box", layout: {}, props: {}, children: [hero] };

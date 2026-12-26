@@ -1,7 +1,4 @@
-import { defineQubixNodes } from "@qubix-editor/editor/runtime";
-import type { QubixNode } from "@qubix-editor/editor/validation";
-
-import type { WebsiteQubixNode } from "./types";
+import { defineBlock, defineCatalog } from "@qubix-editor/editor/runtime";
 
 import { FooterSection, footerSectionCatalogProps } from "../../sections/Footer";
 import { CTASection, ctaSectionCatalogProps } from "../../sections/CTA";
@@ -29,10 +26,10 @@ import {
 import { createDesignSystemCompositionChildren } from "./designSystemCompositionChildren";
 import { createHeroCompositionChildren } from "./heroCompositionChildren";
 import { createSectionQubixNodeDefaults } from "./utils/sectionDefaults";
-import { asCatalogComponent } from "./utils/asCatalogComponent";
 
-const websiteQubixNodesDefinitions = {
-  docHeroSection: {
+export const websiteQubixNodesCatalog = defineCatalog([
+  defineBlock({
+    type: "docHeroSection",
     name: "Hero section",
     description: "Landing hero with headline and primary actions",
     layerIcon: (
@@ -40,21 +37,17 @@ const websiteQubixNodesDefinitions = {
         HRO
       </span>
     ),
-    getLayerName: (block: QubixNode) =>
-      String(
-        (block as Extract<WebsiteQubixNode, { type: "docHeroSection" }>).props.headingHighlight ||
-          "Hero",
-      ),
-    component: asCatalogComponent(HeroSection),
+    getLayerName: (block) => String(block.props.headingHighlight || "Hero"),
+    component: HeroSection,
     props: heroSectionCatalogProps,
     createQubixNode: createSectionQubixNodeDefaults,
     slot: {
       titlePrefix: "Canvas",
     },
     defaultChildren: createHeroCompositionChildren,
-  },
-
-  docWorkflowShowcaseSection: {
+  }),
+  defineBlock({
+    type: "docWorkflowShowcaseSection",
     name: "Workflow showcase",
     description: "Catalog, editor, and runtime pipeline",
     layerIcon: (
@@ -62,17 +55,13 @@ const websiteQubixNodesDefinitions = {
         WRK
       </span>
     ),
-    getLayerName: (block: QubixNode) =>
-      String(
-        (block as Extract<WebsiteQubixNode, { type: "docWorkflowShowcaseSection" }>).props.title ||
-          "Workflow",
-      ),
-    component: asCatalogComponent(WorkflowShowcaseSection),
+    getLayerName: (block) => String(block.props.title || "Workflow"),
+    component: WorkflowShowcaseSection,
     props: workflowShowcaseSectionCatalogProps,
     createQubixNode: createSectionQubixNodeDefaults,
-  },
-
-  docFeaturesSection: {
+  }),
+  defineBlock({
+    type: "docFeaturesSection",
     name: "Features",
     description: "Platform feature cards",
     layerIcon: (
@@ -80,17 +69,13 @@ const websiteQubixNodesDefinitions = {
         FTS
       </span>
     ),
-    getLayerName: (block: QubixNode) =>
-      String(
-        (block as Extract<WebsiteQubixNode, { type: "docFeaturesSection" }>).props.title ||
-          "Features",
-      ),
-    component: asCatalogComponent(FeaturesSection),
+    getLayerName: (block) => String(block.props.title || "Features"),
+    component: FeaturesSection,
     props: featuresSectionCatalogProps,
     createQubixNode: createSectionQubixNodeDefaults,
-  },
-
-  docDesignSystemShowcaseSection: {
+  }),
+  defineBlock({
+    type: "docDesignSystemShowcaseSection",
     name: "Design system",
     description: "Live composed UI kit demo (shadcn as example catalog)",
     layerIcon: (
@@ -98,21 +83,17 @@ const websiteQubixNodesDefinitions = {
         DS
       </span>
     ),
-    getLayerName: (block: QubixNode) =>
-      String(
-        (block as Extract<WebsiteQubixNode, { type: "docDesignSystemShowcaseSection" }>).props
-          .title || "Design system",
-      ),
-    component: asCatalogComponent(DesignSystemShowcaseSection),
+    getLayerName: (block) => String(block.props.title || "Design system"),
+    component: DesignSystemShowcaseSection,
     props: designSystemShowcaseSectionCatalogProps,
     createQubixNode: createSectionQubixNodeDefaults,
     slot: {
       titlePrefix: "Demo",
     },
     defaultChildren: createDesignSystemCompositionChildren,
-  },
-
-  docCanvasShowcaseSection: {
+  }),
+  defineBlock({
+    type: "docCanvasShowcaseSection",
     name: "Canvas",
     description: "Editor mock with canvas feature list",
     layerIcon: (
@@ -120,17 +101,13 @@ const websiteQubixNodesDefinitions = {
         CAN
       </span>
     ),
-    getLayerName: (block: QubixNode) =>
-      String(
-        (block as Extract<WebsiteQubixNode, { type: "docCanvasShowcaseSection" }>).props.title ||
-          "Canvas",
-      ),
-    component: asCatalogComponent(CanvasShowcaseSection),
+    getLayerName: (block) => String(block.props.title || "Canvas"),
+    component: CanvasShowcaseSection,
     props: canvasShowcaseSectionCatalogProps,
     createQubixNode: createSectionQubixNodeDefaults,
-  },
-
-  docCompositionShowcaseSection: {
+  }),
+  defineBlock({
+    type: "docCompositionShowcaseSection",
     name: "Composition",
     description: "Box and Slot nesting demo with Tabs",
     layerIcon: (
@@ -138,17 +115,13 @@ const websiteQubixNodesDefinitions = {
         NST
       </span>
     ),
-    getLayerName: (block: QubixNode) =>
-      String(
-        (block as Extract<WebsiteQubixNode, { type: "docCompositionShowcaseSection" }>).props
-          .title || "Composition",
-      ),
-    component: asCatalogComponent(CompositionShowcaseSection),
+    getLayerName: (block) => String(block.props.title || "Composition"),
+    component: CompositionShowcaseSection,
     props: compositionShowcaseSectionCatalogProps,
     createQubixNode: createSectionQubixNodeDefaults,
-  },
-
-  docIntegrationsSection: {
+  }),
+  defineBlock({
+    type: "docIntegrationsSection",
     name: "Integrations",
     description: "List search adapters demo with npm registry",
     layerIcon: (
@@ -156,17 +129,13 @@ const websiteQubixNodesDefinitions = {
         INT
       </span>
     ),
-    getLayerName: (block: QubixNode) =>
-      String(
-        (block as Extract<WebsiteQubixNode, { type: "docIntegrationsSection" }>).props.title ||
-          "Integrations",
-      ),
-    component: asCatalogComponent(IntegrationsSection),
+    getLayerName: (block) => String(block.props.title || "Integrations"),
+    component: IntegrationsSection,
     props: integrationsSectionCatalogProps,
     createQubixNode: createSectionQubixNodeDefaults,
-  },
-
-  docCompareSection: {
+  }),
+  defineBlock({
+    type: "docCompareSection",
     name: "Compare",
     description: "Comparison table",
     layerIcon: (
@@ -174,17 +143,13 @@ const websiteQubixNodesDefinitions = {
         CMP
       </span>
     ),
-    getLayerName: (block: QubixNode) =>
-      String(
-        (block as Extract<WebsiteQubixNode, { type: "docCompareSection" }>).props.title ||
-          "Compare",
-      ),
-    component: asCatalogComponent(CompareSection),
+    getLayerName: (block) => String(block.props.title || "Compare"),
+    component: CompareSection,
     props: compareSectionCatalogProps,
     createQubixNode: createSectionQubixNodeDefaults,
-  },
-
-  docCTASection: {
+  }),
+  defineBlock({
+    type: "docCTASection",
     name: "CTA",
     description: "Install + call to action",
     layerIcon: (
@@ -192,16 +157,13 @@ const websiteQubixNodesDefinitions = {
         CTA
       </span>
     ),
-    getLayerName: (block: QubixNode) =>
-      String(
-        (block as Extract<WebsiteQubixNode, { type: "docCTASection" }>).props.heading || "CTA",
-      ),
-    component: asCatalogComponent(CTASection),
+    getLayerName: (block) => String(block.props.heading || "CTA"),
+    component: CTASection,
     props: ctaSectionCatalogProps,
     createQubixNode: createSectionQubixNodeDefaults,
-  },
-
-  docFooterSection: {
+  }),
+  defineBlock({
+    type: "docFooterSection",
     name: "Footer",
     description: "Footer links and message",
     layerIcon: (
@@ -209,15 +171,9 @@ const websiteQubixNodesDefinitions = {
         FOO
       </span>
     ),
-    getLayerName: (block: QubixNode) =>
-      String(
-        (block as Extract<WebsiteQubixNode, { type: "docFooterSection" }>).props.message ||
-          "Footer",
-      ),
-    component: asCatalogComponent(FooterSection),
+    getLayerName: (block) => String(block.props.message || "Footer"),
+    component: FooterSection,
     props: footerSectionCatalogProps,
     createQubixNode: createSectionQubixNodeDefaults,
-  },
-} as const;
-
-export const websiteQubixNodesCatalog = defineQubixNodes(websiteQubixNodesDefinitions);
+  }),
+]);

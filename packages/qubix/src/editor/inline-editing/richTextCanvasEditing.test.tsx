@@ -1,29 +1,29 @@
 import { act, render, screen, waitFor } from "@testing-library/react";
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { describe, expect, it } from "vitest";
 
 import { RichText } from "../../integration/RichText/RichText";
 import { richTextCatalogProps } from "../../integration/RichText/types";
-import { defineQubixNodes } from "../../runtime/blockCatalog";
+import { defineBlock, defineCatalog } from "../../runtime/blockCatalog";
 import { field } from "../../schema/editorFields";
 import { createEditorFromCatalog } from "../createEditorFromCatalog";
 
-const catalog = defineQubixNodes({
-  richText: {
+const catalog = defineCatalog([
+  defineBlock({
+    type: "richText",
     name: "Rich text",
-    component: RichText as unknown as (props: Record<string, unknown>) => ReactNode,
+    component: RichText,
     props: richTextCatalogProps,
-  },
-  text: {
+  }),
+  defineBlock({
+    type: "text",
     name: "Text",
-    component: ((props: { text: string }) => <p>{props.text}</p>) as (
-      props: Record<string, unknown>,
-    ) => ReactNode,
+    component: (props) => <p>{props.text}</p>,
     props: {
       text: field.text({ label: "Text", default: "Hello" }),
     },
-  },
-});
+  }),
+]);
 
 const editor = createEditorFromCatalog({ catalog });
 

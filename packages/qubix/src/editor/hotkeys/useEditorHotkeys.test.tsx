@@ -1,30 +1,30 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { Box, defaultBoxProps, type SlotBlockProps } from "../../integration";
-import { defineQubixNodes } from "../../runtime/blockCatalog";
+import { defineBlock, defineCatalog } from "../../runtime/blockCatalog";
 import { field } from "../../schema/editorFields";
 import { createEditorFromCatalog } from "../createEditorFromCatalog";
 
-const catalog = defineQubixNodes({
-  text: {
+const catalog = defineCatalog([
+  defineBlock({
+    type: "text",
     name: "Text",
-    component: ((props: { text: string }) => <p>{props.text}</p>) as (
-      props: Record<string, unknown>,
-    ) => ReactNode,
+    component: (props) => <p>{props.text}</p>,
     props: {
       text: field.text({ label: "Text", default: "Hello" }),
     },
-  },
-  box: {
+  }),
+  defineBlock({
+    type: "box",
     name: "Box",
     component: ({ children }: SlotBlockProps) => (
       <Box {...defaultBoxProps} children={Array.isArray(children) ? children : [children]} />
     ),
     props: {},
-  },
-});
+  }),
+]);
 
 const editor = createEditorFromCatalog({ catalog });
 

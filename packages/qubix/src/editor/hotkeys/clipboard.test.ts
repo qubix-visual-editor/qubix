@@ -1,24 +1,21 @@
 import { describe, expect, it } from "vitest";
 
-import { defineQubixNodes } from "../../runtime/blockCatalog";
+import { defineBlock, defineCatalog } from "../../runtime/blockCatalog";
 import { createPageConfigValidatorFromCatalog } from "../../runtime/validatePageConfigFromCatalog";
 import { field } from "../../schema/editorFields";
 
 import { parseClipboardPayload } from "./clipboard";
 
-import type { ReactNode } from "react";
-
-const catalog = defineQubixNodes({
-  text: {
+const catalog = defineCatalog([
+  defineBlock({
+    type: "text",
     name: "Text",
-    component: ((props: { text: string }) => props.text) as (
-      props: Record<string, unknown>,
-    ) => ReactNode,
+    component: (props) => props.text,
     props: {
       text: field.text({ label: "Text", default: "Hello" }),
     },
-  },
-});
+  }),
+]);
 
 const validateConfig = createPageConfigValidatorFromCatalog({ catalog });
 

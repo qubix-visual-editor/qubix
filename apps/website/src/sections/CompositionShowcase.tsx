@@ -13,23 +13,24 @@ import { SectionHeading } from "../components/SectionHeading";
 import { useInView } from "../hooks/useInView";
 import { useLayoutMode } from "../hooks/useLayoutMode";
 
-const catalogSource = `import { defineQubixNodes } from "@qubix-editor/editor/runtime";
+const catalogSource = `import { defineBlock, defineCatalog } from "@qubix-editor/editor/runtime";
 
 import { Tabs } from "./blocks/Tabs/Tabs";
 import { tabsCatalogProps } from "./blocks/Tabs/types";
 
-export const catalog = defineQubixNodes({
-  tabs: {
+export const catalog = defineCatalog([
+  defineBlock({
+    type: "tabs",
     name: "Tabs",
     component: Tabs,
     props: tabsCatalogProps,
     slot: { titlePrefix: "Tab" },
     defaultChildren: (create) => [
-      create("box", {}, {}, [create("text", { text: "Tab 1" })]),
-      create("box", {}, {}, [create("text", { text: "Tab 2" })]),
+      create("box", { children: [create("text", { props: { text: "Tab 1" } })] }),
+      create("box", { children: [create("text", { props: { text: "Tab 2" } })] }),
     ],
-  },
-});`;
+  }),
+]);`;
 
 const tabsSource = `import {
   getQubixRootProps,

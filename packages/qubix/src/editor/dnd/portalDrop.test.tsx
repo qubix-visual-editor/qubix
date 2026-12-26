@@ -11,7 +11,7 @@ import {
   useSlotItems,
   type SlotBlockProps,
 } from "../../integration";
-import { defineQubixNodes } from "../../runtime/blockCatalog";
+import { defineBlock, defineCatalog } from "../../runtime/blockCatalog";
 import { createRendererFromCatalog } from "../../runtime/createRendererFromCatalog";
 
 import { hitTest } from "./geometry";
@@ -43,12 +43,36 @@ function Carousel({ children }: SlotBlockProps) {
   );
 }
 
-const catalog = defineQubixNodes({
-  carousel: { name: "Carousel", props: {}, component: Carousel, slot: { titlePrefix: "Slide" } },
-  group: { name: "Group", props: {}, component: Group, slot: { titlePrefix: "Group" } },
-  tabs: { name: "Tabs", props: {}, component: Tabs, slot: { titlePrefix: "Tab" } },
-  overlay: { name: "Overlay", props: {}, component: Overlay, slot: { titlePrefix: "Body" } },
-});
+const catalog = defineCatalog([
+  defineBlock({
+    type: "carousel",
+    name: "Carousel",
+    props: {},
+    component: Carousel,
+    slot: { titlePrefix: "Slide" },
+  }),
+  defineBlock({
+    type: "group",
+    name: "Group",
+    props: {},
+    component: Group,
+    slot: { titlePrefix: "Group" },
+  }),
+  defineBlock({
+    type: "tabs",
+    name: "Tabs",
+    props: {},
+    component: Tabs,
+    slot: { titlePrefix: "Tab" },
+  }),
+  defineBlock({
+    type: "overlay",
+    name: "Overlay",
+    props: {},
+    component: Overlay,
+    slot: { titlePrefix: "Body" },
+  }),
+]);
 const runtime = createRendererFromCatalog({ catalog });
 const base = { layout: {}, props: {} };
 const pageConfig = {
