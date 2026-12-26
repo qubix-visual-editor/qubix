@@ -30,9 +30,14 @@ function isDocumentTarget(target: EventTarget | null) {
 
 export function createHotkeyOwner(scope: string) {
   let active = false;
+  let lastEditor = false;
 
   const activate = (event: Event) => {
-    active = belongsToEditor(event.target, scope);
+    const targetScope = editorScopeFrom(event.target);
+
+    active = targetScope === scope;
+
+    if (targetScope !== undefined) lastEditor = active;
   };
 
   const owns = (event: Event) => {
@@ -41,6 +46,11 @@ export function createHotkeyOwner(scope: string) {
     }
 
     const focused = document.activeElement;
+
+    // A click on the page background leaves the selection in the last editor.
+    if (event instanceof KeyboardEvent && event.key === "Escape" && focused === document.body) {
+      return lastEditor;
+    }
 
     return active && (!focused || focused === document.body || belongsToEditor(focused, scope));
   };

@@ -52,10 +52,7 @@ export const startInlineEdit = (
   };
 
   const onKeyDown = (event: KeyboardEvent) => {
-    if (
-      !event.isComposing &&
-      (event.key === "Escape" || (event.key === "Enter" && !event.shiftKey))
-    ) {
+    if (!event.isComposing && event.key === "Enter" && !event.shiftKey) {
       event.preventDefault();
       input.blur();
     }

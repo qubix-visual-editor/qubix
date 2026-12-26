@@ -103,6 +103,7 @@ describe("embedded editor hotkeys", () => {
     );
     await selectText("Left");
     await selectText("Right");
+    expect(document.querySelectorAll("[data-selected-frame]")).toHaveLength(2);
     press("d", { ctrlKey: true });
     const sizes = () =>
       screen
@@ -111,8 +112,14 @@ describe("embedded editor hotkeys", () => {
 
     await waitFor(() => expect(sizes()).toEqual([1, 2]));
     act(() => screen.getByText("Host").click());
+    expect(document.querySelectorAll("[data-selected-frame]")).toHaveLength(2);
+    press("?");
+    expect(screen.queryByRole("heading", { name: /keyboard shortcuts/i })).toBeNull();
     press("Delete");
     expect(sizes()).toEqual([1, 2]);
+    fireEvent.click(document.body);
+    press("Escape");
+    expect(document.querySelectorAll("[data-selected-frame]")).toHaveLength(1);
     for (const close of screen.getAllByRole("button", { name: /^close$/i }))
       act(() => close.click());
     expect(document.querySelector("[data-editor-editing]")).toBeNull();
@@ -121,6 +128,52 @@ describe("embedded editor hotkeys", () => {
 
     document.dispatchEvent(event);
     expect(event.defaultPrevented).toBe(false);
+  });
+
+  it("keeps selection on empty canvas and clears it with Escape", async () => {
+    await openEditor(pageOf([{ id: "a", type: "text", props: { text: "Hello" }, layout: {} }]));
+    await selectText("Hello");
+    fireEvent.click(document.querySelector("[data-qubix-canvas]")!);
+    expect(document.querySelector("[data-selected-frame]")).toBeTruthy();
+    press("Escape");
+    expect(document.querySelector("[data-selected-frame]")).toBeNull();
+    press("Delete");
+    expect(currentPage().blocks).toHaveLength(1);
+  });
+
+  it("respects local Escape handlers and leaves external fields alone", async () => {
+    await openEditor(pageOf([{ id: "a", type: "text", props: { text: "Hello" }, layout: {} }]));
+    await selectText("Hello");
+    const input = document.createElement("input");
+    document.body.append(input);
+    input.focus();
+    fireEvent.keyDown(input, { key: "Escape" });
+    expect(document.activeElement).toBe(input);
+    expect(document.querySelector("[data-selected-frame]")).toBeTruthy();
+    document.querySelector("[data-qubix-embedded-ui]")!.append(input);
+    input.focus();
+    input.addEventListener("keydown", (event) => event.preventDefault(), { once: true });
+    fireEvent.keyDown(input, { key: "Escape" });
+    expect(document.querySelector("[data-selected-frame]")).toBeTruthy();
+    fireEvent.keyDown(input, { key: "Escape" });
+    expect(document.querySelector("[data-selected-frame]")).toBeNull();
+    expect(document.activeElement).not.toBe(input);
+    input.remove();
+  });
+
+  it("clears multiple selected blocks with one Escape", async () => {
+    await openEditor(
+      pageOf([
+        { id: "a", type: "text", props: { text: "One" }, layout: {} },
+        { id: "b", type: "text", props: { text: "Two" }, layout: {} },
+      ]),
+    );
+    await selectText("One");
+    fireEvent.click(screen.getByText("Two"), { metaKey: true });
+    press("Escape");
+    press("g", { metaKey: true });
+    expect(currentPage().blocks).toHaveLength(2);
+    expect(document.querySelector("[data-selected-frame]")).toBeNull();
   });
 
   it.each([
@@ -231,6 +284,7 @@ describe("embedded editor hotkeys", () => {
       expect(screen.queryByRole("heading", { name: /keyboard shortcuts/i })).toBeNull(),
     );
 
+    expect(document.querySelector("[data-selected-frame]")).toBeTruthy();
     press("/", { ctrlKey: true, code: "Slash" });
     expect(await screen.findByRole("heading", { name: /keyboard shortcuts/i })).toBeTruthy();
     press("2", { ctrlKey: true, code: "Digit2" });

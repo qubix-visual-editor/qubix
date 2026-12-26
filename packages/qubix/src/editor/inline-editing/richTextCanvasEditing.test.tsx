@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it } from "vitest";
 
@@ -18,7 +18,7 @@ const catalog = defineCatalog([
   defineBlock({
     type: "text",
     name: "Text",
-    component: (props) => <p>{props.text}</p>,
+    component: (props) => <p data-editable-text="text">{props.text}</p>,
     props: {
       text: field.text({ label: "Text", default: "Hello" }),
     },
@@ -97,7 +97,7 @@ async function openRichText() {
 }
 
 describe("rich text canvas editing", () => {
-  it("opens TipTap on click, writes content, and closes on blur", async () => {
+  it("opens TipTap on click, writes content, and commits on Escape", async () => {
     await openEditor();
 
     const prose = await openRichText();
@@ -127,11 +127,22 @@ describe("rich text canvas editing", () => {
     });
     expect(document.querySelector(".ProseMirror")).toBeTruthy();
 
-    act(() => {
-      prose.blur();
-    });
+    fireEvent.keyDown(prose, { key: "Escape" });
+    expect(document.querySelector("[data-selected-frame]")).toBeNull();
     await waitFor(() => expect(document.querySelector(".ProseMirror")).toBeNull());
     expect(richTextContent()).toContain("XYZ");
+  });
+
+  it("finishes plain text and clears selection on Escape", async () => {
+    await openEditor();
+    fireEvent.doubleClick(screen.getByText("Other"));
+    const input = document.querySelector<HTMLElement>("[data-inline-input]")!;
+    input.innerText = "Updated";
+    fireEvent.input(input);
+    fireEvent.keyDown(input, { key: "Escape" });
+    expect(document.querySelector("[data-inline-input]")).toBeNull();
+    expect(document.querySelector("[data-selected-frame]")).toBeNull();
+    expect(currentPage().blocks[1]?.props).toMatchObject({ text: "Updated" });
   });
 
   it("still opens TipTap on double-click", async () => {

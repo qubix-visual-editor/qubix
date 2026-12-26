@@ -31,7 +31,14 @@ export function useEditorHotkeys(
     const options = { capture: true, signal: controller.signal };
 
     const onKeyDown = (event: KeyboardEvent) => {
-      if (owner.owns(event)) {
+      if (event.key !== "Escape" && owner.owns(event)) {
+        handleEditorKeyDown(event, latest.current);
+      }
+    };
+
+    // Let inputs and menus handle Escape before clearing the canvas selection.
+    const onEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && owner.owns(event)) {
         handleEditorKeyDown(event, latest.current);
       }
     };
@@ -46,6 +53,7 @@ export function useEditorHotkeys(
       window.addEventListener(name, owner.activate, options);
     }
     document.addEventListener("keydown", onKeyDown, options);
+    document.addEventListener("keydown", onEscape, { signal: controller.signal });
     document.addEventListener("paste", onPaste, options);
 
     return () => {

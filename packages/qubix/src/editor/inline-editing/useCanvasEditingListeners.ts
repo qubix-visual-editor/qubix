@@ -1,6 +1,6 @@
 import { useEffect, type Dispatch, type RefObject, type SetStateAction } from "react";
 
-import { cancelInlineEdit, hoverBlock, pickBlock } from "./canvasEditingEvents";
+import { hoverBlock, pickBlock } from "./canvasEditingEvents";
 
 import type { Session } from "../api/useSession";
 
@@ -28,7 +28,6 @@ export function useCanvasEditingListeners({
     };
     const onClick = (event: MouseEvent) => pickBlock(event, editingSession);
     const onHoverEvent = (event: PointerEvent) => hoverBlock(event, editingSession);
-    const onKeyDown = (event: KeyboardEvent) => cancelInlineEdit(event, editingSession);
 
     const controller = new AbortController();
     const { signal } = controller;
@@ -37,7 +36,6 @@ export function useCanvasEditingListeners({
       window.addEventListener(type, onClick, { capture: true, signal });
     }
     window.addEventListener("pointerover", onHoverEvent, { signal });
-    window.addEventListener("keydown", onKeyDown, { signal });
     return () => {
       controller.abort();
       editingSession.cleanup?.();

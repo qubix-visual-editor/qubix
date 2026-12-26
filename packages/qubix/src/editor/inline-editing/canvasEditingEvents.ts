@@ -90,17 +90,3 @@ export const hoverBlock = (event: PointerEvent, session: InlineEditSession) => {
 
   session.onHover(targetAt(event.target, session.scope)?.dataset.qubixNodeId);
 };
-
-export const cancelInlineEdit = (event: KeyboardEvent, session: InlineEditSession) => {
-  if (
-    event.key !== "Escape" ||
-    event.defaultPrevented ||
-    !(event.target instanceof Element) ||
-    !targetAt(event.target, session.scope)
-  ) {
-    return;
-  }
-
-  session.setRich(undefined);
-  session.cleanup?.();
-};

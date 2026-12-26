@@ -1,3 +1,4 @@
+import { belongsToEditor } from "./hotkeyOwner";
 import {
   isEditorOverlayOpen,
   isMod,
@@ -23,8 +24,8 @@ function consume(event: Event) {
   event.stopPropagation();
 }
 
-function handleEscape(event: KeyboardEvent, session: Session, typing: boolean) {
-  if (typing || isEditorOverlayOpen(session.environment.scope)) {
+function handleEscape(event: KeyboardEvent, session: Session) {
+  if (event.repeat || isEditorOverlayOpen(session.environment.scope)) {
     return;
   }
 
@@ -36,6 +37,16 @@ function handleEscape(event: KeyboardEvent, session: Session, typing: boolean) {
 
   if (session.selectedIds.length || session.selected) {
     consume(event);
+    const focused = document.activeElement;
+
+    if (
+      focused instanceof HTMLElement &&
+      belongsToEditor(focused, session.environment.scope) &&
+      isTypingTarget(focused)
+    ) {
+      focused.blur();
+    }
+
     session.select(undefined);
   }
 }
@@ -182,7 +193,7 @@ export function handleEditorKeyDown(event: KeyboardEvent, state: EditorHotkeySta
   }
 
   if (event.key === "Escape") {
-    handleEscape(event, state.session, typing);
+    handleEscape(event, state.session);
     return;
   }
 
