@@ -41,17 +41,13 @@ const result = pageConfigSchema.safeParse(input);
 
 ## Typed node union
 
-Define an app-level union for end-to-end inference:
+Derive the node union from your catalog. Adding a block updates the union automatically.
 
 ```tsx
-import type { CoreQubixNode } from "@qubix-editor/editor/catalog";
-import type { QubixNode } from "@qubix-editor/editor/validation";
-import type { InferPropsFromFieldDefinitions } from "@qubix-editor/editor/schema";
+import type { CoreQubixNode, InferCatalogBlock } from "@qubix-editor/editor/catalog";
+import type { customCatalog } from "./catalog";
 
-type HeroSectionProps = InferPropsFromFieldDefinitions<typeof heroSectionCatalogProps>;
-type CustomQubixNode = QubixNode<"docHeroSection", HeroSectionProps>;
-
-export type AppQubixNode = CoreQubixNode | CustomQubixNode;
+export type AppQubixNode = CoreQubixNode | InferCatalogBlock<typeof customCatalog>;
 ```
 
 Pass `AppQubixNode` to factories:

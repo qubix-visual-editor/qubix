@@ -144,7 +144,7 @@ withCatalogComponents(
 | Extra fields (`variant`, …) | Spread `richTextCatalogProps` + `withCatalogComponents` props override |
 | Tune look without a new component | Host CSS on `[data-rich-text]` / `p[data-text]` / `.ProseMirror` + preview `className` (see above) |
 | Custom **published** look | Pass your own component as `richText:` in `withCatalogComponents` (keep `data-rich-text` + `data-variant` if you want the same CSS hooks; sanitize HTML yourself if it did not come from the editor write path) |
-| Custom **editing** UX | New block `type` via `defineQubixNodes` — TipTap swap is hard-coded only for `"richText"`; a custom published `RichText` does **not** change the canvas editor |
+| Custom **editing** UX | New block `type` via `defineBlock`, `defineCatalog` — TipTap swap is hard-coded only for `"richText"`; a custom published `RichText` does **not** change the canvas editor |
 
 | Export | Use |
 | --- | --- |

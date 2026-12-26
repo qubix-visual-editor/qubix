@@ -111,15 +111,16 @@ From `apps/website/src/blocks/Tabs/`.
 **Catalog**:
 
 ```tsx
-defineQubixNodes({
-  tabs: {
+defineCatalog([
+  defineBlock({
+    type: "tabs",
     name: "Tabs",
     component: Tabs,
     props: tabsCatalogProps,
     slot: { titlePrefix: "Tab" },
     defaultChildren: (create) => [create("box"), create("box")],
-  },
-});
+  }),
+]);
 ```
 
 **Component** uses `useRenderQubixNode()` and `useSlotActiveKey()`.
@@ -200,7 +201,7 @@ Guides: [Page runtime](/guides/page-runtime).
 npx @qubix-editor/cli create block FeatureGridSection --style scss
 ```
 
-Then register in `defineQubixNodes` and extend your `CustomQubixNode` union.
+Then add the result of `defineBlock` to your `defineCatalog` array.
 
 Guides: [qubix create block](/cli/create-block).
 

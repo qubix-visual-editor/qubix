@@ -22,7 +22,7 @@ Set up your host app before defining custom blocks:
 
 Define blocks and page data:
 
-1. [Catalog & custom blocks](/guides/catalog) — `defineQubixNodes`, catalog groups, insert templates
+1. [Catalog & custom blocks](/guides/catalog) — `defineBlock`, `defineCatalog`, catalog groups, insert templates
 2. [Field schema (field.*)](/guides/field-schema) — prop definitions and Zod schemas
 3. [Page config JSON](/guides/page-config) — block tree, layout, modals
 4. [Validation & typing](/guides/validation) — safe-parse and typed unions

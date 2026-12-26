@@ -23,7 +23,7 @@ A catalog item describes one block type:
 | `props` | `field.*` definitions → Zod schema + inspector UI |
 | `editor` | Name, description, layer icon for the block picker |
 
-Catalog items are assembled with `defineQubixNodes`, `withCatalogComponents`, or `mergeQubixNodeCatalogs`. See [Catalog & custom blocks](/guides/catalog).
+Catalog items are assembled with `defineBlock`, `defineCatalog`, `withCatalogComponents`, or `mergeQubixNodeCatalogs`. See [Catalog & custom blocks](/guides/catalog).
 
 ## Page config
 
@@ -77,7 +77,7 @@ Use this on public-facing routes.
 
 | Path | Use for |
 | --- | --- |
-| `@qubix-editor/editor/catalog` | Core catalog, `defineQubixNodes`, `withCatalogComponents` |
+| `@qubix-editor/editor/catalog` | Core catalog, `defineBlock`, `defineCatalog`, `withCatalogComponents` |
 | `@qubix-editor/editor/editor` | `createEditorFromCatalog`, list search adapters |
 | `@qubix-editor/editor/core` | `createEditorCore` for headless commands |
 | `@qubix-editor/editor/runtime` | `createQubix`, `createRendererFromCatalog`, re-exports catalog helpers |

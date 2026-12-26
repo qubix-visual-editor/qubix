@@ -6,7 +6,7 @@ The sandbox app (`apps/sandbox`) is the minimal reference integration for `@qubi
 
 - Vite + React + SCSS custom blocks
 - Core catalog wired with `withCatalogComponents`
-- Custom section blocks via `defineQubixNodes`
+- Custom section blocks via `defineBlock`, `defineCatalog`
 - Grouped catalog (Basic + Custom)
 - Demo page config built with `createQubixNodeFactory`
 - Modal overlay opened from a `modal://` link, hosted with `renderModal`

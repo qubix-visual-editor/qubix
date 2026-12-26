@@ -16,7 +16,7 @@ Page renderer, validators, and catalog re-exports.
 
 Everything from `@qubix-editor/editor/catalog` is re-exported:
 
-- `defineQubixNodes`, `withCatalogComponents`, `mergeQubixNodeCatalogs`
+- `defineBlock`, `defineCatalog`, `withCatalogComponents`, `mergeQubixNodeCatalogs`
 - `coreQubixNodesCatalog`, `createQubixNodeFactory`, `createCatalogTemplates`
 - All catalog types
 

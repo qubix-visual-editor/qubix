@@ -234,7 +234,7 @@ import {
 const itemSchema = createSchemaFromFields({ label: field.text({ default: "" }) });
 ```
 
-`defineQubixNodes` and `withCatalogComponents` call these internally — you typically only need `field.*` in catalog props.
+`defineBlock` and `withCatalogComponents` call these internally — you typically only need `field.*` in catalog props.
 
 ## Conditional fields
 

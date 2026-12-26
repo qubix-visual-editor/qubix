@@ -12,7 +12,9 @@ Core block catalog and catalog definition primitives.
 
 | Export | Description |
 | --- | --- |
-| `defineQubixNodes(definitions)` | Define custom blocks from field maps |
+| `defineBlock(definition)` | Infer component and layer name props from a field map |
+| `defineCatalog(blocks)` | Combine blocks with unique types into a typed catalog |
+| `InferCatalogBlock<typeof catalog>` | Derive the node union from the catalog |
 | `withCatalogComponents(catalog, components, overrides?)` | Bind React components to catalog items |
 | `mergeQubixNodeCatalogs(...catalogs)` | Merge catalogs (later wins on type collision) |
 | `createQubixNodeFactory(catalog)` | Factory for programmatic page config |
@@ -37,19 +39,20 @@ const catalog = withCatalogComponents(coreQubixNodesCatalog, {
 });
 ```
 
-## defineQubixNodes
+## defineBlock and defineCatalog
 
 ```tsx
-import { defineQubixNodes } from "@qubix-editor/editor/runtime";
+import { defineBlock, defineCatalog } from "@qubix-editor/editor/runtime";
 
-export const customCatalog = defineQubixNodes({
-  docHeroSection: {
+export const customCatalog = defineCatalog([
+  defineBlock({
+    type: "docHeroSection",
     name: "Hero section",
     component: HeroSection,
     props: heroSectionCatalogProps,
     layerIcon: <Icon />,
-  },
-});
+  }),
+]);
 ```
 
 ## createCatalogTemplates
@@ -88,7 +91,7 @@ Each definition receives the catalog node factory so templates stay typed agains
 
 ## Import path note
 
-`defineQubixNodes`, `withCatalogComponents`, and `createCatalogTemplates` are exported from both `@qubix-editor/editor/catalog` and `@qubix-editor/editor/runtime`. Prefer `/catalog` when defining blocks.
+`defineBlock`, `defineCatalog`, `withCatalogComponents`, and `createCatalogTemplates` are exported from both `@qubix-editor/editor/catalog` and `@qubix-editor/editor/runtime`. Prefer `/catalog` when defining blocks.
 
 ## Guides
 

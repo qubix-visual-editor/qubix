@@ -32,30 +32,31 @@ const catalog = withCatalogComponents(
 );
 ```
 
-## Custom blocks with defineQubixNodes
+## Custom blocks with defineBlock and defineCatalog
 
 Define custom blocks from field maps:
 
 ```tsx
-import { defineQubixNodes } from "@qubix-editor/editor/runtime";
+import { defineBlock, defineCatalog } from "@qubix-editor/editor/runtime";
 import { LayoutPanelLeft } from "lucide-react";
 
 import { HeroSection } from "./blocks/HeroSection/HeroSection";
 import { heroSectionCatalogProps } from "./blocks/HeroSection/HeroSection.config";
 
-export const customQubixNodesCatalog = defineQubixNodes({
-  docHeroSection: {
+export const customQubixNodesCatalog = defineCatalog([
+  defineBlock({
+    type: "docHeroSection",
     name: "Hero section",
     description: "Landing page hero with nav and CTA",
     layerIcon: <LayoutPanelLeft aria-hidden strokeWidth={2} />,
     component: HeroSection,
     props: heroSectionCatalogProps,
     createQubixNode: () => ({ layout: { alignment: ["center"] } }),
-  },
-});
+  }),
+]);
 ```
 
-`defineQubixNodes` automatically:
+`defineBlock` automatically:
 
 - Builds Zod schemas from `field.*` definitions
 - Sets default props from field defaults
@@ -88,16 +89,13 @@ const fullCatalog = mergeQubixNodeCatalogs(basicCatalog, customQubixNodesCatalog
 
 ## Typed node union
 
-Define an app-level union for end-to-end typing:
+Derive the node union from your catalog. Adding a block updates the union automatically.
 
 ```tsx
-import type { CoreQubixNode } from "@qubix-editor/editor/catalog";
-import type { QubixNode } from "@qubix-editor/editor/validation";
+import type { CoreQubixNode, InferCatalogBlock } from "@qubix-editor/editor/catalog";
+import type { customQubixNodesCatalog } from "./catalog";
 
-export type AppQubixNode =
-  | Exclude<CoreQubixNode, QubixNode<"text">>
-  | QubixNode<"text", AppTextProps>
-  | CustomQubixNode;
+export type AppQubixNode = CoreQubixNode | InferCatalogBlock<typeof customQubixNodesCatalog>;
 ```
 
 Pass it to factories:
@@ -181,17 +179,15 @@ See [Editor runtime](/guides/editor-runtime) and [`createCatalogTemplates` API](
 Override the block name shown in the layers panel:
 
 ```tsx
-defineQubixNodes({
-  docHeroSection: {
+defineCatalog([
+  defineBlock({
+    type: "docHeroSection",
     component: HeroSection,
     props: heroSectionCatalogProps,
-    editor: {
-      name: "Hero Section",
-      getLayerName: (block) =>
-        String(block.props?.heading ?? block.layerTitle ?? "Hero Section"),
-    },
-  },
-});
+    name: "Hero Section",
+    getLayerName: (block) => block.props.heading || block.layerTitle || "Hero Section",
+  }),
+]);
 ```
 
 Useful when blocks have meaningful content (headings, labels) that should appear in the tree instead of the static catalog name.

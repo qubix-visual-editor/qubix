@@ -82,15 +82,16 @@ See [List search adapters](/guides/list-search-adapters) and `npmSearchAdapter.t
 
 ```tsx
 // blocks/Tabs/catalog.tsx
-defineQubixNodes({
-  tabs: {
+defineCatalog([
+  defineBlock({
+    type: "tabs",
     name: "Tabs",
     component: Tabs,
     props: tabsCatalogProps,
     slot: { titlePrefix: "Tab" },
     defaultChildren: (create) => [create("box"), create("box")],
-  },
-});
+  }),
+]);
 ```
 
 See [Slots & composition](/guides/slots).

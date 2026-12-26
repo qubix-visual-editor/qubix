@@ -55,16 +55,13 @@ For device-aware classes in JS, use `responsiveClass()` from `@qubix-editor/edit
 
 ## TypeScript
 
-Qubix ships `.d.ts` types via package exports. Define a typed node union for end-to-end inference:
+Qubix ships `.d.ts` types via package exports. Derive the node union from your catalog. Adding a block updates the union automatically.
 
 ```tsx
-import type { QubixNode } from "@qubix-editor/editor/validation";
-import type { InferPropsFromFieldDefinitions } from "@qubix-editor/editor/schema";
+import type { CoreQubixNode, InferCatalogBlock } from "@qubix-editor/editor/catalog";
+import type { customCatalog } from "./catalog";
 
-type MySectionProps = InferPropsFromFieldDefinitions<typeof mySectionCatalogProps>;
-type CustomQubixNode = QubixNode<"docMySection", MySectionProps>;
-
-type AppQubixNode = CoreQubixNode | CustomQubixNode;
+export type AppQubixNode = CoreQubixNode | InferCatalogBlock<typeof customCatalog>;
 ```
 
 Pass `AppQubixNode` to `createEditorFromCatalog<AppQubixNode>(...)`.

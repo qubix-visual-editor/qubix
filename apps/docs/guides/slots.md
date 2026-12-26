@@ -5,14 +5,15 @@ For Tabs, Accordion and Carousel, use one Box per item. Each Box handles canvas 
 ## Define a slot block
 
 ```tsx
-import { defineQubixNodes } from "@qubix-editor/editor/runtime";
+import { defineBlock, defineCatalog } from "@qubix-editor/editor/runtime";
 import { LayoutPanelLeft } from "lucide-react";
 
 import { Tabs } from "./Tabs";
 import { tabsCatalogProps } from "./types";
 
-export const tabsQubixNodesCatalog = defineQubixNodes({
-  tabs: {
+export const tabsQubixNodesCatalog = defineCatalog([
+  defineBlock({
+    type: "tabs",
     name: "Tabs",
     description: "Tabbed panels — each tab is a slot for nested blocks",
     layerIcon: <LayoutPanelLeft aria-hidden strokeWidth={2} />,
@@ -25,8 +26,8 @@ export const tabsQubixNodesCatalog = defineQubixNodes({
       createQubixNode("box"),
       createQubixNode("box"),
     ],
-  },
-});
+  }),
+]);
 ```
 
 | Catalog option | Purpose |
