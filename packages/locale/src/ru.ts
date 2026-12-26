@@ -78,7 +78,7 @@ export const ru: Record<MessageKey, string> = {
   "embedded.pick": "Выберите блок на странице или в слоях",
   "embedded.pickModal": "Выберите блок в окне или в слоях",
   "embedded.move": "Переместить",
-  "embedded.saveShort": "Сохранить",
+  "embedded.saveShort": "Черновик",
   "embedded.expand": "Развернуть",
   "embedded.dropBefore": "Перед",
   "embedded.dropAfter": "После",

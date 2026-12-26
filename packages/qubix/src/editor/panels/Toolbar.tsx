@@ -59,11 +59,13 @@ export function Toolbar({ session }: { session: Session }) {
             type="button"
             className={styles.save}
             title={t("embedded.save")}
+            aria-label={t("embedded.save")}
             disabled={isSaving}
             onClick={() => void save()}
           >
             <Save />
-            {t("embedded.saveShort")}
+            <span className={styles.saveLabel}>{t("embedded.save")}</span>
+            <span className={styles.saveShort}>{t("embedded.saveShort")}</span>
           </button>
         )}
         {persistence?.onPublish && (

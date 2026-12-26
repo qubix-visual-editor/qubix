@@ -78,7 +78,7 @@ export const en = {
   "embedded.pick": "Select a block on the page or in layers",
   "embedded.pickModal": "Select a block in the modal or in layers",
   "embedded.move": "Move",
-  "embedded.saveShort": "Save",
+  "embedded.saveShort": "Draft",
   "embedded.expand": "Expand",
   "embedded.dropBefore": "Before",
   "embedded.dropAfter": "After",
