@@ -1,6 +1,6 @@
 # `@qubix-editor/brand` (internal)
 
-Monorepo-only brand assets. **Not published** to npm (`private: true`, ignored in changesets).
+Monorepo-only brand assets. **Not published** to npm (`private: true`).
 
 | Export | Use |
 |--------|-----|

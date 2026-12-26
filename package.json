@@ -27,13 +27,9 @@
     "test:lint": "turbo run test:lint",
     "test:tsc": "turbo run test:tsc",
     "test:code": "turbo run test:code",
-    "format": "turbo run format",
-    "changeset": "changeset",
-    "version-packages": "changeset version",
-    "release": "yarn build && changeset publish"
+    "format": "turbo run format"
   },
   "devDependencies": {
-    "@changesets/cli": "^2.29.8",
     "rollup-plugin-visualizer": "6.0.11",
     "turbo": "^2.3.3"
   },
