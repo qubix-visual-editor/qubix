@@ -1,6 +1,6 @@
-import { type QubixNode } from "@/validation";
-
 import { getBlockChildren } from "./isSlot";
+
+import type { QubixNode } from "@/validation";
 
 type TraversalNode = {
   block: QubixNode;

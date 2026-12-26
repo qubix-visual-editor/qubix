@@ -1,5 +1,6 @@
 import * as z from "zod/mini";
 
+import { walkBlockTree } from "../document/blockTreeTraversal";
 import { variableName } from "../document/variables";
 
 import {
@@ -124,10 +125,35 @@ export function createPageConfigSchema<Node extends QubixNode>(
   const typedModalConfigSchema = z.extend(modalConfigSchema, {
     blocks: z.array(blockSchema),
   });
-  const typedPageConfigSchema = z.extend(pageConfigSchema, {
-    blocks: z.array(blockSchema),
-    modals: z.record(z.string(), typedModalConfigSchema),
-  });
+  const typedPageConfigSchema = z
+    .extend(pageConfigSchema, {
+      blocks: z.array(blockSchema),
+      modals: z.record(z.string(), typedModalConfigSchema),
+    })
+    .check(
+      z.superRefine((page, ctx) => {
+        // Commands address blocks by ID across the page and every modal.
+        const ids = new Set<string>();
+        function scan(blocks: QubixNode[], prefix: string[]) {
+          walkBlockTree(blocks, ({ block, path }) => {
+            if (ids.has(block.id)) {
+              ctx.addIssue({
+                code: "custom",
+                message: "Duplicate block ID: " + block.id,
+                path: [
+                  ...prefix,
+                  ...path.flatMap((index, i) => [i === 0 ? "blocks" : "children", index]),
+                  "id",
+                ],
+              });
+            }
+            ids.add(block.id);
+          });
+        }
+        scan(page.blocks, []);
+        for (const [id, modal] of Object.entries(page.modals)) scan(modal.blocks, ["modals", id]);
+      }),
+    );
 
   return {
     blockSchema,
