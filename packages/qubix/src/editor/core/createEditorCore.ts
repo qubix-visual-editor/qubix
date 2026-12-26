@@ -329,7 +329,7 @@ export function createEditorCore<Node extends QubixNode = QubixNode>({
     let node: CatalogNode<Node, Type>;
 
     try {
-      node = createBlock(type, props);
+      node = createBlock(type, { props });
     } catch (error) {
       return failure("invalid", error instanceof Error ? error.message : "Cannot create block");
     }

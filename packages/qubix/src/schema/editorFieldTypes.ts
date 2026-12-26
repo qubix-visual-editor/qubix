@@ -3,6 +3,8 @@ import * as z from "zod/mini";
 
 import { isDeviceTuple, type QubixNode } from "../validation/types";
 
+import type { CreateQubixNodeFromCatalog } from "../catalog/documentCatalog";
+
 export type SelectOption = string | number;
 
 export type ResolvedFieldValue<T> = T extends readonly (infer V)[] ? V : T;
@@ -21,12 +23,7 @@ export type CustomFieldRenderContext = {
   setProp: (key: string, value: unknown, options?: SetPropOptions) => void;
   changeFrame: (payload: QubixNode) => void;
   uploadFile?: (file: File) => Promise<string>;
-  createBlock: (
-    componentType: string,
-    props?: Record<string, unknown>,
-    layout?: QubixNode["layout"],
-    children?: QubixNode[],
-  ) => QubixNode;
+  createBlock: CreateQubixNodeFromCatalog;
 };
 
 export type SelectOptionGroup = {

@@ -31,7 +31,7 @@ Pass `catalog` or `catalogGroups` and optionally `renderModal` and `loadEditorOp
 | `qubix.Page` | `config`, `onChange`, `mode`, `providerData`, `actions`, `className`, `children` |
 | `qubix.Editor` | `onSave`, `onPublish`, `uploadFile`, `placement`, `draggable`, `active`, `defaultActive`, `onActiveChange`, `defaultTab`, `styleBlockTypes` |
 
-Without `onChange` the page is read-only. Reflect the emitted object back into `config` to retain undo history. Use `qubix.validateConfig(input)` before rendering external documents and `qubix.createBlock(type, props?, layout?, children?)` for typed defaults. `onSave` and `onPublish` receive the current page. `uploadFile(file)` returns a promise for the file URL.
+Without `onChange` the page is read-only. Reflect the emitted object back into `config` to retain undo history. Use `qubix.validateConfig(input)` before rendering external documents and `qubix.createBlock(type, options?)` for typed defaults. Pass only the options you need, for example `qubix.createBlock("box", { children: [qubix.createBlock("text")] })`. The available options are `props`, `layout`, and `children`. `onSave` and `onPublish` receive the current page. `uploadFile(file)` returns a promise for the file URL.
 
 ### Block styles
 

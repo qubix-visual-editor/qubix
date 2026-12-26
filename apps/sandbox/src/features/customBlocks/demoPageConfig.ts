@@ -12,7 +12,9 @@ export const demoPageConfig: PageConfigWithQubixNodes<AppQubixNode> = {
   version: "1.0.0",
   blocks: [
     createAppQubixNode("docHeroSection", {
-      secondaryButtonHref: { href: `modal://${QUOTE_MODAL_ID}` },
+      props: {
+        secondaryButtonHref: { href: `modal://${QUOTE_MODAL_ID}` },
+      },
     }),
     createAppQubixNode("docFeatureGridSection"),
     createAppQubixNode("docSplitFeatureSection"),
@@ -24,16 +26,22 @@ export const demoPageConfig: PageConfigWithQubixNodes<AppQubixNode> = {
       width: 600,
       blocks: [
         createAppQubixNode("text", {
-          text: "Tell us what you need",
-          variant: ["heading"],
+          props: {
+            text: "Tell us what you need",
+            variant: ["heading"],
+          },
         }),
         createAppQubixNode("text", {
-          text: "Share a few details and we will send plan options that match your cover, budget, and family.",
-          variant: ["body"],
+          props: {
+            text: "Share a few details and we will send plan options that match your cover, budget, and family.",
+            variant: ["body"],
+          },
         }),
         createAppQubixNode("docPrimaryButton", {
-          label: "Request a call",
-          href: { href: "#" },
+          props: {
+            label: "Request a call",
+            href: { href: "#" },
+          },
         }),
       ],
     },

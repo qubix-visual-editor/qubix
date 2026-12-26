@@ -57,7 +57,7 @@ export function createBlockMutations(session: Session, selectedBlock: SelectedBl
     if (!environment.resolvedCatalog.some((item) => item.type === "box")) return;
 
     const result = groupBlocks(pageConfig, selectedIds, (children) =>
-      environment.createBlock("box", {}, {}, children),
+      environment.createBlock("box", { children }),
     );
 
     if (result && commit(result.config)) {

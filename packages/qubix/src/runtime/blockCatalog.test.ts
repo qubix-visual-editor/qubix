@@ -60,7 +60,7 @@ describe("defineQubixNodes", () => {
     });
 
     const createQubixNode = createQubixNodeFactory(catalog);
-    const block = createQubixNode("hero", { title: "Custom title" });
+    const block = createQubixNode("hero", { props: { title: "Custom title" } });
 
     expect(block.type).toBe("hero");
     expect((block.props as Record<string, unknown>).title).toBe("Custom title");
@@ -201,8 +201,8 @@ describe("defineQubixNodes", () => {
     });
 
     const createQubixNode = createQubixNodeFactory(catalog);
-    const customChild = createQubixNode("box", {}, {}, []);
-    const block = createQubixNode("carousel", {}, {}, [customChild]);
+    const customChild = createQubixNode("box", { children: [] });
+    const block = createQubixNode("carousel", { children: [customChild] });
 
     expect(block.children).toHaveLength(1);
     expect(block.children?.[0]).toBe(customChild);
@@ -266,7 +266,7 @@ describe("defineQubixNodes", () => {
     }
 
     carouselItem.createQubixNode = () =>
-      createQubixNode("carousel", {}, {}, [createQubixNode("box")]);
+      createQubixNode("carousel", { children: [createQubixNode("box")] });
 
     const block = createQubixNode("carousel");
 

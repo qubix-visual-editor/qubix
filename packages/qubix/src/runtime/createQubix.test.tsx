@@ -38,7 +38,7 @@ describe("Qubix Page", () => {
     const q = createQubix({ catalog, loadEditorOptions });
     const config = {
       version: "1.0.0",
-      blocks: [q.createBlock("box", {}, {}, [q.createBlock("tabs")])],
+      blocks: [q.createBlock("box", { children: [q.createBlock("tabs")] })],
       modals: {},
     };
     const view = render(

@@ -63,7 +63,7 @@ export const appTemplates = createCatalogTemplates(catalog, [
     title: "Hero",
     kind: "section", // optional; defaults to "section"
     blocks: (create) => [
-      create("docHeroSection", { heading: "Welcome" }),
+      create("docHeroSection", { props: { heading: "Welcome" } }),
     ],
   },
 ]);

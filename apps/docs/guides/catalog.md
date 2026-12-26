@@ -169,7 +169,7 @@ export const appTemplates = createCatalogTemplates(catalog, [
   {
     id: "hero-section",
     title: "Hero",
-    blocks: (create) => [create("docHeroSection", { heading: "Welcome" })],
+    blocks: (create) => [create("docHeroSection", { props: { heading: "Welcome" } })],
   },
 ]);
 ```

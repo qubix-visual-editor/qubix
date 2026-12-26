@@ -13,13 +13,17 @@ export type CatalogNode<
   Type extends Node["type"],
 > = string extends Node["type"] ? Node & { type: Type } : Extract<Node, { type: Type }>;
 
+type CreateBlockOptions<Node extends QubixNode, Type extends Node["type"]> = {
+  props?: Partial<CatalogNode<Node, Type>["props"]>;
+  layout?: Node["layout"];
+  children?: Node[];
+};
+
 export type CreateQubixNodeFromCatalog<Node extends QubixNode = QubixNode> = <
   Type extends Node["type"],
 >(
   type: Type,
-  props?: Partial<CatalogNode<Node, Type>["props"]>,
-  layout?: Node["layout"],
-  children?: Node[],
+  options?: CreateBlockOptions<Node, Type>,
 ) => CatalogNode<Node, Type>;
 
 export type DefaultChildrenFactory<Node extends QubixNode = QubixNode> = (
@@ -51,9 +55,7 @@ export function createQubixNodeFactory<Node extends QubixNode = QubixNode>(
 
   const createQubixNode = <Type extends Node["type"]>(
     type: Type,
-    props: Partial<CatalogNode<Node, Type>["props"]> = {},
-    layout: Node["layout"] = {},
-    children?: Node[],
+    { props, layout, children }: CreateBlockOptions<Node, Type> = {},
   ): CatalogNode<Node, Type> => {
     const item = catalogByType[type];
     const defaultProps = (item?.defaultProps as Partial<CatalogNode<Node, Type>["props"]>) ?? {};
@@ -69,13 +71,9 @@ export function createQubixNodeFactory<Node extends QubixNode = QubixNode>(
       }
     }
 
-    const propsWithChildren = props as Partial<CatalogNode<Node, Type>["props"]> & {
-      children?: Node[];
-    };
-
     const baseProps =
       (customBlock?.props as Partial<CatalogNode<Node, Type>["props"]> | undefined) ?? {};
-    let resolvedChildren = children ?? propsWithChildren.children ?? customBlock?.children;
+    let resolvedChildren = children ?? customBlock?.children;
 
     if (resolvedChildren === undefined && item?.defaultChildren) {
       resolvedChildren = item.defaultChildren(createQubixNode);
