@@ -55,7 +55,7 @@ See the [getting started guide](https://docs.qubix-editor.dev/overview/getting-s
 ## Development
 
 ```bash
-yarn install
+yarn install --frozen-lockfile
 yarn website   # website + editor
 yarn sandbox   # sandbox + editor
 yarn docs      # documentation
@@ -66,7 +66,7 @@ Use Node.js 22.13+ and Yarn Classic. A regular clone runs the sandbox without Re
 
 ### Optional Realtime development
 
-With read access to both private repositories, run these commands from the root:
+With GitHub SSH access to both private repositories, run these commands from the root:
 
 ```bash
 git submodule update --init --recursive

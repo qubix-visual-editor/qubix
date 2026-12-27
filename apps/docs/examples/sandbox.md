@@ -74,7 +74,7 @@ export const appQubixNodesCatalogGroups = [
 ];
 ```
 
-Typography variants (`heading` / `body` / `caption`) come from [`textCatalogOverride.ts`](https://github.com/qubix-visual-editor/qubix/blob/main/apps/sandbox/src/features/customBlocks/textCatalogOverride.ts). Details: [Built-in components — Style](/guides/built-in-components#style).
+Typography variants (`heading` / `body` / `caption`) come from [`textCatalogOverride.ts`](https://github.com/qubix-visual-editor/qubix/blob/HEAD/apps/sandbox/src/features/customBlocks/textCatalogOverride.ts). Details: [Built-in components — Style](/guides/built-in-components#style).
 
 ## Custom blocks to study
 

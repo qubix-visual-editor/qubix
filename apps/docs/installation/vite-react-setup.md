@@ -70,8 +70,8 @@ Pass `AppQubixNode` to `createEditorFromCatalog<AppQubixNode>(...)`.
 
 Reference apps:
 
-- [`apps/sandbox`](https://github.com/qubix-visual-editor/qubix/tree/main/apps/sandbox) — minimal Vite + React + SCSS blocks
-- [`apps/website`](https://github.com/qubix-visual-editor/qubix/tree/main/apps/website) — Vite + React + Tailwind + live demo
+- [`apps/sandbox`](https://github.com/qubix-visual-editor/qubix/tree/HEAD/apps/sandbox) — minimal Vite + React + SCSS blocks
+- [`apps/website`](https://github.com/qubix-visual-editor/qubix/tree/HEAD/apps/website) — Vite + React + Tailwind + live demo
 
 Sandbox depends on the local `@qubix-editor/editor` workspace package (`"*"`) and consumes its built `dist`. Prefer `yarn sandbox` / `yarn website` so the editor watch build stays in sync.
 
