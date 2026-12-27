@@ -1,7 +1,9 @@
+import { ruLauncherMessages } from "./ruLauncher";
 import type { MessageKey } from "./en";
 import { registerLocale } from "./registry";
 
 export const ru: Record<MessageKey, string> = {
+  ...ruLauncherMessages,
   "variables.title": "Переменные",
   "variables.add": "Добавить переменную",
   "variables.key": "Имя",
@@ -130,14 +132,10 @@ export const ru: Record<MessageKey, string> = {
   "embedded.attribute": "Добавить атрибут",
   "embedded.content": "Содержимое",
   "embedded.newTab": "Открывать в новой вкладке",
-  "embedded.retry": "Повторить загрузку редактора",
-  "embedded.edit": "Редактировать страницу",
-  "embedded.openEditor": "Открыть редактор",
   "embedded.save": "Сохранить черновик",
   "embedded.saved": "Черновик сохранён",
   "embedded.published": "Опубликовано",
   "embedded.publish": "Опубликовать",
-  "embedded.loading": "Загрузка…",
   "embedded.replace": "Заменить страницу этим шаблоном?",
   "embedded.invalid": "Недопустимое значение",
   "embedded.default": "По умолчанию",

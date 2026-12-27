@@ -19,7 +19,7 @@ npm install @qubix-editor/locale
 
 | Import | Description |
 | --- | --- |
-| `@qubix-editor/locale` | `t`, `setLocale`, `getLocale`, `registerLocale`, `en`, types |
+| `@qubix-editor/locale` | `t`, `setLocale`, `getLocale`, `registerLocale`, `en`, `ruLauncherMessages`, types |
 | `@qubix-editor/locale/ru` | Registers the Russian dictionary (side effect) |
 
 ## Usage
@@ -35,6 +35,19 @@ getLocale(); // "ru"
 ```
 
 English is registered when you import `@qubix-editor/locale` (or when `@qubix-editor/editor` loads it). It remains the active locale until you call `setLocale`.
+
+## Load Russian editor messages on demand
+
+The sandbox registers the small set of launcher labels before rendering the page.
+
+```ts
+import { registerLocale, ruLauncherMessages, setLocale } from "@qubix-editor/locale";
+
+registerLocale("ru", ruLauncherMessages);
+setLocale("ru");
+```
+
+Import `@qubix-editor/locale/ru` inside the [lazy editor options module](/guides/editor-runtime#load-on-demand) to register the full dictionary on first open. If the host also uses other Russian messages before opening the editor, import the full dictionary at startup.
 
 ## API
 
