@@ -1,0 +1,162 @@
+import { t } from "@qubix-editor/locale";
+import * as Y from "yjs";
+import {
+  AccessDenied,
+  SessionChanged,
+  resolveSession,
+  type ConnectionOptions,
+} from "../api/network";
+import { encodePage, nodes } from "../document/codec";
+import { textCodec } from "../document/textCodec";
+import type { Api, Guest, Peer, Status } from "../types";
+import { openConnection } from "./connection";
+import { createReplica } from "./replica";
+
+export function startSession(
+  api: Api,
+  options: ConnectionOptions,
+  guest: Guest,
+  report: (status: Status) => void,
+  peers: (value: Peer[]) => void,
+) {
+  const controller = new AbortController();
+
+  const { signal } = controller;
+
+  let replica: ReturnType<typeof createReplica> | undefined;
+
+  let connection: ReturnType<typeof openConnection> | undefined;
+
+  let retry: ReturnType<typeof setTimeout> | undefined;
+
+  let sessionId: string | undefined;
+
+  let rejectedId: string | undefined;
+
+  let self = guest;
+
+  function close() {
+    if (signal.aborted) {
+      return;
+    }
+
+    controller.abort();
+    clearTimeout(retry);
+
+    connection?.close();
+    replica?.dispose();
+  }
+
+  function stop(reason: Status) {
+    if (signal.aborted) {
+      return;
+    }
+
+    report(reason);
+    peers([]);
+    close();
+  }
+
+  function checkSelection() {
+    const blocks = replica && nodes(replica.doc);
+
+    if (blocks && self.selectedIds.some((id) => !blocks.has(id))) {
+      api.notify(t("collaboration.deleted"));
+    }
+  }
+
+  function offline() {
+    report("offline");
+    peers([]);
+  }
+
+  // A reconnect can outlive the room. Resolve a rejected UUID once per successful sync.
+  function handleRejection(id: string) {
+    if (sessionId !== id || rejectedId === id) {
+      return stop("denied");
+    }
+
+    rejectedId = id;
+    connection?.close();
+    connection = undefined;
+    void connect();
+  }
+
+  async function connect() {
+    try {
+      const codec = textCodec(await api.loadRichText());
+
+      if (signal.aborted) {
+        return;
+      }
+
+      const initial = api.getConfig();
+
+      const id = await resolveSession(
+        options,
+        signal,
+        () => (replica ? Y.encodeStateAsUpdate(replica.doc) : encodePage(initial, codec)),
+        sessionId,
+      );
+
+      if (signal.aborted) {
+        return;
+      }
+
+      replica ??= createReplica(api, codec, () => stop("invalid"), checkSelection);
+
+      connection = openConnection(options, id, replica.doc, self, {
+        onRejected: () => handleRejection(id),
+        onRevoked: () => stop("revoked"),
+        onOffline: offline,
+        onPeers: peers,
+        onSync(provider) {
+          // Never overwrite edits made while the first handshake was in flight.
+          if (!sessionId && api.getConfig() !== initial) {
+            return stop("changed");
+          }
+
+          rejectedId = undefined;
+          sessionId = id;
+          replica?.sync(provider);
+
+          if (!signal.aborted) {
+            report("online");
+          }
+        },
+      });
+    } catch (error) {
+      if (signal.aborted) {
+        return;
+      }
+
+      if (error instanceof AccessDenied) {
+        return stop("denied");
+      }
+
+      if (error instanceof SessionChanged) {
+        return stop("changed");
+      }
+
+      if (!sessionId) {
+        return stop("error");
+      }
+
+      report("offline");
+      retry = setTimeout(connect, 3000);
+    }
+  }
+
+  void connect();
+
+  return {
+    close,
+    update(next: Guest) {
+      self = next;
+
+      if (!signal.aborted) {
+        connection?.update(next);
+      }
+    },
+  };
+}

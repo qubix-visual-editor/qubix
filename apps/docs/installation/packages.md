@@ -65,7 +65,7 @@ See [Locales](/guides/locales) for the full dayjs-style setup.
 
 ## Optional collaboration
 
-Both parts are private Git submodules. The editor works without them.
+The client ships in the Qubix repository as a Yarn workspace. Only the optional local server is a private Git submodule. The editor works without a server.
 
 | Workspace | Role |
 | --- | --- |

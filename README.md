@@ -62,25 +62,22 @@ yarn docs      # documentation
 yarn build     # build all packages
 ```
 
-Use Node.js 22.13+ and Yarn Classic. A regular clone runs the sandbox without Realtime.
+Use Node.js 22.13+ and Yarn Classic. The collaboration client is included in
+`packages/realtime-client`. The sandbox works standalone by default.
 
-### Optional Realtime development
+### Optional collaboration
 
-With GitHub SSH access to both private repositories, run these commands from the root:
+To use a hosted server, set the endpoint in `apps/sandbox/.env.local` and restart
+`yarn sandbox`:
 
-```bash
-git submodule update --init --recursive
-yarn install --frozen-lockfile
-yarn sandbox
+```dotenv
+VITE_COLLAB_ENDPOINT=https://realtime.qubix-editor.dev
 ```
 
-With both submodules present, the sandbox starts `apps/realtime-server` and loads
-`packages/realtime-client` for room `/`. With only one, it warns and runs
-standalone. Restart after changing submodules. See [local setup](apps/docs/examples/sandbox.md#try-collaboration).
-
-To edit a submodule, create a branch inside it first. Push the private commit before
-committing its updated pointer in Qubix. Update the shared lockfile with both modules
-checked out. Use `yarn install --frozen-lockfile` for public builds.
+Enter your project token in the editor. The server must allow the sandbox origin.
+An explicit endpoint takes priority over the optional local server.
+Only local server development requires the private `apps/realtime-server`
+submodule. See [local setup](apps/docs/examples/sandbox.md#try-collaboration).
 
 ## License
 

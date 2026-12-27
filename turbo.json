@@ -1,6 +1,12 @@
 {
   "$schema": "https://turbo.build/schema.json",
   "tasks": {
+    "sandbox#build": {
+      "dependsOn": ["^build"],
+      "env": ["VITE_COLLAB_ENDPOINT"],
+      "inputs": ["$TURBO_DEFAULT$", ".env*"],
+      "outputs": ["dist/**"]
+    },
     "build": {
       "dependsOn": ["^build"],
       "outputs": ["dist/**", ".vitepress/dist/**", ".next/**", "build/**"],
@@ -12,6 +18,7 @@
       "outputLogs": "new-only"
     },
     "dev": {
+      "passThroughEnv": ["VITE_COLLAB_ENDPOINT", "COLLAB_PROXY_TARGET"],
       "dependsOn": ["^build"],
       "cache": false,
       "persistent": true,

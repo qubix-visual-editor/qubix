@@ -1,6 +1,3 @@
-[submodule "packages/realtime-client"]
-	path = packages/realtime-client
-	url = git@github.com:qubix-visual-editor/realtime-client.git
 [submodule "apps/realtime-server"]
 	path = apps/realtime-server
 	url = git@github.com:qubix-visual-editor/realtime-server.git

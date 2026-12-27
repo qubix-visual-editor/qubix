@@ -1,0 +1,50 @@
+{
+  "name": "@qubix-editor/realtime-client",
+  "private": true,
+  "version": "1.0.0",
+  "license": "Elastic-2.0",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "vite build",
+    "test:tsc": "tsc --noEmit",
+    "test:code": "vitest run",
+    "test:lint": "eslint src",
+    "format": "eslint src --fix && prettier --write \"src/**/*.{ts,tsx,css}\" vite.config.ts eslint.config.mjs package.json tsconfig.json"
+  },
+  "dependencies": {
+    "@hocuspocus/provider": "4.11.0",
+    "@qubix-editor/locale": "*",
+    "@tiptap/extension-collaboration": "3.27.4",
+    "@tiptap/extension-collaboration-caret": "3.27.4",
+    "@tiptap/y-tiptap": "^3.0.6",
+    "fractional-indexing": "^3.2.0",
+    "lucide-react": "^1.17.0",
+    "y-protocols": "^1.0.6",
+    "yjs": "^13.6.27"
+  },
+  "peerDependencies": {
+    "@qubix-editor/editor": "*",
+    "@tiptap/core": "3.27.4",
+    "@tiptap/pm": "3.27.4",
+    "react": ">=18",
+    "react-dom": ">=18"
+  },
+  "devDependencies": {
+    "@qubix-editor/editor": "*",
+    "@tiptap/core": "3.27.4",
+    "@tiptap/pm": "3.27.4",
+    "eslint": "^9.39.1",
+    "happy-dom": "^20.0.11",
+    "prettier": "^3.7.4",
+    "typescript": "~6.0.2",
+    "typescript-eslint": "^8.46.4",
+    "vite": "^8.0.12",
+    "vitest": "^4.0.16"
+  }
+}

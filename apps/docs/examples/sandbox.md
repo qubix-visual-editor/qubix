@@ -28,17 +28,30 @@ Open `http://localhost:5174/?preview` to see the published Orbita page without a
 
 ## Try collaboration
 
-With access to both private repositories, run `git submodule update --init --recursive` and `yarn install` before starting the sandbox. Use Node.js 22.13+ for the local server. On a fresh checkout, set these local values (keep any existing configuration):
+The sandbox includes the client. Without an endpoint or a local server, it runs standalone.
 
-| Local file | Settings |
-| --- | --- |
-| `apps/sandbox/.env` | `VITE_COLLAB_ENDPOINT=/collaboration` |
-| `apps/sandbox/.env.development` | `COLLAB_PROXY_TARGET=http://127.0.0.1:1234` |
-| `apps/realtime-server/.env` | `COLLAB_DEV_ORIGINS=http://localhost:5174` |
+### Hosted server
 
-Run `yarn sandbox`. Open `http://localhost:5174` in two windows. In each window, open the editor, enter `develop_token` and click **Войти**. Edit the same rich text block in both windows to see the other cursor. The sandbox always uses room `/`.
+Set the endpoint in `apps/sandbox/.env.local` and restart `yarn sandbox`. For example:
 
-The sandbox reads `VITE_COLLAB_ENDPOINT` from `apps/sandbox/.env`. The development proxy target is in `apps/sandbox/.env.development`. The server reads allowed development origins from `apps/realtime-server/.env`.
+```dotenv
+VITE_COLLAB_ENDPOINT=https://realtime.qubix-editor.dev
+```
+
+The project must allow your origin (usually `http://localhost:5174`). Open the editor in two windows and enter your project token in each. Both windows use room `/`. Keep the token out of Vite environment variables. A hosted endpoint takes priority over the local server.
+
+### Local server
+
+With access to the private server repository, run these commands from the Qubix root using Node.js 22.13+:
+
+```bash
+git submodule update --init apps/realtime-server
+yarn install --frozen-lockfile
+```
+
+Set `COLLAB_DEV_ORIGINS=http://localhost:5174` in `apps/realtime-server/.env`. Leave `VITE_COLLAB_ENDPOINT` unset or set it to `/collaboration`. Run `yarn sandbox` to start the server and the Vite proxy. To override the default proxy target, set `COLLAB_PROXY_TARGET=http://127.0.0.1:1234` in `apps/sandbox/.env.development.local` with the appropriate port.
+
+Open the editor in two windows, enter the local development token and click **Войти**. Edit the same rich text block to see the other cursor.
 
 ## File map
 

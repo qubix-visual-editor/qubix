@@ -1,0 +1,87 @@
+import { afterEach, expect, it, vi } from "vitest";
+import { AccessDenied, endpointBase, available, resolveSession, SessionChanged } from "./network";
+
+const options = { endpoint: "/collaboration", room: "a/b", token: "project-key" };
+
+const signal = new AbortController().signal;
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+it("checks readiness without sending credentials or creating a room", async () => {
+  const fetch = vi
+    .fn()
+    .mockResolvedValueOnce(Response.json({ ok: true }))
+    .mockResolvedValueOnce(new Response("<html/>"))
+    .mockRejectedValueOnce(new Error("offline"));
+
+  vi.stubGlobal("fetch", fetch);
+  expect(await available(options.endpoint, signal)).toBe(true);
+  expect(await available(options.endpoint, signal)).toBe(false);
+  expect(await available(options.endpoint, signal)).toBe(false);
+
+  for (const [url, init] of fetch.mock.calls) {
+    expect(url).toBe("/collaboration/health");
+    expect(init.headers).toBeUndefined();
+    expect(init.body).toBeUndefined();
+  }
+});
+
+it("resumes the existing session without sending a seed", async () => {
+  const fetch = vi.fn().mockResolvedValue(Response.json({ id: "old" }));
+
+  vi.stubGlobal("fetch", fetch);
+
+  const seed = vi.fn();
+
+  expect(await resolveSession(options, signal, seed, "old")).toBe("old");
+  expect(seed).not.toHaveBeenCalled();
+
+  const [url, init] = fetch.mock.calls[0];
+
+  expect(url).toBe("/collaboration/session?room=a%2Fb");
+  expect(init.headers.get("authorization")).toBe("Bearer project-key");
+});
+
+it("sends the open document after expiry and refuses a concurrent replacement", async () => {
+  const seed = () => new Uint8Array([5, 6]);
+
+  for (const created of [true, false]) {
+    const fetch = vi
+      .fn()
+      .mockResolvedValueOnce(Response.json({ id: null }))
+      .mockResolvedValueOnce(Response.json({ id: "new", created }));
+
+    vi.stubGlobal("fetch", fetch);
+
+    const result = resolveSession(options, signal, seed, "old");
+
+    if (created) {
+      await expect(result).resolves.toBe("new");
+    } else {
+      await expect(result).rejects.toThrow(SessionChanged);
+    }
+
+    expect(fetch.mock.calls[1][1].body).toEqual(seed());
+  }
+});
+
+it("does not seed a forbidden or replaced session", async () => {
+  const seed = vi.fn();
+
+  const fetch = vi
+    .fn()
+    .mockResolvedValueOnce(new Response(null, { status: 403 }))
+    .mockResolvedValueOnce(Response.json({ id: "new" }));
+
+  vi.stubGlobal("fetch", fetch);
+  await expect(resolveSession(options, signal, seed)).rejects.toThrow(AccessDenied);
+  await expect(resolveSession(options, signal, seed, "old")).rejects.toThrow(SessionChanged);
+  expect(seed).not.toHaveBeenCalled();
+});
+
+it("accepts a server origin or a custom proxy prefix", () => {
+  expect(endpointBase("https://collab.example/")).toBe("https://collab.example/collaboration");
+  expect(endpointBase("/api/collaboration/")).toBe("/api/collaboration");
+});

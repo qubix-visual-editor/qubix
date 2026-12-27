@@ -1,15 +1,14 @@
-import { defineConfig, loadEnv } from "vite";
-import { realtime } from "./scripts/realtime.mjs";
+import { defineConfig } from "vite";
+import { collaborationConfig } from "./scripts/realtime.mjs";
 import react from "@vitejs/plugin-react";
 import { visualizer } from "rollup-plugin-visualizer";
 
-export default defineConfig(({ mode }) => {
-  const { COLLAB_PROXY_TARGET } = loadEnv(mode, process.cwd(), "COLLAB_");
-
+export default defineConfig(({ mode, command }) => {
+  const { endpoint, local, target } = collaborationConfig(mode, command === "serve");
   const isAnalyze = process.env.ANALYZE === "true";
 
   return {
-    define: { "import.meta.env.REALTIME": JSON.stringify(realtime) },
+    define: { "import.meta.env.VITE_COLLAB_ENDPOINT": JSON.stringify(endpoint) },
     plugins: [
       react(),
       ...(isAnalyze
@@ -31,10 +30,7 @@ export default defineConfig(({ mode }) => {
     ],
     server: {
       port: 5174,
-      proxy:
-        realtime && COLLAB_PROXY_TARGET
-          ? { "/collaboration": { target: COLLAB_PROXY_TARGET, ws: true } }
-          : undefined,
+      proxy: local ? { "/collaboration": { target, ws: true } } : undefined,
     },
   };
 });

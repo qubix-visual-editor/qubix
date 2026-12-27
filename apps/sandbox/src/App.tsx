@@ -1,6 +1,6 @@
 import { lazy, Suspense } from "react";
 import { registerLocale, ruLauncherMessages, setLocale } from "@qubix-editor/locale";
-import { createQubix, type QubixEditorProps } from "@qubix-editor/editor/runtime";
+import { createQubix } from "@qubix-editor/editor/runtime";
 import { DemoPage } from "../../shared/DemoPage";
 import { pageStorage } from "../../shared/pageStorage";
 import {
@@ -11,20 +11,11 @@ import {
 import { SandboxModalHost } from "./SandboxModalHost";
 import "./App.css";
 
-type Api = Parameters<NonNullable<QubixEditorProps["collaboration"]>>[0];
-type Client = React.ComponentType<{ api: Api; room: string; endpoint?: string }>;
-
-const [loadClient] = import.meta.env.REALTIME
-  ? Object.values(
-      import.meta.glob<Client>("../../../packages/realtime-client/src/index.ts", {
-        import: "Collaboration",
-      }),
-    )
-  : [];
-const Collaboration = loadClient ? lazy(async () => ({ default: await loadClient() })) : null;
-
 const ROOM = "/";
 const endpoint = import.meta.env.VITE_COLLAB_ENDPOINT;
+const Collaboration = endpoint
+  ? lazy(async () => ({ default: (await import("@qubix-editor/realtime-client")).Collaboration }))
+  : null;
 
 registerLocale("ru", ruLauncherMessages);
 setLocale("ru");

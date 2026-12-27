@@ -1,0 +1,209 @@
+.qx-guests {
+  flex: none;
+  padding: 5px 10px;
+  border-bottom: 1px solid var(--line);
+  font-size: 12px;
+}
+.qx-row,
+.qx-avatars {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.qx-avatars {
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  gap: 4px;
+  padding: 2px;
+  flex: 1;
+}
+.qx-avatars::-webkit-scrollbar {
+  display: none;
+}
+.qx-avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  color: white;
+  font: 600 13px system-ui;
+  border-radius: 50%;
+}
+.qx-status {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #c57718;
+}
+.qx-status[data-status="online"] {
+  background: #168659;
+}
+.qx-guests .qx-settings,
+.qx-message button {
+  display: inline-grid;
+  place-items: center;
+  color: inherit;
+  border: 0;
+  border-radius: 6px;
+  padding: 6px;
+  background: transparent;
+  cursor: pointer;
+}
+.qx-guests .qx-settings:hover,
+.qx-guests .qx-settings[aria-expanded="true"],
+.qx-message button {
+  background: var(--surface-hover);
+}
+.qx-guests input {
+  background: var(--field);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  min-width: 0;
+  flex: 1;
+  padding: 6px;
+}
+.qx-guests label,
+.qx-message {
+  padding: 5px 0;
+}
+.qx-message button {
+  font: inherit;
+  margin: 4px;
+}
+
+.qx-entry {
+  padding: 3px 0 6px;
+}
+
+.qx-entry-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+}
+
+.qx-entry-description {
+  margin: 3px 0 9px;
+  color: var(--muted);
+  line-height: 16px;
+}
+
+.qx-entry .qx-token {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+  gap: 7px;
+  box-sizing: border-box;
+  height: 34px;
+  padding: 0 9px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--muted);
+  cursor: text;
+  white-space: nowrap;
+}
+
+.qx-token svg {
+  flex: none;
+}
+
+.qx-entry .qx-token:focus-within {
+  border-color: var(--focus);
+  box-shadow: 0 0 0 1px var(--focus);
+}
+
+.qx-entry .qx-token input {
+  width: 0;
+  height: 100%;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  outline: none;
+  box-shadow: none;
+  font: inherit;
+}
+
+.qx-token input::placeholder {
+  color: var(--muted);
+}
+
+.qx-guests .qx-start {
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 7px;
+  background: var(--accent);
+  color: var(--accent-foreground);
+  font-weight: 600;
+}
+.qx-guests .qx-start:enabled:hover {
+  background: var(--accent);
+  opacity: 0.85;
+}
+.qx-guests .qx-settings {
+  display: flex;
+  padding: 2px 6px 2px 2px;
+  gap: 6px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+}
+.qx-guests .qx-leave {
+  color: var(--muted);
+}
+.qx-peer {
+  pointer-events: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  border: 2px solid;
+  visibility: hidden;
+  overflow: hidden;
+  border-radius: 3px;
+}
+.qx-peer span {
+  position: absolute;
+  right: 0;
+  top: 0;
+  max-width: min(100%, 180px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border-radius: 0 0 0 5px;
+  padding: 2px 6px;
+  font: 600 11px/16px system-ui;
+  color: white;
+}
+.ProseMirror .qx-caret {
+  pointer-events: none;
+  position: relative;
+  display: inline;
+  border-left: 2px solid;
+  margin-left: -1px;
+  margin-right: -1px;
+  word-break: normal;
+  user-select: none;
+}
+.ProseMirror .qx-caret > span {
+  position: absolute;
+  bottom: 100%;
+  left: -2px;
+  border-radius: 4px 4px 4px 0;
+  padding: 2px 5px;
+  font: 600 11px/15px system-ui;
+  white-space: nowrap;
+  color: white;
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* The selected block already has its own toolbar and a text caret. */
+.qx-peer[data-shared-field-active] span {
+  display: none;
+}
