@@ -34,12 +34,13 @@ import type { UseEditorOptions } from "../types";
 type Props = {
   commands: Commands;
   options: UseEditorOptions;
+  overlay?: HTMLElement | null;
   onClose?: () => void;
   drag: ReturnType<typeof useDrag>;
   editing: ReturnType<typeof useCanvasEditing>;
 };
 
-export function Panel({ commands, options, onClose, drag, editing }: Props) {
+export function Panel({ commands, options, onClose, drag, editing, overlay }: Props) {
   const [showStyles, onTab] = useState(false);
   const [draft, setDraft] = useState<JsonDraft>();
 
@@ -262,6 +263,17 @@ export function Panel({ commands, options, onClose, drag, editing }: Props) {
           </button>
         ) : null}
       </header>
+
+      {options.collaboration?.({
+        getConfig: api.core.getConfig,
+        applyRemote: api.applyRemote,
+        attach: api.attach,
+        loadRichText: api.loadRichText,
+        selectedIds,
+        overlay: overlay ?? null,
+        notify: setNotice,
+      })}
+
       <div className={styles.contents}>
         <Toolbar />
         {notice ? (

@@ -67,7 +67,7 @@ withCatalogComponents(
 
 Style via host CSS on `p[data-text][data-variant="…"]` (and the shared preview class). See [RichText → Style](#style) for the full multi-surface selector pattern used in the sandbox.
 
-Real example: [`textCatalogOverride.ts`](https://github.com/dmitryshelomanov/qubix-editor/blob/master/apps/sandbox/src/features/customBlocks/textCatalogOverride.ts) and wiring in [`index.ts`](https://github.com/dmitryshelomanov/qubix-editor/blob/master/apps/sandbox/src/features/customBlocks/index.ts).
+Real example: [`textCatalogOverride.ts`](https://github.com/qubix-visual-editor/qubix/blob/main/apps/sandbox/src/features/customBlocks/textCatalogOverride.ts) and wiring in [`index.ts`](https://github.com/qubix-visual-editor/qubix/blob/main/apps/sandbox/src/features/customBlocks/index.ts).
 
 ## RichText
 
@@ -118,7 +118,7 @@ Keep TipTap editor code behind `@qubix-editor/editor/editor`. Published routes o
 
 Keep the built-in `RichText` / `Text` or swap a custom published component — as long as publish DOM keeps `data-rich-text` / `data-text` and `data-variant`. The editor mounts TipTap over `type: "richText"` while editing; your public component still renders the block when idle.
 
-Sandbox reference: [`App.css`](https://github.com/dmitryshelomanov/qubix-editor/blob/master/apps/sandbox/src/App.css) and [`textCatalogOverride.ts`](https://github.com/dmitryshelomanov/qubix-editor/blob/master/apps/sandbox/src/features/customBlocks/textCatalogOverride.ts).
+Sandbox reference: [`App.css`](https://github.com/qubix-visual-editor/qubix/blob/main/apps/sandbox/src/App.css) and [`textCatalogOverride.ts`](https://github.com/qubix-visual-editor/qubix/blob/main/apps/sandbox/src/features/customBlocks/textCatalogOverride.ts).
 
 Allowed HTML (enforced at write time by `sanitizeRichTextHtml` on editor commit / `patchRichTextInPageConfig`; runtime `RichText` trusts stored content): paragraphs, `h1`–`h3`, `br`, bold/italic/underline, links (`http` / `https` / `mailto` / `modal`), lists, tables. Scripts, event handlers, and higher headings (`h4`+) are stripped or unwrapped before persist.
 

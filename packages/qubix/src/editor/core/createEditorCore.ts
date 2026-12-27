@@ -201,8 +201,11 @@ export function createCoreSession<Node extends QubixNode = QubixNode>(
     }
 
     const next = sanitizeRichTextPage(parsed.data);
+
+    if (store.isShared()) return commit(next);
     store.replace(next);
     host.onChange(next);
+
     return true;
   }
 
@@ -328,5 +331,12 @@ export function createCoreSession<Node extends QubixNode = QubixNode>(
     dispose,
   };
 
-  return { core, bind, finish: store.finish };
+  return {
+    core,
+    bind,
+    finish: store.finish,
+    attach: store.attach,
+    applyRemote: store.applyRemote,
+    richText: store.richText,
+  };
 }

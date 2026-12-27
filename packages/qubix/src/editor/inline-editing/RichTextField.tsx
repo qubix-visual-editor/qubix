@@ -7,54 +7,69 @@ import { BASE_COLORS_PRESETS } from "../../shared/colorPresets";
 
 import { getEditorSelectionClientRect, getRichTextMarks } from "./getRichTextMarks";
 import { isRichTextChromeTarget } from "./richTextChrome";
-import { richTextExtensions } from "./richTextExtensions";
+import { createRichTextExtensions, richTextExtensions } from "./richTextExtensions";
 import { RichTextFormatToolbar } from "./RichTextFormatToolbar";
 
 import type { EmbeddedEnvironment } from "../provider/context";
 
-export default function RichTextField({
-  value,
-  onChange,
-  onExit,
-  target,
-  presets,
-  environment,
-}: {
+type Props = {
   value: string;
+  collaboration?: import("@tiptap/react").AnyExtension;
   onChange: (html: string) => void;
   onExit: () => void;
   target: HTMLElement;
   presets?: readonly string[];
   environment: EmbeddedEnvironment;
-}) {
+};
+
+export default function RichTextField({
+  value,
+  collaboration,
+  onChange,
+  onExit,
+  target,
+  presets,
+  environment,
+}: Props) {
   const onChangeRef = useRef(onChange);
   const onExitRef = useRef(onExit);
   const mount = useMemo(() => target.cloneNode(false) as HTMLElement, [target]);
   const variant = target.getAttribute("data-variant");
-  const editor = useEditor({
-    immediatelyRender: false,
-    extensions: richTextExtensions,
-    content: sanitizeRichTextHtml(value),
-    editorProps: {
-      attributes: variant ? { "data-variant": variant } : {},
-    },
-    onUpdate: ({ editor: current }) => onChangeRef.current(sanitizeRichTextHtml(current.getHTML())),
-    onBlur: ({ event }) => {
-      if (isRichTextChromeTarget(event.relatedTarget)) {
-        return;
-      }
+  const editor = useEditor(
+    {
+      immediatelyRender: false,
+      extensions: collaboration
+        ? [...createRichTextExtensions(true), collaboration]
+        : richTextExtensions,
+      content: collaboration ? undefined : sanitizeRichTextHtml(value),
+      editorProps: {
+        attributes: {
+          ...(variant ? { "data-variant": variant } : {}),
+          ...(collaboration ? { "data-shared-field": "" } : {}),
+        } as Record<string, string>,
+      },
+      onUpdate: ({ editor: current }) =>
+        !collaboration && onChangeRef.current(sanitizeRichTextHtml(current.getHTML())),
+      onBlur: ({ event }) => {
+        if (isRichTextChromeTarget(event.relatedTarget)) {
+          return;
+        }
 
-      onExitRef.current();
+        onExitRef.current();
+      },
     },
-  });
+    [collaboration],
+  );
   const marks = useEditorState({
     editor,
     selector: ({ editor: current }) => (current ? getRichTextMarks(current) : null),
   });
-  const getSelectionClientRect = useCallback(
-    () => (editor ? getEditorSelectionClientRect(editor) : null),
-    [editor],
-  );
+  const getSelectionClientRect = useCallback(() => {
+    const rect = editor && getEditorSelectionClientRect(editor);
+    if (!rect || !collaboration) return rect;
+    // Leave space for the remote name above the line without moving the lower edge.
+    return new DOMRect(rect.x, rect.y - 22, rect.width, rect.height + 22);
+  }, [editor, collaboration]);
 
   useLayoutEffect(() => {
     onChangeRef.current = onChange;
@@ -91,9 +106,14 @@ export default function RichTextField({
   }, [editor, mount]);
 
   useEffect(() => {
-    if (editor && !editor.isDestroyed && sanitizeRichTextHtml(editor.getHTML()) !== value)
+    if (
+      !collaboration &&
+      editor &&
+      !editor.isDestroyed &&
+      sanitizeRichTextHtml(editor.getHTML()) !== value
+    )
       editor.commands.setContent(sanitizeRichTextHtml(value), { emitUpdate: false });
-  }, [editor, value]);
+  }, [editor, value, collaboration]);
 
   if (!editor) return null;
 

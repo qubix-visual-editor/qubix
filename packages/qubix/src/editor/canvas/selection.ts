@@ -106,7 +106,7 @@ export function overlayRect(target: HTMLElement, observed: Element[]) {
   return new DOMRect(rect.left + offset, rect.top, maxWidth, rect.height);
 }
 
-function placeOverlay(frame: HTMLElement, rect: DOMRect | null) {
+function placeOverlay(frame: HTMLElement, rect: DOMRect | null, sharedField: boolean) {
   const visible =
     rect && rect.bottom > 0 && rect.top < innerHeight && rect.right > 0 && rect.left < innerWidth;
 
@@ -117,11 +117,14 @@ function placeOverlay(frame: HTMLElement, rect: DOMRect | null) {
   frame.style.transform = `translate(${rect.x}px,${rect.y}px)`;
   frame.style.width = rect.width + "px";
   frame.style.height = rect.height + "px";
-  const above = rect.top >= 40;
-  const below = !above && rect.bottom + 40 <= innerHeight;
+  // Reserve a separate row for formatting controls and the name above the caret.
+  const formattingSpace = sharedField ? 48 : 0;
+  const toolbarSpace = 40 + formattingSpace + (sharedField ? 22 : 0);
+  const above = rect.top >= toolbarSpace;
+  const below = !above && rect.bottom + 40 + formattingSpace <= innerHeight;
   const beside = !above && !below && rect.left >= 320;
   const inset = Math.max(6, 6 - rect.top);
-  const top = above ? -40 : below ? rect.height + 3 : inset;
+  const top = above ? -toolbarSpace : below ? rect.height + 3 + formattingSpace : inset;
 
   if (frame.hasAttribute("data-selected-frame")) {
     const width = beside
@@ -179,7 +182,10 @@ export function useOverlayPositions(scope: string, rootRef: RefObject<HTMLDivEle
       const positions = frames.map((frame) => {
         const target = targets.get(frame.dataset.overlayFor!);
 
-        return { frame, rect: target ? overlayRect(target, boxes) : null };
+        const sharedField =
+          selected === frame.dataset.overlayFor && !!target?.querySelector("[data-shared-field]");
+
+        return { frame, sharedField, rect: target ? overlayRect(target, boxes) : null };
       });
 
       if (boxes.length !== observed.length || boxes.some((el, i) => observed[i] !== el)) {
@@ -188,11 +194,13 @@ export function useOverlayPositions(scope: string, rootRef: RefObject<HTMLDivEle
         observed = boxes;
       }
 
-      for (const { frame, rect } of positions) {
+      for (const { frame, rect, sharedField } of positions) {
         frame.dataset.selected = String(
           frame.dataset.overlayFor === selected || frame.hasAttribute("data-selected-extra"),
         );
-        placeOverlay(frame, rect);
+        frame.toggleAttribute("data-shared-field-active", sharedField);
+
+        placeOverlay(frame, rect, sharedField);
       }
     };
     const mutation = new MutationObserver((records) => {
@@ -221,11 +229,13 @@ export function useOverlayPositions(scope: string, rootRef: RefObject<HTMLDivEle
         "data-overlay-alignment",
       ],
     });
+
     measure();
     window.addEventListener("scroll", schedule, true);
     window.addEventListener("resize", schedule);
     window.visualViewport?.addEventListener("resize", schedule);
     window.visualViewport?.addEventListener("scroll", schedule);
+
     return () => {
       mutation.disconnect();
       resize?.disconnect();

@@ -1,6 +1,6 @@
 # @qubix-editor/cli
 
-Command-line tools for [Qubix](https://github.com/dmitryshelomanov/qubix-editor) projects. Scaffolds custom editor blocks that work with `@qubix-editor/editor`.
+Command-line tools for [Qubix](https://github.com/qubix-visual-editor/qubix) projects. Scaffolds custom editor blocks that work with `@qubix-editor/editor`.
 
 This package is separate from `@qubix-editor/editor`. Install the editor in your app for runtime; use the CLI only at dev time to generate block files.
 

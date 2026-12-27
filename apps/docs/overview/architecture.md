@@ -79,6 +79,18 @@ For example, a toolbar action and a call to [`useEditor().core`](/api/editor#use
 
 Authors persist JSON through `persistence.onSaveDraft` / `onPublish`. File fields use `persistence.uploadFile` when the host supplies it.
 
+## Live collaboration
+
+The host passes a stable page ID as the room name to the [optional collaboration client](/installation/packages#optional-collaboration). Hono handles HTTP and Hocuspocus handles WebSocket connections on the same Node.js server.
+
+1. **Check availability.** The client calls `GET /collaboration/health` without a token. This public endpoint returns `{ "ok": true }` when the service is reachable. The client then shows the sign-in form. This check grants no room access.
+2. **Join a room.** Even with a saved token, the client waits for the user to click **Join**. It sends the project token as a Bearer credential to `GET /collaboration/session?room=…`. If the room is missing, the client sends its current Yjs state via `POST` to the same URL. Both requests require a valid token and an allowed site origin.
+3. **Sync edits.** The client opens a WebSocket at `/collaboration` using the session UUID as the document name. Hocuspocus checks the token and origin again and verifies that the session belongs to the project. Yjs synchronizes block edits and Tiptap text. Awareness shares selected blocks and cursors over the same connection.
+
+SQLite stores project token hashes, allowed origins and revocations. Rooms live in process memory. When the last participant explicitly leaves, the server removes the room immediately. After an unexpected disconnect of the last participant, the server keeps the room for 30 seconds. Once it expires, a reconnecting client can recreate it from its local state. If someone else has already created a new session, the editor asks before joining it.
+
+The host still saves and publishes page JSON. Reopening the editor starts from the version the host supplies.
+
 ## Page runtime
 
 `createRendererFromCatalog` returns:

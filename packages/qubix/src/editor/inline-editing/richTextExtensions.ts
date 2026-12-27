@@ -9,8 +9,9 @@ import StarterKit from "@tiptap/starter-kit";
  * TipTap schema for rich text. Keep allowlist in
  * `sanitizeRichTextHtml` in lockstep (p/h1–h3/br/marks, a, ul/ol/li, table/*, span color).
  */
-export const richTextExtensions = [
+export const createRichTextExtensions = (shared = false) => [
   StarterKit.configure({
+    ...(shared ? { undoRedo: false as const } : {}),
     heading: { levels: [1, 2, 3] },
     blockquote: false,
     codeBlock: false,
@@ -39,3 +40,5 @@ export const richTextExtensions = [
     },
   }),
 ];
+
+export const richTextExtensions = createRichTextExtensions();

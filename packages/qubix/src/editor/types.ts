@@ -36,6 +36,7 @@ export type QubixEditorProviderProps<
 export type EditorTab = "layers" | "components" | "modals" | "variables" | "json" | "edit";
 
 export type UseEditorOptions = {
+  collaboration?: (api: import("./collaboration").CollaborationApi) => ReactNode;
   /** Inspector only. Defaults to ["box"]. */
   styleBlockTypes?: readonly string[];
   placement?: "top-right" | "top-left";

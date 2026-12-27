@@ -22,8 +22,8 @@ The SDK is published as [`@qubix-editor/editor`](https://www.npmjs.com/package/@
 
 | App | Purpose |
 | --- | --- |
-| [`apps/sandbox`](https://github.com/dmitryshelomanov/qubix-editor/tree/master/apps/sandbox) | Minimal editor integration with custom section blocks |
-| [`apps/website`](https://github.com/dmitryshelomanov/qubix-editor/tree/master/apps/website) | Marketing site with live editor demo, slots, and list search |
+| [`apps/sandbox`](https://github.com/qubix-visual-editor/qubix/tree/main/apps/sandbox) | Minimal editor integration with custom section blocks |
+| [`apps/website`](https://github.com/qubix-visual-editor/qubix/tree/main/apps/website) | Marketing site with live editor demo, slots, and list search |
 
 ## Next steps
 

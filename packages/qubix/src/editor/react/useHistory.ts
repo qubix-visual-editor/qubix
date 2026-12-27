@@ -13,6 +13,9 @@ export function useHistory(
     const {
       core: { dispose, ...core },
       bind,
+      attach,
+      applyRemote,
+      richText,
       finish,
     } = createCoreSession(environment, setNotice);
 
@@ -33,7 +36,7 @@ export function useHistory(
       };
     }
 
-    return { core, bind, finish, connect };
+    return { core, bind, finish, connect, attach, applyRemote, richText };
   });
 
   const { core, finish } = session;
@@ -51,6 +54,9 @@ export function useHistory(
 
   return {
     core,
+    attach: session.attach,
+    applyRemote: session.applyRemote,
+    richText: session.richText,
     undo: () => core.undo() === true,
     redo: () => core.redo() === true,
     finish,

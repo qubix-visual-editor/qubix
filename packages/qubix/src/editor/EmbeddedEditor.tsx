@@ -1,4 +1,4 @@
-import { Suspense, useRef } from "react";
+import { Suspense, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 import { Frame } from "./canvas/Frame";
@@ -31,6 +31,7 @@ export default function EmbeddedEditor({ options, onClose }: Props) {
   const commands = createCommands(session);
   const editing = useCanvasEditing(session);
   const drag = useDrag(session);
+  const [overlay, setOverlay] = useState<HTMLDivElement | null>(null);
   const overlays = useRef<HTMLDivElement>(null);
 
   useEditorHotkeys(session, commands, drag);
@@ -46,7 +47,9 @@ export default function EmbeddedEditor({ options, onClose }: Props) {
       onBlurCapture={session.finish}
     >
       <div ref={overlays} data-dragging={drag.dragging}>
+        {options.collaboration && <div ref={setOverlay} />}
         <VisibilityOverlays environment={session.environment} />
+
         {editing.hover &&
           editing.hover !== session.selected &&
           !session.selectedIds.includes(editing.hover) && (
@@ -64,11 +67,14 @@ export default function EmbeddedEditor({ options, onClose }: Props) {
           selectBlock={session.selectBlock}
         />
       </div>
-      <Panel {...{ commands, editing, drag, options, onClose }} />
+
+      <Panel {...{ commands, editing, drag, options, onClose, overlay }} />
 
       {editing.rich && commands.block?.type === "richText" ? (
         <Suspense fallback={null}>
           <RichTextField
+            key={commands.block.id}
+            collaboration={session.api.richText(commands.block.id)}
             target={editing.rich}
             value={String((commands.block.props as { content?: unknown }).content ?? "")}
             presets={session.environment.colorPresets}

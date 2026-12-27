@@ -62,7 +62,25 @@ yarn docs      # documentation
 yarn build     # build all packages
 ```
 
-Requires Node.js 18+.
+Use Node.js 22.13+ and Yarn Classic. A regular clone runs the sandbox without Realtime.
+
+### Optional Realtime development
+
+With read access to both private repositories, run these commands from the root:
+
+```bash
+git submodule update --init --recursive
+yarn install --frozen-lockfile
+yarn sandbox
+```
+
+With both submodules present, the sandbox starts `apps/realtime-server` and loads
+`packages/realtime-client` for the configured room. With only one, it warns and runs
+standalone. Restart after changing submodules. See [local setup](apps/docs/examples/sandbox.md#try-collaboration).
+
+To edit a submodule, create a branch inside it first. Push the private commit before
+committing its updated pointer in Qubix. Update the shared lockfile with both modules
+checked out. Use `yarn install --frozen-lockfile` for public builds.
 
 ## License
 

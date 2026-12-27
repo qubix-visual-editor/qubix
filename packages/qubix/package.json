@@ -9,12 +9,12 @@
   "license": "Elastic-2.0",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/dmitryshelomanov/qubix-editor.git",
+    "url": "git+https://github.com/qubix-visual-editor/qubix.git",
     "directory": "packages/qubix"
   },
   "homepage": "https://docs.qubix-editor.dev",
   "bugs": {
-    "url": "https://github.com/dmitryshelomanov/qubix-editor/issues"
+    "url": "https://github.com/qubix-visual-editor/qubix/issues"
   },
   "type": "module",
   "scripts": {

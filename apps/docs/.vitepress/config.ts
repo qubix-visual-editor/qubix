@@ -165,7 +165,7 @@ export default withMermaid(
       },
       outline: [2, 4],
       docFooter: { prev: "Previous", next: "Next" },
-      socialLinks: [{ icon: "github", link: "https://github.com/dmitryshelomanov/qubix-editor" }],
+      socialLinks: [{ icon: "github", link: "https://github.com/qubix-visual-editor/qubix" }],
       search: { provider: "local" },
       footer: {
         message: "Released under the Elastic License 2.0 (ELv2).",

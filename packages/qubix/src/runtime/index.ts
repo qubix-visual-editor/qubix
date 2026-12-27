@@ -28,3 +28,4 @@ export {
   type QubixEditorProps,
   type LazyEditorOptions,
 } from "./createQubix";
+export type { CollaborationApi, CollaborationBinding } from "../editor/collaboration";

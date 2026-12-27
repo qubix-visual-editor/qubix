@@ -36,6 +36,7 @@ export function createHistoryStore(
   readHost: () => HistoryHost,
   setNotice: (message: string) => void,
 ) {
+  let shared: import("../../collaboration").CollaborationBinding | undefined;
   const stacks: HistoryStacks = { past: [], future: [] };
   const listeners = new Set<() => void>();
   let group: string | symbol | undefined;
@@ -44,8 +45,8 @@ export function createHistoryStore(
 
   const publish = () => {
     const next: HistorySnapshot = {
-      canUndo: stacks.past.length > 0,
-      canRedo: stacks.future.length > 0,
+      canUndo: shared?.canUndo() ?? stacks.past.length > 0,
+      canRedo: shared?.canRedo() ?? stacks.future.length > 0,
       revision,
     };
 
@@ -55,6 +56,7 @@ export function createHistoryStore(
 
   const finish = () => {
     group = undefined;
+    shared?.finish();
   };
 
   function validate(config: PageConfig, host: HistoryHost) {
@@ -85,7 +87,8 @@ export function createHistoryStore(
 
     const grouped = operationId != null && group === operationId;
 
-    if (!grouped) {
+    if (shared && !shared.commit(pageConfig, next, grouped)) return false;
+    if (!shared && !grouped) {
       stacks.past = [...stacks.past, pageConfig].slice(-HISTORY_LIMIT);
       stacks.future = [];
     }
@@ -98,6 +101,14 @@ export function createHistoryStore(
   };
 
   const travel = (direction: "past" | "future") => {
+    if (shared) {
+      finish();
+      if (direction === "past") shared.undo();
+      else shared.redo();
+      publish();
+      return true;
+    }
+
     const host = readHost();
     const { pageConfig, onChange } = host;
     const restored = stacks[direction].at(-1);
@@ -126,6 +137,31 @@ export function createHistoryStore(
   };
 
   return {
+    attach(binding: NonNullable<typeof shared>) {
+      shared = binding;
+      group = undefined;
+      stacks.past = [];
+      stacks.future = [];
+      publish();
+
+      return () => {
+        if (shared === binding) {
+          shared = undefined;
+          group = undefined;
+          publish();
+        }
+      };
+    },
+    richText: (id: string) => shared?.richText(id),
+    isShared: () => !!shared,
+    applyRemote(config: PageConfig) {
+      const host = readHost();
+      const next = validate(config, host);
+      if (!shared || !next) return false;
+      host.onChange(next);
+      publish();
+      return true;
+    },
     subscribe(listener: () => void) {
       listeners.add(listener);
       return () => {
@@ -142,6 +178,7 @@ export function createHistoryStore(
       finish();
     },
     clearHistory() {
+      shared?.clear();
       finish();
       stacks.past = [];
       stacks.future = [];

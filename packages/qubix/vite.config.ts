@@ -192,6 +192,7 @@ export default defineConfig({
 
         return (
           externalPackages.has(id) ||
+          id.startsWith("@tiptap/") ||
           id.startsWith("react/") ||
           id.startsWith("react-dom/") ||
           id.startsWith("use-sync-external-store/") ||

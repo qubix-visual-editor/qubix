@@ -9,6 +9,15 @@ import { usePersistence } from "./usePersistence";
 
 import type { UseEditorOptions } from "../types";
 
+async function loadRichText() {
+  const [{ richTextExtensions }, { sanitizeRichTextHtml }] = await Promise.all([
+    import("../inline-editing/richTextExtensions"),
+    import("../../document/sanitizeRichTextHtml"),
+  ]);
+
+  return { extensions: richTextExtensions, sanitize: sanitizeRichTextHtml };
+}
+
 export function useSession(
   options: UseEditorOptions,
   active: boolean,
@@ -28,6 +37,10 @@ export function useSession(
 
   const api = {
     core: history.core,
+    attach: history.attach,
+    applyRemote: history.applyRemote,
+    richText: history.richText,
+    loadRichText,
     active,
     open: chrome.open,
     close: chrome.close,

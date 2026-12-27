@@ -63,7 +63,7 @@ export const heroSectionCatalogProps = {
   secondaryButtonLabel: field.text({ label: "Secondary button label", default: "View on GitHub" }),
   secondaryButtonHref: field.link({
     label: "Secondary button URL",
-    default: { href: "https://github.com/dmitryshelomanov/qubix-editor" },
+    default: { href: "https://github.com/qubix-visual-editor/qubix" },
   }),
   secondaryButtonIcon: field.select({
     label: "Secondary button icon",

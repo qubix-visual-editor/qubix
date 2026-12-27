@@ -63,6 +63,17 @@ setLocale("ru");
 
 See [Locales](/guides/locales) for the full dayjs-style setup.
 
+## Optional collaboration
+
+Both parts are private Git submodules. The editor works without them.
+
+| Workspace | Role |
+| --- | --- |
+| `@qubix-editor/realtime-client` | React component for joining a room, syncing edits and showing participants |
+| `realtime-server` | Private Node.js 22.13+ service that authenticates clients and hosts rooms |
+
+See [how collaboration works](/overview/architecture#live-collaboration) or [try it in two windows](/examples/sandbox#try-collaboration).
+
 ## CLI (dev-time only)
 
 [`@qubix-editor/cli`](/cli/create-block) scaffolds custom blocks. Run with `npx` — no need to add it as a runtime dependency:

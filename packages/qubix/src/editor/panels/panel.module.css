@@ -13,7 +13,7 @@
   overflow: hidden;
   border-radius: 12px;
 }
-.panel[data-collapsed="true"] {
+.panel[data-collapsed="true"]:has(> .header + .contents) {
   width: max-content;
   max-width: calc(100vw - 32px);
 }
