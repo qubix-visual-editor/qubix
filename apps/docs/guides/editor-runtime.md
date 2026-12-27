@@ -59,6 +59,20 @@ Export `options` with `templates`, `listSearchAdapters`, `colorPresets` or `supp
 
 The same rule applies to host dependencies. For example, the sandbox loads the [full Russian dictionary](/api/locale#load-russian-editor-messages-on-demand) with the editor options and uses React's `lazy` to import the optional collaboration client.
 
+## Collaboration
+
+Pass a render callback to `qubix.Editor`. It receives the editor API for the current page. Forward it to the [realtime client](/api/realtime-client) together with the document ID.
+
+```tsx
+import { Collaboration } from "@qubix-editor/realtime-client";
+
+<qubix.Editor
+  collaboration={(api) => <Collaboration api={api} room={pageId} />}
+/>
+```
+
+This uses `/collaboration` on the current origin. See [the full example](/api/realtime-client#react-example) or [load the client on demand](/api/realtime-client#load-the-client-on-demand).
+
 ## Independent pages
 
 ```tsx
@@ -88,6 +102,7 @@ Pages can use different catalogs and reuse block IDs. Each session has a separat
 | Param | Required | Description |
 | --- | --- | --- |
 | `catalog` or `catalogGroups` | Yes (one of) | Block definitions |
+| `loadEditorOptions` | No | Load templates, adapters, color presets and resize rules on first activation |
 | `listSearchAdapters` | No | External search for list fields |
 | `providerData` | No | Default context data passed to blocks |
 | `actionNames` | No | Action-link names shown in editor link picker (`action://...`) |
@@ -142,12 +157,12 @@ if (result.success) {
 }
 ```
 
-Accepts partial input (e.g. from API) and applies defaults from field definitions.
+Pass a document with a `blocks` array. The validator supplies missing `version` and `modals` values and checks block props against the catalog. Use `qubix.createBlock` to initialize new blocks with field defaults.
 
 ## Catalog groups vs flat catalog
 
 ```tsx
-createQubix({ catalogGroups: [{ title: "Basic", catalog }, ...] });
+createQubix({ catalogGroups: [{ title: "Basic", catalog }] });
 createQubix({ catalog: mergedCatalog });
 ```
 
@@ -160,6 +175,8 @@ The on-page editor includes:
 - Layers and component insert panel
 - Inspector fields from `field.*` schemas, including image preview and upload
 - Inline text editing
+- [Collaboration](/guides/collaboration) with the optional client
+- [Variables panel](/guides/variables) to manage shared values and find undefined references
 - Device preview
 - History (undo / redo)
 - Save / Publish when persistence callbacks are set

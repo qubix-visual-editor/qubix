@@ -96,6 +96,8 @@ const [pageConfig, setPageConfig] = useState(initialPageConfig);
 | `placement` | `"top-right"` (default) or `"top-left"` |
 | `draggable` | Move the panel by its header. Default `true` |
 | `styleBlockTypes` | Block types with a Styles tab. Defaults to `["box"]`. Pass `[]` to hide the tabs. |
+| `defaultTab` | Initial panel tab (`edit`, `layers`, `components`, `modals`, `variables` or `json`) |
+| `collaboration` | Optional collaboration UI. [Try it in the sandbox](/guides/collaboration). |
 | `defaultActive` | Start with the panel open |
 | `active` / `onActiveChange` | Controlled visibility |
 

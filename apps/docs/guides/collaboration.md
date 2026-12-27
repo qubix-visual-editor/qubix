@@ -1,0 +1,59 @@
+<script setup>
+import collaborationVideo from "../../website/src/assets/demos/05-collaboration.mp4";
+</script>
+
+# Collaboration
+
+With [`@qubix-editor/realtime-client`](/api/realtime-client), two people can edit the same paragraph at once. Each person sees the other cursor and the text change as they type.
+
+<video class="collaboration-demo" :src="collaborationVideo" controls playsinline muted preload="metadata" aria-label="Two writers editing the same paragraph in Qubix">
+  <a :href="collaborationVideo">Watch the collaboration demo</a>
+</video>
+
+## Connect your editor
+
+After the [quick start](/overview/getting-started), add the [realtime client package](/api/realtime-client#add-the-package) and import its React component.
+
+```tsx
+import { Collaboration } from "@qubix-editor/realtime-client";
+```
+
+Replace the editor inside `qubix.Page`. The editor supplies `api`. Your app supplies a stable room for the document and the address of the server.
+
+```tsx
+<qubix.Editor
+  collaboration={(api) => (
+    <Collaboration
+      api={api}
+      room="travel/home"
+      endpoint="https://realtime.qubix-editor.dev"
+    />
+  )}
+/>
+```
+
+See the [complete React example](/api/realtime-client#react-example), [component props](/api/realtime-client#component-props) and [lazy loading](/api/realtime-client#load-the-client-on-demand).
+
+## Try the sandbox {#enable-collaboration}
+
+The [sandbox](/examples/sandbox) includes the client. To connect it to a hosted server, you need a project token and permission to use your sandbox address (usually `http://localhost:5174`).
+
+1. Add your server address to `apps/sandbox/.env.local`. Here is an example for the hosted Qubix service.
+
+   ```dotenv
+   VITE_COLLAB_ENDPOINT=https://realtime.qubix-editor.dev
+   ```
+
+2. Start or restart the sandbox from the repository root.
+
+   ```bash
+   yarn sandbox
+   ```
+
+3. Open `http://localhost:5174/` in two tabs. In each tab, click **Открыть редактор** (Open editor), enter your project token and click **Войти** (Join). Keep the token out of the environment file.
+
+## Check the connection
+
+Double-click the first word of the headline in one tab and replace it. You should see the changes in the other tab without reloading. Both tabs use the same room, `/`. Your app still decides when to save and publish the page.
+
+If the sign-in form is missing, check the server address and restart the sandbox. If you cannot join, check that the project allows your exact origin, including the port. The `?preview` URL opens a read-only page.

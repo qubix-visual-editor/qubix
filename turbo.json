@@ -1,6 +1,11 @@
 {
   "$schema": "https://turbo.build/schema.json",
   "tasks": {
+    "docs#build": {
+      "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/apps/website/src/assets/demos/05-collaboration.mp4"],
+      "outputs": [".vitepress/dist/**"]
+    },
     "sandbox#build": {
       "dependsOn": ["^build"],
       "env": ["VITE_COLLAB_ENDPOINT"],
