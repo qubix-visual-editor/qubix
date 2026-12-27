@@ -1,6 +1,6 @@
 # Qubix
 
-![Qubix — Visual editor SDK for React](./apps/website/public/og.png)
+![Planet Qubix — an astronaut watches blocks orbit a cubic planet](./packages/brand/assets/planet-qubix.svg)
 
 **Visual editor SDK for React.** Embed a drag-and-drop page editor in your app with typed block catalogs, validated JSON config, and a headless production runtime.
 

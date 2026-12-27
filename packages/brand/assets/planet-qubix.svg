@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1440 620" width="1440" height="620">
+<title>Planet Qubix</title>
+<desc>An explorer watches a ring of orbiting blocks circle a cubic planet. Raised tiles on its sunlit face form a Q.</desc>
+<defs>
+ <pattern id="dots" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.25" fill="#11172b"/></pattern>
+ <pattern id="stars" width="391" height="307" patternUnits="userSpaceOnUse" fill="#fff1cd">
+ <circle cx="82" cy="104" r="2"/><circle cx="219" cy="82" r="1.2"/><circle cx="305" cy="33" r="1.9"/><circle cx="45" cy="259" r="1.2"/><circle cx="141" cy="272" r="2.1"/><circle cx="322" cy="189" r="1.6"/>
+ <path stroke="#fff1cd" stroke-width="1.7" d="M25 29h2m145 8h1m8 115h2m130 135h2m-42-66h1m103-84h2M38 169h1m76 22h1m150-72h1m-21 136h1m70-146h1M143 81h1m-79 148h1m275-22h1m-173 29h1"/>
+ </pattern>
+ <path id="star" d="M0-20Q2-2 14 0Q2 2 0 20Q-2 2-14 0Q-2-2 0-20" fill="#ffefc7"/>
+ <pattern id="grid" patternUnits="userSpaceOnUse" width="20" height="20">
+  <path d="M0 20V0H20" fill="none" stroke="#351938" stroke-width="2.6"/>
+  <path d="M2 19V2H19" fill="none" stroke="#fff4cc" stroke-width="1"/>
+ </pattern>
+ <g id="block">
+  <path fill="#fff0bd" d="M-10-6 0-10 10-6 0-2Z"/>
+  <path fill="#ff875f" d="M-10-6 0-2V10L-10 6Z"/>
+  <path fill="#b33745" d="M10-6 0-2V10L10 6Z"/>
+ </g>
+ <g id="orbit" fill="none" stroke="#ffe6b4">
+  <ellipse rx="638" ry="134" stroke-width="2"/>
+  <ellipse rx="598" ry="125" stroke-width="6"/>
+  <ellipse rx="568" ry="119" stroke-width="2" stroke="#ff966f"/>
+  <ellipse rx="510" ry="108" stroke-width="12"/>
+  <ellipse rx="475" ry="100" stroke-width="3"/>
+  <ellipse rx="407" ry="86" stroke-width="2" stroke="#ff966f"/>
+ </g>
+ <clipPath id="near"><path d="M-650 0H650V150H-650Z"/></clipPath>
+ <path id="q" fill-rule="evenodd" d="M60 20H160V40H180V140H200V160H180V140H160V160H60V140H40V40H60ZM60 40V140H140V120H120V100H140V120H160V40Z"/>
+</defs>
+<path fill="#101629" d="M0 0H1440V620H0Z"/>
+<path fill="url(#stars)" d="M0 0H1440V620H0Z"/>
+<use xlink:href="#star" x="115" y="106"/>
+<use xlink:href="#star" x="335" y="219"/>
+<use xlink:href="#star" x="955" y="67"/>
+<use xlink:href="#star" x="1332" y="249"/>
+<use xlink:href="#star" transform="translate(922 411) scale(.6)"/>
+<circle cx="238" cy="146" r="44" fill="#ffb687"/>
+<path fill="#f35f4f" d="M207 177A44 44 0 0 0 269 115Q280 183 207 177"/>
+<path fill="url(#dots)" d="M216 184A44 44 0 0 0 277 126Q282 186 216 184"/>
+<g transform="translate(670 274) rotate(-14)">
+ <use xlink:href="#orbit"/>
+ <use xlink:href="#block" transform="translate(-429 -89) rotate(23) scale(.9)"/>
+ <use xlink:href="#block" transform="translate(-355 -79) rotate(-4) scale(1.7)"/>
+ <use xlink:href="#block" transform="translate(335 -91) rotate(36) scale(1.2)"/>
+ <use xlink:href="#block" transform="translate(409 -82) scale(.65)"/>
+</g>
+<!-- Each plane is a 12 by 12 field in local coordinates. -->
+<g transform="translate(616 38) matrix(1.15 .35 -.75 .5 0 0)">
+ <path fill="#ffdda5" d="M0 0H240V240H0Z"/>
+ <path fill="#fff0c4" d="M0 0H80V60H60V120H40V200H20V240H0ZM100 20H120V60H100ZM60 160H80V220H60Z"/>
+ <path fill="#ffad77" d="M200 0H240V240H140V180H160V120H200ZM120 140H140V160H120ZM160 40H180V80H160Z"/>
+ <path fill="url(#grid)" opacity=".34" d="M0 0H240V240H0Z"/>
+</g>
+<g transform="translate(436 158) matrix(1.15 .35 0 1.15 0 0)">
+ <path fill="#ff8a60" d="M0 0H240V240H0Z"/>
+ <path fill="#ffa474" d="M0 0H180V20H120V40H80V100H40V160H0ZM200 20H220V40H200Z"/>
+ <path fill="#f05a49" d="M0 200H60V180H120V160H180V120H200V80H220V40H240V240H0ZM20 160H40V180H20Z"/>
+ <path fill="#b03746" d="M60 240V220H140V200H180V180H220V140H240V240Z"/>
+ <use xlink:href="#q" x="5" y="5" fill="#b74136"/>
+ <use xlink:href="#q" y="-4" fill="#ffdb98"/>
+ <use xlink:href="#q" fill="#ffb479"/>
+ <path fill="url(#grid)" opacity=".45" d="M0 0H240V240H0Z"/>
+</g>
+<g transform="translate(712 242) matrix(.75 -.5 0 1.15 0 0)">
+ <path fill="#ad3547" d="M0 0H240V240H0Z"/>
+ <path fill="#e84e45" d="M0 0H240V20H200V40H140V60H60V80H0ZM160 60H180V80H160Z"/>
+ <path fill="#622441" d="M0 240V160H40V140H100V120H140V100H200V60H240V240Z"/>
+ <path fill="#201b40" d="M0 240V200H60V180H120V160H180V140H220V120H240V240Z"/>
+ <path fill="url(#grid)" opacity=".32" d="M0 0H240V240H0Z"/>
+</g>
+<path fill="url(#dots)" opacity=".8" d="M712 518V360L892 168V398Z"/>
+<path fill="none" stroke="#ffdd9b" stroke-width="3" d="M436 158 712 242 892 122"/>
+<g transform="translate(670 274) rotate(-14)">
+ <g clip-path="url(#near)"><use xlink:href="#orbit"/></g>
+ <use xlink:href="#block" transform="translate(-577 34) scale(.7)"/>
+ <use xlink:href="#block" transform="translate(-504 65) rotate(-13) scale(1.7)"/>
+ <use xlink:href="#block" transform="translate(-455 84) rotate(34) scale(.55)"/>
+ <use xlink:href="#block" transform="translate(-347 96) rotate(24) scale(1.1)"/>
+ <use xlink:href="#block" transform="translate(-304 115) scale(.6)"/>
+ <use xlink:href="#block" transform="translate(-236 108) rotate(-8) scale(2.2)"/>
+ <use xlink:href="#block" transform="translate(-149 143) rotate(34) scale(.7)"/>
+ <use xlink:href="#block" transform="translate(-58 122) rotate(18) scale(1.3)"/>
+ <use xlink:href="#block" transform="translate(118 120) scale(.75)"/>
+ <use xlink:href="#block" transform="translate(266 99) rotate(42) scale(1.5)"/>
+ <use xlink:href="#block" transform="translate(305 128) scale(.5)"/>
+ <use xlink:href="#block" transform="translate(356 83) rotate(-12) scale(2.6)"/>
+ <use xlink:href="#block" transform="translate(412 92) scale(.8)"/>
+ <use xlink:href="#block" transform="translate(481 56) rotate(17) scale(1.1)"/>
+ <use xlink:href="#block" transform="translate(569 30) rotate(40) scale(.7)"/>
+</g>
+<g transform="translate(0 80) scale(1.2 .69)">
+<path fill="#2842ab" d="M0 450 78 505 127 490 207 551 265 521 322 568 361 553 436 606 505 599 568 628 740 562 783 567 870 506 906 520 983 448 1025 469 1118 407 1200 454V820H0Z"/>
+<path fill="#6688fd" d="M705 596 870 506 823 558 854 550 771 597ZM882 547 983 448 951 503 964 501 897 555 919 522ZM990 510 1118 407 1083 456 1100 451 1021 516 1049 480ZM0 450 78 505 127 490 207 551 114 513 131 530 46 502Z"/>
+<path fill="#15235e" d="M0 475 91 545 136 544 206 599 304 569 397 633 479 635 588 664 733 615 769 621 870 565 932 573 1062 484 1088 505 1200 422V820H0Z"/>
+<path fill="#4766ee" d="M0 504 48 528 63 526 177 619 210 616 287 650 329 644 425 699 587 683 678 696 825 625 849 632 941 584 990 590 1200 475V820H0Z"/>
+<path fill="url(#dots)" d="M0 541 197 629 292 696 469 737 704 703 1025 593 1200 513V820H0Z"/>
+</g>
+<path fill="#0b1122" d="M0 465 112 497 167 537 288 545 398 586 531 593 612 620H0ZM799 620 946 561 1008 519 978 494 1010 466 1115 462 1172 469 1276 427 1338 429 1440 364V620Z"/>
+<path fill="#2c46bd" d="M0 465 112 497 167 537 92 510 118 532ZM0 525 245 609 160 592 177 610ZM978 494 1010 466 1115 462 1063 474 1025 476 1045 480ZM799 620 946 561 1008 519 980 555 1009 544 906 593 941 571ZM1172 469 1276 427 1338 429 1440 364 1405 403 1415 403 1343 445 1299 434 1237 469 1251 454ZM1160 575 1347 486 1292 523 1311 520Z"/>
+<g transform="translate(1064 465)" fill="#fff0cb">
+<path d="M-16-48H0V-21H-16Z" fill="#f35b42"/>
+<path d="M-9-47Q0-52 10-46L15-25 11-24 7-37 8-22 12-1H4L0-20-4-1H-12L-7-22-8-35-12-24-16-25Z"/>
+<circle cy="-56" r="10"/><path fill="#101629" d="M-10-60Q0-63 2-58V-52H-9Z"/><path stroke="#f55c45" stroke-width="3" d="M-8-28H8M9-38H13"/>
+</g>
+</svg>
