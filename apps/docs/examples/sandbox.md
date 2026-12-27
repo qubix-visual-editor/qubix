@@ -4,12 +4,12 @@ The sandbox app (`apps/sandbox`) is the minimal reference integration for `@qubi
 
 ## What it demonstrates
 
-- Vite + React + SCSS custom blocks
+- Vite + React + CSS custom blocks
 - Core catalog wired with `withCatalogComponents`
 - Custom section blocks via `defineBlock`, `defineCatalog`
 - Grouped catalog (Basic + Custom)
 - Demo page config built with `createQubixNodeFactory`
-- Modal overlay opened from a `modal://` link, hosted with `renderModal`
+- Modal host for user-created dialogs via `renderModal`
 - On-page editor that writes JSON owned by the host
 - Image upload through `uploadFile`
 - Russian editor chrome via `@qubix-editor/locale` (`setLocale("ru")`)
@@ -22,6 +22,10 @@ From the monorepo root:
 yarn sandbox
 ```
 
+## Check the public page
+
+Open `http://localhost:5174/?preview` to see the published Orbita page without a launcher. Open `http://localhost:5174/` to see the same page with the launcher. In the Network tab, check that the browser requests `AttachedEditor` and `editorOptions` only when you open the editor. The preview query is a demo switch. The host application controls editing permissions.
+
 ## File map
 
 | File | Role |
@@ -33,7 +37,7 @@ yarn sandbox
 | `src/features/customBlocks/index.ts` | Assembles catalog groups + typed union |
 | `src/features/customBlocks/customBlocks.catalog.tsx` | Custom block definitions |
 | `src/features/customBlocks/demoPageConfig.ts` | Seed page JSON |
-| `src/features/customBlocks/blocks/*/` | Individual block components + configs |
+| `src/features/customBlocks/Orbit.tsx` | Cover and wrappers for Flights and Quiz |
 | `src/features/customBlocks/textCatalogOverride.ts` | Extended Text props |
 
 ## Integration flow
@@ -62,11 +66,9 @@ Typography variants (`heading` / `body` / `caption`) come from [`textCatalogOver
 
 | Block | Highlights |
 | --- | --- |
-| `HeroSection` | Lists, nav items, inline editing, image field, `modal://quote-modal` CTA |
-| `FeatureGridSection` | Responsive grid (`qubix-desktop`) |
-| `SplitFeatureSection` | Two-column layout with RTL reverse |
-| `PricingSection` | Pricing cards grid |
-| `PrimaryButton` | Responsive `field.select` with device tuples |
+| `orbitHero` | Cover, editable headline, destination, description and poster |
+| `orbitFlights` | Filterable flight schedule and expandable route details |
+| `orbitQuiz` | Three questions, a recommendation and a restart button |
 
 ## Next steps
 

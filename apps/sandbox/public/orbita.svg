@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1200 820" width="1200" height="820">
+<defs>
+ <clipPath id="disk"><circle r="274"/></clipPath>
+ <pattern id="dots" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.25" fill="#11172b"/></pattern>
+ <pattern id="stars" width="391" height="307" patternUnits="userSpaceOnUse" fill="#fff1cd">
+ <circle cx="82" cy="104" r="2"/><circle cx="219" cy="82" r="1.2"/><circle cx="305" cy="33" r="1.9"/><circle cx="45" cy="259" r="1.2"/><circle cx="141" cy="272" r="2.1"/><circle cx="322" cy="189" r="1.6"/>
+ <path stroke="#fff1cd" stroke-width="1.7" d="M25 29h2m145 8h1m8 115h2m130 135h2m-42-66h1m103-84h2M38 169h1m76 22h1m150-72h1m-21 136h1m70-146h1M143 81h1m-79 148h1m275-22h1m-173 29h1"/>
+ </pattern>
+ <path id="star" d="M0-20Q2-2 14 0Q2 2 0 20Q-2 2-14 0Q-2-2 0-20" fill="#ffefc7"/>
+ <g id="rings" fill="none" stroke="#ffeac1">
+ <ellipse rx="680" ry="113" stroke-width="3"/>
+ <ellipse rx="640" ry="106" stroke-width="13"/>
+ <ellipse rx="575" ry="94" stroke-width="5"/>
+ <ellipse rx="510" ry="82" stroke-width="14"/>
+ <ellipse rx="445" ry="71" stroke-width="4" stroke="#fc966a"/>
+ <ellipse rx="403" ry="65" stroke-width="2"/>
+ <ellipse rx="372" ry="60" stroke-width="2" stroke="#fc966a"/>
+ </g>
+ <clipPath id="front"><path d="M-700 0H700V150H-700Z"/></clipPath>
+</defs>
+<path fill="#101629" d="M0 0H1200V820H0Z"/>
+<path fill="url(#stars)" d="M0 0H1200V820H0Z"/>
+<use xlink:href="#star" x="125" y="188"/><use xlink:href="#star" x="882" y="87"/><use xlink:href="#star" x="1008" y="355"/><use xlink:href="#star" transform="translate(270 98) scale(.6)"/><use xlink:href="#star" transform="translate(282 382) scale(.6)"/>
+<circle cx="216" cy="293" r="39" fill="#ffb28e"/><path d="M191 323a39 39 0 0 0 43-65q17 50-43 65" fill="#e55446"/>
+<g transform="translate(621 318) rotate(-23)">
+<use xlink:href="#rings"/>
+<g clip-path="url(#disk)">
+<circle r="274" fill="#ffd7ad"/>
+<path fill="#ffebc5" d="M-280-270H280V-180Q0-106-280-180ZM-280-148Q0-69 280-148V-132Q0-54-280-132Z"/>
+<path fill="#ffa17b" d="M-280-198Q0-120 280-198V-189Q0-107-280-189ZM-280-110Q0-38 280-110V-73Q0-9-280-73ZM-280-61Q0 3 280-61V-54Q0 11-280-54Z"/>
+<path fill="#ff8967" d="M-280-28Q0 34 280-28V280H-280Z"/>
+<path fill="#ffd3aa" d="M-280-16Q0 45 280-16V8Q0 66-280 8ZM-280 32Q0 82 280 32V38Q0 88-280 38ZM-280 142Q0 200 280 142V174Q0 220-280 174Z"/>
+<path fill="#ed5448" d="M60-287Q254-138 78 46Q-42 174-290 125V290H290V-290Z"/>
+<path fill="#ac3744" d="M161-266Q317 101-164 266L-161 300H290V-290Z"/>
+<path fill="url(#dots)" opacity=".8" d="M189-215Q379 71-156 282H290V-242Z"/>
+<path fill="#101629" d="M-280 85Q0 145 280 85V107Q0 169-280 107ZM-280 116Q0 176 280 116V121Q0 181-280 121Z"/>
+</g>
+<g clip-path="url(#front)"><use xlink:href="#rings"/></g>
+</g>
+<path fill="#2842ab" d="M0 450 78 505 127 490 207 551 265 521 322 568 361 553 436 606 505 599 568 628 740 562 783 567 870 506 906 520 983 448 1025 469 1118 407 1200 454V820H0Z"/>
+<path fill="#6688fd" d="M705 596 870 506 823 558 854 550 771 597ZM882 547 983 448 951 503 964 501 897 555 919 522ZM990 510 1118 407 1083 456 1100 451 1021 516 1049 480ZM0 450 78 505 127 490 207 551 114 513 131 530 46 502Z"/>
+<path fill="#15235e" d="M0 475 91 545 136 544 206 599 304 569 397 633 479 635 588 664 733 615 769 621 870 565 932 573 1062 484 1088 505 1200 422V820H0Z"/>
+<path fill="#4766ee" d="M0 504 48 528 63 526 177 619 210 616 287 650 329 644 425 699 587 683 678 696 825 625 849 632 941 584 990 590 1200 475V820H0Z"/>
+<path fill="url(#dots)" d="M0 541 197 629 292 696 469 737 704 703 1025 593 1200 513V820H0Z"/>
+<path fill="#0b1122" d="M0 552 85 587 107 616 175 628 244 689 330 705 397 733 475 721 510 732 591 701 625 702 658 678 731 675 786 654 821 655 880 648 898 655 976 625 1038 628 1107 592 1138 593 1200 552V820H0Z"/>
+<path fill="#2c46bd" d="M0 576 81 602 124 635 65 616 158 676 0 600ZM0 627 316 746 153 707 185 726ZM502 786 675 695 733 683 639 726 660 724ZM722 759 797 679 861 665 812 692 848 686ZM918 728 990 654 1111 610 1037 655 1067 649Z"/>
+<g transform="translate(812 656)" fill="#fff0cb">
+<path d="M-16-48H0V-21H-16Z" fill="#f35b42"/>
+<path d="M-9-47Q0-52 10-46L15-25 11-24 7-37 8-22 12-1H4L0-20-4-1H-12L-7-22-8-35-12-24-16-25Z"/>
+<circle cy="-56" r="10"/><path fill="#101629" d="M-10-60Q0-63 2-58V-52H-9Z"/><path stroke="#f55c45" stroke-width="3" d="M-8-28H8M9-38H13"/>
+</g>
+</svg>

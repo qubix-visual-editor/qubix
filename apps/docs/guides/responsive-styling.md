@@ -185,15 +185,14 @@ Editor layout (padding, maxWidth, alignment):
 
 ### Examples in the repo
 
-Sandbox custom blocks under `apps/sandbox/src/features/customBlocks/blocks/`:
+Sandbox custom blocks under `apps/sandbox/src/features/customBlocks/`:
 
 | Block | Pattern |
 | --- | --- |
 | Box (built-in) | `.qubix-layout-root` / `.qubix-layout-container` + Tailwind; `getQubixRootProps()` |
-| FeatureGridSection, PricingSection | mobile 1-column grid → `qubix-desktop` 3 columns |
-| SplitFeatureSection | mobile stack → `qubix-desktop` two columns + RTL reverse |
-| HeroSection | smaller padding/gap on mobile → larger on desktop |
-| PrimaryButton | full width on mobile → `width: auto` on desktop; `getValueForMode` for `variant` |
+| Orbit | Container queries stack the cover text and poster on narrow canvases |
+| Flights | Container units and a compact schedule for narrow canvases |
+| Quiz | Two columns collapse into one based on the block width |
 
 ## Related
 

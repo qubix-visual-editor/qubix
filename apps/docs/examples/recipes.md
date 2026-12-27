@@ -4,8 +4,6 @@ Focused integration patterns extracted from the sandbox and website reference ap
 
 ## Hero section with lists and inline editing
 
-From `apps/sandbox/.../HeroSection/`.
-
 **Config** — list field with nested schema:
 
 ```tsx
@@ -53,8 +51,6 @@ Guides: [Field schema](/guides/field-schema), [Inline text editing](/guides/inli
 
 ## Responsive button with device tuple prop
 
-From `apps/sandbox/.../PrimaryButton/`.
-
 **Config** — select field with per-device default:
 
 ```tsx
@@ -80,8 +76,6 @@ Guides: [Responsive styling](/guides/responsive-styling).
 ---
 
 ## Responsive grid section
-
-From `apps/sandbox/.../FeatureGridSection/`.
 
 **SCSS**:
 

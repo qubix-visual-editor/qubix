@@ -1,32 +1,22 @@
-import { createQubixNodeFactory, type CatalogTemplate } from "@qubix-editor/editor/runtime";
+import "@qubix-editor/locale/ru";
+import type { CatalogTemplate } from "@qubix-editor/editor/runtime";
 
-import { customQubixNodesCatalog, type AppQubixNode } from "./features/customBlocks";
-
-const createCustomQubixNode = createQubixNodeFactory(customQubixNodesCatalog);
+import { demoPageConfig, type AppQubixNode } from "./features/customBlocks";
 
 const appTemplates = [
   {
-    id: "landing-sections",
-    title: "Landing sections",
-    description: "Feature grid + promo + footer",
+    id: "orbit-sections",
+    title: "Орбита · Рейсы и тест",
+    description: "Расписание рейсов и подбор направления",
     kind: "section",
-    blocks: [
-      createCustomQubixNode("docFeatureGridSection"),
-      createCustomQubixNode("docSplitFeatureSection"),
-      createCustomQubixNode("docPricingSection"),
-    ],
+    blocks: demoPageConfig.blocks.filter((block) => block.type !== "orbitHero"),
   },
   {
-    id: "landing-page",
-    title: "Landing page",
-    description: "Complete hero-to-footer starter page",
+    id: "orbit-page",
+    title: "Орбита · Вся страница",
+    description: "Обложка, расписание рейсов и тест",
     kind: "page",
-    blocks: [
-      createCustomQubixNode("docHeroSection"),
-      createCustomQubixNode("docFeatureGridSection"),
-      createCustomQubixNode("docSplitFeatureSection"),
-      createCustomQubixNode("docPricingSection"),
-    ],
+    blocks: demoPageConfig.blocks,
   },
 ] satisfies CatalogTemplate<AppQubixNode>[];
 

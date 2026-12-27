@@ -1,5 +1,4 @@
-import { setLocale } from "@qubix-editor/locale";
-import "@qubix-editor/locale/ru";
+import { registerLocale, ruLauncherMessages, setLocale } from "@qubix-editor/locale";
 import { createQubix } from "@qubix-editor/editor/runtime";
 import { DemoPage } from "../../shared/DemoPage";
 import { pageStorage } from "../../shared/pageStorage";
@@ -11,6 +10,7 @@ import {
 import { SandboxModalHost } from "./SandboxModalHost";
 import "./App.css";
 
+registerLocale("ru", ruLauncherMessages);
 setLocale("ru");
 
 const runtime = createQubix<AppQubixNode>({
@@ -23,17 +23,19 @@ const runtime = createQubix<AppQubixNode>({
 const initial = runtime.validateConfig(demoPageConfig);
 
 const storage = pageStorage<typeof demoPageConfig>(
-  "qubix-sandbox-draft-v2",
-  "qubix-sandbox-published-v2",
+  "qubix-sandbox-draft-v2-orbita",
+  "qubix-sandbox-published-v2-orbita",
   runtime.validateConfig,
 );
 
 export default function App() {
-  if (!initial.success) return <p role="alert">Ошибка конфигурации страницы</p>;
+  if (!initial.success) {
+    return <p role="alert">Ошибка конфигурации страницы</p>;
+  }
 
   return (
     <DemoPage
-      canEdit
+      canEdit={!new URLSearchParams(window.location.search).has("preview")}
       initial={initial.data}
       storage={storage}
       qubix={runtime}

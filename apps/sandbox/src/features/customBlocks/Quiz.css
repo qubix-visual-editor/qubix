@@ -1,0 +1,90 @@
+.orbita-quiz {
+  container-type: inline-size;
+  background: #101629;
+  color: #f7f4eb;
+  font:
+    400 18px/1.45 Arial,
+    sans-serif;
+  overflow-wrap: anywhere;
+}
+
+.orbita-quiz__layout {
+  box-sizing: border-box;
+  max-width: 1440px;
+  margin: auto;
+  padding: clamp(48px, 6cqi, 100px) 5cqi;
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  gap: 5cqi;
+}
+
+.orbita-quiz__label,
+.orbita-quiz button span:first-child {
+  font:
+    bold 13px/1.4 "Courier New",
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #ff755d;
+}
+
+.orbita-quiz h2 {
+  margin: 24px 0 0;
+  font:
+    bold clamp(42px, 5cqi, 80px)/1 Arial,
+    sans-serif;
+  letter-spacing: -0.055em;
+}
+
+.orbita-quiz h3 {
+  margin: 24px 0;
+  font:
+    bold clamp(24px, 2.3cqi, 36px)/1.1 Arial,
+    sans-serif;
+  letter-spacing: -0.035em;
+}
+
+.orbita-quiz p {
+  margin: 0 0 28px;
+}
+
+.orbita-quiz button {
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 16px;
+  text-align: left;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  padding: 18px 8px;
+  border: none;
+  border-top: 1px solid #f7f4eb66;
+  border-radius: 0;
+  cursor: pointer;
+}
+
+.orbita-quiz button:last-child {
+  border-bottom: 1px solid #f7f4eb66;
+}
+
+.orbita-quiz button:is(:hover, :focus-visible) {
+  background: #ff5738;
+  color: #101629;
+}
+
+.orbita-quiz button:is(:hover, :focus-visible) span {
+  color: inherit;
+}
+
+@container (max-width: 760px) {
+  .orbita-quiz__layout {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+  .orbita-quiz button {
+    font-size: 16px;
+    gap: 12px;
+  }
+}

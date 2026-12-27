@@ -57,6 +57,8 @@ const qubix = createQubix({
 
 Export `options` with `templates`, `listSearchAdapters`, `colorPresets` or `supportsHeight`. Keep editor imports inside this module. Static imports of `@qubix-editor/editor/editor` in the host can pull editing code into the initial bundle.
 
+The same rule applies to host dependencies. For example, the sandbox loads the [full Russian dictionary](/api/locale#load-russian-editor-messages-on-demand) with the editor options.
+
 ## Independent pages
 
 ```tsx
