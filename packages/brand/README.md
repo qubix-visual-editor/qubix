@@ -4,8 +4,8 @@ Monorepo-only brand assets. **Not published** to npm (`private: true`).
 
 | Export | Use |
 |--------|-----|
-| `QubixLogo` | React Frame Q mark (`currentColor`) |
-| `./logo.svg` | Indigo favicon / VitePress logo |
+| `QubixLogo` | Full-color cube and orbit on a transparent background |
+| `./logo.svg` | Transparent cube favicon / VitePress logo |
 | `./og.svg` | Social card source |
 
 Refresh app copies:
