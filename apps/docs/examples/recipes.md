@@ -21,7 +21,7 @@ export const heroSectionCatalogProps = {
     default: [{ label: "Health", href: { href: "#" } }],
   }),
   image: field.url({
-    accept: ["image/*"], label: "Hero image", default: "https://..." }),
+    accept: ["image/*"], label: "Hero image", default: ["https://example.com/hero.jpg"] }),
 } as const;
 ```
 
@@ -56,10 +56,8 @@ Guides: [Field schema](/guides/field-schema), [Inline text editing](/guides/inli
 ```tsx
 variant: field.select({
   label: "Variant",
-  options: [
-    { value: "primary", label: "Primary" },
-    { value: "secondary", label: "Secondary" },
-  ],
+  options: ["primary", "secondary"] as const,
+  getOptionLabel: (value) => value === "primary" ? "Primary" : "Secondary",
   default: ["primary", "secondary"], // [desktop, mobile]
 }),
 ```
@@ -163,7 +161,12 @@ createEditorFromCatalog({ catalog, listSearchAdapters: [npmSearchAdapter] });
 **Field**:
 
 ```tsx
-field.list({ searchPicker: { adapterKey: "npm" }, ... })
+field.list({
+  label: "Packages",
+  itemSchema: packageItemSchema,
+  searchPicker: { adapterKey: "npm" },
+  default: [],
+})
 ```
 
 Guides: [List search adapters](/guides/list-search-adapters).

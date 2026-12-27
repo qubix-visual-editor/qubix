@@ -30,7 +30,7 @@ createRoot(document.getElementById("root")!).render(
 
 ## Editor host
 
-`Provider` renders the page in place. `Controls` mounts a floating overlay — the host page does not need a fullscreen editor shell.
+Use `createQubix` to render `qubix.Page` and mount `qubix.Editor` inside it. Copy the [complete App.tsx example](/overview/getting-started#minimal-working-example), then run `npm run dev`.
 
 ## SCSS in custom blocks
 
@@ -64,7 +64,7 @@ import type { customCatalog } from "./catalog";
 export type AppQubixNode = CoreQubixNode | InferCatalogBlock<typeof customCatalog>;
 ```
 
-Pass `AppQubixNode` to `createEditorFromCatalog<AppQubixNode>(...)`.
+Pass `AppQubixNode` to `createQubix<AppQubixNode>(...)`.
 
 ## Monorepo setup
 

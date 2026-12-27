@@ -9,12 +9,13 @@ Modals live in the page config alongside root blocks:
 ```json
 {
   "version": "1.0.0",
-  "blocks": [...],
+  "blocks": [],
   "modals": {
     "contact-modal": {
       "title": "Contact us",
+      "width": 600,
       "blocks": [
-        { "id": "m1", "type": "text", "props": { "content": "Get in touch" } }
+        { "id": "m1", "type": "text", "layout": {}, "props": { "text": "Get in touch" } }
       ]
     }
   }
@@ -24,6 +25,7 @@ Modals live in the page config alongside root blocks:
 | Field | Description |
 | --- | --- |
 | `blocks` | Block tree rendered inside the modal |
+| `width` | Optional width in pixels. Choose 400, 600 (default) or 800. |
 | `title` | Optional modal title (used by the default modal host) |
 
 Authors create and delete modals from the Modals tab in the editor panel header, then link to them from button or link fields. Open a modal and click its title in the panel to edit the modal title.

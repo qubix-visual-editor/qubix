@@ -60,8 +60,9 @@ When a block link is configured as `action://addToCart`, the matching handler fr
 | Factory | `createEditorFromCatalog` | `createRendererFromCatalog` |
 | Import | `@qubix-editor/editor/editor` | `@qubix-editor/editor/runtime` |
 | Output | On-page editor overlay | Block tree only |
+| [Page variables](/guides/variables) | Edit references such as <code v-pre>{{city}}</code> | `renderPage` substitutes values from `pageConfig.vars` in block props |
 | CSS | Overlay + Box styles ship with `/editor` | Built-in Box CSS ships with `/runtime`; host catalog CSS stays in the app |
-| `action://` | Preview stub (alert) — pass `actionNames` for the link picker only | Real handlers via `renderPage({ actions })` |
+| `action://` | Use `actionNames` for the link picker and pass `actions` to the page for live handlers | Real handlers via `renderPage({ actions })` |
 | Use case | Content authoring | Public routes |
 
 Use the **same catalog** in both runtimes so blocks render identically in the editor preview and on published pages.
