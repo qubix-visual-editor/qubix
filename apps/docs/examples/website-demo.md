@@ -15,8 +15,8 @@ The website app (`apps/website`) demonstrates a production-style integration wit
 - Slot block (Tabs) with nested children
 - npm registry list search adapter
 - Marketing sections exported as catalog blocks
-- Grouped catalog (Basic + Custom)
-- Draft and published JSON stored separately in this browser
+- Grouped catalog (Basic, Custom and shadcn groups)
+- Temporary edits held in React state for one session
 
 ## Run locally
 
@@ -26,7 +26,7 @@ From the monorepo root:
 yarn website
 ```
 
-Select **Open editor** to download the editor. Set `VITE_DEMO_EDITABLE=false` before building to hide the launcher. The demo enables editing for everyone and only writes to local storage. In production, derive `canEdit` from the signed-in user and check permissions on the server for every write.
+Select **Start for free**, dismiss the tour and open the editor. Closing the editor restores the original page. To hide the launcher, set `VITE_DEMO_EDITABLE=false` before building. In production, derive `canEdit` from the signed-in user and check permissions on the server for every write.
 
 **Live demo:** [qubix-editor.dev](https://qubix-editor.dev)
 
@@ -34,7 +34,9 @@ Select **Open editor** to download the editor. Set `VITE_DEMO_EDITABLE=false` be
 
 | File | Role |
 | --- | --- |
-| `src/views/LandingPage.tsx` | Validates the seed and supplies storage |
+| `src/views/LandingPage.tsx` | Validates the seed and mounts the editor |
+| `src/features/editorDemo/useDemoSession.ts` | Tour, temporary edits and upload cleanup |
+| `src/features/editorDemo/landingCatalog.tsx` | Editable landing sections |
 | `src/features/editorDemo/websiteRuntime.ts` | Catalog and `createQubix` |
 | `src/features/editorDemo/websiteEditor.ts` | Lazy search adapters |
 | `src/features/editorDemo/catalog.tsx` | Website-specific catalog blocks |
@@ -53,9 +55,7 @@ export const qubix = createQubix<WebsiteAppQubixNode>({
 });
 ```
 
-The two demos share `apps/shared/DemoPage.tsx` and `pageStorage.ts`. On the website, public views read `demo_result`. Editing restores the current in-memory document or a validated `demo_draft`. Closing returns to the published page. Save a draft to keep edits across reloads. Publishing replaces the public document and clears the old draft. Invalid or unavailable storage falls back to the published document or the validated seed.
-
-If the host module fails to load, the page stays visible and offers a retry. A cached chunk failure may require a reload. Demo file uploads use temporary object URLs. Use durable URLs from your storage service for published assets.
+The website starts each editing session from `websiteDemoPageConfig`. Closing the editor discards the in-memory draft, releases temporary upload URLs and resets undo history. For an example that persists drafts and published JSON in browser storage, see the [sandbox](/examples/sandbox).
 
 ## Catalog groups
 
@@ -63,6 +63,7 @@ If the host module fails to load, the page stays visible and offers a retry. A c
 const websiteCatalogGroups = [
   { title: "Basic", catalog: basicCatalog },
   { title: "Custom", catalog: websiteQubixNodesCatalog },
+  ...shadcnCatalogGroups,
 ];
 ```
 
@@ -98,13 +99,7 @@ See [Slots & composition](/guides/slots).
 
 ## Marketing sections as blocks
 
-Each section in `src/sections/` exports:
-
-- A React component (e.g. `HeroSection`)
-- Catalog props (e.g. `heroSectionCatalogProps`)
-- Registered in `features/editorDemo/catalog.tsx`
-
-This pattern lets the marketing site itself be edited in the Qubix editor.
+The [landing page](https://qubix-editor.dev/) uses blocks from `landingCatalog.tsx`. For example, `landingIntro` connects `IntroSection` to `introFields`. The seed in `demoPageConfig.ts` creates one `landingFeature` per video. The same catalog renders the initial page and the editable version.
 
 ## Next steps
 

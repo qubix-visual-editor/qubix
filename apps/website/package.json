@@ -7,7 +7,7 @@
   "type": "module",
   "scripts": {
     "dev": "node ./scripts/ensureEditorBuilt.mjs && vite",
-    "build": "node ./scripts/ensureEditorBuilt.mjs && vite build",
+    "build": "node ./scripts/ensureEditorBuilt.mjs && vite build && node ./scripts/prerender.mjs",
     "build:standalone": "node ./scripts/ensureEditorBuilt.mjs && vite build --config vite.standalone.config.ts",
     "preview": "vite preview",
     "test:lint": "eslint .",

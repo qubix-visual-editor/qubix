@@ -16,7 +16,7 @@ export function useInView<T extends HTMLElement>({
 
   useEffect(() => {
     const element = ref.current;
-    if (!element) return;
+    if (!element || !window.IntersectionObserver) return;
 
     const observer = new IntersectionObserver(
       ([entry]) => {

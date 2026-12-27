@@ -1,26 +1,54 @@
-import { DemoPage } from "../../../shared/DemoPage";
-import { pageStorage } from "../../../shared/pageStorage";
-import { websiteDemoPageConfig } from "../features/editorDemo/demoPageConfig";
+import { useRef } from "react";
+
+import { websiteDemoPageConfig, type WebsitePage } from "../features/editorDemo/demoPageConfig";
+import { EditorTour } from "../features/editorDemo/EditorTour";
+import { LaunchDemoContext, useDemoSession } from "../features/editorDemo/useDemoSession";
 import { qubix } from "../features/editorDemo/websiteRuntime";
 
-const storage = pageStorage<typeof websiteDemoPageConfig>(
-  "demo_draft_v2",
-  "demo_result_v2",
-  qubix.validateConfig,
-);
+import "./landing.css";
 
 const initial = qubix.validateConfig(websiteDemoPageConfig);
 
 export function LandingPage({ canEdit }: { canEdit: boolean }) {
   if (!initial.success) return <p role="alert">Invalid demo page configuration</p>;
 
+  if (!canEdit) {
+    return (
+      <div className="landing">
+        <qubix.Page config={initial.data} />
+      </div>
+    );
+  }
+
+  return <EditableLanding original={initial.data} />;
+}
+
+function EditableLanding({ original }: { original: WebsitePage }) {
+  const container = useRef<HTMLDivElement>(null);
+  const demo = useDemoSession(original);
+
   return (
-    <DemoPage
-      canEdit={canEdit}
-      initial={initial.data}
-      storage={storage}
-      qubix={qubix}
-      className=""
-    />
+    <LaunchDemoContext.Provider value={demo.launch}>
+      <div ref={container} className="landing" data-stage={demo.stage}>
+        <qubix.Page
+          config={demo.page}
+          actions={{ launchDemo: demo.launch }}
+          onChange={demo.updateDraft}
+        >
+          {demo.stage !== "idle" && (
+            // Qubix retains undo history across closes. Remount to isolate each demo.
+            <qubix.Editor
+              key={demo.editing ? "session" : "launcher"}
+              active={demo.editing}
+              onActiveChange={demo.changeEditorState}
+              uploadFile={demo.uploadFile}
+              draggable
+            />
+          )}
+        </qubix.Page>
+
+        {demo.stage === "tour" && <EditorTour container={container} onDismiss={demo.dismissTour} />}
+      </div>
+    </LaunchDemoContext.Provider>
   );
 }

@@ -1,41 +1,32 @@
-import { useEffect } from "react";
-import { HashRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { HashRouter, MemoryRouter, Navigate, useLocation } from "react-router-dom";
 
+import { useHashSectionScroll } from "./hooks/useHashSectionScroll";
 import { LandingPage } from "./views/LandingPage";
 
 if (import.meta.env.DEV) {
-  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-  // @ts-ignore
-  window.disablebeforeunload = true;
+  Object.assign(window, { disablebeforeunload: true });
 }
 
-function HashSectionScroll() {
-  const location = useLocation();
+function LandingRoutes() {
+  useHashSectionScroll();
 
-  useEffect(() => {
-    const id = decodeURIComponent(location.pathname.replace(/^\//, ""));
-    if (!id) return;
+  const { pathname } = useLocation();
+  const canEdit = import.meta.env.VITE_DEMO_EDITABLE !== "false";
 
-    const frame = window.requestAnimationFrame(() => {
-      document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
-    });
-
-    return () => window.cancelAnimationFrame(frame);
-  }, [location.pathname]);
-
-  return null;
+  return (
+    <>
+      <LandingPage canEdit={canEdit} />
+      {pathname === "/demo" && <Navigate to="/" replace />}
+    </>
+  );
 }
 
 export default function App() {
-  const landing = <LandingPage canEdit={import.meta.env.VITE_DEMO_EDITABLE !== "false"} />;
+  const Router = import.meta.env.SSR ? MemoryRouter : HashRouter;
 
   return (
-    <HashRouter>
-      <HashSectionScroll />
-      <Routes>
-        <Route path="/demo" element={<Navigate to="/" replace />} />
-        <Route path="*" element={landing} />
-      </Routes>
-    </HashRouter>
+    <Router>
+      <LandingRoutes />
+    </Router>
   );
 }

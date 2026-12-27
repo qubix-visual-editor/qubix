@@ -1,0 +1,57 @@
+.landing[data-stage="tour"] [data-qubix-launcher] {
+  box-shadow:
+    0 0 0 4px var(--ink),
+    0 0 0 10px #ffffff88 !important;
+  outline: none;
+}
+
+.tour-shade,
+.tour-panel {
+  position: fixed;
+  z-index: 2147482999;
+}
+
+.tour-shade {
+  inset: 0;
+  background: #171715a3;
+}
+
+.tour-panel {
+  top: 84px;
+  right: 16px;
+  max-width: min(300px, 100% - 32px);
+  background: #2d2d2b;
+  color: white;
+  padding: 20px 36px 20px 20px;
+  border-radius: 16px;
+  box-shadow: 0 16px 50px #17171544;
+}
+
+.tour-panel:before {
+  content: "";
+  position: absolute;
+  background: inherit;
+  width: 16px;
+  height: 16px;
+  right: 58px;
+  top: -7px;
+  transform: rotate(45deg);
+}
+
+.tour-panel strong {
+  font-size: 19px;
+}
+
+.tour-panel p {
+  font-size: 15px;
+  line-height: 1.45;
+  margin-top: 6px;
+  color: #ededeb;
+}
+
+.tour-panel button {
+  position: absolute;
+  right: 0;
+  top: 4px;
+  padding: 12px;
+}

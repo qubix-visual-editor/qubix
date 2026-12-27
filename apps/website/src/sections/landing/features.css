@@ -1,0 +1,86 @@
+.feature-anchor {
+  scroll-margin-top: 6vh;
+  height: 1px;
+}
+
+.landing-feature {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  gap: 5%;
+  align-items: center;
+  width: var(--width);
+  padding: clamp(30px, 5cqw, 82px);
+  margin: 0 auto 34px;
+  border-radius: 36px;
+  background: #f0efec;
+  scroll-margin-top: 6vh;
+}
+
+.landing-feature[data-feature="drag"] {
+  background: #e8e4ff;
+}
+
+.landing-feature[data-feature="groups"] {
+  background: #ffe5d9;
+}
+
+.landing-feature[data-feature="styles"] {
+  background: #dceeff;
+}
+
+.landing-feature[data-feature="collaboration"] {
+  background: #fff1c8;
+}
+
+.feature-tag {
+  gap: 10px;
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 26px;
+}
+
+.feature-copy h2 {
+  font-size: clamp(34px, 4cqw, 60px);
+}
+
+.feature-copy p {
+  margin-top: 22px;
+  font-size: clamp(16px, 1.35cqw, 19px);
+}
+
+.landing-feature .demo-film {
+  box-shadow: 0 16px 38px #2d2d2b1a;
+}
+
+@media (min-height: 680px) and (prefers-reduced-motion: no-preference) {
+  @container qubix (min-width: 901px) {
+    .landing:not([data-stage="editing"]) .landing-feature {
+      position: sticky;
+      top: 6vh;
+    }
+  }
+}
+
+@container qubix (max-width: 900px) {
+  .landing-feature {
+    grid-template-columns: 1fr;
+    gap: 28px;
+    border-radius: 24px;
+  }
+
+  .feature-tag {
+    margin-bottom: 16px;
+  }
+
+  .feature-copy p {
+    margin-top: 14px;
+  }
+}
+
+@container qubix (max-width: 650px) {
+  .landing-feature {
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+}

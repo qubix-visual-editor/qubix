@@ -1,0 +1,53 @@
+import { Group, Move, Paintbrush, PencilLine, Users } from "lucide-react";
+
+import richTextVideo from "../../assets/demos/02-rich-text.mp4";
+import dragAndDropVideo from "../../assets/demos/03-drag-and-drop.mp4";
+import groupingVideo from "../../assets/demos/04-grouping.mp4";
+import collaborationVideo from "../../assets/demos/05-collaboration.mp4";
+import boxStylesVideo from "../../assets/demos/06-box-styles.mp4";
+
+export const features = {
+  "Rich text": {
+    anchor: "features",
+    video: richTextVideo,
+    icon: PencilLine,
+    heading: "Make every word count",
+    description:
+      "Select a phrase to format it, add a link or turn a paragraph into a list. See how each change fits the page as you type.",
+  },
+  "Drag and drop": {
+    anchor: "drag",
+    video: dragAndDropVideo,
+    icon: Move,
+    heading: "See where it lands",
+    description:
+      "Pick a block from your component library and drag it into place. The page makes room so you can preview the result before you drop it.",
+  },
+  Grouping: {
+    anchor: "groups",
+    video: groupingVideo,
+    icon: Group,
+    heading: "Keep related blocks together",
+    description:
+      "Group a heading, image and description. Move the whole section in one go and keep the layout intact.",
+  },
+  Styling: {
+    anchor: "styles",
+    video: boxStylesVideo,
+    icon: Paintbrush,
+    heading: "Give it your own style",
+    description:
+      "Turn a group of blocks into a card. Choose a background, round the corners and add a shadow while you see the result.",
+  },
+  Collaboration: {
+    anchor: "collaboration",
+    video: collaborationVideo,
+    icon: Users,
+    heading: "Write together, live",
+    description:
+      "With collaboration enabled, teammates can work in the same paragraph. See who’s typing and watch their changes appear as you write.",
+  },
+} as const;
+
+export type FeatureName = keyof typeof features;
+export const featureNames = Object.keys(features) as FeatureName[];

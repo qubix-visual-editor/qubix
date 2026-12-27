@@ -2,64 +2,87 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Qubix — a visual editor for React apps</title>
+    <title>Qubix — Visual Editor and Page Builder for React</title>
     <meta
       name="description"
-      content="Headless visual editor for React: typed catalogs, validated JSON, and a runtime that never loads the editor UI."
+      content="Build pages with your own React components. Edit text inline, drag and drop blocks, and style layouts with Qubix. Try the live editor on this page."
     />
-    <meta name="robots" content="index,follow" />
     <link rel="canonical" href="https://qubix-editor.dev/" />
-    <meta property="og:title" content="Qubix — a visual editor for React apps" />
+    <meta name="robots" content="index,follow,max-image-preview:large" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="theme-color" content="#ffffff" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Qubix" />
+    <meta property="og:url" content="https://qubix-editor.dev/" />
+    <meta property="og:title" content="Qubix — Visual Editor and Page Builder for React" />
     <meta
       property="og:description"
-      content="Headless visual editor for React: typed catalogs, validated JSON, and a runtime that never loads the editor UI."
+      content="Turn your React components into editable blocks. Try inline editing, drag and drop, and styling directly on the Qubix homepage."
     />
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://qubix-editor.dev/" />
     <meta property="og:image" content="https://qubix-editor.dev/og.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1536" />
+    <meta property="og:image:height" content="1024" />
+    <meta property="og:image:alt" content="Qubix — Visual editor SDK for React" />
+
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Qubix — a visual editor for React apps" />
+    <meta name="twitter:title" content="Qubix — Visual Editor and Page Builder for React" />
     <meta
       name="twitter:description"
-      content="Headless visual editor for React: typed catalogs, validated JSON, and a runtime that never loads the editor UI."
+      content="Turn your React components into editable blocks. Try inline editing, drag and drop, and styling directly on the Qubix homepage."
     />
     <meta name="twitter:image" content="https://qubix-editor.dev/og.png" />
-    <meta name="theme-color" content="#FFFFFF" />
+    <meta name="twitter:image:alt" content="Qubix — Visual editor SDK for React" />
+
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "SoftwareApplication",
-        "name": "Qubix",
-        "description": "Headless visual editor for React: typed catalogs, validated JSON, and a runtime that never loads the editor UI.",
-        "url": "https://qubix-editor.dev",
-        "applicationCategory": "DeveloperApplication",
-        "operatingSystem": "Web",
-        "softwareRequirements": "React",
-        "downloadUrl": "https://www.npmjs.com/package/@qubix-editor/editor",
-        "sameAs": [
-          "https://github.com/qubix-visual-editor/qubix",
-          "https://www.npmjs.com/package/@qubix-editor/editor",
-          "https://docs.qubix-editor.dev"
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://qubix-editor.dev/#website",
+            "url": "https://qubix-editor.dev/",
+            "name": "Qubix",
+            "inLanguage": "en"
+          },
+          {
+            "@type": "WebPage",
+            "@id": "https://qubix-editor.dev/#homepage",
+            "url": "https://qubix-editor.dev/",
+            "name": "Qubix — Visual Editor and Page Builder for React",
+            "isPartOf": { "@id": "https://qubix-editor.dev/#website" },
+            "mainEntity": { "@id": "https://qubix-editor.dev/#software" },
+            "inLanguage": "en"
+          },
+          {
+            "@type": "SoftwareApplication",
+            "@id": "https://qubix-editor.dev/#software",
+            "name": "Qubix",
+            "url": "https://qubix-editor.dev/",
+            "image": "https://qubix-editor.dev/og.png",
+            "description": "Qubix is a visual page editor for React. Its headless core supports programmatic editing and validation in Node.js.",
+            "applicationCategory": "DeveloperApplication",
+            "operatingSystem": "Cross-platform",
+            "softwareRequirements": "React for visual editing",
+            "featureList": [
+              "Inline rich text editing",
+              "Drag-and-drop page building with React components",
+              "Block grouping and styling",
+              "Headless editing with Qubix Core"
+            ],
+            "softwareHelp": {
+              "@type": "CreativeWork",
+              "name": "Qubix documentation",
+              "url": "https://docs.qubix-editor.dev/"
+            },
+            "sameAs": [
+              "https://github.com/qubix-visual-editor/qubix",
+              "https://www.npmjs.com/package/@qubix-editor/editor"
+            ]
+          }
         ]
-      }
-    </script>
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "WebSite",
-        "name": "Qubix",
-        "url": "https://qubix-editor.dev",
-        "description": "Marketing site and live editor demo for the Qubix visual editor SDK for React.",
-        "hasPart": {
-          "@type": "WebApplication",
-          "name": "Qubix Editor Demo",
-          "url": "https://qubix-editor.dev/",
-          "description": "Interactive live demo of the Qubix visual block editor embedded in a React app.",
-          "applicationCategory": "DeveloperApplication",
-          "operatingSystem": "Web"
-        }
       }
     </script>
   </head>

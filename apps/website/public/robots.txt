@@ -1,5 +1,4 @@
 User-agent: *
 Allow: /
-Allow: /demo
 
 Sitemap: https://qubix-editor.dev/sitemap.xml

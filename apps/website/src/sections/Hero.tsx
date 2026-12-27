@@ -98,7 +98,7 @@ function SiteHeader() {
     <header className="site-nav" data-scrolled={scrolled || menuOpen ? "true" : "false"}>
       <Container className="site-nav-inner flex h-16 items-center justify-between gap-3">
         <a href="#/" className="flex shrink-0 items-center gap-2.5 text-site-ink">
-          <QubixLogo className="size-6 text-site-accent" />
+          <QubixLogo className="size-6" />
           <span className="text-base font-semibold tracking-[-0.02em]">Qubix</span>
         </a>
 

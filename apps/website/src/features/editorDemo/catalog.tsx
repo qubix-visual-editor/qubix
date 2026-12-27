@@ -1,6 +1,5 @@
 import { defineBlock, defineCatalog } from "@qubix-editor/editor/runtime";
 
-import { FooterSection, footerSectionCatalogProps } from "../../sections/Footer";
 import { CTASection, ctaSectionCatalogProps } from "../../sections/CTA";
 import {
   CanvasShowcaseSection,
@@ -25,9 +24,11 @@ import {
 
 import { createDesignSystemCompositionChildren } from "./designSystemCompositionChildren";
 import { createHeroCompositionChildren } from "./heroCompositionChildren";
+import { landingCatalog } from "./landingCatalog";
 import { createSectionQubixNodeDefaults } from "./utils/sectionDefaults";
 
 export const websiteQubixNodesCatalog = defineCatalog([
+  ...landingCatalog,
   defineBlock({
     type: "docHeroSection",
     name: "Hero section",
@@ -160,20 +161,6 @@ export const websiteQubixNodesCatalog = defineCatalog([
     getLayerName: (block) => String(block.props.heading || "CTA"),
     component: CTASection,
     props: ctaSectionCatalogProps,
-    createQubixNode: createSectionQubixNodeDefaults,
-  }),
-  defineBlock({
-    type: "docFooterSection",
-    name: "Footer",
-    description: "Footer links and message",
-    layerIcon: (
-      <span aria-hidden style={{ fontSize: "0.65rem", fontWeight: 700 }}>
-        FOO
-      </span>
-    ),
-    getLayerName: (block) => String(block.props.message || "Footer"),
-    component: FooterSection,
-    props: footerSectionCatalogProps,
     createQubixNode: createSectionQubixNodeDefaults,
   }),
 ]);

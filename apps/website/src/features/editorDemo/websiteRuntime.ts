@@ -30,5 +30,6 @@ export const websiteCatalogGroups = [
 
 export const qubix = createQubix<WebsiteAppQubixNode>({
   catalogGroups: websiteCatalogGroups,
+  actionNames: ["launchDemo"],
   loadEditorOptions: () => import("./websiteEditor").then((module) => module.options),
 });

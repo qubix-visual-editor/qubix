@@ -1,0 +1,125 @@
+.landing-footer {
+  position: relative;
+  background:
+    radial-gradient(circle, #dededc 1px, transparent 1.15px) center / 12px 12px,
+    #f5f5f6;
+  padding: clamp(36px, 5cqw, 88px) 0;
+  color: var(--ink);
+  font-size: 14px;
+}
+
+.footer-card {
+  width: min(1280px, 100% - var(--gutter) * 2);
+  margin: auto;
+  padding: clamp(24px, 3.2cqw, 48px);
+  background: white;
+  border: 1px solid #dcdcdc;
+  border-radius: 16px;
+  box-shadow: 0 12px 48px #2d2d2b08;
+}
+
+.footer-inner {
+  display: grid;
+  grid-template-columns: 2.1fr repeat(4, 1fr);
+  gap: 24px;
+}
+
+.footer-about > a {
+  font-weight: 750;
+  font-size: 19px;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+
+.footer-about p,
+.footer-inner nav a,
+.footer-bottom {
+  color: #696967;
+}
+
+.footer-about p {
+  max-width: 290px;
+  margin: 16px 0 14px;
+  line-height: 1.5;
+}
+
+.footer-about .start-demo {
+  min-height: 42px;
+  font-size: 16px;
+  border-radius: 8px;
+  padding: 0 22px;
+  font-weight: 550;
+}
+
+.footer-inner nav {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  line-height: 20px;
+}
+
+.footer-inner nav strong {
+  font-weight: 700;
+}
+
+.landing-footer a {
+  width: fit-content;
+}
+
+.landing-footer nav a:hover,
+.footer-bottom a:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.footer-bottom {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  margin-top: 48px;
+  padding-top: 24px;
+  border-top: 1px solid #dedede;
+  font-size: 12px;
+}
+
+.back-top {
+  margin-left: auto;
+  gap: 6px;
+  color: var(--ink);
+}
+
+@container qubix (max-width: 1050px) {
+  .footer-inner {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .footer-about {
+    grid-column: 1/-1;
+  }
+
+  .footer-about p {
+    max-width: 100%;
+  }
+}
+
+@container qubix (max-width: 760px) {
+  .footer-inner {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px 14px;
+  }
+
+  .footer-card {
+    padding: 24px 18px;
+  }
+
+  .footer-bottom {
+    margin-top: 30px;
+    gap: 12px;
+  }
+
+  .footer-bottom span {
+    width: 100%;
+  }
+}
