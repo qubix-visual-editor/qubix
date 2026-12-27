@@ -2,7 +2,7 @@
   "name": "sandbox",
   "version": "1.0.0",
   "author": "Dmitry Shelomanov <dmitryshelomanov@mail.ru>",
-  "license": "MIT",
+  "license": "Elastic-2.0",
   "private": true,
   "type": "module",
   "scripts": {

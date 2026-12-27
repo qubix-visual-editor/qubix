@@ -174,4 +174,4 @@ yarn qubix create block TestBlock --dry-run
 
 ## License
 
-MIT © [Dmitry Shelomanov](mailto:dmitryshelomanov@mail.ru)
+[Elastic License 2.0 (ELv2)](./LICENSE) © [Dmitry Shelomanov](mailto:dmitryshelomanov@mail.ru)

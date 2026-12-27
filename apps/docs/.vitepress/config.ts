@@ -168,7 +168,7 @@ export default withMermaid(
       socialLinks: [{ icon: "github", link: "https://github.com/dmitryshelomanov/qubix-editor" }],
       search: { provider: "local" },
       footer: {
-        message: "Released under the MIT License.",
+        message: "Released under the Elastic License 2.0 (ELv2).",
         copyright: "Copyright © 2026 Dmitry Shelomanov",
       },
     },

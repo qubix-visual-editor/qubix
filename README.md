@@ -66,4 +66,8 @@ Requires Node.js 18+.
 
 ## License
 
-MIT
+[Elastic License 2.0 (ELv2)](./LICENSE)
+
+ELv2 prohibits offering Qubix to third parties as a hosted or managed service
+that gives users access to a substantial set of its features or functionality.
+This restriction also applies to the embeddable editor.

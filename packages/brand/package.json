@@ -1,6 +1,7 @@
 {
   "name": "@qubix-editor/brand",
   "version": "0.0.0",
+  "license": "Elastic-2.0",
   "private": true,
   "description": "Internal monorepo brand assets (not published).",
   "type": "module",
