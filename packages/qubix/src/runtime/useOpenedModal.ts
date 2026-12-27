@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
 
-import type { PageConfig } from "../../validation";
+import type { PageConfig } from "../validation";
 
 export function useOpenedModal(pageConfig: PageConfig) {
   const [requestedModalId, setRequestedModalId] = useState<string | null>(null);

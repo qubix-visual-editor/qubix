@@ -24,7 +24,7 @@ Prefer `@qubix-editor/editor/catalog` when defining blocks. Use `@qubix-editor/e
 
 ## createQubix
 
-Pass `catalog` or `catalogGroups` and optionally `renderModal` and `loadEditorOptions`. See [the React examples](/guides/editor-runtime).
+Pass `catalog` or `catalogGroups` and optionally `renderModal` and `loadEditorOptions`. The same factory supports public and editable pages. See [the React examples](/guides/editor-runtime) and [what ships in the initial bundle](/guides/editor-runtime#what-ships-in-the-initial-bundle).
 
 | Component | Props |
 | --- | --- |

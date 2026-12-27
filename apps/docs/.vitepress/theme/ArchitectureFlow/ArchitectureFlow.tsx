@@ -80,7 +80,7 @@ const graphNodes: Node[] = [
     id: "bundle",
     type: "archBundle",
     position: { x: 0, y: 0 },
-    data: { title: "catalog + config" },
+    data: { title: "createQubix" },
   },
   {
     id: "create-renderer",
@@ -88,7 +88,7 @@ const graphNodes: Node[] = [
     position: { x: 0, y: 0 },
     data: {
       section: "Page runtime",
-      title: "createRendererFromCatalog",
+      title: "qubix.Page",
     },
   },
   {
@@ -96,8 +96,8 @@ const graphNodes: Node[] = [
     type: "archItem",
     position: { x: 0, y: 0 },
     data: {
-      title: "renderPage",
-      subtitle: "headless block tree",
+      title: "QubixProvider",
+      subtitle: "page canvas and blocks",
     },
   },
   {
@@ -106,7 +106,8 @@ const graphNodes: Node[] = [
     position: { x: 0, y: 0 },
     data: {
       section: "Editor runtime",
-      title: "createEditorFromCatalog",
+      title: "qubix.Editor",
+      subtitle: "loads on first open",
     },
   },
   {
@@ -114,8 +115,8 @@ const graphNodes: Node[] = [
     type: "archItem",
     position: { x: 0, y: 0 },
     data: {
-      title: "Editor UI",
-      subtitle: "sidebar, canvas, characteristics",
+      title: "QubixEditorProvider",
+      subtitle: "selection, history and controls",
     },
   },
 ];

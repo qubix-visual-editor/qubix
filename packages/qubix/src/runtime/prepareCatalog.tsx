@@ -1,14 +1,24 @@
+import { useMemo } from "react";
+
 import { mergeQubixNodeCatalogs } from "../catalog";
 import { createQubixNodeFactory } from "../catalog/documentCatalog";
 import { createPageConfigValidatorFromCatalog } from "../catalog/validate";
-import { QubixEditorProvider } from "../editor/QubixEditorProvider";
 import { slotTitles } from "../lib/slotChildTitles";
 
 import { createRenderPageFromCatalog } from "./createRendererFromCatalog";
+import { usePageCanvas } from "./usePageCanvas";
 
-import type { EditorProviderProps } from "../editor/types";
+import type { EditorProviderProps, QubixEditorProviderProps } from "../editor/types";
 import type { QubixNode } from "../validation";
 import type { CreateEditorFromCatalogParams } from "./publicCatalogTypes";
+
+export type PageState<Node extends QubixNode> = {
+  canvas: ReturnType<typeof usePageCanvas<Node>>;
+  options: QubixEditorProviderProps<Node> & {
+    titles: ReadonlyMap<string, string>;
+    createBlock: ReturnType<typeof createQubixNodeFactory<Node>>;
+  };
+};
 
 export function prepareCatalog<Node extends QubixNode, Data extends Record<string, unknown>>(
   params: CreateEditorFromCatalogParams<Node, Data>,
@@ -27,24 +37,33 @@ export function prepareCatalog<Node extends QubixNode, Data extends Record<strin
     titles,
   );
 
-  type Props = Omit<EditorProviderProps<Node, Data>, "onChange"> &
-    Partial<Pick<EditorProviderProps<Node, Data>, "onChange">>;
+  const prepared = { ...params, catalog, titles, createBlock, validateConfig };
 
-  const Page = ({ config, providerData, ...props }: Props) => {
-    return (
-      <QubixEditorProvider<Node, Data>
-        {...params}
-        {...props}
-        catalog={catalog}
-        titles={titles}
-        renderPage={renderPage}
-        createBlock={createBlock}
-        validateConfig={validateConfig}
-        pageConfig={config}
-        providerData={providerData ?? params.providerData}
-      />
-    );
+  type Props = Omit<EditorProviderProps<Node, Data>, "children" | "onChange"> & {
+    onChange?: EditorProviderProps<Node, Data>["onChange"];
   };
 
-  return { Page, createBlock, validateConfig };
+  function usePage({ config, ...props }: Props) {
+    const canvas = usePageCanvas(config, props.mode);
+    const data = useMemo(
+      () => ({
+        ...(props.providerData ?? params.providerData),
+        ...(params.actionNames ? { actionNames: params.actionNames } : {}),
+      }),
+      [props.providerData],
+    );
+
+    const options = { ...prepared, ...props, pageConfig: config, providerData: data };
+
+    const content = renderPage(canvas.page, {
+      ...canvas.params,
+      className: props.className,
+      providerData: data,
+      actions: props.actions,
+    });
+
+    return { page: { canvas, options }, content };
+  }
+
+  return { usePage, createBlock, validateConfig };
 }

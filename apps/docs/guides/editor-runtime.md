@@ -29,6 +29,23 @@ function HomePage({ canEdit }: { canEdit: boolean }) {
 
 Your application supplies `usePage`, the catalog and any modal renderer. Keep the factory outside React components. The host checks permissions and stores validated JSON. Opening the editor loads its code and styles on demand.
 
+## When the editor loads
+
+| Page state | What runs on the page |
+| --- | --- |
+| `<qubix.Page config={page} />` | Page runtime and block components |
+| `Page` with `onChange` and an inactive `Editor` | The same page with a launcher |
+| First activation by click, `active={true}` or `defaultActive` | The editor provider, UI and options |
+| Close and reopen | Reuses the loaded modules and the mounted editor’s history |
+
+Without `onChange`, `Editor` stays disabled and renders no launcher. A failed import keeps the public page mounted and offers a retry. The canvas keeps `data-qubix-container` throughout. It gains `data-qubix-canvas` and `data-editor-editing` only during editing.
+
+### What ships in the initial bundle
+
+`createQubix` includes the shared renderer, catalog and validation logic, responsive layout, modal handling and a small launcher. Hiding the launcher does not necessarily remove its code from the bundle. In the [sandbox](/examples/sandbox#check-the-public-page), the public page and the page with a closed editor request the same initial JavaScript files.
+
+First activation loads `QubixEditorProvider`, selection, undo history and editor controls. Individual panels can load later as you use them. Setting `active={true}` or `defaultActive` on a writable page opens the editor immediately.
+
 ## Load on demand
 
 ```tsx
@@ -38,7 +55,7 @@ const qubix = createQubix({
 });
 ```
 
-Export `options` with `templates`, `listSearchAdapters`, `colorPresets` or `supportsHeight`. Keep editor imports inside this module. The launcher appears only with a writable page. A failed import leaves the page mounted and offers a retry.
+Export `options` with `templates`, `listSearchAdapters`, `colorPresets` or `supportsHeight`. Keep editor imports inside this module. Static imports of `@qubix-editor/editor/editor` in the host can pull editing code into the initial bundle.
 
 ## Independent pages
 

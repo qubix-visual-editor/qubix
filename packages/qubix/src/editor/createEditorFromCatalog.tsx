@@ -3,6 +3,7 @@ import { type ComponentType } from "react";
 import { prepareCatalog } from "../runtime/prepareCatalog";
 
 import { Controls } from "./Controls";
+import { QubixEditorProvider } from "./QubixEditorProvider";
 
 import type {
   CreateEditorFromCatalogParams,
@@ -24,7 +25,18 @@ export function createEditorFromCatalog<
   Node extends QubixNode = QubixNode,
   Data extends Record<string, unknown> = Record<string, unknown>,
 >(params: CreateEditorFromCatalogParams<Node, Data>): CreateEditorFromCatalogResult<Node, Data> {
-  const { Page: Provider, validateConfig } = prepareCatalog(params);
+  const { usePage, validateConfig } = prepareCatalog(params);
+
+  function Provider({ children, ...props }: EditorProviderProps<Node, Data>) {
+    const { page, content } = usePage(props);
+
+    return (
+      <QubixEditorProvider page={page}>
+        {content}
+        {children}
+      </QubixEditorProvider>
+    );
+  }
 
   return { Provider, Controls, validateConfig };
 }

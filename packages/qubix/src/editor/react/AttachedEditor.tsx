@@ -1,38 +1,33 @@
-import { useContext } from "react";
-
 import { Controls } from "../Controls";
-import { CatalogContext, DocumentContext } from "../provider/context";
+import { QubixEditorProvider } from "../QubixEditorProvider";
 
 import type { LazyEditorOptions, QubixEditorProps } from "../../runtime/createQubix";
-import type { QubixNode, PageConfigWithQubixNodes } from "../../validation";
+import type { PageState } from "../../runtime/prepareCatalog";
+import type { PageConfigWithQubixNodes, QubixNode } from "../../validation";
 
 export function AttachedEditor<Node extends QubixNode>({
+  page,
   onSave,
   onPublish,
   uploadFile,
   settings,
   ...props
-}: QubixEditorProps<Node> & { settings?: LazyEditorOptions<Node> }) {
-  const doc = useContext(DocumentContext);
-  const catalog = useContext(CatalogContext);
-
-  if (!doc || !catalog) return null;
-
+}: QubixEditorProps<Node> & { page: PageState<Node>; settings?: LazyEditorOptions<Node> }) {
   const persistence = {
     uploadFile,
     onSaveDraft: onSave
-      ? async (page: PageConfigWithQubixNodes) => onSave(page as PageConfigWithQubixNodes<Node>)
+      ? async (config: PageConfigWithQubixNodes<Node>) => onSave(config)
       : undefined,
     onPublish: onPublish
-      ? async (page: PageConfigWithQubixNodes) => onPublish(page as PageConfigWithQubixNodes<Node>)
+      ? async (config: PageConfigWithQubixNodes<Node>) => onPublish(config)
       : undefined,
   };
 
+  const options = { ...page.options, ...settings, persistence };
+
   return (
-    <DocumentContext.Provider value={{ ...doc, persistence, suspendHistory: !props.active }}>
-      <CatalogContext.Provider value={{ ...catalog, ...settings }}>
-        <Controls {...props} />
-      </CatalogContext.Provider>
-    </DocumentContext.Provider>
+    <QubixEditorProvider page={{ canvas: page.canvas, options }} suspendHistory={!props.active}>
+      <Controls {...props} />
+    </QubixEditorProvider>
   );
 }

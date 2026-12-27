@@ -8,12 +8,10 @@ import {
   toggleSelection,
   type SelectionState,
 } from "./selectionState";
-import { useOpenedModal } from "./useOpenedModal";
 
 import type { PageConfig } from "../../validation";
 
-export function useCanvasSelection(pageConfig: PageConfig) {
-  const { openedModalId, openModal, closeModal: closeOpenedModal } = useOpenedModal(pageConfig);
+export function useCanvasSelection() {
   const [selection, setSelection] = useState<SelectionState>(emptySelection);
 
   const select = useCallback((id?: string) => {
@@ -28,15 +26,12 @@ export function useCanvasSelection(pageConfig: PageConfig) {
     setSelection((current) => toggleSelection(current, id));
   }, []);
 
-  const closeModal = useCallback(() => {
-    closeOpenedModal();
-    setSelection((current) => selectionOutsideModals(pageConfig, current));
-  }, [closeOpenedModal, pageConfig]);
+  const clearModalSelection = useCallback((page: PageConfig) => {
+    setSelection((current) => selectionOutsideModals(page, current));
+  }, []);
 
   return {
-    openedModalId,
-    openModal,
-    closeModal,
+    clearModalSelection,
     selected: selection.active,
     selectedIds: selection.ids,
     select,

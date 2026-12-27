@@ -5,11 +5,13 @@ description: How Qubix separates catalog definitions, page config JSON, an on-pa
 
 # Architecture
 
-Qubix separates **block definitions** (catalog), **page data** (JSON config), and **two runtimes** (on-page editor vs published page).
+The host supplies a block catalog and a JSON page config. A single `createQubix` instance renders the page and can attach an editor on demand.
 
 <ArchitectureFlow />
 
-`createQubix` prepares the catalog and validator once. Every `Page` provides its own document, display settings, catalog and selection. Its optional `Editor` loads the editing UI on activation.
+`createQubix` prepares the catalog and validator once. Each `Page` keeps its own canvas, responsive layout and modal state in the page runtime. The canvas renders through `QubixProvider` in both modes.
+
+The optional `Editor` loads `QubixEditorProvider`, selection, history and controls on first activation. The editor runs alongside the canvas. Opening and closing it keeps the same block elements, including local form values. See [the React examples](/guides/editor-runtime).
 
 ## Catalog
 
