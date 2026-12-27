@@ -1,4 +1,3 @@
-import { fileURLToPath } from "node:url";
 import { defineConfig, loadEnv } from "vite";
 import { realtime } from "./scripts/realtime.mjs";
 import react from "@vitejs/plugin-react";
@@ -11,15 +10,6 @@ export default defineConfig(({ mode }) => {
 
   return {
     define: { "import.meta.env.REALTIME": JSON.stringify(realtime) },
-    resolve: {
-      alias: realtime
-        ? {
-            "virtual:realtime": fileURLToPath(
-              new URL("../../packages/realtime-client/src/index.ts", import.meta.url),
-            ),
-          }
-        : { "virtual:realtime": fileURLToPath(new URL("./src/standalone.ts", import.meta.url)) },
-    },
     plugins: [
       react(),
       ...(isAnalyze

@@ -75,7 +75,7 @@ yarn sandbox
 ```
 
 With both submodules present, the sandbox starts `apps/realtime-server` and loads
-`packages/realtime-client` for the configured room. With only one, it warns and runs
+`packages/realtime-client` for room `/`. With only one, it warns and runs
 standalone. Restart after changing submodules. See [local setup](apps/docs/examples/sandbox.md#try-collaboration).
 
 To edit a submodule, create a branch inside it first. Push the private commit before

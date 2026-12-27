@@ -32,13 +32,13 @@ With access to both private repositories, run `git submodule update --init --rec
 
 | Local file | Settings |
 | --- | --- |
-| `apps/sandbox/.env` | `VITE_COLLAB_ROOM=sandbox` and `VITE_COLLAB_ENDPOINT=/collaboration` on separate lines |
+| `apps/sandbox/.env` | `VITE_COLLAB_ENDPOINT=/collaboration` |
 | `apps/sandbox/.env.development` | `COLLAB_PROXY_TARGET=http://127.0.0.1:1234` |
 | `apps/realtime-server/.env` | `COLLAB_DEV_ORIGINS=http://localhost:5174` |
 
-Run `yarn sandbox`. Open `http://localhost:5174` in two windows. In each window, open the editor, enter `develop_token` and click **Войти**. Edit the same rich text block in both windows to see the other cursor. The sandbox adds `-orbita` to the configured room name.
+Run `yarn sandbox`. Open `http://localhost:5174` in two windows. In each window, open the editor, enter `develop_token` and click **Войти**. Edit the same rich text block in both windows to see the other cursor. The sandbox always uses room `/`.
 
-The sandbox reads `VITE_COLLAB_ENDPOINT` and `VITE_COLLAB_ROOM` from `apps/sandbox/.env`. The development proxy target is in `apps/sandbox/.env.development`. The server reads allowed development origins from `apps/realtime-server/.env`.
+The sandbox reads `VITE_COLLAB_ENDPOINT` from `apps/sandbox/.env`. The development proxy target is in `apps/sandbox/.env.development`. The server reads allowed development origins from `apps/realtime-server/.env`.
 
 ## File map
 
