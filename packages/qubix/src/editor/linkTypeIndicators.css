@@ -1,33 +1,10 @@
-/**
- * Editor canvas link-type indicators (edit mode only).
- *
- * Corner badges: URL · small dot, modal ▣ square, action ⚑ pulsing circle
- * Rich text: URL · small dot; modal/action tint + glyph. Hover: href tooltip.
- * Skip [data-ignore].
- */
-
-@keyframes qubix-link-badge-pulse {
-  0%,
-  100% {
-    box-shadow: 0 0 0 0
-      color-mix(
-        in oklch,
-        var(--qubix-link-badge, var(--qubix-link-accent, var(--accent))) 45%,
-        transparent
-      );
-  }
-  70% {
-    box-shadow: 0 0 0 0.35rem
-      color-mix(
-        in oklch,
-        var(--qubix-link-badge, var(--qubix-link-accent, var(--accent))) 0%,
-        transparent
-      );
-  }
-}
-
+/* Keep hints inside editing canvases, including the embedded editor. */
 main[data-preview-area][data-editor-editing] [data-qubix-root],
 [data-qubix-canvas][data-editor-editing] {
+  [data-editable-text]:not([data-ignore]) {
+    box-shadow: inset 0 0 0 100vmax color-mix(in srgb, currentColor 7%, transparent);
+  }
+
   /* ---------- Rich text ---------- */
 
   :is([data-rich-text], .ProseMirror) a:not([data-ignore]) {
@@ -96,7 +73,7 @@ main[data-preview-area][data-editor-editing] [data-qubix-root],
     }
   }
 
-  /* ---------- Component anchors: corner badge ---------- */
+  /* ---------- Component anchors: inline markers ---------- */
 
   a[href]:not([href=""]):not([href="#"]):not([data-ignore]):not(
       :where([data-rich-text] *, .ProseMirror *)
@@ -106,64 +83,33 @@ main[data-preview-area][data-editor-editing] [data-qubix-root],
     position: relative;
     pointer-events: auto;
 
-    &::before {
-      content: "";
-      position: absolute;
-      top: 0.4rem;
-      left: 0.4rem;
-      z-index: 1;
-      width: 0.35rem;
-      height: 0.35rem;
-      border-radius: 999px;
-      background: var(--qubix-link-badge);
-      pointer-events: none;
-      speak: none;
-    }
-
     &[href^="modal://"] {
       --qubix-link-badge: var(--qubix-link-success, var(--success));
-
-      &::before {
-        content: "\25A3";
-        display: grid;
-        place-items: center;
-        width: 1.15rem;
-        height: 1.15rem;
-        top: 0.35rem;
-        left: 0.35rem;
-        border-radius: 0.25rem;
-        background: color-mix(in oklch, var(--qubix-link-badge) 18%, var(--surface, white));
-        color: var(--qubix-link-badge);
-        font-size: 0.65rem;
-        line-height: 1;
-      }
+      --qubix-link-symbol: "\25A3";
     }
 
     &[href^="action://"] {
       --qubix-link-badge: var(--qubix-link-warning, var(--warning));
+      --qubix-link-symbol: "\2691";
+    }
 
-      &::before {
-        content: "\2691";
-        display: grid;
-        place-items: center;
-        width: 1.15rem;
-        height: 1.15rem;
-        top: 0.35rem;
-        left: 0.35rem;
-        border-radius: 999px;
-        background: color-mix(in oklch, var(--qubix-link-badge) 18%, var(--surface, white));
-        color: var(--qubix-link-badge);
-        font-size: 0.65rem;
-        line-height: 1;
-        animation: qubix-link-badge-pulse 1.8s ease-out infinite;
-      }
+    &:is([href^="modal://"], [href^="action://"])::before {
+      content: var(--qubix-link-symbol);
+      display: inline-block;
+      flex: none;
+      margin-inline-end: 0.2em;
+      color: currentColor;
+      font-size: 0.8em;
+      line-height: 1;
+      pointer-events: none;
+      speak: none;
     }
 
     &:hover::after {
       content: attr(href);
       position: absolute;
       top: 0;
-      left: 0.95rem;
+      left: 0;
       z-index: 2;
       box-sizing: border-box;
       width: max-content;
@@ -181,11 +127,6 @@ main[data-preview-area][data-editor-editing] [data-qubix-root],
       transform: translateY(calc(-100% - 0.3rem));
       pointer-events: none;
       speak: none;
-    }
-
-    &[href^="modal://"]:hover::after,
-    &[href^="action://"]:hover::after {
-      left: 1.7rem;
     }
   }
 }

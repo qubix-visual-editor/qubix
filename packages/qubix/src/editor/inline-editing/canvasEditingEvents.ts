@@ -30,6 +30,11 @@ export const pickBlock = (event: MouseEvent, session: InlineEditSession) => {
     return;
   }
 
+  // Let an opted-in disclosure expose otherwise hidden editable content.
+  if (target.closest('button[type="button"][data-qubix-disclosure][aria-expanded]')) {
+    return;
+  }
+
   if (isModalLink(target)) {
     session.latest.current.select(undefined);
     return;

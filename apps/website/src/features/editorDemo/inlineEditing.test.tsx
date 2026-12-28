@@ -7,6 +7,8 @@ import { qubix } from "./websiteRuntime";
 afterEach(cleanup);
 
 it.each([
+  ["landingIntro", "menu", "label"],
+  ["landingIntro", "buttons", "label"],
   ["shadcnDropdownMenu", "items", "label"],
   ["docFeaturesSection", "items", "title"],
   ["docCanvasShowcaseSection", "items", "title"],
@@ -36,4 +38,32 @@ it.each([
   rerender(page("AB"));
   expect(target()).toBe(original);
   expect(original?.textContent).toBe("AB");
+});
+
+it("keeps header buttons in menu order and independent from the intro buttons", () => {
+  const block = qubix.createBlock("landingIntro", {
+    props: {
+      menu: [{ label: "Overview", href: { href: "#/home" } }],
+      headerButtons: [
+        { label: "Support", href: { href: "modal://help" }, style: "link" },
+        { label: "Learn", href: { href: "/learn", isNewTab: true }, style: "primary" },
+      ],
+      buttons: [],
+    },
+  });
+  const config = { version: "1.0.0", blocks: [block], modals: {} };
+  const { container } = render(<qubix.Page config={config} />);
+  const toggle = screen.getByRole("button", { name: "Menu" });
+  fireEvent.click(toggle);
+  expect(toggle.getAttribute("aria-expanded")).toBe("true");
+  const links = screen.getByRole("navigation").querySelectorAll("a");
+  expect(Array.from(links, (link) => link.textContent)).toEqual(["Overview", "Support", "Learn"]);
+  expect(links[1].getAttribute("href")).toBe("modal://help");
+  expect(links[2].target).toBe("_blank");
+  expect(links[2].querySelector("span")?.dataset.editableText).toBe(
+    buildListEditableTextPath("headerButtons", "label", 1),
+  );
+  expect(container.querySelector(".intro-copy a")).toBeNull();
+  fireEvent.keyDown(toggle, { key: "Escape" });
+  expect(toggle.getAttribute("aria-expanded")).toBe("false");
 });
