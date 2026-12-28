@@ -1,6 +1,7 @@
 import * as Y from "yjs";
 import type { PageConfig, QubixNode } from "@qubix-editor/editor/validation";
 
+import { packMetadata, type Metadata } from "./metadata";
 import { decode, patch, type Fields, type RecordData } from "./fields";
 import { assembleTree, ranks, type Entries, type Position } from "./ordering";
 
@@ -160,11 +161,17 @@ export function readPage(doc: Y.Doc, codec: TextCodec): PageConfig {
   return page;
 }
 
-export function encodePage(page: PageConfig, codec: TextCodec) {
+export function encodePage(page: PageConfig, codec: TextCodec, meta?: Metadata) {
   const seed = new Y.Doc();
 
   try {
     writePage(seed, page, codec);
+
+    if (meta) {
+      for (const [key, value] of Object.entries(packMetadata(meta))) {
+        seed.getMap("__meta").set(key, value);
+      }
+    }
 
     return Y.encodeStateAsUpdate(seed);
   } finally {
