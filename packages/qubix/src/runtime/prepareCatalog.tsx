@@ -1,10 +1,10 @@
 import { useMemo } from "react";
 
-import { mergeQubixNodeCatalogs } from "../catalog";
 import { createQubixNodeFactory } from "../catalog/documentCatalog";
 import { createPageConfigValidatorFromCatalog } from "../catalog/validate";
 import { slotTitles } from "../lib/slotChildTitles";
 
+import { mergeQubixNodeCatalogs } from "./blockCatalog";
 import { createRenderPageFromCatalog } from "./createRendererFromCatalog";
 import { usePageCanvas } from "./usePageCanvas";
 

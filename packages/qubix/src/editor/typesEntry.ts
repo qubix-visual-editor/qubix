@@ -13,7 +13,7 @@ export type {
   RenderModalParams,
 } from "../runtime/publicCatalogTypes";
 
-export type { QubixNodeCatalogItem, CreateQubixNodeFromCatalog } from "../catalog";
+export type { QubixNodeCatalogItem, CreateQubixNodeFromCatalog } from "../runtime/blockCatalog";
 export type { SlotCatalogMetadata } from "../lib/slotChildTitles";
 export type {
   ListSearchAdapter,

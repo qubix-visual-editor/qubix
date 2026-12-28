@@ -1,9 +1,6 @@
-import { type CSSProperties, type ReactNode } from "react";
 import * as z from "zod/mini";
 
-import { isDeviceTuple, type QubixNode } from "../validation/types";
-
-import type { CreateQubixNodeFromCatalog } from "../catalog/documentCatalog";
+import { isDeviceTuple } from "../validation/types";
 
 export type SelectOption = string | number;
 
@@ -13,17 +10,6 @@ export type SetPropOptions = {
   responsive?: boolean;
   defaultValue?: unknown;
   isOptional?: boolean;
-};
-
-export type CustomFieldRenderContext = {
-  block: QubixNode;
-  props: Record<string, unknown>;
-  qubixMode: "desktop" | "mobile";
-  getProp: (key: string, defaultValue?: unknown, options?: { responsive?: boolean }) => unknown;
-  setProp: (key: string, value: unknown, options?: SetPropOptions) => void;
-  changeFrame: (payload: QubixNode) => void;
-  uploadFile?: (file: File) => Promise<string>;
-  createBlock: CreateQubixNodeFromCatalog;
 };
 
 export type SelectOptionGroup = {
@@ -85,7 +71,7 @@ export type BaseEditorFieldMetadata = {
 
 /** Visual preview for `display: "typographyVariant"` — inline style and/or CSS class. */
 export type SelectOptionPreview = {
-  style?: CSSProperties;
+  style?: Record<string, string | number | undefined>;
   className?: string;
 };
 
@@ -202,7 +188,6 @@ export type UnwrapObjectEditorFieldMetadata = {
 
 export type CustomEditorFieldMetadata = BaseEditorFieldMetadata & {
   type: "custom";
-  render: (ctx: CustomFieldRenderContext) => ReactNode;
 };
 
 export type EditorFieldMetadata =

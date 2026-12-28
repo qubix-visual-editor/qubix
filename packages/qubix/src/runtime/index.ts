@@ -1,6 +1,7 @@
 import "../integration/theme/qubix-blocks.css";
 
-export * from "../catalog";
+export * from "./blockCatalog";
+export { coreQubixNodesCatalog, type CoreQubixNode } from "../integration/coreBlocks";
 export * from "./modalLinkHref";
 export { createRendererFromCatalog } from "./createRendererFromCatalog";
 export { createPageConfigValidatorFromCatalog } from "./validatePageConfigFromCatalog";

@@ -2,8 +2,11 @@ export { createSchemaAndDefaultsFromFields, createSchemaFromFields, field } from
 
 export { createGridColumnsCountField } from "./sharedLayoutFields";
 
+export { imageAspectValueSchema, isImageAspectValue, type ImageAspectValue } from "./editorFields";
+
 export type {
   ColorEditorFieldMetadata,
+  CustomEditorFieldMetadata,
   EditorFieldMetadata,
   FieldDefinition,
   FieldDefinitionsMap,
@@ -11,10 +14,13 @@ export type {
   InferFieldValue,
   InferPropsFromFieldDefinitions,
   InputEditorFieldMetadata,
+  ResolvedFieldValue,
   LinkEditorFieldMetadata,
   ListEditorFieldMetadata,
   ListSearchPickerMetadata,
   SelectEditorFieldMetadata,
+  SelectOptionPreview,
+  SetPropOptions,
   SwitchEditorFieldMetadata,
   TextareaEditorFieldMetadata,
   UnwrapObjectEditorFieldMetadata,

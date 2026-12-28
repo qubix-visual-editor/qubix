@@ -20,7 +20,7 @@ export type {
   ValidateConfigInput,
 } from "./runtime/publicCatalogTypes";
 export type { EditorPersistenceHandlers } from "./editor/types";
-export type { QubixNodeCatalogItem, CreateQubixNodeFromCatalog } from "./catalog";
+export type { QubixNodeCatalogItem, CreateQubixNodeFromCatalog } from "./runtime/blockCatalog";
 export type { SlotCatalogMetadata } from "./lib/slotChildTitles";
 export {
   LIST_SEARCH_REFRESH_CONTEXT,

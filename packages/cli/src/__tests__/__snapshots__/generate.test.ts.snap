@@ -63,7 +63,7 @@ export type TestBlockProps = InferPropsFromFieldDefinitions<typeof testBlockCata
 `;
 
 exports[`generateBlock > generates css block files > css-registration 1`] = `
-"import { defineBlock, defineCatalog } from "@qubix-editor/editor/catalog";
+"import { defineBlock, defineCatalog } from "@qubix-editor/editor/runtime";
 import { TestBlock } from "./src/blocks/TestBlock/TestBlock";
 import { testBlockCatalogProps } from "./src/blocks/TestBlock/TestBlock.config";
 
@@ -201,7 +201,7 @@ export type TestBlockProps = InferPropsFromFieldDefinitions<typeof testBlockCata
 `;
 
 exports[`generateBlock > generates scss block files > scss-registration 1`] = `
-"import { defineBlock, defineCatalog } from "@qubix-editor/editor/catalog";
+"import { defineBlock, defineCatalog } from "@qubix-editor/editor/runtime";
 import { TestBlock } from "./src/blocks/TestBlock/TestBlock";
 import { testBlockCatalogProps } from "./src/blocks/TestBlock/TestBlock.config";
 
@@ -349,7 +349,7 @@ export type TestBlockProps = InferPropsFromFieldDefinitions<typeof testBlockCata
 `;
 
 exports[`generateBlock > generates tailwind block files without a style module > tailwind-registration 1`] = `
-"import { defineBlock, defineCatalog } from "@qubix-editor/editor/catalog";
+"import { defineBlock, defineCatalog } from "@qubix-editor/editor/runtime";
 import { TestBlock } from "./src/blocks/TestBlock/TestBlock";
 import { testBlockCatalogProps } from "./src/blocks/TestBlock/TestBlock.config";
 

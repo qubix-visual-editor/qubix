@@ -210,14 +210,12 @@ describe("field builders", () => {
     });
   });
 
-  it("attaches custom render metadata when using field.custom with render", () => {
-    const render = () => null;
+  it("stores custom control metadata without a renderer", () => {
     const customField = field.custom({
       schema: deviceTupleSchema(z.string()),
       responsive: true,
       label: "Aspect ratio",
       visibility: true,
-      render,
     });
 
     const metadata = getEditorFieldMetadata(customField.schema as unknown as z.core.$ZodType);
@@ -227,7 +225,6 @@ describe("field builders", () => {
       label: "Aspect ratio",
       visibility: true,
       deviceTuple: true,
-      render,
     });
   });
 
@@ -250,26 +247,6 @@ describe("field builders", () => {
       label: "Navigation",
       createDefaultItem,
     });
-  });
-
-  it("throws when field.custom receives both metadata and render", () => {
-    expect(() =>
-      field.custom({
-        schema: z.string(),
-        label: "Broken",
-        metadata: { type: "input", label: "Broken" },
-        render: () => null,
-      }),
-    ).toThrow('field.custom: use either "metadata" or "render", not both.');
-  });
-
-  it("throws when field.custom render is used without label", () => {
-    expect(() =>
-      field.custom({
-        schema: z.string(),
-        render: () => null,
-      }),
-    ).toThrow('field.custom: "label" is required when using "render".');
   });
 
   it("attaches unwrapObject metadata to object schemas", () => {

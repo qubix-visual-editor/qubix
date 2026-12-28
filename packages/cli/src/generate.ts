@@ -76,7 +76,7 @@ function renderRegistrationSnippet(options: BlockGeneratorOptions): string {
   const layerAbbrev = toLayerAbbrev(options.blockName);
   const importBase = toRegistrationImportBase(options.outputDir, options.blockName);
 
-  return `import { defineBlock, defineCatalog } from "@qubix-editor/editor/catalog";
+  return `import { defineBlock, defineCatalog } from "@qubix-editor/editor/runtime";
 import { ${options.blockName} } from "${importBase}";
 import { ${catalogPropsName} } from "${importBase}.config";
 

@@ -53,6 +53,8 @@ export type FieldDefinition<
   TSchema extends z.core.$ZodType = z.core.$ZodType,
   TOptional extends boolean = false,
 > = {
+  // Optional fields have no default from which TypeScript can infer TValue.
+  readonly __valueType?: TValue;
   schema: TSchema;
   defaultValue: TOptional extends true ? undefined : TValue;
   isOptional: TOptional;

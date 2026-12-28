@@ -5,7 +5,7 @@ import { Extractor, ExtractorConfig, ExtractorLogLevel } from "@microsoft/api-ex
 import ts from "typescript";
 
 const standaloneRolledTypeEntries = [
-  "core/index.d.ts",
+  "core/typesEntry.d.ts",
   "catalog/index.d.ts",
   "integration/index.d.ts",
   "validation/index.d.ts",
@@ -15,17 +15,21 @@ const standaloneRolledTypeEntries = [
 ] as const;
 
 const compositeTypeEntries = {
+  "core/index.d.ts": {
+    reexports: [],
+    rollupSource: "core/typesEntry.d.ts",
+  },
   "schema/index.d.ts": {
-    reexports: ["export * from '../validation/index';"],
+    reexports: ["export * from '../validation/index.js';"],
     rollupSource: "schema/typesEntry.d.ts",
   },
   "runtime/index.d.ts": {
-    reexports: ["export * from '../catalog/index';"],
+    reexports: [],
     rollupSource: "runtime/typesEntry.d.ts",
   },
   "editor.d.ts": {
     reexports: [
-      "export * from './catalog/index';",
+      "export type { CreateQubixNodeFromCatalog, QubixNodeCatalogItem } from './runtime/index.js';",
       "export type {",
       "  CatalogTemplate,",
       "  QubixCatalogGroup,",
@@ -34,7 +38,7 @@ const compositeTypeEntries = {
       "  UploadFileHandler,",
       "  ValidateConfigFn,",
       "  ValidateConfigInput,",
-      "} from './runtime/index';",
+      "} from './runtime/index.js';",
     ],
     rollupSource: "editor/typesEntry.d.ts",
   },
@@ -142,7 +146,7 @@ const editorSharedTypeNames = [
 ] as const;
 
 const editorSharedTypeImports = [
-  "import type { CreateQubixNodeFromCatalog, QubixNodeCatalogItem } from './catalog/index';",
+  "import type { CreateQubixNodeFromCatalog, QubixNodeCatalogItem } from './runtime/index.js';",
   "import type {",
   "  CatalogTemplate,",
   "  QubixCatalogGroup,",
@@ -151,7 +155,7 @@ const editorSharedTypeImports = [
   "  UploadFileHandler,",
   "  ValidateConfigFn,",
   "  ValidateConfigInput,",
-  "} from './runtime/index';",
+  "} from './runtime/index.js';",
 ].join("\n");
 
 const findDeclarationEnd = (content: string, start: number): number => {
@@ -221,14 +225,14 @@ const mergeCompositeEntry = (
   let rewrittenContent = rolledContent;
   if (targetRelativePath === "editor.d.ts")
     rewrittenContent = rewriteEditorRolledTypes(rolledContent);
-  if (targetRelativePath === "runtime/index.d.ts") {
-    // Use the same generic factory and catalog types at every package entry point.
-    const shared = ["CreateQubixNodeFromCatalog", "QubixNodeCatalogItem"];
-    const body = shared.reduce(
-      (text, name) => removeTypeDeclaration(text, name, ""),
-      rolledContent,
-    );
-    rewrittenContent = `import type { ${shared.join(", ")} } from '../catalog/index';\n\n${body}`;
+  // Generic factory callbacks must reference one declaration across entry points.
+  if (targetRelativePath === "runtime/index.d.ts" || targetRelativePath === "core/index.d.ts") {
+    const isRuntime = targetRelativePath === "runtime/index.d.ts";
+    const name = "CreateQubixNodeFromCatalog";
+    const body = removeTypeDeclaration(rolledContent, name, isRuntime ? "export " : "");
+    const source = "'../catalog/index.js'";
+    const reexport = isRuntime ? `export type { ${name} } from ${source};\n` : "";
+    rewrittenContent = `import type { ${name} } from ${source};\n${reexport}\n${body}`;
   }
   const mergedContent =
     reexports.length > 0

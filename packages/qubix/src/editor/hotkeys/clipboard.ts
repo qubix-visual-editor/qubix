@@ -1,6 +1,6 @@
 import { createQubixNodeSchemaFromCatalog } from "../../catalog";
 
-import type { QubixNodeCatalogItem } from "../../catalog";
+import type { QubixNodeCatalogItem } from "../../runtime/blockCatalog";
 import type { ValidateConfigFn, ValidateConfigInput } from "../../runtime/publicCatalogTypes";
 import type { PageConfig, QubixNode } from "../../validation";
 

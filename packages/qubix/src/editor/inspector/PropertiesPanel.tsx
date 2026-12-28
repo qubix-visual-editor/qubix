@@ -84,6 +84,7 @@ export default function PropertiesPanel({
             <div className={styles.fields}>
               <SchemaFields
                 schema={item.schema}
+                renderers={item.editor?.fields}
                 block={block}
                 environment={environment}
                 onPatch={onPatch}

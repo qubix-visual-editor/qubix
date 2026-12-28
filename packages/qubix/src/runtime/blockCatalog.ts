@@ -1,71 +1,58 @@
 import React, { type JSX, type ReactNode } from "react";
-import * as z from "zod/mini";
 
 import {
-  createQubixNodeFactory,
-  type DocumentCatalogItem,
-  type CreateQubixNodeFromCatalog,
-  type DefaultChildrenFactory,
-} from "../catalog/documentCatalog";
-import { type ComponentsMap } from "../integration";
-import {
-  createSchemaAndDefaultsFromFields,
-  type FieldDefinitionsMap,
-  type InferPropsFromFieldDefinitions,
-} from "../schema/editorFields";
-import { generateId } from "../shared/ids";
-import { type QubixNode, type DeviceLayout, type DeviceStyles } from "../validation";
+  defineBlock as defineDataBlock,
+  defineCatalog as defineDataCatalog,
+  mergeQubixNodeCatalogs as mergeCatalogs,
+  type CatalogItem,
+  type BlockDefinition as DataBlockDefinition,
+  type InferCatalogBlock,
+} from "../catalog/blockCatalog";
+import { boxCatalogMeta } from "../integration/Box/catalog";
+import { imageCatalogMeta } from "../integration/Image/catalog";
+import { richTextCatalogMeta } from "../integration/RichText/catalog";
+import { textCatalogMeta } from "../integration/Text/catalog";
 
 import catalogStyles from "./catalog.module.scss";
 
-import type { SlotCatalogMetadata } from "../lib/slotChildTitles";
+import type { ComponentsMap } from "../integration";
+import type { FieldDefinitionsMap, InferPropsFromFieldDefinitions } from "../schema/editorFields";
+import type { QubixNode, DeviceLayout, DeviceStyles } from "../validation";
+import type { CustomFieldRenderer, FieldPath } from "./customFields";
 
 export {
   createQubixNodeFactory,
   createQubixNodeSchemaFromCatalog,
+  createCatalogTemplates,
+  withCatalogProps,
+  type CatalogTemplateDefinition,
+  type InferCatalogBlock,
   type DefaultChildrenFactory,
   type CreateQubixNodeFromCatalog,
-} from "../catalog/documentCatalog";
-export type CatalogTemplateDefinition<Node extends QubixNode = QubixNode> = {
-  id: string;
-  title: string;
-  description?: string;
-  kind?: "section" | "page";
-  blocks: (createQubixNode: CreateQubixNodeFromCatalog<Node>) => Node[];
-};
+} from "../catalog/blockCatalog";
+export type { CustomFieldRenderContext, CustomFieldRenderer, FieldPath } from "./customFields";
 
 type BlockEditorMetadata<Node extends QubixNode = QubixNode> = {
   name: string;
   description: string;
   layerIcon: JSX.Element;
   getLayerName?: (block: Node) => string;
-  slot?: SlotCatalogMetadata;
+  fields?: Record<string, CustomFieldRenderer>;
 };
 
 export type QubixNodeCatalogItem<
   Node extends QubixNode = QubixNode,
   Type extends Node["type"] = Node["type"],
-> = DocumentCatalogItem<Node, Type> & {
+> = CatalogItem<Node, Type> & {
   component: ComponentsMap<Node>[Type];
   editor: BlockEditorMetadata<Node>;
 };
 
-export type InferCatalogBlock<TCatalog> = TCatalog extends readonly QubixNodeCatalogItem<
-  infer Node
->[]
-  ? Node
-  : never;
-
-type InferMergedCatalogBlock<TCatalogs extends readonly (readonly unknown[])[]> = InferCatalogBlock<
-  TCatalogs[number]
->;
-
-type BlockDefinition<Type extends string, Fields extends FieldDefinitionsMap> = {
-  type: Type;
-  name: string;
-  description?: string;
+type BlockDefinition<Type extends string, Fields extends FieldDefinitionsMap> = DataBlockDefinition<
+  Type,
+  Fields
+> & {
   layerIcon?: JSX.Element;
-  props: Fields;
   component: (
     props: InferPropsFromFieldDefinitions<Fields> & {
       layout: DeviceLayout;
@@ -73,111 +60,71 @@ type BlockDefinition<Type extends string, Fields extends FieldDefinitionsMap> = 
     },
   ) => ReactNode;
   getLayerName?: (block: QubixNode<Type, InferPropsFromFieldDefinitions<Fields>>) => string;
-  slot?: SlotCatalogMetadata;
-  validateSchema?: z.ZodMiniType;
-  createQubixNode?: () => Partial<QubixNode<Type, Partial<InferPropsFromFieldDefinitions<Fields>>>>;
-  defaultChildren?: DefaultChildrenFactory;
 };
 
-function createDefaultLayerIcon(mark: string): JSX.Element {
+function createDefaultLayerIcon(name: string): JSX.Element {
+  const mark = name.slice(0, 3).trim().toUpperCase() || "BLK";
   return React.createElement("div", { className: catalogStyles.defaultLayerIcon }, mark);
 }
 
-export type CatalogOverrides<Node extends QubixNode = QubixNode> = Partial<
-  Record<
-    Node["type"],
-    Partial<Pick<BlockEditorMetadata<Node>, "layerIcon" | "getLayerName">> & {
-      props?: FieldDefinitionsMap;
-    }
-  >
->;
+export type CatalogOverrides<Node extends QubixNode = QubixNode> = {
+  [Type in Node["type"]]?: {
+    layerIcon?: JSX.Element;
+    getLayerName?: (block: Extract<Node, { type: Type }>) => string;
+    fields?: Partial<
+      Record<FieldPath<Extract<Node, { type: Type }>["props"]>, CustomFieldRenderer>
+    >;
+  };
+};
 
-export const catalogPlaceholderComponent = (_props: Record<string, unknown>) => null;
+const builtins = new Map<string, Partial<BlockEditorMetadata>>(
+  [boxCatalogMeta, textCatalogMeta, richTextCatalogMeta, imageCatalogMeta].map((meta) => [
+    meta.type,
+    meta,
+  ]),
+);
 
-export function withCatalogComponents<Node extends QubixNode = QubixNode>(
-  catalog: readonly QubixNodeCatalogItem<Node>[],
-  components: ComponentsMap<Node>,
-  overrides: CatalogOverrides<Node> = {},
+export function withCatalogComponents<Node extends QubixNode>(
+  catalog: readonly CatalogItem<Node>[],
+  components: ComponentsMap<NoInfer<Node>>,
+  overrides: CatalogOverrides<NoInfer<Node>> = {},
 ): QubixNodeCatalogItem<Node>[] {
   return catalog.map((item) => {
-    const component = components[item.type];
-    const override = overrides[item.type];
-    const { props: propsOverride, ...editorOverride } = override ?? {};
-
-    const hasEditorOverride = Object.keys(editorOverride).length > 0;
-    let next: QubixNodeCatalogItem<Node> = {
-      ...item,
-      component: component ?? item.component,
-      // Preserve getter-based editor labels unless host overrides them.
-      editor: hasEditorOverride ? { ...item.editor, ...editorOverride } : item.editor,
+    const existing = item.editor as Partial<BlockEditorMetadata<Node>>;
+    const defaults = builtins.get(item.type);
+    const override = overrides[item.type] as Partial<BlockEditorMetadata<Node>> | undefined;
+    const editor = {
+      get name() {
+        return item.editor.name;
+      },
+      get description() {
+        return item.editor.description;
+      },
+      slot: item.editor.slot,
+      layerIcon:
+        override?.layerIcon ??
+        existing.layerIcon ??
+        defaults?.layerIcon ??
+        createDefaultLayerIcon(item.editor.name || item.type),
+      getLayerName: override?.getLayerName ?? existing.getLayerName ?? defaults?.getLayerName,
+      fields: override?.fields ? { ...existing.fields, ...override.fields } : existing.fields,
     };
-
-    if (propsOverride) {
-      const { schema, defaultProps } = createSchemaAndDefaultsFromFields(propsOverride);
-
-      next = {
-        ...next,
-        schema,
-        defaultProps: defaultProps as QubixNodeCatalogItem<Node>["defaultProps"],
-      };
-    }
-
-    return next;
+    return { ...item, component: components[item.type], editor };
   });
-}
-
-export function mergeQubixNodeCatalogs<const TCatalogs extends readonly (readonly unknown[])[]>(
-  ...catalogs: TCatalogs
-): QubixNodeCatalogItem<InferMergedCatalogBlock<TCatalogs>>[] {
-  const flat = catalogs.flat() as QubixNodeCatalogItem[];
-  const added = new Set<string>();
-  const merged: QubixNodeCatalogItem[] = [];
-
-  for (let index = flat.length - 1; index >= 0; index -= 1) {
-    const item = flat[index]!;
-
-    if (added.has(item.type)) {
-      continue;
-    }
-
-    added.add(item.type);
-    merged.push(item);
-  }
-
-  return merged.reverse() as QubixNodeCatalogItem<InferMergedCatalogBlock<TCatalogs>>[];
 }
 
 export function defineBlock<const Type extends string, const Fields extends FieldDefinitionsMap>(
   definition: BlockDefinition<Type, Fields>,
 ): QubixNodeCatalogItem<QubixNode<Type, InferPropsFromFieldDefinitions<Fields>>> {
   type Node = QubixNode<Type, InferPropsFromFieldDefinitions<Fields>>;
-  const { type, name, description, layerIcon, getLayerName, slot } = definition;
-  const { schema, defaultProps } = createSchemaAndDefaultsFromFields(definition.props);
-  const shortMark = (name || type).slice(0, 3).trim().toUpperCase() || "BLK";
-
+  const item = defineDataBlock(definition);
   return {
-    type,
-    schema,
-    validateSchema: definition.validateSchema,
-    defaultProps: defaultProps as QubixNodeCatalogItem<Node>["defaultProps"],
+    ...item,
     component: definition.component as ComponentsMap<Node>[Type],
-    createQubixNode: () => {
-      const custom = definition.createQubixNode?.();
-      return {
-        ...custom,
-        type,
-        id: custom?.id ?? generateId(),
-        props: { ...defaultProps, ...custom?.props },
-        layout: custom?.layout ?? {},
-      };
-    },
-    defaultChildren: definition.defaultChildren as DefaultChildrenFactory<Node> | undefined,
     editor: {
-      name,
-      description: description ?? "",
-      layerIcon: layerIcon ?? createDefaultLayerIcon(shortMark),
-      getLayerName,
-      slot,
+      ...item.editor,
+      layerIcon: definition.layerIcon ?? createDefaultLayerIcon(definition.name || definition.type),
+      getLayerName: definition.getLayerName,
     },
   };
 }
@@ -185,25 +132,11 @@ export function defineBlock<const Type extends string, const Fields extends Fiel
 export function defineCatalog<const Nodes extends readonly QubixNode[]>(blocks: {
   [K in keyof Nodes]: QubixNodeCatalogItem<Nodes[K]>;
 }): QubixNodeCatalogItem<Nodes[number]>[] {
-  const types = new Set<string>();
-  for (const block of blocks) {
-    if (types.has(block.type)) throw new Error("Duplicate block type: " + block.type);
-    types.add(block.type);
-  }
-  return [...blocks] as QubixNodeCatalogItem<Nodes[number]>[];
+  return defineDataCatalog<Nodes>(blocks) as QubixNodeCatalogItem<Nodes[number]>[];
 }
 
-export function createCatalogTemplates<Node extends QubixNode = QubixNode>(
-  catalog: QubixNodeCatalogItem<Node>[],
-  definitions: CatalogTemplateDefinition<Node>[],
+export function mergeQubixNodeCatalogs<const Catalogs extends readonly (readonly unknown[])[]>(
+  ...catalogs: Catalogs
 ) {
-  const createQubixNode = createQubixNodeFactory(catalog);
-
-  return definitions.map((definition) => ({
-    id: definition.id,
-    title: definition.title,
-    description: definition.description,
-    kind: definition.kind ?? "section",
-    blocks: definition.blocks(createQubixNode),
-  }));
+  return mergeCatalogs(...catalogs) as QubixNodeCatalogItem<InferCatalogBlock<Catalogs[number]>>[];
 }

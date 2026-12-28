@@ -1,6 +1,5 @@
 import { type JSX, type ReactNode, useCallback, useMemo, useState } from "react";
 
-import { type QubixNodeCatalogItem } from "../catalog";
 import { resolveVariables } from "../document/variables";
 import {
   getLayoutForMode,
@@ -19,6 +18,7 @@ import { SlotTitlesContext } from "../integration/slotTitlesContext";
 import { slotTitles } from "../lib/slotChildTitles";
 import { type QubixNode, type PageConfigWithQubixNodes } from "../validation";
 
+import { type QubixNodeCatalogItem } from "./blockCatalog";
 import {
   type CreateRendererFromCatalogParams,
   type QubixProviderData,

@@ -1,4 +1,3 @@
-import { type ReactNode } from "react";
 import * as z from "zod/mini";
 
 import { deviceTupleSchema, linkSchema } from "../validation/commonSchemas";
@@ -17,8 +16,6 @@ import {
   validateFieldDefault,
   type BaseEditorFieldMetadata,
   type ColorEditorFieldMetadata,
-  type CustomEditorFieldMetadata,
-  type CustomFieldRenderContext,
   type EditorFieldContext,
   type EditorFieldMetadata,
   type FieldResponsiveConfig,
@@ -52,7 +49,6 @@ type FieldCustomConfig<TValue, TSchema extends z.core.$ZodType = z.core.$ZodType
   when?: (ctx: EditorFieldContext) => boolean;
   visibility?: boolean;
   metadata?: EditorFieldMetadata;
-  render?: (ctx: CustomFieldRenderContext) => ReactNode;
 };
 
 type FieldTextConfig = FieldBaseConfig &
@@ -378,25 +374,19 @@ function buildUnwrapObjectField<TItem>(config: FieldUnwrapObjectConfig<TItem>) {
 function buildCustomField<TSchema extends z.core.$ZodType>(
   config: FieldCustomConfig<z.infer<TSchema>, TSchema>,
 ) {
-  if (config.metadata && config.render) {
-    throw new Error('field.custom: use either "metadata" or "render", not both.');
-  }
-
-  if (config.render && !config.label) {
-    throw new Error('field.custom: "label" is required when using "render".');
-  }
-
   const responsive = config.responsive ?? false;
-  const editorMetadata: EditorFieldMetadata | undefined = config.render
-    ? {
-        type: "custom",
-        label: config.label!,
-        when: config.when,
-        visibility: config.visibility,
-        deviceTuple: responsive,
-        render: config.render as CustomEditorFieldMetadata["render"],
-      }
-    : config.metadata;
+  const editorMetadata: EditorFieldMetadata | undefined =
+    config.metadata ??
+    (config.label
+      ? {
+          type: "custom",
+          label: config.label,
+          defaultValue: config.default,
+          when: config.when,
+          visibility: config.visibility,
+          deviceTuple: responsive,
+        }
+      : undefined);
 
   if (config.default === undefined) {
     const innerSchema = isOptionalSchema(config.schema) ? config.schema : z.optional(config.schema);

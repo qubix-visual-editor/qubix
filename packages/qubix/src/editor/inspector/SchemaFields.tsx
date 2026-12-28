@@ -11,11 +11,14 @@ import { PropertyInput } from "./PropertyInput";
 import styles from "../editor.module.css";
 
 import type { Patch } from "./LayoutFields";
+import type { CustomFieldRenderer } from "../../runtime/customFields";
 import type { EditorFieldMetadata } from "../../schema/editorFields";
 import type { QubixNode } from "../../validation";
 import type { EmbeddedEnvironment } from "../provider/context";
 
 type FieldContext = {
+  renderers?: Record<string, CustomFieldRenderer>;
+  prefix?: string;
   block: QubixNode;
   environment: EmbeddedEnvironment;
   onPatch: Patch;
@@ -40,6 +43,13 @@ export function SchemaFields({ schema, values, write, draft, ...context }: Props
     )
       return null;
 
+    const path = context.prefix ? context.prefix + "." + key : key;
+    const renderer =
+      context.renderers && Object.hasOwn(context.renderers, path)
+        ? context.renderers[path]
+        : undefined;
+    if (field.type === "custom" && !renderer) return null;
+
     const warning = variableWarning(values[key], context.environment.pageConfig?.vars);
     const inlineOnly = draft && context.block.type === "richText" && key === "content";
     if (inlineOnly && !warning) return null;
@@ -53,6 +63,8 @@ export function SchemaFields({ schema, values, write, draft, ...context }: Props
             {showLabel && <span>{field.label ?? key}</span>}
             <FieldControl
               context={context}
+              path={path}
+              renderer={renderer}
               access={access}
               name={key}
               field={field}
@@ -68,6 +80,8 @@ export function SchemaFields({ schema, values, write, draft, ...context }: Props
 }
 
 type ControlProps = {
+  path: string;
+  renderer?: CustomFieldRenderer;
   context: FieldContext;
   access: FieldAccess;
   name: string;
@@ -75,7 +89,7 @@ type ControlProps = {
   definition: unknown;
 };
 
-function FieldControl({ context, access, name, field, definition }: ControlProps) {
+function FieldControl({ path, renderer, context, access, name, field, definition }: ControlProps) {
   const { block, environment, onPatch } = context;
   const { values, mode, getProp, setProp } = access;
   const { value, setValue } = access.bind(name, field);
@@ -88,6 +102,7 @@ function FieldControl({ context, access, name, field, definition }: ControlProps
         schema={schema}
         values={objectValue}
         {...context}
+        prefix={path}
         write={(key, value) => change({ ...objectValue, [key]: value })}
       />
     );
@@ -114,7 +129,11 @@ function FieldControl({ context, access, name, field, definition }: ControlProps
   }
 
   if (field.type === "custom") {
-    return field.render({
+    return renderer?.({
+      name,
+      path,
+      value,
+      setValue,
       block,
       props: values,
       qubixMode: mode,

@@ -24,6 +24,7 @@
     "format": "prettier --write \"src/**/*.{ts,tsx,js,jsx,json,scss,css}\"",
     "test:lint": "eslint .",
     "test:tsc": "tsc --noEmit --project tsconfig.app.json",
+    "test:package": "node checks/server-imports.mjs && tsc -p checks && tsc -p checks/tsconfig.react.json",
     "test:code": "vitest run"
   },
   "dependencies": {

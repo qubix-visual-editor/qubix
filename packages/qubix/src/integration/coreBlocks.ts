@@ -1,53 +1,34 @@
-import {
-  catalogPlaceholderComponent,
-  defineBlock,
-  defineCatalog,
-  type InferCatalogBlock,
-} from "../runtime/blockCatalog";
+import { defineBlock, defineCatalog, type InferCatalogBlock } from "../catalog/blockCatalog";
 
-import { boxCatalogMeta } from "./Box/catalog";
 import { boxCatalogProps } from "./Box/types";
-import { imageCatalogMeta } from "./Image/catalog";
 import { imageCatalogProps } from "./Image/types";
-import { richTextCatalogMeta } from "./RichText/catalog";
 import { richTextCatalogProps } from "./RichText/types";
-import { textCatalogMeta } from "./Text/catalog";
 import { textCatalogProps } from "./Text/types";
 
 export const coreQubixNodesCatalog = defineCatalog([
   defineBlock({
     type: "box",
-    name: boxCatalogMeta.name,
-    description: boxCatalogMeta.description,
-    layerIcon: boxCatalogMeta.layerIcon,
-    component: catalogPlaceholderComponent,
+    name: "Box",
+    description: "Layout container with optional link",
     props: boxCatalogProps,
     defaultChildren: () => [],
   }),
   defineBlock({
     type: "text",
-    name: textCatalogMeta.name,
-    description: textCatalogMeta.description,
-    layerIcon: textCatalogMeta.layerIcon,
-    getLayerName: textCatalogMeta.getLayerName,
-    component: catalogPlaceholderComponent,
+    name: "Text",
+    description: "Basic text block",
     props: textCatalogProps,
   }),
   defineBlock({
     type: "richText",
-    name: richTextCatalogMeta.name,
-    description: richTextCatalogMeta.description,
-    layerIcon: richTextCatalogMeta.layerIcon,
-    getLayerName: richTextCatalogMeta.getLayerName,
-    component: catalogPlaceholderComponent,
+    name: "Rich text",
+    description: "Formatted text block",
     props: richTextCatalogProps,
   }),
   defineBlock({
     type: "image",
-    name: imageCatalogMeta.name,
-    description: imageCatalogMeta.description,
-    layerIcon: imageCatalogMeta.layerIcon,
-    component: catalogPlaceholderComponent,
+    name: "Image",
+    description: "Image block with optional link",
     props: imageCatalogProps,
   }),
 ]);

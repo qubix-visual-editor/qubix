@@ -1,6 +1,6 @@
 import { createContext, useContext } from "react";
 
-import type { CreateQubixNodeFromCatalog, QubixNodeCatalogItem } from "../../catalog";
+import type { CreateQubixNodeFromCatalog, QubixNodeCatalogItem } from "../../runtime/blockCatalog";
 import type { ValidateConfigFn } from "../../runtime/publicCatalogTypes";
 import type { PageConfig, QubixNode } from "../../validation";
 import type { QubixEditorProviderProps } from "../types";

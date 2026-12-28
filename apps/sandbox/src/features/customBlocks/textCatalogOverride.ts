@@ -1,4 +1,4 @@
-import { richTextCatalogProps, textCatalogProps } from "@qubix-editor/editor/integration";
+import { coreQubixNodesCatalog, withCatalogProps } from "@qubix-editor/editor/catalog";
 import { field } from "@qubix-editor/editor/schema";
 
 const appTypographyVariantField = field.select({
@@ -10,12 +10,7 @@ const appTypographyVariantField = field.select({
   getOptionPreview: (value) => ({ className: `app-type-${value}` }),
 });
 
-export const appTextCatalogProps = {
-  ...textCatalogProps,
-  variant: appTypographyVariantField,
-} as const;
-
-export const appRichTextCatalogProps = {
-  ...richTextCatalogProps,
-  variant: appTypographyVariantField,
-} as const;
+export const basicDefinitions = withCatalogProps(coreQubixNodesCatalog, {
+  text: { variant: appTypographyVariantField },
+  richText: { variant: appTypographyVariantField },
+});

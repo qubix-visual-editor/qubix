@@ -484,40 +484,4 @@ describe("withCatalogComponents", () => {
     expect(heroItem?.editor.layerIcon).toBe(customLayerIcon);
     expect(heroItem?.editor.getLayerName).toBe(customGetLayerName);
   });
-
-  it("rebuilds schema and defaultProps when props override is provided", () => {
-    const textComponent = () => null;
-    const catalog = defineCatalog([
-      defineBlock({
-        type: "text",
-        name: "Text",
-        component: textComponent,
-        props: {
-          text: field.text({ label: "Text", default: "Core text" }),
-        },
-      }),
-    ]);
-
-    const nextCatalog = withCatalogComponents(
-      catalog,
-      { text: textComponent },
-      {
-        text: {
-          props: {
-            text: field.text({ label: "Text", default: "Custom text" }),
-            variant: field.select({
-              label: "Variant",
-              options: ["heading", "body"] as const,
-              default: ["body"],
-            }),
-          },
-        },
-      },
-    );
-
-    const textItem = nextCatalog.find((item) => item.type === "text");
-
-    expect(textItem?.defaultProps).toMatchObject({ text: "Custom text", variant: ["body"] });
-    expect(textItem?.schema.shape).toHaveProperty("variant");
-  });
 });

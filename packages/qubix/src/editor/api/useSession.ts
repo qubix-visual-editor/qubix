@@ -9,7 +9,10 @@ import { usePersistence } from "./usePersistence";
 
 import type { UseEditorOptions } from "../types";
 
-async function loadRichText() {
+async function loadRichText(): Promise<{
+  extensions: import("@tiptap/react").Extensions;
+  sanitize: (html: string) => string;
+}> {
   const [{ richTextExtensions }, { sanitizeRichTextHtml }] = await Promise.all([
     import("../inline-editing/richTextExtensions"),
     import("../../document/sanitizeRichTextHtml"),

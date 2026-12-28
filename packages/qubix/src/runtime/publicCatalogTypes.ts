@@ -1,4 +1,4 @@
-import type { QubixNodeCatalogItem } from "../catalog";
+import type { QubixNodeCatalogItem } from "./blockCatalog";
 import type { ValidateConfigFn } from "../catalog/validate";
 import type {
   QubixActionHandler,
