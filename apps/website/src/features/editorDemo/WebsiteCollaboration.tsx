@@ -4,8 +4,7 @@ import type { QubixEditorProps } from "@qubix-editor/editor/runtime";
 const HOSTED_COLLAB = "https://realtime.qubix-editor.dev";
 
 const endpoint =
-  import.meta.env.VITE_COLLAB_ENDPOINT?.trim() ||
-  (import.meta.env.PROD ? HOSTED_COLLAB : "");
+  import.meta.env.VITE_COLLAB_ENDPOINT?.trim() || (import.meta.env.PROD ? HOSTED_COLLAB : "");
 
 const Collaboration = endpoint
   ? lazy(async () => ({

@@ -1,4 +1,4 @@
-import { Bot, Group, Move, Paintbrush, PencilLine, Users } from "lucide-react";
+import { Bot, Group, Headphones, Move, Paintbrush, PencilLine, Users } from "lucide-react";
 
 import richTextVideo from "../../assets/demos/02-rich-text.mp4";
 import dragAndDropVideo from "../../assets/demos/03-drag-and-drop.mp4";
@@ -6,6 +6,7 @@ import groupingVideo from "../../assets/demos/04-grouping.mp4";
 import collaborationVideo from "../../assets/demos/05-collaboration.mp4";
 import boxStylesVideo from "../../assets/demos/06-box-styles.mp4";
 import mcpVideo from "../../assets/demos/07-mcp.mp4";
+import voiceChatVideo from "../../assets/demos/08-voice-chat.mp4";
 
 export const features = {
   "Rich text": {
@@ -47,6 +48,14 @@ export const features = {
     heading: "Write together, live",
     description:
       "With collaboration enabled, teammates can work in the same paragraph. See who’s typing and watch their changes appear as you write.",
+  },
+  "Voice chat": {
+    anchor: "voice-chat",
+    video: voiceChatVideo,
+    icon: Headphones,
+    heading: "Talk it through",
+    description:
+      "Join a call right in the editor. See who’s speaking as you work on the page together, then hang up and keep editing.",
   },
   MCP: {
     anchor: "mcp",

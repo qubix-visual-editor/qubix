@@ -33,6 +33,10 @@
   background: #fff1c8;
 }
 
+.landing-feature[data-feature="voice-chat"] {
+  background: #f9e3ed;
+}
+
 .landing-feature[data-feature="mcp"] {
   background: #e4f3ea;
 }
