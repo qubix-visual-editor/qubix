@@ -18,7 +18,8 @@
     "format": "eslint src --fix && prettier --write \"src/**/*.{ts,json}\" build.mjs vitest.config.ts eslint.config.mjs package.json tsconfig.json",
     "test:tsc": "tsc --noEmit",
     "test:lint": "eslint src",
-    "test:code": "vitest run"
+    "test:code": "vitest run",
+    "test:integration": "tsc --noEmit -p integration/tsconfig.json && eslint integration && vitest run --config vitest.integration.config.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.3",

@@ -22,3 +22,17 @@ Open the editor, join collaboration and copy the room link. Ask your agent to jo
 Changes are live. Save in the editor before the last participant leaves. No automatic backup or agent undo is available. If validation fails, use `get_validation_errors` and correct the affected block. A room without a connected browser has only portable validation.
 
 See the MCP guide in `apps/docs/guides/mcp.md` for operations and recovery.
+
+## Local integration tests
+
+The default checks run without the realtime-server submodule. To typecheck, lint
+and run the two integration scenarios, run these commands from the repository root
+with Node.js 22.13 or later and access to the server repository.
+
+```sh
+git submodule update --init apps/realtime-server
+yarn install --frozen-lockfile
+yarn test:integration
+```
+
+The tests start a local server on an ephemeral port with an in-memory database.

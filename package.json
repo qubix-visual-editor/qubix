@@ -27,6 +27,7 @@
     "test:lint": "turbo run test:lint",
     "test:tsc": "turbo run test:tsc",
     "test:code": "turbo run test:code",
+    "test:integration": "yarn workspace @qubix-editor/mcp test:integration",
     "format": "turbo run format"
   },
   "devDependencies": {
