@@ -25,6 +25,7 @@ export {
   createQubixNodeSchemaFromCatalog,
   createCatalogTemplates,
   withCatalogProps,
+  type BlockAI,
   type CatalogTemplateDefinition,
   type InferCatalogBlock,
   type DefaultChildrenFactory,

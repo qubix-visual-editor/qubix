@@ -31,11 +31,21 @@ export type CatalogTemplateDefinition<Node extends QubixNode = QubixNode> = {
   blocks: (createQubixNode: CreateQubixNodeFromCatalog<Node>) => Node[];
 };
 
+/** Optional public guidance for agents. The schema remains authoritative. */
+export type BlockAI<Field extends string = string> = {
+  description?: string;
+  usage?: string;
+  capabilities?: readonly string[];
+  guidelines?: readonly string[];
+  fields?: Partial<Record<Field, string>>;
+};
+
 export type CatalogItem<
   Node extends QubixNode = QubixNode,
   Type extends Node["type"] = Node["type"],
 > = DocumentCatalogItem<Node, Type> & {
   editor: { name: string; description: string; slot?: SlotCatalogMetadata };
+  ai?: BlockAI;
   fields?: FieldDefinitionsMap;
   createOverrides?: () => Partial<QubixNode>;
 };
@@ -54,6 +64,7 @@ export type BlockDefinition<Type extends string, Fields extends FieldDefinitions
   type: Type;
   name: string;
   description?: string;
+  ai?: BlockAI<Extract<keyof NoInfer<Fields>, string>>;
   props: Fields;
   slot?: SlotCatalogMetadata;
   validateSchema?: z.ZodMiniType;
@@ -91,6 +102,7 @@ export function defineBlock<const Type extends string, const Fields extends Fiel
   const { type, name, description = "", slot, validateSchema, defaultChildren } = definition;
   return {
     type,
+    ai: definition.ai,
     ...compileFields(type, definition.props, definition.createQubixNode),
     validateSchema,
     defaultChildren,
