@@ -228,3 +228,48 @@
       24px 0 #b0b0ac;
   }
 }
+
+.demo-token {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  gap: 10px;
+  margin-top: 20px;
+  padding: 9px 12px;
+  border: 1px dashed #c9c1e6;
+  border-radius: 10px;
+  color: #695697;
+  background: #f7f5ff;
+  transition:
+    background 160ms,
+    border-color 160ms,
+    color 160ms;
+}
+
+.demo-token code {
+  font:
+    500 clamp(10px, 2.8cqw, 12px) / 1.4 "JetBrains Mono Variable",
+    monospace;
+  user-select: none;
+}
+
+.demo-token[data-status="manual"] code {
+  user-select: all;
+}
+
+.demo-token svg {
+  flex: none;
+}
+
+.demo-token:hover,
+.demo-token:focus-visible {
+  border-color: #7359db;
+  background: #efeaff;
+  color: #5334b8;
+}
+
+.demo-token[data-status="copied"] {
+  border-color: #72b09c;
+  background: #eefaf4;
+  color: #207452;
+}

@@ -4,10 +4,13 @@ import { MousePointer2 } from "lucide-react";
 
 import inlineEditingVideo from "../../assets/demos/01-inline-editing.mp4";
 
+import { DemoToken } from "./DemoToken";
 import { DemoVideo } from "./DemoVideo";
 import type { IntroProps } from "./fields";
 import { IntroLinks } from "./LandingActions";
 import { Navigation } from "./Navigation";
+
+const demoToken = import.meta.env.VITE_DEMO_TOKEN?.trim();
 
 export function IntroSection({
   menu,
@@ -44,6 +47,7 @@ export function IntroSection({
         <div className="landing-actions">
           <IntroLinks field="buttons" items={buttons} />
         </div>
+        {demoToken && <DemoToken token={demoToken} />}
       </div>
 
       <div className="hero-window">

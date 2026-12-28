@@ -6,6 +6,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "dev:demo": "yarn workspace realtime-server build && node ./scripts/ensureEditorBuilt.mjs && node ./scripts/demo.mjs",
     "dev": "node ./scripts/ensureEditorBuilt.mjs && vite",
     "build": "node ./scripts/ensureEditorBuilt.mjs && vite build && node ./scripts/prerender.mjs",
     "build:standalone": "node ./scripts/ensureEditorBuilt.mjs && vite build --config vite.standalone.config.ts",
