@@ -91,14 +91,16 @@ src/blocks/MySection/
 
 Generated components import from `@qubix-editor/editor/schema` and `@qubix-editor/editor/integration`. They use `clsx` — add it to your project if not already available.
 
-The CLI scaffolds a **minimal leaf section** with `text` and `textarea` fields only. It is a starter, not a full catalog authoring tool — add other field types (`list`, `select`, `url`, `image`, etc.) and richer patterns manually in the generated `*.config.ts`. See [Field schema](/guides/field-schema) and [Catalog & custom blocks](/guides/catalog).
+The CLI scaffolds a **minimal leaf section** with `text` and `textarea` fields only. It is a starter, not a full catalog authoring tool — add other field types (`list`, `select`, `url` with an image filter, etc.) and richer patterns manually in the generated `*.config.ts`. See [Field schema](/guides/field-schema) and [Catalog & custom blocks](/guides/catalog).
 
 ## Register the block
 
-The CLI prints a catalog snippet after generation. Wire the block into your app:
+The CLI prints a catalog snippet after generation. Wire the block into your app.
+
+If the page is only rendered in React, keep `component` on `/runtime` `defineBlock`:
 
 ```tsx
-import { defineBlock, defineCatalog } from "@qubix-editor/editor/catalog";
+import { defineBlock, defineCatalog } from "@qubix-editor/editor/runtime";
 import { MySection } from "./src/blocks/MySection/MySection";
 import { mySectionCatalogProps } from "./src/blocks/MySection/MySection.config";
 
@@ -118,6 +120,34 @@ const mySectionBlock = defineBlock({
 });
 
 export const catalog = defineCatalog([mySectionBlock]);
+```
+
+If the same JSON is also updated on the server, define the block without `component` in `/catalog`, then attach `MySection` with `withCatalogComponents`:
+
+```ts
+// catalog.ts
+import { defineBlock, defineCatalog } from "@qubix-editor/editor/catalog";
+import { mySectionCatalogProps } from "./src/blocks/MySection/MySection.config";
+
+export const catalog = defineCatalog([
+  defineBlock({
+    type: "docMySection",
+    name: "My section",
+    description: "My section custom block",
+    props: mySectionCatalogProps,
+  }),
+]);
+```
+
+```tsx
+// runtime.tsx
+import { createQubix, withCatalogComponents } from "@qubix-editor/editor/runtime";
+import { catalog } from "./catalog";
+import { MySection } from "./src/blocks/MySection/MySection";
+
+const reactCatalog = withCatalogComponents(catalog, { docMySection: MySection });
+
+export const qubix = createQubix({ catalog: reactCatalog });
 ```
 
 See [Catalog & custom blocks](/guides/catalog).

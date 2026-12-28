@@ -5,7 +5,7 @@ description: Install @qubix-editor/editor and embed the on-page editor in a Reac
 
 # Getting Started
 
-Embed the Qubix editor on a React page. This guide follows the sandbox reference app.
+Embed the Qubix editor on a React page. This guide follows the sandbox reference app and stays in the browser: no server Core is required. Built-in blocks are attached with `withCatalogComponents`. A custom block can keep `component` on `defineBlock` from `/runtime`. If Node.js also needs to update the same JSON, keep field definitions in a [shared catalog](/guides/catalog#split-catalog-for-server-core).
 
 ## Installation
 
@@ -31,7 +31,9 @@ See [Packages & peer dependencies](/installation/packages) for version requireme
 
 Try the [live editor](https://qubix-editor.dev) on qubix-editor.dev before you integrate locally.
 
-## Setup a React project
+## Set up a React project
+
+Start with a [Vite React project](/installation/vite-react-setup). In `src/main.tsx`, mount the app in the root element.
 
 ```tsx
 import { StrictMode } from "react";
@@ -49,7 +51,7 @@ Overlay styles ship with `@qubix-editor/editor/editor`. Public pages that only c
 
 ## Minimal working example
 
-Wire a catalog, keep JSON in the host, and mount the editor:
+Replace `src/App.tsx` with the following code. The app keeps the page in React state, so refreshing the browser resets edits.
 
 ```tsx
 import { useState } from "react";
@@ -67,7 +69,7 @@ const catalog = withCatalogComponents(coreQubixNodesCatalog, {
 const qubix = createQubix({ catalog });
 const initial = qubix.validateConfig({ blocks: [qubix.createBlock("text")] });
 
-function App() {
+export default function App() {
   const [page, update] = useState(initial.success ? initial.data : undefined);
   if (!page) return null;
   return (
@@ -78,7 +80,11 @@ function App() {
 }
 ```
 
+Built-in `box`, `text`, `richText` and `image` already ship as a data catalog. `withCatalogComponents` attaches the React components. For a custom block, pass `component` to `defineBlock` from `@qubix-editor/editor/runtime`. See [Catalog & custom blocks](/guides/catalog).
+
 ## Render a published page
+
+In the same file, omit the editor and pass only the validated config to render the original page.
 
 ```tsx
 function PublishedPage() {
@@ -92,6 +98,7 @@ See the full [Learning path](/overview/learning-path) for a recommended reading 
 
 | Topic | Guide |
 | --- | --- |
+| Try editing together | [Collaboration](/guides/collaboration) |
 | Define custom blocks | [Catalog & custom blocks](/guides/catalog) |
 | Field definitions | [Field schema](/guides/field-schema) |
 | Page JSON shape | [Page config](/guides/page-config) |

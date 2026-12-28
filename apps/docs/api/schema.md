@@ -16,8 +16,8 @@ Field builders for catalog prop definitions and schema helpers.
 | `field.color(options)` | Color picker |
 | `field.list(options)` | Repeatable list (`createDefaultItem?: () => TItem`) |
 | `field.unwrapObject(options)` | Nested object |
-| `field.custom(options)` | Custom render (`render(ctx: CustomFieldRenderContext)`) |
-| `field.infer(schema)` | Wrap an existing Zod schema as a field (no dedicated sidebar control) |
+| `field.custom(options)` | Zod schema and optional control metadata |
+| `field.custom({ schema })` | Use a Zod schema without a dedicated sidebar control |
 
 ## Schema helpers
 
@@ -28,45 +28,21 @@ Field builders for catalog prop definitions and schema helpers.
 | `createGridColumnsCountField(options)` | Grid columns select field |
 | `imageAspectValueSchema` | Image aspect ratio schema |
 | `isImageAspectValue(value)` | Type guard for aspect value |
-| `ImageAspectValue` | Aspect value type for `trackAspect` URL fields |
+
+The current JavaScript build exposes the two aspect helpers, but their names and `ImageAspectValue` are missing from the generated TypeScript declarations. For typed fields, use `field.url` with `trackAspect: true` and infer the prop type from the field map.
 
 ## URL field value
 
-`field.url(options)` stores:
+With `responsive: false`, `field.url(options)` stores the following values.
 
 - a string URL by default
 - an object `{ url: string, aspect?: string }` when `trackAspect: true`
 
-With `responsive: true` (schema metadata `deviceTuple`) it stores `DeviceTuple` of the same value shape (`[]`, `[value]`, or `[desktop, mobile]`; slots may be `null`). See [Field schema — Responsive props](/guides/field-schema#responsive-props-device-tuples).
+With the default `responsive: true` it stores `DeviceTuple` of the same value shape (`[]`, `[value]`, or `[desktop, mobile]`; slots may be `null`). See [Field schema — Responsive props](/guides/field-schema#responsive-props-device-tuples).
 
 ## CustomFieldRenderContext
 
-Passed to `field.custom({ render })`:
-
-```ts
-type SetPropOptions = {
-  responsive?: boolean;
-  defaultValue?: unknown;
-  /** When false, clear resets to `defaultValue` instead of deleting the key. */
-  isOptional?: boolean;
-};
-
-type CustomFieldRenderContext = {
-  block: QubixNode;
-  props: Record<string, unknown>;
-  qubixMode: "desktop" | "mobile";
-  getProp: (key: string, defaultValue?: unknown, options?: { responsive?: boolean }) => unknown;
-  setProp: (key: string, value: unknown, options?: SetPropOptions) => void;
-  changeFrame: (payload: QubixNode) => void;
-  uploadFile?: (file: File) => Promise<string>;
-  createBlock: (
-    componentType: string,
-    props?: Record<string, unknown>,
-    layout?: QubixNode["layout"],
-    children?: QubixNode[],
-  ) => QubixNode;
-};
-```
+Import `CustomFieldRenderContext` from `@qubix-editor/editor/runtime`. TypeScript infers this context in `withCatalogComponents` field callbacks.
 
 See [Field schema — Custom fields](/guides/field-schema#custom-fields) and [Clearing values](/guides/field-schema#clearing-values-optional-vs-required).
 
@@ -76,7 +52,7 @@ See [Field schema — Custom fields](/guides/field-schema#custom-fields) and [Cl
 import { field, type InferPropsFromFieldDefinitions } from "@qubix-editor/editor/schema";
 
 export const myProps = {
-  heading: field.text({ default: "Hello" }),
+  heading: field.text({ label: "Heading", default: "Hello" }),
 } as const;
 
 export type MyProps = InferPropsFromFieldDefinitions<typeof myProps>;
@@ -89,7 +65,7 @@ export type MyProps = InferPropsFromFieldDefinitions<typeof myProps>;
 | `FieldDefinition` | Single field definition |
 | `FieldDefinitionsMap` | Map of field name → definition |
 | `InferPropsFromFieldDefinitions` | Infer props type from field map |
-| `InferFieldValue` / `InferFieldSchemaShape` / `ResolvedFieldValue` | Per-field inference helpers |
+| `InferFieldValue` / `InferFieldSchemaShape` | Per-field inference helpers |
 | `EditorFieldMetadata` | Union of field metadata shapes |
 | `InputEditorFieldMetadata` | Text / number input options |
 | `TextareaEditorFieldMetadata` | Textarea options |
@@ -101,8 +77,6 @@ export type MyProps = InferPropsFromFieldDefinitions<typeof myProps>;
 | `LinkEditorFieldMetadata` | Link field options |
 | `ColorEditorFieldMetadata` | Color field options |
 | `UnwrapObjectEditorFieldMetadata` | Nested object field options |
-| `CustomEditorFieldMetadata` | Custom field render |
-| `CustomFieldRenderContext` | Context passed to `field.custom` `render` |
 
 ## Re-exports from validation
 

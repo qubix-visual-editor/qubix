@@ -15,8 +15,8 @@ Install these in your host app:
 | Package | Purpose |
 | --- | --- |
 | `react` | Block components and editor UI (>= 18) |
-| `react-dom` | React DOM renderer |
-| `zod` | Schema validation (^4.x) |
+| `react-dom` | React DOM renderer (>= 18) |
+| `zod` | Schema validation (^4.1.5) |
 
 ::: code-group
 
@@ -69,10 +69,10 @@ The client ships in the Qubix repository as a Yarn workspace. Only the optional 
 
 | Workspace | Role |
 | --- | --- |
-| `@qubix-editor/realtime-client` | React component for joining a room, syncing edits and showing participants |
+| [`@qubix-editor/realtime-client`](/api/realtime-client) | React component for joining a room, syncing edits and showing participants |
 | `realtime-server` | Private Node.js 22.13+ service that authenticates clients and hosts rooms |
 
-See [how collaboration works](/overview/architecture#live-collaboration) or [try it in two windows](/examples/sandbox#try-collaboration).
+[Add the client to a workspace](/api/realtime-client#add-the-package), [connect a React editor](/api/realtime-client#react-example) or [try it in two tabs](/guides/collaboration#enable-collaboration).
 
 ## CLI (dev-time only)
 
@@ -84,7 +84,7 @@ npx @qubix-editor/cli create block MySection
 
 ## Node.js
 
-Node.js **18+** for development tooling. The browser bundle has no Node requirement.
+Use Node.js **22.13+** and Yarn Classic for the reference apps in this repository. The browser bundle has no Node requirement.
 
 ## Monorepo consumption
 
@@ -104,11 +104,11 @@ Apps consume the built `dist` output. Build `@qubix-editor/editor` before runnin
 
 | Import | Description |
 | --- | --- |
-| `@qubix-editor/editor/core` | Headless document commands for Node.js |
+| `@qubix-editor/editor/core` | Headless document commands. Node-safe |
 | `@qubix-editor/editor/editor` | On-page editor factory |
-| `@qubix-editor/editor/catalog` | Catalog primitives |
-| `@qubix-editor/editor/runtime` | Page renderer + catalog re-exports |
-| `@qubix-editor/editor/schema` | Field builders |
+| `@qubix-editor/editor/catalog` | Data-only catalog definitions for Node.js and the browser |
+| `@qubix-editor/editor/runtime` | React catalogs with `component`, `withCatalogComponents`, page renderer |
+| `@qubix-editor/editor/schema` | Field builders. Node-safe |
 | `@qubix-editor/editor/validation` | Page config types |
 | `@qubix-editor/editor/integration` | Components and helpers |
 | `@qubix-editor/editor/integration/qubix-layout.scss` | Layout mixins |
@@ -116,23 +116,13 @@ Apps consume the built `dist` output. Build `@qubix-editor/editor` before runnin
 | `@qubix-editor/locale` | Editor chrome translations (default `en`) |
 | `@qubix-editor/locale/ru` | Registers Russian locale |
 
-See [API Reference](/api/editor) for full export lists.
+`/core`, `/catalog` and `/schema` run in Node.js. Attach React components from `/runtime`. See [API Reference](/api/editor) for full export lists.
 
 ## Bundle size
 
-Published entries are tree-shakeable. Peer dependencies (`react`, `react-dom`, `zod`) plus `@qubix-editor/locale` and `clsx` are **external** — they are not included in the sizes below.
+The public runtime and the editor share modules. With [on-demand loading](/guides/editor-runtime#when-the-editor-loads), the browser downloads editor chunks on activation and can fetch individual panels later. Measure the build you deploy to account for shared code and your chosen blocks.
 
-Approximate gzip sizes from the `@qubix-editor/editor` lib build:
-
-| Surface | Entry | Gzip |
-| --- | --- |
-| Public site | `@qubix-editor/editor/runtime` | About 20 kB for static imports |
-| Headless commands | `@qubix-editor/editor/core` | About 9 kB |
-| On-page editor | `@qubix-editor/editor/editor` | About 408 kB including optional panels and rich text |
-
-Each figure sums compressed JavaScript and CSS files once per entry. Entries share code. The React page loads editor chunks on activation, then inspector and rich text chunks as needed.
-
-To re-measure locally from the monorepo:
+Generate a bundle report from the repository root.
 
 ```bash
 yarn workspace @qubix-editor/editor analyze

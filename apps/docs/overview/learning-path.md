@@ -4,11 +4,11 @@ Recommended reading order for integrating Qubix into a React app. You can follow
 
 ## 1. Understand the model
 
-Start with the big picture — what a catalog, page config, and the two runtimes are:
+Start with the big picture — the two catalog paths, page config, and the runtimes:
 
-1. [Introduction](/overview/introduction) — concepts and package overview
-2. [Getting Started](/overview/getting-started) — install and embed the editor
-3. [Architecture](/overview/architecture) — data flow, import paths, styling zones
+1. [Introduction](/) — concepts and package overview
+2. [Architecture](/overview/architecture) — React-only catalog or split catalog for server Core
+3. [Getting Started](/overview/getting-started) — install and embed the editor
 
 ## 2. Install and configure
 
@@ -22,16 +22,17 @@ Set up your host app before defining custom blocks:
 
 Define blocks and page data:
 
-1. [Catalog & custom blocks](/guides/catalog) — `defineBlock`, `defineCatalog`, catalog groups, insert templates
+1. [Catalog & custom blocks](/guides/catalog) — React-only `defineBlock`, shared catalog, `withCatalogComponents`
 2. [Field schema (field.*)](/guides/field-schema) — prop definitions and Zod schemas
 3. [Page config JSON](/guides/page-config) — block tree, layout, modals
-4. [Validation & typing](/guides/validation) — safe-parse and typed unions
+4. [Page variables](/guides/variables) — reuse values across blocks and modals
+5. [Validation & typing](/guides/validation) — safe-parse and typed unions
 
 ## 4. Runtimes
 
 Wire the editor for authors, the renderer for published pages, and server jobs that mutate the same JSON:
 
-1. [Editor runtime](/guides/editor-runtime) — `createEditorFromCatalog`, `actionNames`, templates
+1. [Editor runtime](/guides/editor-runtime) — attach a lazy editor with `createQubix`
 2. [Page runtime](/guides/page-runtime) — `createRendererFromCatalog`, `renderPage({ actions })`
 3. [Server-side automation](/guides/server-automation) — `createEditorCore` for cron, webhooks, and generated pages
 
@@ -49,6 +50,7 @@ Pick guides as needed:
 | Canvas text editing | [Inline text editing](/guides/inline-editing) |
 | External list search | [List search adapters](/guides/list-search-adapters) |
 | App context in blocks | [Provider data & context](/guides/provider-data) |
+| Collaborative editing | [Enable collaboration](/guides/collaboration) |
 | Editor language | [Locales](/guides/locales) |
 
 Scaffold a new block with the CLI: [qubix create block](/cli/create-block).
@@ -66,6 +68,7 @@ Use guides for concepts and API pages for exports and types:
 | `@qubix-editor/editor/schema` | [@qubix-editor/editor/schema](/api/schema) |
 | `@qubix-editor/editor/validation` | [@qubix-editor/editor/validation](/api/validation) |
 | `@qubix-editor/editor/integration` | [@qubix-editor/editor/integration](/api/integration) |
+| `@qubix-editor/realtime-client` | [React collaboration client](/api/realtime-client) |
 | `@qubix-editor/locale` | [@qubix-editor/locale](/api/locale) |
 | CSS & SCSS assets | [CSS & SCSS assets](/api/assets) |
 
@@ -80,4 +83,4 @@ Study reference apps in the monorepo:
 ## Related
 
 - [Getting Started](/overview/getting-started) — hands-on first embed
-- [Architecture](/overview/architecture) — mental model diagram
+- [Architecture](/overview/architecture) — catalog paths and mental model diagram

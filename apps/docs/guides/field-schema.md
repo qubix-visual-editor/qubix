@@ -6,6 +6,8 @@ Block props are defined declaratively with `field.*` builders from `@qubix-edito
 - Default values for new blocks
 - Editor sidebar UI (characteristics panel)
 
+Standard fields such as `field.text`, `field.select`, `field.color` and `field.list` render their sidebar controls automatically. A React renderer is needed only for [`field.custom`](#custom-fields).
+
 ## Basic fields
 
 ```tsx
@@ -20,17 +22,15 @@ export const heroSectionCatalogProps = {
   image: field.url({
     accept: ["image/*"],
     label: "Hero image",
-    default: "https://example.com/hero.jpg",
+    default: ["https://example.com/hero.jpg"],
   }),
   primaryHref: field.link({ label: "CTA URL", default: { href: "#" } }),
-  showBadge: field.boolean({ label: "Show badge", default: true }),
+  showBadge: field.boolean({ label: "Show badge", responsive: false, default: true }),
   columns: field.select({
     label: "Columns",
-    options: [
-      { value: "2", label: "2 columns" },
-      { value: "3", label: "3 columns" },
-    ],
-    default: "3",
+    options: ["2", "3"] as const,
+    getOptionLabel: (value) => value + " columns",
+    default: ["3"],
   }),
 } as const;
 
@@ -53,7 +53,6 @@ export type HeroSectionProps = InferPropsFromFieldDefinitions<typeof heroSection
 | `field.list` | Repeatable list | Nav items, features |
 | `field.unwrapObject` | Nested object | Grouped settings |
 | `field.custom` | Custom render | Advanced UI |
-| `field.infer` | Wrap existing Zod schema | Bring-your-own schema (no dedicated control) |
 
 ## URL field value shape
 
@@ -68,6 +67,8 @@ Responsive mode keeps the same rule but stores tuples:
 - `[{ url, aspect? }]` / `[{ url, aspect? }, { url, aspect? }]` when `trackAspect` is enabled
 
 ```tsx
+import { field } from "@qubix-editor/editor/schema";
+
 const heroSectionCatalogProps = {
   videoUrl: field.url({
     label: "Video URL",
@@ -113,6 +114,8 @@ export const heroSectionCatalogProps = {
 Use `createDefaultItem` when a new list row needs dynamic values (for example a product slug from closure). The factory result is merged with per-field defaults:
 
 ```tsx
+import { createSchemaFromFields, field } from "@qubix-editor/editor/schema";
+
 const productSlug = "sneakers";
 
 export const relatedProductsCatalogProps = {
@@ -130,39 +133,61 @@ export const relatedProductsCatalogProps = {
 
 ## Custom fields
 
-`field.custom` lets you render arbitrary sidebar UI. The `render` callback receives a full block context:
+Custom fields are optional. Use them only when the built-in controls are not enough.
+
+Declare a labeled `field.custom` in the catalog. Bind its control with `withCatalogComponents`. A data catalog from `/catalog` already needs that call to attach components. A React catalog from `/runtime` still needs it for the custom control, with the same component supplied again.
+
+```ts
+import * as z from "zod/mini";
+import { defineBlock, defineCatalog } from "@qubix-editor/editor/catalog";
+import { field } from "@qubix-editor/editor/schema";
+
+export const definitions = defineCatalog([
+  defineBlock({
+    type: "hero",
+    name: "Hero",
+    props: { aspect: field.custom({ label: "Aspect ratio", schema: z.string() }) },
+  }),
+]);
+```
 
 ```tsx
-aspect: field.custom({
-  label: "Aspect ratio",
-  schema: z.string(),
-  visibility: true,
-  render: (ctx) => {
-    const value = String(ctx.getProp("aspect") ?? "");
-    return (
-      <button type="button" onClick={() => ctx.setProp("aspect", "16:9")}>
-        {value || "Set aspect"}
-      </button>
-    );
+import { withCatalogComponents } from "@qubix-editor/editor/runtime";
+import { definitions } from "./catalog";
+import { Hero } from "./Hero";
+
+const catalog = withCatalogComponents(definitions, { hero: Hero }, {
+  hero: {
+    fields: {
+      aspect: ({ value, setValue }) => (
+        <button type="button" onClick={() => setValue("16:9")}>
+          {String(value ?? "Set aspect")}
+        </button>
+      ),
+    },
   },
-}),
+});
 ```
+
+Use distinct paths for `image`, `background.image` and `slides.image`. The last path applies to every row. The editor supplies the current row through `props`, `getProp` and `setProp`.
 
 `CustomFieldRenderContext` includes:
 
 | Field | Role |
 | --- | --- |
+| `name` / `path` | Local key and full field path |
+| `value` / `setValue` | Current device value and bound setter |
 | `block` / `props` / `qubixMode` | Selected block state |
 | `getProp` / `setProp` | Read/write block props |
 | `changeFrame` | Replace the whole node |
 | `uploadFile` | Host `persistence.uploadFile` |
 | `createBlock` | Create a catalog node (`createQubixNode`) |
 
-Top-level custom fields need `visibility: true` to appear in the sidebar. Nested under `field.unwrapObject` they show by default. Own labels and controls live inside `render`.
+A custom control appears when its renderer is bound and its visibility conditions pass. Fields without controls still participate in validation.
 
 ## Responsive props (device tuples)
 
-Pass `responsive: true` on a `field.*` builder (default for number / boolean / select / color / url) so the prop is stored as a `DeviceTuple<T>` in page JSON. The characteristics sidebar then edits desktop/mobile values separately. Internally this is the same flag as schema metadata `deviceTuple`.
+Number, boolean, select, color and URL fields are responsive by default. Give these fields a tuple default such as `[true]` or set `responsive: false` for a scalar such as `true`. A mismatched default throws when you create the field. Text and textarea fields always use scalar strings.
 
 ```ts
 type DeviceTuple<T> =
@@ -228,28 +253,28 @@ ctx.setProp("aspect", undefined, {
 ```tsx
 import {
   createSchemaFromFields,
-  createSchemaAndDefaultsFromFields,
+  field,
 } from "@qubix-editor/editor/schema";
 
-const itemSchema = createSchemaFromFields({ label: field.text({ default: "" }) });
+const itemSchema = createSchemaFromFields({ label: field.text({ label: "Label", default: "" }) });
 ```
 
-`defineBlock` and `withCatalogComponents` call these internally — you typically only need `field.*` in catalog props.
+`defineBlock` and `withCatalogProps` call these internally — you typically only need `field.*` in catalog props.
 
 ## Conditional fields
 
 Show a field only when a condition is met:
 
 ```tsx
-showCta: field.boolean({ label: "Show CTA", default: false }),
+showCta: field.boolean({ label: "Show CTA", responsive: false, default: false }),
 ctaLabel: field.text({
   label: "CTA label",
   default: "Learn more",
-  when: (ctx) => Boolean(ctx.values.showCta),
+  when: (ctx) => ctx.getProp("showCta") === true,
 }),
 ```
 
-`when` receives `{ values }` — current prop values for the selected block.
+Use `getProp` inside `when` to read another field on the selected block.
 
 ## Select option groups
 
@@ -263,7 +288,7 @@ variant: field.select({
     { title: "Filled", options: ["primary", "secondary"] },
     { title: "Outline", options: ["ghost"] },
   ],
-  default: "primary",
+  default: ["primary"],
 }),
 ```
 
@@ -315,16 +340,16 @@ import type { InferPropsFromFieldDefinitions } from "@qubix-editor/editor/schema
 export type MySectionProps = InferPropsFromFieldDefinitions<typeof mySectionCatalogProps>;
 ```
 
-### `field.infer`
+### Use an existing Zod schema {#field-infer}
 
-Wrap an existing Zod schema when you already have a schema and do not need a dedicated sidebar control:
+Use `field.custom` without a label to validate a value that has no sidebar control.
 
 ```tsx
 import * as z from "zod/mini";
 import { field } from "@qubix-editor/editor/schema";
 
 export const myProps = {
-  payload: field.infer(z.object({ token: z.string() })),
+  payload: field.custom({ schema: z.object({ token: z.string() }) }),
 } as const;
 ```
 

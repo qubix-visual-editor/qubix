@@ -11,44 +11,74 @@ Use this path for cron jobs, webhooks, CMS publish hooks, bulk edits, and genera
 
 ## Shared setup
 
-Keep a data-only catalog in a module that imports no React components. Each item needs `type`, a Zod `schema`, and `defaultProps`. Attach components and inspector metadata when you build the browser catalog. See [@qubix-editor/editor/core](/api/core).
+Keep a data-only catalog in a module that imports no React components. Both Core and the browser editor use the same `defineBlock` definitions. Attach components with `withCatalogComponents` only in the React app. See [Catalog & custom blocks](/guides/catalog#split-catalog-for-server-core) and [@qubix-editor/editor/core](/api/core).
 
 ```ts
 // pageCatalog.ts
-import * as z from "zod/mini";
+import { defineBlock, defineCatalog } from "@qubix-editor/editor/catalog";
+import { createSchemaFromFields, field } from "@qubix-editor/editor/schema";
 
-export const catalog = [
-  {
+const newsItem = createSchemaFromFields({
+  title: field.text({ label: "Title", default: "" }),
+  href: field.text({ label: "URL", default: "#" }),
+});
+
+const featureItem = createSchemaFromFields({
+  title: field.text({ label: "Title", default: "" }),
+  description: field.textarea({ label: "Description", default: "" }),
+});
+
+export const catalog = defineCatalog([
+  defineBlock({
     type: "hero",
-    schema: z.object({ title: z.string(), subtitle: z.string() }),
-    defaultProps: { title: "Welcome", subtitle: "" },
-  },
-  {
+    name: "Hero",
+    props: {
+      title: field.text({ label: "Title", default: "Welcome" }),
+      subtitle: field.text({ label: "Subtitle", default: "" }),
+    },
+  }),
+  defineBlock({
     type: "latestNews",
-    schema: z.object({
-      items: z.array(z.object({ title: z.string(), href: z.string() })),
-    }),
-    defaultProps: { items: [] },
-  },
-  {
+    name: "Latest news",
+    props: {
+      items: field.list({
+        label: "Items",
+        itemSchema: newsItem,
+        default: [],
+      }),
+    },
+  }),
+  defineBlock({
     type: "features",
-    schema: z.object({
-      items: z.array(z.object({ title: z.string(), description: z.string() })),
-    }),
-    defaultProps: { items: [] },
-  },
-  {
+    name: "Features",
+    props: {
+      items: field.list({
+        label: "Items",
+        itemSchema: featureItem,
+        default: [],
+      }),
+    },
+  }),
+  defineBlock({
     type: "cta",
-    schema: z.object({ label: z.string(), href: z.string() }),
-    defaultProps: { label: "Get started", href: "#" },
-  },
-  {
+    name: "CTA",
+    props: {
+      label: field.text({ label: "Label", default: "Get started" }),
+      href: field.text({ label: "URL", default: "#" }),
+    },
+  }),
+  defineBlock({
     type: "footer",
-    schema: z.object({ year: z.number(), legalHref: z.string() }),
-    defaultProps: { year: 2026, legalHref: "/legal" },
-  },
-];
+    name: "Footer",
+    props: {
+      year: field.number({ label: "Year", default: 2026, responsive: false }),
+      legalHref: field.text({ label: "Legal URL", default: "/legal" }),
+    },
+  }),
+]);
 ```
+
+Core can also accept the low-level item shape `{ type, schema, defaultProps }` when you already have Zod schemas. `defineBlock` is the usual way to build that catalog.
 
 A typical job:
 
@@ -90,7 +120,7 @@ export function findBlocksByType(blocks: QubixNode[], type: string): QubixNode[]
 
 `insert(type, props, { after, modalId })` appends to the page, a modal, or the sibling list of `after`. To add a nested child, pass `{ after: childId }` of an existing child in that slot. Assembled trees can also go through `validateConfig` and `setConfig`.
 
-Import `@qubix-editor/editor/core` on the server. `@qubix-editor/editor/catalog` is the browser definition path and pulls React catalog code.
+Import `/core`, `/catalog` and `/schema` on the server. Keep React imports in a separate module. See [the split catalog path](/guides/catalog#split-catalog-for-server-core).
 
 ## Refresh news on a schedule
 

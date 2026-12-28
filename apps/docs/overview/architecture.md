@@ -1,11 +1,13 @@
 ---
 title: Architecture
-description: How Qubix separates catalog definitions, page config JSON, an on-page editor, and a headless renderer for published pages.
+description: How Qubix catalogs, page JSON, the React editor, and server-side Core fit together. Choose a React-only catalog or a shared catalog when JSON is also edited on the server.
 ---
 
 # Architecture
 
 The host supplies a block catalog and a JSON page config. A single `createQubix` instance renders the page and can attach an editor on demand.
+
+You choose how to assemble that catalog. Both paths are valid. The only difference is whether the same JSON is also updated on the server.
 
 <ArchitectureFlow />
 
@@ -13,18 +15,86 @@ The host supplies a block catalog and a JSON page config. A single `createQubix`
 
 The optional `Editor` loads `QubixEditorProvider`, selection, history and controls on first activation. The editor runs alongside the canvas. Opening and closing it keeps the same block elements, including local form values. See [the React examples](/guides/editor-runtime).
 
+## Choose a catalog path
+
+### React-only: `/runtime`
+
+If the page is only rendered and edited in the browser, keep definitions and components together. Import `defineBlock` from `@qubix-editor/editor/runtime` and pass `component` in the same call.
+
+```tsx
+import { defineBlock, defineCatalog, createQubix } from "@qubix-editor/editor/runtime";
+
+const catalog = defineCatalog([
+  defineBlock({
+    type: "hero",
+    name: "Hero",
+    component: Hero,
+    props: heroProps,
+  }),
+]);
+
+const qubix = createQubix({ catalog });
+```
+
+`qubix.Page` renders the page. `qubix.Editor` opens the visual editor.
+
+### Server Core: split catalog and components
+
+If Node.js also needs to insert, update or validate blocks, keep field definitions in a module with no React imports. Core reads that catalog. The browser attaches components later.
+
+```ts
+// catalog.ts
+import { defineBlock, defineCatalog } from "@qubix-editor/editor/catalog";
+
+export const catalog = defineCatalog([
+  defineBlock({
+    type: "hero",
+    name: "Hero",
+    props: heroProps,
+  }),
+]);
+```
+
+```ts
+// server.ts
+import { createEditorCore } from "@qubix-editor/editor/core";
+import { catalog } from "./catalog";
+
+const editor = createEditorCore({ catalog, config });
+```
+
+```tsx
+// runtime.tsx
+import { createQubix, withCatalogComponents } from "@qubix-editor/editor/runtime";
+import { catalog } from "./catalog";
+import { Hero } from "./Hero";
+
+const reactCatalog = withCatalogComponents(catalog, {
+  hero: Hero,
+});
+
+export const qubix = createQubix({ catalog: reactCatalog });
+```
+
+The same `qubix.Page` and `qubix.Editor` API works after `withCatalogComponents`.
+
+Standard fields such as `field.text`, `field.select`, `field.color` and `field.list` work without extra UI. Custom React controls are optional. `withCatalogProps` is only needed when you extend an existing definition, for example by adding `variant` to Text or RichText.
+
+See [Catalog & custom blocks](/guides/catalog) for both paths in full.
+
 ## Catalog
 
-A catalog item describes one block type:
+A data catalog item describes one block type for Core and validation. A React catalog item adds the component used on the canvas.
 
-| Piece | Role |
-| --- | --- |
-| `type` | Stable id, e.g. `"docHeroSection"` |
-| `component` | React component that renders the block |
-| `props` | `field.*` definitions → Zod schema + inspector UI |
-| `editor` | Name, description, layer icon for the block picker |
+| Piece | Data catalog | React catalog |
+| --- | --- | --- |
+| `type` | Stable id, e.g. `"hero"` | Same id |
+| `props` | `field.*` definitions → Zod schema + defaults | Same fields |
+| `name` / description | Editor metadata stored with the definition | Same metadata |
+| `component` | — | React component that renders the block |
+| `layerIcon` / custom `fields` | — | Optional editor chrome and custom controls |
 
-Catalog items are assembled with `defineBlock`, `defineCatalog`, `withCatalogComponents`, or `mergeQubixNodeCatalogs`. See [Catalog & custom blocks](/guides/catalog).
+Assemble a React-only catalog with `defineBlock` and `defineCatalog` from `/runtime`. Assemble a shared catalog with the same helpers from `/catalog`, then call `withCatalogComponents`. Merge either kind with `mergeQubixNodeCatalogs`.
 
 ## Page config
 
@@ -37,7 +107,7 @@ Pages are JSON documents:
     {
       "id": "abc123",
       "type": "text",
-      "props": { "content": "Hello" },
+      "props": { "text": "Hello" },
       "layout": { "alignment": ["center"] }
     }
   ],
@@ -45,7 +115,7 @@ Pages are JSON documents:
 }
 ```
 
-Each block has `id`, `type`, `props`, `layout` (may be `{}`), and optional `children` (for slots). See [Page config JSON](/guides/page-config).
+Each block has `id`, `type`, `props` and `layout` (which can be `{}`). It can also carry styles, attributes and child blocks. See [Page config JSON](/guides/page-config).
 
 ## Editor vocabulary
 
@@ -71,25 +141,18 @@ For example, a toolbar action and a call to [`useEditor().core`](/api/editor#use
 
 ## Editor runtime
 
-`createEditorFromCatalog` from `@qubix-editor/editor/editor` returns:
+`createQubix` from `@qubix-editor/editor/runtime` returns:
 
-- `Provider` — renders the page and the editing overlay. The host owns JSON and receives updates in `onChange`
-- `Controls` — launcher and properties panel
+- `Page` — renders the page. The host owns JSON and receives updates in `onChange`
+- `Editor` — launcher and properties panel, loaded on first activation
 - `validateConfig(input)` — safe-parse page JSON against your catalog
+- `createBlock(type, options?)` — create a block with catalog defaults
 
-Authors persist JSON through `persistence.onSaveDraft` / `onPublish`. File fields use `persistence.uploadFile` when the host supplies it.
+The lower-level [`createEditorFromCatalog`](/api/editor) factory still returns `Provider` and `Controls` for hosts that mount the editor that way. Authors persist JSON through `onSave` / `onPublish`. File fields use `uploadFile` when the host supplies it.
 
 ## Live collaboration
 
-The host passes a stable page ID as the room name to the [optional collaboration client](/installation/packages#optional-collaboration). Hono handles HTTP and Hocuspocus handles WebSocket connections on the same Node.js server.
-
-1. **Check availability.** The client calls `GET /collaboration/health` without a token. This public endpoint returns `{ "ok": true }` when the service is reachable. The client then shows the sign-in form. This check grants no room access.
-2. **Join a room.** Even with a saved token, the client waits for the user to click **Join**. It sends the project token as a Bearer credential to `GET /collaboration/session?room=…`. If the room is missing, the client sends its current Yjs state via `POST` to the same URL. Both requests require a valid token and an allowed site origin.
-3. **Sync edits.** The client opens a WebSocket at `/collaboration` using the session UUID as the document name. Hocuspocus checks the token and origin again and verifies that the session belongs to the project. Yjs synchronizes block edits and Tiptap text. Awareness shares selected blocks and cursors over the same connection.
-
-SQLite stores project token hashes, allowed origins and revocations. Rooms live in process memory. When the last participant explicitly leaves, the server removes the room immediately. After an unexpected disconnect of the last participant, the server keeps the room for 30 seconds. Once it expires, a reconnecting client can recreate it from its local state. If someone else has already created a new session, the editor asks before joining it.
-
-The host still saves and publishes page JSON. Reopening the editor starts from the version the host supplies.
+The optional client connects editors in the same room and synchronizes their changes. Your application still saves and publishes the page JSON. [Watch the demo and connect two tabs](/guides/collaboration).
 
 ## Page runtime
 
@@ -98,32 +161,39 @@ The host still saves and publishes page JSON. Reopening the editor starts from t
 - `renderPage(pageConfig, options)` — renders blocks without editor chrome
 - `validateConfig(input)` — same validation as the editor path
 
-Use this on public-facing routes.
+Use this on public-facing routes. `createQubix().Page` without `onChange` is the same published render.
 
 ## Import paths
 
 | Path | Use for |
 | --- | --- |
-| `@qubix-editor/editor/catalog` | Core catalog, `defineBlock`, `defineCatalog`, `withCatalogComponents` |
-| `@qubix-editor/editor/editor` | `createEditorFromCatalog`, `useEditor`, list search adapters |
+| `@qubix-editor/editor/catalog` | Data-only `defineBlock`, built-ins and `withCatalogProps` |
 | `@qubix-editor/editor/core` | `createEditorCore` for headless commands |
-| `@qubix-editor/editor/runtime` | `createQubix`, `createRendererFromCatalog`, re-exports catalog helpers |
 | `@qubix-editor/editor/schema` | `field.*` builders, `InferPropsFromFieldDefinitions` |
+| `@qubix-editor/editor/runtime` | React `defineBlock`, `withCatalogComponents`, `createQubix`, `createRendererFromCatalog` |
+| `@qubix-editor/editor/editor` | `createEditorFromCatalog`, `useEditor`, list search adapters |
 | `@qubix-editor/editor/validation` | Page config types and base schemas |
 | `@qubix-editor/editor/integration` | Block components, layout helpers, context hooks |
 | `@qubix-editor/locale` | Editor chrome translations (default English) |
 | `@qubix-editor/locale/ru` | Registers Russian locale (side-effect import) |
 
-`@qubix-editor/editor/runtime` re-exports everything from `@qubix-editor/editor/catalog`. Prefer `catalog` when defining blocks and `runtime` when rendering published pages.
+The `/core`, `/catalog` and `/schema` imports run in Node.js with Zod. React and React DOM remain package peers. Load `/runtime` for React components and `/editor` for the editing UI.
 
 ## Data flow summary
 
-1. Define catalog → generates schemas and editor metadata
-2. Host stores page config JSON
-3. Author edits on the site → editor writes JSON through `onChange`
-4. Persist JSON → your storage (API, CMS, file)
-5. Server jobs can load that JSON, run `createEditorCore`, and write it back
-6. Publish → validate + `renderPage` with the same catalog
+React-only:
+
+1. Define blocks with `/runtime` `defineBlock`, including `component`
+2. `createQubix` → `Page` and optional `Editor`
+3. Persist JSON, then publish the same catalog
+
+Split for server Core:
+
+1. Define blocks in `catalog.ts` with `/catalog` `defineBlock`
+2. Server jobs load JSON, run `createEditorCore`, and write it back
+3. `runtime.tsx` attaches components with `withCatalogComponents` and calls `createQubix`
+4. Author edits on the site → editor writes JSON through `onChange`
+5. Publish → validate + `Page` or `renderPage` with the React catalog
 
 ## Related
 

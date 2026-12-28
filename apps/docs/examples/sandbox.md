@@ -6,7 +6,8 @@ The sandbox app (`apps/sandbox`) is the minimal reference integration for `@qubi
 
 - Vite + React + CSS custom blocks
 - Core catalog wired with `withCatalogComponents`
-- Custom section blocks via `defineBlock`, `defineCatalog`
+- Custom section blocks on the React-only path: `/runtime` `defineBlock` with `component`
+- Text and RichText extended with `withCatalogProps`
 - Grouped catalog (Basic + Custom)
 - Demo page config built with `createQubixNodeFactory`
 - Modal host for user-created dialogs via `renderModal`
@@ -28,17 +29,26 @@ Open `http://localhost:5174/?preview` to see the published Orbita page without a
 
 ## Try collaboration
 
-The sandbox includes the client. Without an endpoint or a local server, it runs standalone.
+Follow [Enable collaboration](/guides/collaboration) for the video and the two-tab walkthrough. With no hosted endpoint or local server, the sandbox runs standalone. A hosted endpoint takes priority over the local server.
 
-### Hosted server
+### React integration
 
-Set the endpoint in `apps/sandbox/.env.local` and restart `yarn sandbox`. For example:
+In `src/App.tsx`, the sandbox loads [`@qubix-editor/realtime-client`](/api/realtime-client#load-the-client-on-demand) with `React.lazy`. The shared `DemoPage` forwards the callback to `qubix.Editor`. The sandbox uses one room for its single page.
 
-```dotenv
-VITE_COLLAB_ENDPOINT=https://realtime.qubix-editor.dev
+```tsx
+<qubix.Editor
+  collaboration={Collaboration
+    ? (api) => (
+        <Suspense fallback={null}>
+          <Collaboration api={api} room="/" endpoint={endpoint} />
+        </Suspense>
+      )
+    : undefined}
+  draggable
+/>
 ```
 
-The project must allow your origin (usually `http://localhost:5174`). Open the editor in two windows and enter your project token in each. Both windows use room `/`. Keep the token out of Vite environment variables. A hosted endpoint takes priority over the local server.
+For a standalone example with imports and page state, see [Realtime client](/api/realtime-client#react-example).
 
 ### Local server
 
@@ -51,7 +61,7 @@ yarn install --frozen-lockfile
 
 Set `COLLAB_DEV_ORIGINS=http://localhost:5174` in `apps/realtime-server/.env`. Leave `VITE_COLLAB_ENDPOINT` unset or set it to `/collaboration`. Run `yarn sandbox` to start the server and the Vite proxy. To override the default proxy target, set `COLLAB_PROXY_TARGET=http://127.0.0.1:1234` in `apps/sandbox/.env.development.local` with the appropriate port.
 
-Open the editor in two windows, enter the local development token and click **Войти**. Edit the same rich text block to see the other cursor.
+Open the editor in two windows, enter the local development token and click **Войти**. Double-click the headline in one window and type. The other window should show your edits.
 
 ## File map
 
@@ -61,11 +71,14 @@ Open the editor in two windows, enter the local development token and click **В
 | `src/App.tsx` | Locale, public renderer and on-demand editor loader |
 | `src/editorOptions.ts` | Templates loaded on activation |
 | `src/SandboxModalHost.tsx` | Example `renderModal` dialog |
-| `src/features/customBlocks/index.ts` | Assembles catalog groups + typed union |
-| `src/features/customBlocks/customBlocks.catalog.tsx` | Custom block definitions |
+| `src/features/customBlocks/index.ts` | Re-exports the assembled catalog |
+| `src/features/customBlocks/catalog.ts` | Binds built-in components and catalog groups |
+| `src/features/customBlocks/customBlocks.catalog.tsx` | React-only custom block definitions |
 | `src/features/customBlocks/demoPageConfig.ts` | Seed page JSON |
-| `src/features/customBlocks/Orbit.tsx` | Cover and wrappers for Flights and Quiz |
-| `src/features/customBlocks/textCatalogOverride.ts` | Extended Text props |
+| `src/features/customBlocks/Orbit.tsx` | Editable cover and destination |
+| `src/features/customBlocks/Flights.tsx` | Filterable flight schedule |
+| `src/features/customBlocks/Quiz.tsx` | Interactive quiz |
+| `src/features/customBlocks/textCatalogOverride.ts` | Data-only Text / RichText `variant` fields |
 
 ## Integration flow
 
@@ -73,12 +86,15 @@ Open the editor in two windows, enter the local development token and click **В
 
 ## Catalog assembly
 
+Sandbox does not run server Core, so custom blocks use the React-only `/runtime` catalog. Built-in Text and RichText still start from the shared data catalog: `textCatalogOverride.ts` adds `variant` with `withCatalogProps`, then `catalog.ts` attaches components.
+
 ```tsx
-const basicCatalog = withCatalogComponents(coreQubixNodesCatalog, {
+const basicDefinitions = withCatalogProps(coreQubixNodesCatalog, {
+  text: { variant: appTypographyVariantField },
+  richText: { variant: appTypographyVariantField },
+});
+const basicCatalog = withCatalogComponents(basicDefinitions, {
   box: Box, text: Text, richText: RichText, image: Image,
-}, {
-  text: { props: appTextCatalogProps },
-  richText: { props: appRichTextCatalogProps },
 });
 
 export const appQubixNodesCatalogGroups = [

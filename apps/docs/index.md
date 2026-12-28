@@ -1,77 +1,44 @@
 ---
-layout: home
-title: Qubix — Visual editor SDK for React
-description: Define a block catalog, embed the editor, and render published pages from validated JSON in your React app.
-
-hero:
-  name: Qubix
-  text: Visual editor SDK for React
-  tagline: Define a block catalog, embed the editor, render published pages from JSON.
-  image:
-    src: /logo.svg
-    alt: Qubix
-  actions:
-    - theme: brand
-      text: Get Started
-      link: /overview/getting-started
-    - theme: alt
-      text: API Reference
-      link: /api/editor
-
-features:
-  - title: Catalog-driven blocks
-    details: Declare blocks with field.* schemas. The editor sidebar, validation, and defaults are generated automatically.
-  - title: Editor + runtime
-    details: Render JSON with qubix.Page. Add qubix.Editor to enable visual editing on demand.
-  - title: First-class React blocks
-    details: Custom blocks are plain React components. Use SCSS modules, Tailwind, or CSS — your host app owns block styling.
-  - title: Typed page config
-    details: End-to-end TypeScript from catalog definitions through page JSON validation to render.
+description: Add a visual editor to a React page, define editable blocks and publish the result as JSON with Qubix.
 ---
 
-## Explore the docs
+# Introduction
 
-| | |
-| --- | --- |
-| **New to Qubix?** | [Getting Started](/overview/getting-started) — install and embed the editor |
-| **Full roadmap** | [Learning path](/overview/learning-path) — recommended reading order |
-| **Define blocks** | [Catalog & custom blocks](/guides/catalog) — components and field schemas |
-| **API lookup** | [API Reference](/api/editor) — exports, types, and params |
-| **See it in action** | [Sandbox walkthrough](/examples/sandbox) — minimal reference app |
-| **Mental model** | [Architecture](/overview/architecture) — catalog, config, runtimes |
-| **Server jobs** | [Server-side automation](/guides/server-automation) — update the same JSON on the server |
+Qubix lets people edit a live React page in place. You choose which components they can use, which fields they can change and where to save their work.
 
-## Quick install
+<div class="intro-actions">
 
-::: code-group
+[Quick start →](/overview/getting-started) [Explore the API](/api/runtime)
 
-```bash [npm]
-npm install @qubix-editor/editor zod
-```
+</div>
 
-```bash [pnpm]
-pnpm add @qubix-editor/editor zod
-```
+## How it works
 
-```bash [yarn]
-yarn add @qubix-editor/editor zod
-```
+Imagine a travel page with a headline, a photo and a booking form. A writer can change the headline or move the photo without touching the form logic.
 
-:::
+1. **Define the blocks.** Your [catalog](/guides/catalog) lists the block types and the fields a writer can edit. In a React-only app, `defineBlock` from `/runtime` also takes the component. If the same JSON is updated on the server, keep definitions in `/catalog` and attach components later.
+2. **Store the page.** The [page config](/guides/page-config) keeps the block order, content and layout in JSON. Your app decides when to save or publish it.
+3. **Render the result.** The [page runtime](/guides/page-runtime) renders the same components for readers and writers. The editor loads when a writer opens it.
+
+## Add the editor
+
+Once you have a catalog, create a runtime outside your component. Pass the current page and its state setter to the runtime. In this example, only writers see the editor launcher.
 
 ```tsx
 import { createQubix } from "@qubix-editor/editor/runtime";
 
 const qubix = createQubix({ catalog });
 
-function Page() {
-  const { page, update, canEdit } = usePage("home");
-  return (
-    <qubix.Page config={page} onChange={update}>
-      {canEdit && <qubix.Editor />}
-    </qubix.Page>
-  );
-}
+<qubix.Page config={page} onChange={canEdit ? setPage : undefined}>
+  {canEdit && <qubix.Editor />}
+</qubix.Page>
 ```
 
-See [Getting Started](/overview/getting-started) for a complete walkthrough.
+The [quick start](/overview/getting-started) includes the imports, a working catalog and a first page. Check permissions on the server before saving changes.
+
+## Where to go next
+
+- [Build a custom block](/guides/catalog) and choose a React-only or split catalog.
+- [Try collaboration](/guides/collaboration) and watch two people edit one paragraph.
+- [Automate updates](/guides/server-automation) with the same page JSON in Node.js.
+- [Follow the learning path](/overview/learning-path) for a guided tour of the SDK.

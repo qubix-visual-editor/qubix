@@ -1,6 +1,6 @@
 # Built-in components
 
-`@qubix-editor/editor/integration` ships four core block components: **Box**, **Text**, **RichText**, and **Image**. Bind them to the core catalog with `withCatalogComponents`.
+`@qubix-editor/editor/integration` ships four core block components: **Box**, **Text**, **RichText**, and **Image**. Bind them to the core data catalog with `withCatalogComponents`. The same attach step works for a React-only app and for a split `catalog.ts` / `runtime.tsx` setup.
 
 ## Wiring core blocks
 
@@ -29,10 +29,11 @@ Box supports nested children and editor layout settings (padding, max width, ali
 
 ## Text
 
-Plain text block with alignment props. Built-in `Text` does **not** ship a `variant` field — add one via `field.*` if you need a type scale. When present, `Text` resolves the device tuple and sets `data-variant` on `p[data-text]`.
+Plain text block with alignment props. Built-in `Text` does **not** ship a `variant` field — add one with `withCatalogProps` if you need a type scale. When present, `Text` resolves the device tuple and sets `data-variant` on `p[data-text]`.
 
-```tsx
-import { Box, Image, RichText, Text, textCatalogProps } from "@qubix-editor/editor/integration";
+```ts
+// catalog.ts
+import { coreQubixNodesCatalog, withCatalogProps } from "@qubix-editor/editor/catalog";
 import { field } from "@qubix-editor/editor/schema";
 
 const appTypographyVariantField = field.select({
@@ -46,23 +47,21 @@ const appTypographyVariantField = field.select({
   getOptionPreview: (value) => ({ className: `app-type-${value}` }),
 });
 
-const appTextCatalogProps = {
-  ...textCatalogProps,
-  variant: appTypographyVariantField,
-} as const;
+export const definitions = withCatalogProps(coreQubixNodesCatalog, {
+  text: { variant: appTypographyVariantField },
+  richText: { variant: appTypographyVariantField },
+});
+```
 
-withCatalogComponents(
-  catalog,
-  {
-    box: Box,
-    text: Text,
-    richText: RichText,
-    image: Image,
-  },
-  {
-    text: { props: appTextCatalogProps },
-  },
-);
+```tsx
+// runtime.tsx
+import { withCatalogComponents } from "@qubix-editor/editor/runtime";
+import { Box, Image, RichText, Text } from "@qubix-editor/editor/integration";
+import { definitions } from "./catalog";
+
+const catalog = withCatalogComponents(definitions, {
+  box: Box, text: Text, richText: RichText, image: Image,
+});
 ```
 
 Style via host CSS on `p[data-text][data-variant="…"]` (and the shared preview class). See [RichText → Style](#style) for the full multi-surface selector pattern used in the sandbox.
@@ -77,7 +76,7 @@ Formatted HTML block (`type: "richText"`). Catalog props: `content`, `color`, `t
 
 Bind the public `RichText` component with the rest of the core catalog (see [Wiring core blocks](#wiring-core-blocks)).
 
-The catalog component stays the public `RichText` on the canvas. When the author starts editing a `richText` block, the on-page editor mounts a TipTap field over it (lazy-loaded, one active instance). `createRendererFromCatalog` keeps your catalog component — usually the public `RichText`, which renders sanitized HTML via `dangerouslySetInnerHTML`.
+The catalog component stays the public `RichText` on the canvas. When the author starts editing a `richText` block, the on-page editor mounts a TipTap field over it (lazy-loaded, one active instance). `createRendererFromCatalog` keeps your catalog component — usually the public `RichText`, which renders stored HTML via `dangerouslySetInnerHTML`. Sanitize external HTML before saving it.
 
 Keep TipTap editor code behind `@qubix-editor/editor/editor`. Published routes only need the catalog component.
 
@@ -125,23 +124,17 @@ Allowed HTML (enforced at write time by `sanitizeRichTextHtml` on editor commit 
 ### Custom props and component
 
 ```tsx
-import { richTextCatalogProps, RichText } from "@qubix-editor/editor/integration";
-
-const appRichTextCatalogProps = {
-  ...richTextCatalogProps,
-  variant: appTypographyVariantField,
-} as const;
-
-withCatalogComponents(
-  coreQubixNodesCatalog,
-  { box: Box, text: Text, richText: RichText, image: Image },
-  { richText: { props: appRichTextCatalogProps } },
-);
+const richDefinitions = withCatalogProps(coreQubixNodesCatalog, {
+  richText: { variant: appTypographyVariantField },
+});
+withCatalogComponents(richDefinitions, {
+  box: Box, text: Text, richText: RichText, image: Image,
+});
 ```
 
 | Goal | Approach |
 | --- | --- |
-| Extra fields (`variant`, …) | Spread `richTextCatalogProps` + `withCatalogComponents` props override |
+| Extra fields (`variant`, …) | Add fields with `withCatalogProps` |
 | Tune look without a new component | Host CSS on `[data-rich-text]` / `p[data-text]` / `.ProseMirror` + preview `className` (see above) |
 | Custom **published** look | Pass your own component as `richText:` in `withCatalogComponents` (keep `data-rich-text` + `data-variant` if you want the same CSS hooks; sanitize HTML yourself if it did not come from the editor write path) |
 | Custom **editing** UX | New block `type` via `defineBlock`, `defineCatalog` — TipTap swap is hard-coded only for `"richText"`; a custom published `RichText` does **not** change the canvas editor |

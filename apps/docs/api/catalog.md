@@ -1,28 +1,28 @@
 # @qubix-editor/editor/catalog
 
-Core block catalog and catalog definition primitives.
+Data-only block catalog for Node.js and the browser. Definitions here have no React components. Attach components with [`withCatalogComponents`](/api/runtime) when you render or edit in the browser. For a React-only catalog that includes `component` on `defineBlock`, use [`/runtime`](/api/runtime).
 
 ## Constants
 
 | Export | Description |
 | --- | --- |
-| `coreQubixNodesCatalog` | Built-in `box`, `text`, `richText`, `image` catalog items (placeholder components) |
+| `coreQubixNodesCatalog` | Built-in `box`, `text`, `richText`, `image` data catalog items |
 
 ## Functions
 
 | Export | Description |
 | --- | --- |
-| `defineBlock(definition)` | Infer component and layer name props from a field map |
+| `defineBlock(definition)` | Build a data-only block from a field map |
 | `defineCatalog(blocks)` | Combine blocks with unique types into a typed catalog |
 | `InferCatalogBlock<typeof catalog>` | Derive the node union from the catalog |
-| `withCatalogComponents(catalog, components, overrides?)` | Bind React components to catalog items |
+| `withCatalogProps(catalog, changes, options?)` | Merge fields by name and rebuild the schema, defaults and factory. Optional; use it only to extend an existing definition |
 | `mergeQubixNodeCatalogs(...catalogs)` | Merge catalogs (later wins on type collision) |
 | `createQubixNodeFactory(catalog)` | Factory for programmatic page config |
 | `createQubixNodeSchemaFromCatalog(catalog)` | Build Zod discriminated union from catalog |
-| `createCatalogTemplates(catalog, definitions)` | Build `CatalogTemplate[]` for `createEditorFromCatalog({ templates })` |
-| `catalogPlaceholderComponent` | No-op component for catalog-only definitions |
+| `createCatalogTemplates(catalog, definitions)` | Build `CatalogTemplate[]` for `createQubix({ templates })` |
+| `createPageConfigValidatorFromCatalog({ catalog })` | Validate page JSON against the catalog |
 
-## withCatalogComponents
+## Bind components with /runtime
 
 The second argument must provide a React component for every `type` in the catalog.
 
@@ -41,26 +41,27 @@ const catalog = withCatalogComponents(coreQubixNodesCatalog, {
 
 ## defineBlock and defineCatalog
 
-```tsx
-import { defineBlock, defineCatalog } from "@qubix-editor/editor/runtime";
+```ts
+import { defineBlock, defineCatalog } from "@qubix-editor/editor/catalog";
+import { field } from "@qubix-editor/editor/schema";
 
 export const customCatalog = defineCatalog([
   defineBlock({
     type: "docHeroSection",
     name: "Hero section",
-    component: HeroSection,
-    props: heroSectionCatalogProps,
-    layerIcon: <Icon />,
+    props: { heading: field.text({ label: "Heading", default: "Welcome" }) },
   }),
 ]);
 ```
+
+Pass this catalog to `createEditorCore` on the server. In the browser, attach components with `withCatalogComponents`. See [the two catalog paths](/guides/catalog).
 
 ## createCatalogTemplates
 
 ```tsx
 import { createCatalogTemplates } from "@qubix-editor/editor/catalog";
 
-export const appTemplates = createCatalogTemplates(catalog, [
+export const appTemplates = createCatalogTemplates(customCatalog, [
   {
     id: "hero-section",
     title: "Hero",
@@ -71,27 +72,23 @@ export const appTemplates = createCatalogTemplates(catalog, [
   },
 ]);
 
-// Pass to createEditorFromCatalog({ templates: appTemplates })
+// Pass to createQubix({ templates: appTemplates })
 ```
 
-Each definition receives the catalog node factory so templates stay typed against your block set. Pass the result as `templates` to [`createEditorFromCatalog`](/api/editor).
+Each definition receives the catalog node factory so templates stay typed against your block set. Pass the result as `templates` to [`createQubix`](/api/runtime#createqubix).
 
 ## Types
 
 | Type | Description |
 | --- | --- |
 | `CoreQubixNode` | Union of core block types |
-| `QubixNodeCatalogItem` | Full catalog item shape |
+| `CatalogItem` | Data catalog item |
 | `CreateQubixNodeFromCatalog` | Node factory function type |
 | `DefaultChildrenFactory` | Slot default children factory |
-| `CatalogOverrides` | Prop overrides for `withCatalogComponents` |
+| `DocumentCatalogItem` | Minimal core input |
 | `CatalogTemplateDefinition` | Input shape for `createCatalogTemplates` |
 
 `CatalogTemplate` (the value passed to the editor factory) is exported from [`@qubix-editor/editor/editor`](/api/editor) and re-exported from [`@qubix-editor/editor/runtime`](/api/runtime).
-
-## Import path note
-
-`defineBlock`, `defineCatalog`, `withCatalogComponents`, and `createCatalogTemplates` are exported from both `@qubix-editor/editor/catalog` and `@qubix-editor/editor/runtime`. Prefer `/catalog` when defining blocks.
 
 ## Guides
 

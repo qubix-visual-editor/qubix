@@ -1,6 +1,6 @@
 # @qubix-editor/editor/runtime
 
-Page renderer, validators, and catalog re-exports.
+Page renderer, validators, and React catalogs.
 
 ## Functions
 
@@ -9,22 +9,37 @@ Page renderer, validators, and catalog re-exports.
 | `createQubix(options)` | Returns `Page`, `Editor`, `validateConfig` and `createBlock` |
 | `createRendererFromCatalog(params)` | Returns `{ renderPage, validateConfig }` |
 | `createPageConfigValidatorFromCatalog(params)` | Standalone validator factory |
+| `defineBlock(definition)` | Build a React catalog item. Requires `component` |
+| `defineCatalog(blocks)` | Combine React catalog items with unique types |
+| `mergeQubixNodeCatalogs(...catalogs)` | Merge React catalogs (later wins on type collision) |
+| `withCatalogComponents(catalog, components, overrides?)` | Attach components to a data catalog from [`/catalog`](/api/catalog) |
 | `parseModalIdFromHref(href)` | Extract modal id from `modal://` href |
 | `parseActionNameFromHref(href)` | Extract action name from `action://` href |
 
-## Catalog re-exports
+## React catalogs
 
-Everything from `@qubix-editor/editor/catalog` is re-exported:
+Use `defineBlock` and `defineCatalog` here for a React-only catalog. `defineBlock` accepts `component`, and optionally `layerIcon` and `getLayerName`.
 
-- `defineBlock`, `defineCatalog`, `withCatalogComponents`, `mergeQubixNodeCatalogs`
-- `coreQubixNodesCatalog`, `createQubixNodeFactory`, `createCatalogTemplates`
-- All catalog types
+```tsx
+import { defineBlock, defineCatalog } from "@qubix-editor/editor/runtime";
 
-Prefer `@qubix-editor/editor/catalog` when defining blocks. Use `@qubix-editor/editor/runtime` when rendering published pages.
+const catalog = defineCatalog([
+  defineBlock({
+    type: "hero",
+    name: "Hero",
+    component: Hero,
+    props: heroProps,
+  }),
+]);
+```
+
+To reuse a [shared data catalog](/guides/catalog#split-catalog-for-server-core), call `withCatalogComponents(definitions, components, overrides?)`. Supply a component for each block type. Each entry in `CatalogOverrides` accepts `layerIcon`, `getLayerName` and `fields` keyed by field path. The resulting `QubixNodeCatalogItem` keeps the original schema and defaults.
+
+`/runtime` also re-exports data helpers such as `withCatalogProps` and `coreQubixNodesCatalog`. Prefer `/catalog` when the module must stay Node-safe.
 
 ## createQubix
 
-Pass `catalog` or `catalogGroups` and optionally `renderModal` and `loadEditorOptions`. The same factory supports public and editable pages. See [the React examples](/guides/editor-runtime) and [what ships in the initial bundle](/guides/editor-runtime#what-ships-in-the-initial-bundle).
+Pass `catalog` or `catalogGroups`. You can supply `actionNames`, `providerData` and `renderModal` up front and load editor options with `loadEditorOptions`. The same factory supports public and editable pages. See [the React examples](/guides/editor-runtime) and [what ships in the initial bundle](/guides/editor-runtime#what-ships-in-the-initial-bundle).
 
 | Component | Props |
 | --- | --- |
@@ -32,6 +47,10 @@ Pass `catalog` or `catalogGroups` and optionally `renderModal` and `loadEditorOp
 | `qubix.Editor` | `onSave`, `onPublish`, `uploadFile`, `placement`, `draggable`, `active`, `defaultActive`, `onActiveChange`, `defaultTab`, `styleBlockTypes`, `collaboration` |
 
 Without `onChange` the page is read-only. Reflect the emitted object back into `config` to retain undo history. Use `qubix.validateConfig(input)` before rendering external documents and `qubix.createBlock(type, options?)` for typed defaults. Pass only the options you need, for example `qubix.createBlock("box", { children: [qubix.createBlock("text")] })`. The available options are `props`, `layout`, and `children`. `onSave` and `onPublish` receive the current page. `uploadFile(file)` returns a promise for the file URL.
+
+### Collaboration
+
+The `collaboration` prop accepts a function that receives the current editor API and returns React content. Render [`<Collaboration />` from `@qubix-editor/realtime-client`](/api/realtime-client#react-example) inside this callback. Omit the prop to keep the editor standalone.
 
 ### Block styles
 
@@ -80,12 +99,16 @@ renderPage(pageConfig, {
 | `providerData` | `Record<string, unknown>` | Context data for blocks |
 | `actions` | `QubixActionsMap` | Handlers for `action://` links |
 
-Authoring-side action names for the editor link picker come from `createEditorFromCatalog({ actionNames })` — see [Editor runtime](/guides/editor-runtime). Published `renderPage` options are `mode`, `providerData`, and `actions`.
+Authoring-side action names for the editor link picker come from `createQubix({ actionNames })` — see [Editor runtime](/guides/editor-runtime). Published `renderPage` options are `mode`, `providerData`, and `actions`.
 
 ## Types
 
 | Type | Description |
 | --- | --- |
+| `CreateQubixOptions` | Options for the shared page and editor runtime |
+| `QubixPageProps` / `QubixEditorProps` | Props for the two components returned by `createQubix` |
+| `LazyEditorOptions` | Options loaded when the editor opens |
+| `ValidateConfigInput` / `ValidateConfigFn` | Input and validator signature. The validator supplies missing `version` and `modals`. |
 | `CreateRendererFromCatalogParams` | Renderer factory params |
 | `PublicPageRuntimeFromCatalog` | Factory return type |
 | `RenderPageFromCatalog` | Render function type |

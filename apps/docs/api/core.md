@@ -1,16 +1,19 @@
 # @qubix-editor/editor/core
 
-Use `createEditorCore` in Node.js or client code. It requires no DOM, React or CSS. Pass the data portion of your catalog. A React catalog also works when already available in the browser.
+Use `createEditorCore` in Node.js or client code. It requires no DOM, React or CSS. Pass a data catalog from [`@qubix-editor/editor/catalog`](/api/catalog). A React catalog also works when already available in the browser.
 
 ```ts
+import { defineBlock, defineCatalog } from "@qubix-editor/editor/catalog";
 import { createEditorCore } from "@qubix-editor/editor/core";
-import * as z from "zod/mini";
+import { field } from "@qubix-editor/editor/schema";
 
-const catalog = [{
-  type: "hero",
-  schema: z.object({ title: z.string() }),
-  defaultProps: { title: "Welcome" },
-}];
+const catalog = defineCatalog([
+  defineBlock({
+    type: "hero",
+    name: "Hero",
+    props: { title: field.text({ label: "Title", default: "Welcome" }) },
+  }),
+]);
 const editor = createEditorCore({ catalog, config: { blocks: [] } });
 const unsubscribe = editor.subscribe(() => console.log(editor.getSnapshot()));
 const hero = editor.insert("hero");
@@ -48,7 +51,7 @@ Pass `createEditorCore<MyNode>` for a typed block union. The initial document mu
 | `subscribe(listener)`, `getSnapshot()` | Subscribe returns an unsubscribe function. The snapshot reference stays stable until the next change. Treat snapshots and JSON as immutable. |
 | `dispose()` | Release subscriptions and history. |
 
-Keep data-only catalog definitions in a module that imports no React components. Attach component and inspector metadata when building your browser catalog.
+Keep data-only catalog definitions in a module that imports no React components. Attach components with `withCatalogComponents` when building the browser catalog. Core can also accept the low-level item shape `{ type, schema, defaultProps }`.
 
 ## Replace or clear children
 

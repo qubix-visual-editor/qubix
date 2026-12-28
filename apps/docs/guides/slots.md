@@ -4,6 +4,8 @@ For Tabs, Accordion and Carousel, use one Box per item. Each Box handles canvas 
 
 ## Define a slot block
 
+`slot` and `defaultChildren` belong on the data definition. In a React-only app, keep `component` on the same `/runtime` `defineBlock`:
+
 ```tsx
 import { defineBlock, defineCatalog } from "@qubix-editor/editor/runtime";
 import { LayoutPanelLeft } from "lucide-react";
@@ -29,6 +31,8 @@ export const tabsQubixNodesCatalog = defineCatalog([
   }),
 ]);
 ```
+
+If Core also runs on the server, put the same fields, `slot` and `defaultChildren` in `/catalog` `defineBlock`, then attach `Tabs` with `withCatalogComponents`. See [Catalog & custom blocks](/guides/catalog).
 
 | Catalog option | Purpose |
 | --- | --- |

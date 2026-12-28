@@ -1,4 +1,3 @@
-import Dagre from "@dagrejs/dagre";
 import {
   Handle,
   MarkerType,
@@ -50,28 +49,58 @@ const nodeTypes = {
   archBundle: ArchBundleNode,
 } satisfies NodeTypes;
 
-const NODE_W = 260;
+const NODE_W = 240;
 const NODE_H = 72;
 const BUNDLE_W = 140;
 const BUNDLE_H = 32;
 
 const graphNodes: Node[] = [
   {
-    id: "catalog",
+    id: "react-catalog",
     type: "archItem",
-    position: { x: 0, y: 0 },
+    position: { x: 24, y: 16 },
     data: {
-      section: "Host React app",
-      title: "Catalog",
-      subtitle: "components + field schemas",
+      section: "React-only",
+      title: "React catalog",
+      subtitle: "/runtime defineBlock + component",
+    },
+  },
+  {
+    id: "data-catalog",
+    type: "archItem",
+    position: { x: 400, y: 16 },
+    data: {
+      section: "Shared catalog",
+      title: "catalog.ts",
+      subtitle: "fields and schemas, no React",
+    },
+  },
+  {
+    id: "bind-components",
+    type: "archItem",
+    position: { x: 280, y: 140 },
+    data: {
+      section: "Browser",
+      title: "withCatalogComponents",
+      subtitle: "attach React components",
+    },
+  },
+  {
+    id: "core",
+    type: "archItem",
+    position: { x: 560, y: 140 },
+    data: {
+      section: "Server",
+      title: "createEditorCore",
+      subtitle: "commands on JSON",
     },
   },
   {
     id: "page-config",
     type: "archItem",
-    position: { x: 0, y: 0 },
+    position: { x: 24, y: 260 },
     data: {
-      section: "Host React app",
+      section: "Host app",
       title: "Page config JSON",
       subtitle: "blocks, props, layout",
     },
@@ -79,31 +108,13 @@ const graphNodes: Node[] = [
   {
     id: "bundle",
     type: "archBundle",
-    position: { x: 0, y: 0 },
+    position: { x: 300, y: 364 },
     data: { title: "createQubix" },
-  },
-  {
-    id: "create-renderer",
-    type: "archItem",
-    position: { x: 0, y: 0 },
-    data: {
-      section: "Page runtime",
-      title: "qubix.Page",
-    },
-  },
-  {
-    id: "render-page",
-    type: "archItem",
-    position: { x: 0, y: 0 },
-    data: {
-      title: "QubixProvider",
-      subtitle: "page canvas and blocks",
-    },
   },
   {
     id: "create-editor",
     type: "archItem",
-    position: { x: 0, y: 0 },
+    position: { x: 80, y: 440 },
     data: {
       section: "Editor runtime",
       title: "qubix.Editor",
@@ -111,12 +122,30 @@ const graphNodes: Node[] = [
     },
   },
   {
+    id: "create-renderer",
+    type: "archItem",
+    position: { x: 460, y: 440 },
+    data: {
+      section: "Page runtime",
+      title: "qubix.Page",
+    },
+  },
+  {
     id: "editor-ui",
     type: "archItem",
-    position: { x: 0, y: 0 },
+    position: { x: 80, y: 552 },
     data: {
       title: "QubixEditorProvider",
       subtitle: "selection, history and controls",
+    },
+  },
+  {
+    id: "render-page",
+    type: "archItem",
+    position: { x: 460, y: 552 },
+    data: {
+      title: "QubixProvider",
+      subtitle: "page canvas and blocks",
     },
   },
 ];
@@ -124,7 +153,10 @@ const graphNodes: Node[] = [
 const edgeStyle = { strokeWidth: 1.5 };
 
 const graphEdges: Edge[] = [
-  { id: "e-catalog-bundle", source: "catalog", target: "bundle", style: edgeStyle },
+  { id: "e-react-catalog-bundle", source: "react-catalog", target: "bundle", style: edgeStyle },
+  { id: "e-data-catalog-bind", source: "data-catalog", target: "bind-components", style: edgeStyle },
+  { id: "e-data-catalog-core", source: "data-catalog", target: "core", style: edgeStyle },
+  { id: "e-bind-bundle", source: "bind-components", target: "bundle", style: edgeStyle },
   { id: "e-config-bundle", source: "page-config", target: "bundle", style: edgeStyle },
   {
     id: "e-bundle-renderer",
@@ -156,36 +188,15 @@ const graphEdges: Edge[] = [
   },
 ];
 
-function layoutWithDagre(nodes: Node[], edges: Edge[]): Node[] {
-  const g = new Dagre.graphlib.Graph().setDefaultEdgeLabel(() => ({}));
-  g.setGraph({ rankdir: "TB", nodesep: 48, ranksep: 56, marginx: 16, marginy: 16 });
-
-  for (const node of nodes) {
-    const isBundle = node.type === "archBundle";
-    g.setNode(node.id, {
-      width: isBundle ? BUNDLE_W : NODE_W,
-      height: isBundle ? BUNDLE_H : NODE_H,
-    });
-  }
-
-  for (const edge of edges) {
-    g.setEdge(edge.source, edge.target);
-  }
-
-  Dagre.layout(g);
-
+function withNodeSize(nodes: Node[]): Node[] {
   return nodes.map((node) => {
-    const pos = g.node(node.id);
     const isBundle = node.type === "archBundle";
-    const w = isBundle ? BUNDLE_W : NODE_W;
-    const h = isBundle ? BUNDLE_H : NODE_H;
     return {
       ...node,
-      position: {
-        x: pos.x - w / 2,
-        y: pos.y - h / 2,
+      style: {
+        width: isBundle ? BUNDLE_W : NODE_W,
+        height: isBundle ? BUNDLE_H : NODE_H,
       },
-      style: { width: w },
     };
   });
 }
@@ -211,7 +222,7 @@ function useColorMode(): "light" | "dark" {
 
 export function ArchitectureFlow() {
   const colorMode = useColorMode();
-  const nodes = useMemo(() => layoutWithDagre(graphNodes, graphEdges), []);
+  const nodes = useMemo(() => withNodeSize(graphNodes), []);
   const edges = useMemo(
     () =>
       graphEdges.map((edge) => ({
@@ -229,8 +240,8 @@ export function ArchitectureFlow() {
         nodeTypes={nodeTypes}
         colorMode={colorMode}
         fitView
-        fitViewOptions={{ padding: 0.12, minZoom: 0.5, maxZoom: 1.25 }}
-        minZoom={0.4}
+        fitViewOptions={{ padding: 0.12, minZoom: 0.25, maxZoom: 1.25 }}
+        minZoom={0.25}
         maxZoom={1.5}
         nodesDraggable={false}
         nodesConnectable={false}
