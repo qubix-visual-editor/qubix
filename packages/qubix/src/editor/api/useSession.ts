@@ -31,14 +31,18 @@ export function useSession(
   const chrome = useEditorChrome(options, active, change);
   const selection = useBlockSelection(environment);
   const history = useHistory(environment, setNotice, environment.suspendHistory);
+  const [repairing, setRepairing] = useState(false);
 
   const persistence = usePersistence(
     environment,
     setNotice,
     () => history.core.getSnapshot().config,
+    repairing,
   );
 
   const api = {
+    repairing,
+    setRepairing,
     core: history.core,
     attach: history.attach,
     applyRemote: history.applyRemote,

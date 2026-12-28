@@ -15,7 +15,8 @@ export function useRichCanvasEdit(session: Session, latest: RefObject<Session>) 
     setOpenedRevision(revision);
   } else if (
     rich &&
-    (richNodeId == null ||
+    (session.api.repairing ||
+      richNodeId == null ||
       selected !== richNodeId ||
       tab !== "edit" ||
       collapsed ||

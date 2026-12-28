@@ -14,6 +14,9 @@ export interface CollaborationBinding {
 }
 
 export interface CollaborationApi {
+  getMetadata?(): import("../catalog/portable").PortableCatalog;
+  validateRemote?: import("../catalog/validate").ValidateConfigFn;
+  setRepairing?(active: boolean): void;
   getConfig(): PageConfig;
   applyRemote(config: PageConfig): boolean;
   attach(binding: CollaborationBinding): () => void;

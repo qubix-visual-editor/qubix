@@ -16,10 +16,13 @@ export function useCanvasEditingListeners({
   latest,
   scope,
   revision,
+  repairing,
   setRich,
   onHover,
-}: Omit<InlineEditSession, "cleanup"> & { revision: number }) {
+}: Omit<InlineEditSession, "cleanup"> & { revision: number; repairing: boolean }) {
   useEffect(() => {
+    if (repairing) return;
+
     const editingSession: InlineEditSession = {
       latest,
       scope,
@@ -35,10 +38,12 @@ export function useCanvasEditingListeners({
     for (const type of ["click", "auxclick", "dblclick"] as const) {
       window.addEventListener(type, onClick, { capture: true, signal });
     }
+
     window.addEventListener("pointerover", onHoverEvent, { signal });
+
     return () => {
       controller.abort();
       editingSession.cleanup?.();
     };
-  }, [latest, scope, revision, setRich, onHover]);
+  }, [latest, scope, revision, repairing, setRich, onHover]);
 }

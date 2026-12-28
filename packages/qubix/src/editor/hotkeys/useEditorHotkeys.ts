@@ -31,20 +31,20 @@ export function useEditorHotkeys(
     const options = { capture: true, signal: controller.signal };
 
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" && owner.owns(event)) {
+      if (!latest.current.session.api.repairing && event.key !== "Escape" && owner.owns(event)) {
         handleEditorKeyDown(event, latest.current);
       }
     };
 
     // Let inputs and menus handle Escape before clearing the canvas selection.
     const onEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && owner.owns(event)) {
+      if (!latest.current.session.api.repairing && event.key === "Escape" && owner.owns(event)) {
         handleEditorKeyDown(event, latest.current);
       }
     };
 
     const onPaste = (event: ClipboardEvent) => {
-      if (owner.owns(event)) {
+      if (!latest.current.session.api.repairing && owner.owns(event)) {
         handleEditorPaste(event, latest.current);
       }
     };

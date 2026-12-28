@@ -39,7 +39,7 @@ export function useDrag(session: Session) {
   const latest = useRef(session);
   const cancel = useRef<() => void>(undefined);
   const start: StartDrag = (event, item, label) => {
-    if (event.button !== 0 || !event.isPrimary) {
+    if (event.button !== 0 || !event.isPrimary || latest.current.api.repairing) {
       return;
     }
 
@@ -60,6 +60,12 @@ export function useDrag(session: Session) {
   useLayoutEffect(() => {
     latest.current = session;
   });
+
+  useEffect(() => {
+    if (session.api.repairing) {
+      cancel.current?.();
+    }
+  }, [session.api.repairing]);
 
   useEffect(() => {
     return () => {

@@ -19,7 +19,14 @@ export function useCanvasEditing(session: Session) {
   });
 
   useVariableHighlights(session.environment.pageConfig, scope);
-  useCanvasEditingListeners({ latest, scope, revision: session.revision, setRich, onHover });
+  useCanvasEditingListeners({
+    latest,
+    scope,
+    revision: session.revision,
+    repairing: session.api.repairing,
+    setRich,
+    onHover,
+  });
 
   useLayoutEffect(() => {
     setEditing(true);

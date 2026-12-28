@@ -7,6 +7,7 @@ export function usePersistence(
   environment: EmbeddedEnvironment,
   setNotice: (message: string) => void,
   getConfig: () => EmbeddedEnvironment["pageConfig"],
+  disabled = false,
 ) {
   const [isSaving, setSaving] = useState(false);
   const busy = useRef(false);
@@ -14,7 +15,7 @@ export function usePersistence(
   const persist = async (kind: "onSaveDraft" | "onPublish") => {
     const callback = environment.persistence?.[kind];
 
-    if (!callback || busy.current) {
+    if (disabled || !callback || busy.current) {
       return;
     }
 

@@ -31,6 +31,7 @@ export default function EmbeddedEditor({ options, onClose }: Props) {
   const commands = createCommands(session);
   const editing = useCanvasEditing(session);
   const drag = useDrag(session);
+  const repairing = session.api.repairing;
   const [overlay, setOverlay] = useState<HTMLDivElement | null>(null);
   const overlays = useRef<HTMLDivElement>(null);
 
@@ -50,27 +51,31 @@ export default function EmbeddedEditor({ options, onClose }: Props) {
         {options.collaboration && <div ref={setOverlay} />}
         <VisibilityOverlays environment={session.environment} />
 
-        {editing.hover &&
+        {!repairing &&
+          editing.hover &&
           editing.hover !== session.selected &&
           !session.selectedIds.includes(editing.hover) && (
             <div className={styles.hoverFrame} data-overlay-for={editing.hover} />
           )}
-        {session.selectedIds
-          .filter((id) => id !== session.selected)
-          .map((id) => (
-            <div key={id} className={styles.frame} data-overlay-for={id} data-selected-extra="" />
-          ))}
-        <Frame
-          environment={session.environment}
-          commands={commands}
-          start={drag.start}
-          selectBlock={session.selectBlock}
-        />
+        {!repairing &&
+          session.selectedIds
+            .filter((id) => id !== session.selected)
+            .map((id) => (
+              <div key={id} className={styles.frame} data-overlay-for={id} data-selected-extra="" />
+            ))}
+        {!repairing && (
+          <Frame
+            environment={session.environment}
+            commands={commands}
+            start={drag.start}
+            selectBlock={session.selectBlock}
+          />
+        )}
       </div>
 
       <Panel {...{ commands, editing, drag, options, onClose, overlay }} />
 
-      {editing.rich && commands.block?.type === "richText" ? (
+      {!repairing && editing.rich && commands.block?.type === "richText" ? (
         <Suspense fallback={null}>
           <RichTextField
             key={commands.block.id}
@@ -85,7 +90,7 @@ export default function EmbeddedEditor({ options, onClose }: Props) {
         </Suspense>
       ) : null}
 
-      {drag.overlay}
+      {!repairing && drag.overlay}
     </div>,
     document.body,
   );

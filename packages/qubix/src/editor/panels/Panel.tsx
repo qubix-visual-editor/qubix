@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { Suspense, useState } from "react";
 
+import { serializeCatalog } from "../../catalog/portable";
 import { activeCanvas, ancestorChain } from "../../document/canvas";
 import { editableSelectedIds } from "../core/selection/selection";
 import { useEditorSession } from "../provider/editorSession";
@@ -265,6 +266,9 @@ export function Panel({ commands, options, onClose, drag, editing, overlay }: Pr
       </header>
 
       {options.collaboration?.({
+        getMetadata: () => serializeCatalog(environment.resolvedCatalog, environment.templates),
+        validateRemote: api.core.validateConfig,
+        setRepairing: api.setRepairing,
         getConfig: api.core.getConfig,
         applyRemote: api.applyRemote,
         attach: api.attach,
@@ -274,7 +278,7 @@ export function Panel({ commands, options, onClose, drag, editing, overlay }: Pr
         notify: setNotice,
       })}
 
-      <div className={styles.contents}>
+      <div className={styles.contents} inert={api.repairing}>
         <Toolbar />
         {notice ? (
           <div role="status" className={styles.notice}>
