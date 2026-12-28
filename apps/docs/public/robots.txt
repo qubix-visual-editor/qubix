@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://docs.qubix-editor.dev/sitemap.xml
+# LLM overview: https://docs.qubix-editor.dev/llms.txt

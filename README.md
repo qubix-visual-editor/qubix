@@ -1,83 +1,133 @@
 # Qubix
 
+**A visual editor for React with real-time collaboration.** Turn your React components into editable blocks. Writers can drag sections into place and edit the same paragraph together. Your app controls access, saves the page as JSON and renders the published version.
+
+[Try the editor](https://qubix-editor.dev/) · [Quick start](https://docs.qubix-editor.dev/overview/getting-started.html) · [Watch collaboration](https://qubix-editor.dev/#collaboration) · [API reference](https://docs.qubix-editor.dev/api/runtime.html) · [npm](https://www.npmjs.com/package/@qubix-editor/editor)
+
 ![Planet Qubix — an astronaut watches blocks orbit a cubic planet](./packages/brand/assets/planet-qubix.svg)
 
-**Visual editor SDK for React.** Embed a drag-and-drop page editor in your app with typed block catalogs, validated JSON config, and a headless production runtime.
-
-- **Website** — [qubix-editor.dev](https://qubix-editor.dev)
-- **Docs** — [docs.qubix-editor.dev](https://docs.qubix-editor.dev)
-- **npm** — [`@qubix-editor/editor`](https://www.npmjs.com/package/@qubix-editor/editor)
-
 ## Quick start
+
+In a React 18+ application, install the editor and Zod.
 
 ```bash
 npm install @qubix-editor/editor zod
 ```
 
+For shared editing, add [`@qubix-editor/realtime-client`](./packages/realtime-client) to your app in this monorepo. The client is a private Yarn workspace. The [sandbox](#try-collaboration-in-two-tabs) already includes it. For standalone editing, omit the client import and the `collaboration` prop.
+
+### Enable visual editing and collaboration
+
+Use the same page ID for loading the document and joining its room. Here, `usePage` is your application's hook for loading, updating and saving the page. The [complete React example](./apps/docs/snippets/CollaborativePage.tsx) uses local state so you can try it without a CMS.
+
 ```tsx
 import { createQubix } from "@qubix-editor/editor/runtime";
+import { Collaboration } from "@qubix-editor/realtime-client";
 
 const qubix = createQubix({ catalogGroups, renderModal });
 
-function PublishedPage() {
-  const { page } = usePage("home");
-  return <qubix.Page config={page} />;
-}
-
 function HomePage({ canEdit }: { canEdit: boolean }) {
-  const { page, update, save, publish, uploadFile } = usePage("home");
+  const pageId = "home";
+  const { page, update, save, publish, uploadFile } = usePage(pageId);
+
   return (
-    <qubix.Page config={page} onChange={update}>
+    <qubix.Page config={page} onChange={canEdit ? update : undefined}>
       {canEdit && (
-        <qubix.Editor onSave={save} onPublish={publish} uploadFile={uploadFile} />
+        <qubix.Editor
+          onSave={save}
+          onPublish={publish}
+          uploadFile={uploadFile}
+          collaboration={(api) => (
+            <Collaboration api={api} room={pageId} />
+          )}
+        />
       )}
     </qubix.Page>
   );
 }
 ```
 
-Your application supplies `usePage`, the catalog and any modal renderer. Keep the factory outside React components. The host checks permissions and stores validated JSON. Opening the editor loads its code and styles on demand.
+The editor supplies `api`. Everyone in the same project and room sees the shared edits. The client connects to `/collaboration` on your site by default. Pass `endpoint` for a separate server. Check write permissions on your server and keep saving and publishing in your app.
 
-Use [Editor Core](./apps/docs/api/core.md) for commands in Node.js. The [React guide](./apps/docs/guides/editor-runtime.md) shows multiple independent editors and lazy options.
+[Client props and lazy loading](./apps/docs/api/realtime-client.md) · [React integration](./apps/docs/guides/editor-runtime.md) · [Custom blocks](./apps/docs/guides/catalog.md)
 
-See the [getting started guide](https://docs.qubix-editor.dev/overview/getting-started) for a full walkthrough.
+## Try collaboration in two tabs
 
-## Monorepo
+Use Node.js 22.13+ and Yarn Classic. For a hosted server, you need a project token and an allowed origin such as `http://localhost:5174`.
 
-| Path | Description |
+1. Run `yarn install --frozen-lockfile` from the repository root.
+2. Set the server address in `apps/sandbox/.env.local`.
+
+   ```dotenv
+   VITE_COLLAB_ENDPOINT=https://realtime.qubix-editor.dev
+   ```
+
+3. Run `yarn sandbox` and open [the sandbox](http://localhost:5174/) in two tabs.
+4. In each tab, select **Открыть редактор** (Open editor), enter your project token and click **Войти** (Join). Change the headline in one tab and watch it update in the other.
+
+The sandbox uses room `/`. Enter the token in the editor and keep it out of client environment variables. A hosted endpoint takes priority over the [optional local server](./apps/docs/examples/sandbox.md#local-server). Without either server, you can still edit locally.
+
+<p align="center">
+  <img src="./.github/assets/03-drag-and-drop.gif" width="720" alt="Dragging a block from the Qubix catalog onto the page. The surrounding blocks move to preview where it will land." />
+</p>
+
+## Render a published page
+
+Pass the JSON from your API or CMS to `PublishedPage`. The renderer validates the
+page and renders its blocks without loading the editor UI.
+
+```tsx
+import { coreQubixNodesCatalog } from "@qubix-editor/editor/catalog";
+import { Box, Image, RichText, Text } from "@qubix-editor/editor/integration";
+import { createRendererFromCatalog, withCatalogComponents } from "@qubix-editor/editor/runtime";
+
+const catalog = withCatalogComponents(coreQubixNodesCatalog, {
+  box: Box,
+  text: Text,
+  richText: RichText,
+  image: Image,
+});
+
+const { validateConfig, renderPage } = createRendererFromCatalog({ catalog });
+
+type PageConfig = Parameters<typeof validateConfig>[0];
+
+export function PublishedPage({ config }: { config: PageConfig }) {
+  const result = validateConfig(config);
+  if (!result.success) return <p>Page unavailable.</p>;
+
+  return renderPage(result.data);
+}
+```
+
+If you use custom blocks, pass the same catalog you use for editing.
+See the [page runtime guide](./apps/docs/guides/page-runtime.md) for actions, modals and provider data.
+
+Share [one catalog](./apps/docs/guides/catalog.md) between Node.js and React. Define fields in `/schema`, extend blocks with `withCatalogProps` from `/catalog`, then attach components with `withCatalogComponents` from `/runtime`.
+
+For server-side updates, [Editor Core](./apps/docs/api/core.md) runs document commands in Node.js without loading React.
+
+## Repository
+
+| Package or app | Purpose |
 | --- | --- |
-| `packages/qubix` | `@qubix-editor/editor` — SDK (editor + page runtime) |
-| `packages/cli` | `@qubix-editor/cli` — block scaffolding CLI |
-| `apps/website` | Marketing site with live editor demo |
-| `apps/sandbox` | Minimal editor integration example |
-| `apps/docs` | Documentation site |
+| [`@qubix-editor/editor`](./packages/qubix) | Visual editor, page renderer, block catalog and document core |
+| [`@qubix-editor/realtime-client`](./packages/realtime-client) | React component for shared editing, cursors and participants |
+| [`@qubix-editor/locale`](./packages/locale) | Editor translations |
+| [`@qubix-editor/cli`](./packages/cli) | Generate a custom block |
+| [Sandbox](./apps/sandbox) | React integration with optional collaboration |
+| [Website](./apps/website) | Editable landing page and feature demos |
+| [Docs](./apps/docs) | VitePress guides and API reference |
 
 ## Development
 
 ```bash
 yarn install --frozen-lockfile
-yarn website   # website + editor
-yarn sandbox   # sandbox + editor
+yarn website   # landing page and editor
+yarn sandbox   # example app and editor
 yarn docs      # documentation
-yarn build     # build all packages
+yarn build     # all workspaces
 ```
-
-Use Node.js 22.13+ and Yarn Classic. The collaboration client is included in
-`packages/realtime-client`. The sandbox works standalone by default.
-
-### Optional collaboration
-
-To use a hosted server, set the endpoint in `apps/sandbox/.env.local` and restart
-`yarn sandbox`:
-
-```dotenv
-VITE_COLLAB_ENDPOINT=https://realtime.qubix-editor.dev
-```
-
-Enter your project token in the editor. The server must allow the sandbox origin.
-An explicit endpoint takes priority over the optional local server.
-Only local server development requires the private `apps/realtime-server`
-submodule. See [local setup](apps/docs/examples/sandbox.md#try-collaboration).
 
 ## License
 

@@ -1,0 +1,56 @@
+# Qubix
+
+> Embed a visual editor in a React page. Writers change live components; the host stores the page as JSON. The same catalog can drive server automation without React. Optional collaboration lets several people edit one document together.
+
+Base URL: https://docs.qubix-editor.dev/
+
+Qubix is an embeddable editor, not a hosted CMS. Your app owns permissions, persistence and publishing.
+
+Three capabilities:
+
+1. **Embed the editor.** `createQubix` from `@qubix-editor/editor/runtime` returns `Page` and `Editor`. Setup details: Quick start and Editor runtime.
+2. **Automate the catalog without React.** Keep block definitions in `@qubix-editor/editor/catalog`. Run `createEditorCore` from `@qubix-editor/editor/core` in Node.js to insert, update, validate and generate pages. No React, DOM or editor CSS.
+3. **Collaborate.** Add `@qubix-editor/realtime-client` and pass `collaboration` to `qubix.Editor`. Details: Collaboration guide and realtime client API.
+
+Catalog has two equal paths:
+
+- React only: `defineBlock` from `/runtime` with `component`, then `createQubix`.
+- Server Core: data-only `defineBlock` in `catalog.ts`, `createEditorCore` in `server.ts`, `withCatalogComponents` in `runtime.tsx`.
+
+Standard fields (`field.text`, `field.select`, `field.color`, `field.list`, …) work without custom UI. Custom fields and `withCatalogProps` are optional. Use `withCatalogProps` only to extend an existing definition.
+
+Node-safe imports: `/catalog`, `/core`, `/schema`. Browser React: `/runtime`. Editor chrome: `/editor`.
+
+## Start here
+
+- [Introduction](https://docs.qubix-editor.dev/): what Qubix is and how a page is edited
+- [Quick start](https://docs.qubix-editor.dev/overview/getting-started): install and embed the editor
+- [Architecture](https://docs.qubix-editor.dev/overview/architecture): catalog paths, JSON and runtimes
+- [Learning path](https://docs.qubix-editor.dev/overview/learning-path): recommended reading order
+
+## Embed and configure
+
+- [Packages](https://docs.qubix-editor.dev/installation/packages): npm package, peers, export subpaths
+- [Editor runtime](https://docs.qubix-editor.dev/guides/editor-runtime): `createQubix`, lazy editor, save and publish
+- [Page runtime](https://docs.qubix-editor.dev/guides/page-runtime): render published JSON without editor chrome
+- [Catalog](https://docs.qubix-editor.dev/guides/catalog): React-only catalog or split catalog for the server
+- [Field schema](https://docs.qubix-editor.dev/guides/field-schema): `field.*` builders and optional custom controls
+- [Page config](https://docs.qubix-editor.dev/guides/page-config): JSON shape of a page
+- [Validation](https://docs.qubix-editor.dev/guides/validation): validate page JSON against the catalog
+
+## Automation without React
+
+- [Server-side automation](https://docs.qubix-editor.dev/guides/server-automation): cron, webhooks, bulk edits, generated pages
+- [Core API](https://docs.qubix-editor.dev/api/core): `createEditorCore` commands
+- [Catalog API](https://docs.qubix-editor.dev/api/catalog): data-only definitions
+
+## Collaboration
+
+- [Enable collaboration](https://docs.qubix-editor.dev/guides/collaboration): connect two editors to one room
+- [Realtime client](https://docs.qubix-editor.dev/api/realtime-client): `Collaboration` component and props
+
+## Optional
+
+- [Runtime API](https://docs.qubix-editor.dev/api/runtime): `createQubix`, React catalogs, `withCatalogComponents`
+- [Sandbox](https://docs.qubix-editor.dev/examples/sandbox): reference React integration
+- [GitHub](https://github.com/qubix-visual-editor/qubix): source repository

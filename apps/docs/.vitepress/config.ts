@@ -8,95 +8,105 @@ const SITE_DESCRIPTION = "Embed a visual page editor in your React app";
 const OG_IMAGE = `${SITE_URL}/og.png`;
 
 function getCanonicalPath(relativePath: string): string {
+  if (relativePath === "overview/introduction.md") return "/";
   const path = relativePath.replace(/(^|\/)index\.md$/, "$1").replace(/\.md$/, "");
   return path ? `/${path.replace(/^\//, "")}` : "/";
 }
 
 const unifiedSidebar = [
   {
-    text: "Overview",
+    text: "Getting started",
+    collapsed: false,
     items: [
-      { text: "Introduction", link: "/overview/introduction" },
+      { text: "Introduction", link: "/" },
+      { text: "Quick start", link: "/overview/getting-started" },
       { text: "Learning path", link: "/overview/learning-path" },
-      { text: "Getting Started", link: "/overview/getting-started" },
-      { text: "Architecture", link: "/overview/architecture" },
     ],
   },
   {
     text: "Installation",
+    collapsed: false,
     items: [
-      { text: "Packages & peer dependencies", link: "/installation/packages" },
-      { text: "Vite / React setup", link: "/installation/vite-react-setup" },
+      { text: "Packages & dependencies", link: "/installation/packages" },
+      { text: "Vite & React", link: "/installation/vite-react-setup" },
       { text: "Editor CSS", link: "/installation/editor-css" },
     ],
   },
   {
-    text: "Guides",
+    text: "Core concepts",
     collapsed: false,
     items: [
-      {
-        text: "Core concepts",
-        items: [
-          { text: "Catalog & custom blocks", link: "/guides/catalog" },
-          { text: "Field schema (field.*)", link: "/guides/field-schema" },
-          { text: "Page config JSON", link: "/guides/page-config" },
-          { text: "Validation & typing", link: "/guides/validation" },
-        ],
-      },
-      {
-        text: "Runtimes",
-        items: [
-          { text: "Editor runtime", link: "/guides/editor-runtime" },
-          { text: "Page runtime", link: "/guides/page-runtime" },
-          { text: "Server-side automation", link: "/guides/server-automation" },
-        ],
-      },
-      {
-        text: "Components & composition",
-        items: [
-          { text: "Built-in components", link: "/guides/built-in-components" },
-          { text: "Slots & composition", link: "/guides/slots" },
-          { text: "Modals & modal links", link: "/guides/modals" },
-        ],
-      },
-      {
-        text: "Styling",
-        items: [
-          { text: "Editor styles", link: "/guides/editor-styles" },
-          { text: "Responsive styling", link: "/guides/responsive-styling" },
-          { text: "Inline text editing", link: "/guides/inline-editing" },
-        ],
-      },
-      {
-        text: "Advanced",
-        items: [
-          { text: "Locales", link: "/guides/locales" },
-          { text: "List search adapters", link: "/guides/list-search-adapters" },
-          { text: "Provider data & context", link: "/guides/provider-data" },
-        ],
-      },
+      { text: "Architecture", link: "/overview/architecture" },
+      { text: "Catalog & custom blocks", link: "/guides/catalog" },
+      { text: "Field schema", link: "/guides/field-schema" },
+      { text: "Page config JSON", link: "/guides/page-config" },
+      { text: "Page variables", link: "/guides/variables" },
+      { text: "Validation & typing", link: "/guides/validation" },
     ],
   },
   {
-    text: "CLI",
-    items: [{ text: "qubix create block", link: "/cli/create-block" }],
+    text: "Collaboration",
+    collapsed: false,
+    items: [
+      { text: "Enable collaboration", link: "/guides/collaboration" },
+      { text: "Realtime client", link: "/api/realtime-client" },
+    ],
   },
   {
-    text: "API Reference",
+    text: "Runtimes",
+    collapsed: true,
     items: [
-      { text: "@qubix-editor/editor/core", link: "/api/core" },
-      { text: "@qubix-editor/editor/editor", link: "/api/editor" },
-      { text: "@qubix-editor/editor/catalog", link: "/api/catalog" },
-      { text: "@qubix-editor/editor/runtime", link: "/api/runtime" },
-      { text: "@qubix-editor/editor/schema", link: "/api/schema" },
-      { text: "@qubix-editor/editor/validation", link: "/api/validation" },
-      { text: "@qubix-editor/editor/integration", link: "/api/integration" },
-      { text: "@qubix-editor/locale", link: "/api/locale" },
+      { text: "Editor runtime", link: "/guides/editor-runtime" },
+      { text: "Page runtime", link: "/guides/page-runtime" },
+      { text: "Server-side automation", link: "/guides/server-automation" },
+    ],
+  },
+  {
+    text: "Components",
+    collapsed: true,
+    items: [
+      { text: "Built-in components", link: "/guides/built-in-components" },
+      { text: "Slots & composition", link: "/guides/slots" },
+      { text: "Modals & modal links", link: "/guides/modals" },
+    ],
+  },
+  {
+    text: "Styling & editing",
+    collapsed: true,
+    items: [
+      { text: "Editor styles", link: "/guides/editor-styles" },
+      { text: "Responsive styling", link: "/guides/responsive-styling" },
+      { text: "Inline text editing", link: "/guides/inline-editing" },
+    ],
+  },
+  {
+    text: "Integrations",
+    collapsed: true,
+    items: [
+      { text: "Locales", link: "/guides/locales" },
+      { text: "List search adapters", link: "/guides/list-search-adapters" },
+      { text: "Provider data & context", link: "/guides/provider-data" },
+      { text: "qubix create block", link: "/cli/create-block" },
+    ],
+  },
+  {
+    text: "API reference",
+    collapsed: true,
+    items: [
+      { text: "core", link: "/api/core" },
+      { text: "editor", link: "/api/editor" },
+      { text: "catalog", link: "/api/catalog" },
+      { text: "runtime", link: "/api/runtime" },
+      { text: "schema", link: "/api/schema" },
+      { text: "validation", link: "/api/validation" },
+      { text: "integration", link: "/api/integration" },
+      { text: "locale", link: "/api/locale" },
       { text: "CSS & SCSS assets", link: "/api/assets" },
     ],
   },
   {
     text: "Examples",
+    collapsed: true,
     items: [
       { text: "Sandbox walkthrough", link: "/examples/sandbox" },
       { text: "Website demo walkthrough", link: "/examples/website-demo" },
@@ -111,6 +121,7 @@ export default withMermaid(
     description: SITE_DESCRIPTION,
     lang: "en-US",
     appearance: false,
+    srcExclude: ["README.md"],
     vite: {
       plugins: [react()],
       optimizeDeps: {
@@ -122,6 +133,8 @@ export default withMermaid(
     },
     sitemap: {
       hostname: SITE_URL,
+      transformItems: (items) =>
+        items.filter((item) => !item.url.includes("overview/introduction")),
     },
     transformHead({ pageData }) {
       const canonicalUrl = `${SITE_URL}${getCanonicalPath(pageData.relativePath)}`;
@@ -131,6 +144,7 @@ export default withMermaid(
       ];
     },
     head: [
+      ["link", { rel: "describedby", href: "/llms.txt" }],
       ["link", { rel: "icon", href: "/logo.svg" }],
       ["meta", { name: "theme-color", content: "#FFFFFF" }],
       ["meta", { property: "og:site_name", content: SITE_TITLE }],
@@ -148,22 +162,15 @@ export default withMermaid(
       nav: [
         {
           text: "Docs",
-          link: "/overview/introduction",
-          activeMatch: "/overview/|/installation/|/guides/|/cli/",
+          link: "/",
+          activeMatch: "^/$|/overview/|/installation/|/guides/|/cli/",
         },
         { text: "API", link: "/api/editor", activeMatch: "/api/" },
         { text: "Examples", link: "/examples/sandbox", activeMatch: "/examples/" },
       ],
       outlineTitle: "On this page",
-      sidebar: {
-        "/overview/": unifiedSidebar,
-        "/installation/": unifiedSidebar,
-        "/guides/": unifiedSidebar,
-        "/cli/": unifiedSidebar,
-        "/api/": unifiedSidebar,
-        "/examples/": unifiedSidebar,
-      },
-      outline: [2, 4],
+      sidebar: unifiedSidebar,
+      outline: [2, 3],
       docFooter: { prev: "Previous", next: "Next" },
       socialLinks: [{ icon: "github", link: "https://github.com/qubix-visual-editor/qubix" }],
       search: { provider: "local" },
