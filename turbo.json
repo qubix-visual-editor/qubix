@@ -10,6 +10,12 @@
       ],
       "outputs": [".vitepress/dist/**"]
     },
+    "website#build": {
+      "dependsOn": ["^build"],
+      "env": ["VITE_COLLAB_ENDPOINT", "VITE_DEMO_TOKEN", "VITE_DEMO_EDITABLE"],
+      "inputs": ["$TURBO_DEFAULT$", ".env*"],
+      "outputs": ["dist/**"]
+    },
     "sandbox#build": {
       "dependsOn": ["^build"],
       "env": ["VITE_COLLAB_ENDPOINT"],

@@ -28,6 +28,8 @@ jobs:
         run: yarn install --frozen-lockfile
 
       - name: Build
+        env:
+          VITE_DEMO_TOKEN: ${{ vars.VITE_DEMO_TOKEN }}
         run: yarn build
 
       - name: Lint

@@ -64,3 +64,16 @@ If a container died: `docker compose -f /opt/qubix/docker-compose.yml ps`.
 If the VPS was recreated: install Docker, restore `/opt/qubix`, restore the SQLite volume, `docker compose up -d`, then re-run both GitHub deploys.
 
 Realtime rooms live in process memory and disappear on restart. Project tokens live in the SQLite volume and need a backup.
+
+## Public collaboration demo
+
+With the realtime-server submodule and workspace dependencies installed, run
+`yarn workspace website dev:demo` for a disposable local project on http://127.0.0.1:5175.
+Restarting the preview issues a new token.
+
+For production, deploy the room restriction on the server first. Issue a dedicated
+project via the admin API with `{"origins":["https://qubix-editor.dev"],"room":"website"}`.
+Verify that the project list reports the room restriction and other room names
+return 403 **before** publishing the token. Set the website repository variable
+`VITE_DEMO_TOKEN` to the public project token and rebuild the website. Leaving
+the variable empty hides the copy button. Never put the admin key in Vite variables.
