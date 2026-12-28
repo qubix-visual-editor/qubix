@@ -35,6 +35,10 @@ it("opens a Qubix modal from a landing button and closes it with Escape or the c
 it("copies the exact displayed token and acknowledges the click", async () => {
   const write = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
   render(<DemoToken token="demo-project-token" />);
+  expect(screen.getByText("Join live collaboration")).toBeTruthy();
+  expect(screen.getByText("Copy the token")).toBeTruthy();
+  expect(screen.getByText("Open the editor")).toBeTruthy();
+  expect(screen.getByText("Paste it and Join")).toBeTruthy();
   fireEvent.click(screen.getByText("demo-project-token"));
   expect(write).toHaveBeenCalledWith("demo-project-token");
   expect(await screen.findByText("Copied")).toBeTruthy();
