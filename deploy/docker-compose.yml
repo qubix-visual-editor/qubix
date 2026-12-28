@@ -24,6 +24,7 @@ services:
       HOST: 0.0.0.0
       PORT: "1234"
       NODE_ENV: production
+      WS_TRUSTED_PROXY: "${WS_TRUSTED_PROXY:-caddy}"
       COLLAB_DB: /data/collaboration.sqlite
     volumes:
       - realtime_data:/data

@@ -77,3 +77,14 @@ Verify that the project list reports the room restriction and other room names
 return 403 **before** publishing the token. Set the website repository variable
 `VITE_DEMO_TOKEN` to the public project token and rebuild the website. Leaving
 the variable empty hides the copy button. Never put the admin key in Vite variables.
+
+## WebSocket admission limits
+
+For an existing VPS, set `WS_TRUSTED_PROXY=caddy` in `/opt/qubix/.env` before
+deploying the server or install the updated Compose file. Otherwise the server
+counts all visitors against the proxy IP. Keep port 1234 private. After editing
+the environment, recreate the realtime container to load it.
+
+The default demo quota covers projects scoped exclusively to the website origin
+and room. Set `WS_DEMO_PROJECT_ID` to an explicit project ID to override this.
+See the realtime-server README for the full list of limits.
