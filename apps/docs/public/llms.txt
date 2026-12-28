@@ -11,6 +11,7 @@ Three capabilities:
 1. **Embed the editor.** `createQubix` from `@qubix-editor/editor/runtime` returns `Page` and `Editor`. Setup details: Quick start and Editor runtime.
 2. **Automate the catalog without React.** Keep block definitions in `@qubix-editor/editor/catalog`. Run `createEditorCore` from `@qubix-editor/editor/core` in Node.js to insert, update, validate and generate pages. No React, DOM or editor CSS.
 3. **Collaborate.** Add `@qubix-editor/realtime-client` and pass `collaboration` to `qubix.Editor`. Details: Collaboration guide and realtime client API.
+4. **Edit through MCP.** A local MCP server joins an existing collaboration room, reads the page catalog and applies live edits. Details: MCP guide.
 
 Catalog has two equal paths:
 
@@ -47,6 +48,7 @@ Node-safe imports: `/catalog`, `/core`, `/schema`. Browser React: `/runtime`. Ed
 ## Collaboration
 
 - [Enable collaboration](https://docs.qubix-editor.dev/guides/collaboration): connect two editors to one room
+- [Edit through MCP](https://docs.qubix-editor.dev/guides/mcp): let an agent join a room and change the live page
 - [Realtime client](https://docs.qubix-editor.dev/api/realtime-client): `Collaboration` component and props
 
 ## Optional

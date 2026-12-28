@@ -9,7 +9,7 @@ Page renderer, validators, and React catalogs.
 | `createQubix(options)` | Returns `Page`, `Editor`, `validateConfig` and `createBlock` |
 | `createRendererFromCatalog(params)` | Returns `{ renderPage, validateConfig }` |
 | `createPageConfigValidatorFromCatalog(params)` | Standalone validator factory |
-| `defineBlock(definition)` | Build a React catalog item. Requires `component` |
+| `defineBlock(definition)` | Build a React catalog item. Requires `component`. Optional `ai` notes are described in [Edit through MCP](/guides/mcp) |
 | `defineCatalog(blocks)` | Combine React catalog items with unique types |
 | `mergeQubixNodeCatalogs(...catalogs)` | Merge React catalogs (later wins on type collision) |
 | `withCatalogComponents(catalog, components, overrides?)` | Attach components to a data catalog from [`/catalog`](/api/catalog) |

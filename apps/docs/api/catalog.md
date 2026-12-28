@@ -21,6 +21,8 @@ Data-only block catalog for Node.js and the browser. Definitions here have no Re
 | `createQubixNodeSchemaFromCatalog(catalog)` | Build Zod discriminated union from catalog |
 | `createCatalogTemplates(catalog, definitions)` | Build `CatalogTemplate[]` for `createQubix({ templates })` |
 | `createPageConfigValidatorFromCatalog({ catalog })` | Validate page JSON against the catalog |
+| `serializeCatalog(catalog, templates?)` | Snapshot names, portable field rules, `ai` notes and section templates as JSON |
+| `deserializeCatalog(meta)` | Rebuild a data catalog from a `serializeCatalog` snapshot |
 
 ## Bind components with /runtime
 
@@ -87,8 +89,12 @@ Each definition receives the catalog node factory so templates stay typed agains
 | `DefaultChildrenFactory` | Slot default children factory |
 | `DocumentCatalogItem` | Minimal core input |
 | `CatalogTemplateDefinition` | Input shape for `createCatalogTemplates` |
+| `BlockAI` | Optional agent guidance on `defineBlock` |
+| `PortableCatalog` | JSON snapshot returned by `serializeCatalog` |
 
 `CatalogTemplate` (the value passed to the editor factory) is exported from [`@qubix-editor/editor/editor`](/api/editor) and re-exported from [`@qubix-editor/editor/runtime`](/api/runtime).
+
+`defineBlock` accepts optional `ai` notes for an agent. See [Edit through MCP](/guides/mcp).
 
 ## Guides
 

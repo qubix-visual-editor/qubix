@@ -71,7 +71,7 @@ import { Collaboration } from "@qubix-editor/realtime-client";
 />
 ```
 
-This uses `/collaboration` on the current origin. See [the full example](/api/realtime-client#react-example) or [load the client on demand](/api/realtime-client#load-the-client-on-demand).
+This uses `/realtime` on the current origin. See [the full example](/api/realtime-client#react-example) or [load the client on demand](/api/realtime-client#load-the-client-on-demand).
 
 ## Independent pages
 

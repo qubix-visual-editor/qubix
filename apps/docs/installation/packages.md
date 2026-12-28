@@ -70,9 +70,10 @@ The client ships in the Qubix repository as a Yarn workspace. Only the optional 
 | Workspace | Role |
 | --- | --- |
 | [`@qubix-editor/realtime-client`](/api/realtime-client) | React component for joining a room, syncing edits and showing participants |
+| [`@qubix-editor/mcp`](/guides/mcp) | Local stdio MCP server that joins an existing collaboration room |
 | `realtime-server` | Private Node.js 22.13+ service that authenticates clients and hosts rooms |
 
-[Add the client to a workspace](/api/realtime-client#add-the-package), [connect a React editor](/api/realtime-client#react-example) or [try it in two tabs](/guides/collaboration#enable-collaboration).
+[Add the client to a workspace](/api/realtime-client#add-the-package), [connect a React editor](/api/realtime-client#react-example) or [try it in two tabs](/guides/collaboration#enable-collaboration). After the room is open, an [MCP agent](/guides/mcp) can join it with `@qubix-editor/mcp`.
 
 ## CLI (dev-time only)
 

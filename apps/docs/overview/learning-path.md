@@ -51,6 +51,7 @@ Pick guides as needed:
 | External list search | [List search adapters](/guides/list-search-adapters) |
 | App context in blocks | [Provider data & context](/guides/provider-data) |
 | Collaborative editing | [Enable collaboration](/guides/collaboration) |
+| Agent edits in a live room | [Edit through MCP](/guides/mcp) |
 | Editor language | [Locales](/guides/locales) |
 
 Scaffold a new block with the CLI: [qubix create block](/cli/create-block).

@@ -8,7 +8,7 @@ Qubix lets people edit a live React page in place. You choose which components t
 
 <div class="intro-actions">
 
-[Quick start →](/overview/getting-started) [Explore the API](/api/runtime)
+[Quick start →](/overview/getting-started) [Explore the API](/api/runtime) [Edit through MCP](/guides/mcp)
 
 </div>
 
@@ -36,9 +36,14 @@ const qubix = createQubix({ catalog });
 
 The [quick start](/overview/getting-started) includes the imports, a working catalog and a first page. Check permissions on the server before saving changes.
 
+## Edit together or through an agent
+
+With [collaboration](/guides/collaboration) enabled, several people can edit one paragraph and see each other’s cursors. The same room can also accept an [MCP agent](/guides/mcp). Copy the room link into the agent chat, ask for a change and watch the open editor update.
+
 ## Where to go next
 
 - [Build a custom block](/guides/catalog) and choose a React-only or split catalog.
 - [Try collaboration](/guides/collaboration) and watch two people edit one paragraph.
+- [Edit through MCP](/guides/mcp) and let an agent change the live page from chat.
 - [Automate updates](/guides/server-automation) with the same page JSON in Node.js.
 - [Follow the learning path](/overview/learning-path) for a guided tour of the SDK.

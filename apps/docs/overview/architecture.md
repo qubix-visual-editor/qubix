@@ -152,7 +152,7 @@ The lower-level [`createEditorFromCatalog`](/api/editor) factory still returns `
 
 ## Live collaboration
 
-The optional client connects editors in the same room and synchronizes their changes. Your application still saves and publishes the page JSON. [Watch the demo and connect two tabs](/guides/collaboration).
+The optional client connects editors in the same room and synchronizes their changes. Your application still saves and publishes the page JSON. [Watch the demo and connect two tabs](/guides/collaboration). An [MCP agent](/guides/mcp) can join that same room, read the catalog and apply live edits.
 
 ## Page runtime
 

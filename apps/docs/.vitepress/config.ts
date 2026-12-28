@@ -49,6 +49,7 @@ const unifiedSidebar = [
     collapsed: false,
     items: [
       { text: "Enable collaboration", link: "/guides/collaboration" },
+      { text: "Edit through MCP", link: "/guides/mcp" },
       { text: "Realtime client", link: "/api/realtime-client" },
     ],
   },
@@ -165,6 +166,7 @@ export default withMermaid(
           link: "/",
           activeMatch: "^/$|/overview/|/installation/|/guides/|/cli/",
         },
+        { text: "MCP", link: "/guides/mcp", activeMatch: "/guides/mcp" },
         { text: "API", link: "/api/editor", activeMatch: "/api/" },
         { text: "Examples", link: "/examples/sandbox", activeMatch: "/examples/" },
       ],

@@ -57,3 +57,7 @@ The [sandbox](/examples/sandbox) includes the client. To connect it to a hosted 
 Double-click the first word of the headline in one tab and replace it. You should see the changes in the other tab without reloading. Both tabs use the same room, `/`. Your app still decides when to save and publish the page.
 
 If the sign-in form is missing, check the server address and restart the sandbox. If you cannot join, check that the project allows your exact origin, including the port. The `?preview` URL opens a read-only page.
+
+## Edit the same room through MCP
+
+After both tabs are in the room, click **Copy room link** and paste it into an MCP client. The agent joins as another participant and can change the page while you watch. See [Edit through MCP](/guides/mcp).

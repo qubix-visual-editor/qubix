@@ -356,6 +356,7 @@ See [Editor runtime](/guides/editor-runtime) and [`createCatalogTemplates` API](
 ## Related
 
 - [Field schema](/guides/field-schema) — define block props
+- [Edit through MCP](/guides/mcp) — optional `ai` notes for an agent in a live room
 - [Built-in components](/guides/built-in-components) — Box, Text, RichText, Image
 - [Slots & composition](/guides/slots) — nested block containers
 - [Editor runtime](/guides/editor-runtime) — pass `templates` and mount the editor

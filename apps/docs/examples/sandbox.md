@@ -59,7 +59,7 @@ git submodule update --init apps/realtime-server
 yarn install --frozen-lockfile
 ```
 
-Set `COLLAB_DEV_ORIGINS=http://localhost:5174` in `apps/realtime-server/.env`. Leave `VITE_COLLAB_ENDPOINT` unset or set it to `/collaboration`. Run `yarn sandbox` to start the server and the Vite proxy. To override the default proxy target, set `COLLAB_PROXY_TARGET=http://127.0.0.1:1234` in `apps/sandbox/.env.development.local` with the appropriate port.
+Set `COLLAB_DEV_ORIGINS=http://localhost:5174` in `apps/realtime-server/.env`. Leave `VITE_COLLAB_ENDPOINT` unset or set it to `/realtime`. Run `yarn sandbox` to start the server and the Vite proxy. To override the default proxy target, set `COLLAB_PROXY_TARGET=http://127.0.0.1:1234` in `apps/sandbox/.env.development.local` with the appropriate port.
 
 Open the editor in two windows, enter the local development token and click **Войти**. Double-click the headline in one window and type. The other window should show your edits.
 

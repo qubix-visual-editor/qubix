@@ -17,6 +17,7 @@ The website app (`apps/website`) demonstrates a production-style integration wit
 - Marketing sections exported as catalog blocks
 - Grouped catalog (Basic, Custom and shadcn groups)
 - Temporary edits held in React state for one session
+- Feature videos for inline editing, drag and drop, grouping, styling, collaboration and MCP
 
 ## Run locally
 
@@ -99,7 +100,7 @@ See [Slots & composition](/guides/slots).
 
 ## Marketing sections as blocks
 
-The [landing page](https://qubix-editor.dev/) uses blocks from `landingCatalog.tsx`. For example, `landingIntro` connects `IntroSection` to `introFields`. The seed in `demoPageConfig.ts` creates one `landingFeature` per video. The same catalog renders the initial page and the editable version.
+The [landing page](https://qubix-editor.dev/) uses blocks from `landingCatalog.tsx`. For example, `landingIntro` connects `IntroSection` to `introFields`. The seed in `demoPageConfig.ts` creates one `landingFeature` per video, including the MCP demo. The same catalog renders the initial page and the editable version.
 
 ## Next steps
 

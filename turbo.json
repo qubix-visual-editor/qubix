@@ -3,7 +3,11 @@
   "tasks": {
     "docs#build": {
       "dependsOn": ["^build"],
-      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/apps/website/src/assets/demos/05-collaboration.mp4"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/apps/website/src/assets/demos/05-collaboration.mp4",
+        "$TURBO_ROOT$/apps/website/src/assets/demos/07-mcp.mp4"
+      ],
       "outputs": [".vitepress/dist/**"]
     },
     "sandbox#build": {

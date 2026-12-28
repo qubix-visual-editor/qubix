@@ -99,6 +99,7 @@ See the full [Learning path](/overview/learning-path) for a recommended reading 
 | Topic | Guide |
 | --- | --- |
 | Try editing together | [Collaboration](/guides/collaboration) |
+| Let an agent edit the page | [Edit through MCP](/guides/mcp) |
 | Define custom blocks | [Catalog & custom blocks](/guides/catalog) |
 | Field definitions | [Field schema](/guides/field-schema) |
 | Page JSON shape | [Page config](/guides/page-config) |

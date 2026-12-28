@@ -46,9 +46,9 @@ For a real page, load its saved JSON and use its stable document ID as the room.
 | --- | --- | --- |
 | `api` | `CollaborationProps["api"]` | Forward the argument from the editor's `collaboration` callback unchanged. |
 | `room` | `string` | A stable ID shared by everyone editing this document. Use different IDs for different pages. |
-| `endpoint` | `string` (optional) | The server origin or API path. Defaults to `/collaboration` on the current site. |
+| `endpoint` | `string` (optional) | The server origin or API path. Defaults to `/realtime` on the current site. |
 
-A bare origin such as `https://realtime.qubix-editor.dev` becomes `https://realtime.qubix-editor.dev/collaboration`. A path such as `/editor/sync` is used as supplied. The endpoint must support HTTP and WebSocket connections.
+A bare origin such as `https://realtime.qubix-editor.dev` becomes `https://realtime.qubix-editor.dev/realtime`. A path such as `/editor/sync` is used as supplied. The endpoint must support HTTP and WebSocket connections.
 
 The project token belongs in the sign-in form. Keep it out of JSX and client environment variables. The server must allow the exact origin of your app, including the port. Room names identify documents within a project and do not grant access.
 
@@ -81,7 +81,7 @@ Then replace the editor inside `qubix.Page` with the following line.
 <qubix.Editor collaboration={collaboration} />
 ```
 
-With this guard, leaving the variable empty disables collaboration. Set it to `/collaboration` to enable the same-origin server.
+With this guard, leaving the variable empty disables collaboration. Set it to `/realtime` to enable the same-origin server.
 
 ## Troubleshooting
 

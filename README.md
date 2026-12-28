@@ -2,9 +2,13 @@
 
 **A visual editor for React with real-time collaboration.** Turn your React components into editable blocks. Writers can drag sections into place and edit the same paragraph together. Your app controls access, saves the page as JSON and renders the published version.
 
-[Try the editor](https://qubix-editor.dev/) · [Quick start](https://docs.qubix-editor.dev/overview/getting-started.html) · [Watch collaboration](https://qubix-editor.dev/#collaboration) · [API reference](https://docs.qubix-editor.dev/api/runtime.html) · [npm](https://www.npmjs.com/package/@qubix-editor/editor)
+[Try the editor](https://qubix-editor.dev/) · [Quick start](https://docs.qubix-editor.dev/overview/getting-started.html) · [Watch collaboration](https://qubix-editor.dev/#collaboration) · [Edit through MCP](https://docs.qubix-editor.dev/guides/mcp.html) · [API reference](https://docs.qubix-editor.dev/api/runtime.html) · [npm](https://www.npmjs.com/package/@qubix-editor/editor)
 
 ![Planet Qubix — an astronaut watches blocks orbit a cubic planet](./packages/brand/assets/planet-qubix.svg)
+
+<p align="center">
+  <img src="./.github/assets/03-drag-and-drop.gif" width="720" alt="Dragging a block from the Qubix catalog onto the page. The surrounding blocks move to preview where it will land." />
+</p>
 
 ## Quick start
 
@@ -47,7 +51,7 @@ function HomePage({ canEdit }: { canEdit: boolean }) {
 }
 ```
 
-The editor supplies `api`. Everyone in the same project and room sees the shared edits. The client connects to `/collaboration` on your site by default. Pass `endpoint` for a separate server. Check write permissions on your server and keep saving and publishing in your app.
+The editor supplies `api`. Everyone in the same project and room sees the shared edits. The client connects to `/realtime` on your site by default. Pass `endpoint` for a separate server. Check write permissions on your server and keep saving and publishing in your app.
 
 [Client props and lazy loading](./apps/docs/api/realtime-client.md) · [React integration](./apps/docs/guides/editor-runtime.md) · [Custom blocks](./apps/docs/guides/catalog.md)
 
@@ -68,8 +72,32 @@ Use Node.js 22.13+ and Yarn Classic. For a hosted server, you need a project tok
 The sandbox uses room `/`. Enter the token in the editor and keep it out of client environment variables. A hosted endpoint takes priority over the [optional local server](./apps/docs/examples/sandbox.md#local-server). Without either server, you can still edit locally.
 
 <p align="center">
-  <img src="./.github/assets/03-drag-and-drop.gif" width="720" alt="Dragging a block from the Qubix catalog onto the page. The surrounding blocks move to preview where it will land." />
+  <img src="./.github/assets/05-collaboration.gif" width="720" alt="Two people editing the same paragraph. Named cursors appear while the text changes live." />
 </p>
+
+## Edit through MCP
+
+An MCP agent can join the same collaboration room as the editor. Connect [`@qubix-editor/mcp`](./packages/mcp) as a local stdio server, copy the room link and ask for a change. The editor shows the result as it happens.
+
+```bash
+yarn workspace @qubix-editor/mcp build
+```
+
+Point the MCP client at the absolute path to `packages/mcp/dist/index.js`. Set `QUBIX_ENDPOINT` to the realtime server and `QUBIX_TOKEN` to the project token. Keep the token in the client configuration.
+
+| Goal | Tools |
+| --- | --- |
+| Join, inspect or leave the room | `join_room`, `get_room`, `leave_room` |
+| Read the page or one block | `get_page`, `get_block` |
+| Inspect blocks, layout fields and templates | `list_components`, `get_component`, `get_layout_schema`, `list_templates` |
+| Show which blocks the agent is editing | `select_blocks` |
+| Change the page | `apply_changes` |
+| Type into a Rich Text block | `type_text`, `stop_typing` |
+| Check browser validation | `get_validation_errors` |
+
+Save in the editor before the last participant leaves. Your app still owns persistence.
+
+[MCP setup and recovery](./apps/docs/guides/mcp.md)
 
 ## Render a published page
 
@@ -113,6 +141,7 @@ For server-side updates, [Editor Core](./apps/docs/api/core.md) runs document co
 | --- | --- |
 | [`@qubix-editor/editor`](./packages/qubix) | Visual editor, page renderer, block catalog and document core |
 | [`@qubix-editor/realtime-client`](./packages/realtime-client) | React component for shared editing, cursors and participants |
+| [`@qubix-editor/mcp`](./packages/mcp) | Local MCP server for live edits in a collaboration room |
 | [`@qubix-editor/locale`](./packages/locale) | Editor translations |
 | [`@qubix-editor/cli`](./packages/cli) | Generate a custom block |
 | [Sandbox](./apps/sandbox) | React integration with optional collaboration |
