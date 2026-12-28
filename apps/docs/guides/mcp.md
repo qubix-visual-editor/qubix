@@ -24,7 +24,7 @@ In the demo, the editor is already in a room. The chat receives the room link an
 3. Node.js 22.13 or later for that server.
 4. A project token. Keep it in the MCP client configuration. It can edit every room in the project, so keep it out of prompts and room links.
 
-The MCP server does not save or publish the page. Your app still owns persistence.
+The MCP server does not save or publish the page. Your app still owns persistence. Agents join the document room only: they do not request a LiveKit token, publish `voiceId` or appear in the voice session.
 
 ## Try it
 

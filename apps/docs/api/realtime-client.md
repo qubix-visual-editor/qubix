@@ -5,7 +5,7 @@ description: Connect a Qubix editor to a shared room with the Collaboration Reac
 
 # @qubix-editor/realtime-client
 
-The package exports the React component `Collaboration` and the TypeScript type `CollaborationProps`. It adds a sign-in form, participants, shared edits and remote cursors to an existing Qubix editor.
+The package exports the React component `Collaboration` and the TypeScript type `CollaborationProps`. It adds a sign-in form, participants, shared edits and remote cursors to an existing Qubix editor. If LiveKit is configured and the administrator has enabled voice, participants can [join voice chat](/guides/collaboration#voice-chat) from the same bar and see who’s speaking.
 
 [Watch the demo and try the sandbox](/guides/collaboration) if you want to test the connection before integrating it.
 

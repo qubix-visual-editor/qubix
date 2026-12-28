@@ -21,6 +21,8 @@ Open the editor, join collaboration and copy the room link. Ask your agent to jo
 
 Changes are live. Save in the editor before the last participant leaves. No automatic backup or agent undo is available. If validation fails, use `get_validation_errors` and correct the affected block. A room without a connected browser has only portable validation.
 
+The MCP agent joins the collaboration document only. It does not connect to LiveKit or publish a voice identity.
+
 See the MCP guide in `apps/docs/guides/mcp.md` for operations and recovery.
 
 ## Local integration tests

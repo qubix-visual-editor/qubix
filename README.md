@@ -75,6 +75,16 @@ The sandbox uses room `/`. Enter the token in the editor and keep it out of clie
   <img src="./.github/assets/05-collaboration.gif" width="720" alt="Two people editing the same paragraph. Named cursors appear while the text changes live." />
 </p>
 
+## Voice chat
+
+When the server has LiveKit configured and voice enabled, select **Голосовой чат** (Voice chat) in the sandbox to join with your microphone off. A ring highlights whoever is speaking. Use the microphone to talk or the red phone to hang up and keep editing.
+
+<p align="center">
+  <img src="./apps/docs/public/voice-chat.gif" width="720" alt="Joining a voice chat with five teammates in the sandbox. The active speaker changes, then the call ends while the editor stays open." />
+</p>
+
+See the [voice chat guide](https://docs.qubix-editor.dev/guides/collaboration.html#voice-chat) for the controls and connection requirements.
+
 ## Edit through MCP
 
 An MCP agent can join the same collaboration room as the editor. Connect [`@qubix-editor/mcp`](./packages/mcp) as a local stdio server, copy the room link and ask for a change. The editor shows the result as it happens.

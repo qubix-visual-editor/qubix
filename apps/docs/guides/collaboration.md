@@ -1,5 +1,6 @@
 <script setup>
 import collaborationVideo from "../../website/src/assets/demos/05-collaboration.mp4";
+import voiceChatVideo from "../../website/src/assets/demos/08-voice-chat.mp4";
 </script>
 
 # Collaboration
@@ -57,6 +58,22 @@ The [sandbox](/examples/sandbox) includes the client. To connect it to a hosted 
 Double-click the first word of the headline in one tab and replace it. You should see the changes in the other tab without reloading. Both tabs use the same room, `/`. Your app still decides when to save and publish the page.
 
 If the sign-in form is missing, check the server address and restart the sandbox. If you cannot join, check that the project allows your exact origin, including the port. The `?preview` URL opens a read-only page.
+
+## Voice chat
+
+Once you’ve joined the document, select **Voice chat** (headphones) to listen. Your microphone starts off. As teammates talk, a ring highlights each speaker’s avatar and their name appears beside the audio controls.
+
+<video class="collaboration-demo" :src="voiceChatVideo" controls playsinline muted preload="metadata" aria-label="Joining voice chat with five teammates in the Qubix sandbox, seeing who speaks and leaving the call">
+  <a :href="voiceChatVideo">Watch the voice chat demo</a>
+</video>
+
+[Download the silent demo as a GIF](/voice-chat.gif)
+
+- **Microphone** turns your voice on or off. Allow microphone access in your browser when you first speak.
+- **Speaker** silences incoming audio. If your microphone is on, others can still hear you.
+- **Red phone** ends your voice connection. You can keep editing and see everyone’s changes. **Leave** exits the shared document too.
+
+If the headphones are missing, check that the editor is online and the server has LiveKit configured with voice chat enabled. The [realtime client](/api/realtime-client#component-props) uses the same room and project token for editing and voice. No extra React props are required.
 
 ## Edit the same room through MCP
 
