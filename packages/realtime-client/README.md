@@ -33,7 +33,7 @@ import { Collaboration } from "@qubix-editor/realtime-client";
 
 - **`api`** comes from the current editor. Pass it through unchanged.
 - **`room`** identifies the document within a project. Use a stable page ID across sessions.
-- **`endpoint`** defaults to `/collaboration` on the current site. A bare server origin gets the same path automatically.
+- **`endpoint`** defaults to `/realtime` on the current site. A bare server origin gets the same path automatically.
 
 Enter a project token in the editor and select **Join**. The server must allow the app's origin. The client remembers the token in local storage when available. Your app remains responsible for saving and publishing.
 

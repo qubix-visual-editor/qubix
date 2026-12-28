@@ -13,7 +13,7 @@ import { Participants } from "./Participants";
 import { TokenForm } from "./TokenForm";
 import css from "./style.css?inline";
 
-export function Collaboration({ api, room, endpoint = "/collaboration" }: CollaborationProps) {
+export function Collaboration({ api, room, endpoint = "/realtime" }: CollaborationProps) {
   const base = endpointBase(endpoint);
 
   return <Panel key={JSON.stringify([base, room])} api={api} room={room} endpoint={base} />;

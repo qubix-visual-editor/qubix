@@ -16,7 +16,7 @@ afterEach(() => {
 it("starts manually, updates presence in place and leaves when the room changes", async () => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   vi.stubGlobal("fetch", async () => Response.json({ ok: true }));
-  localStorage.setItem("qubix.token:/collaboration", "saved");
+  localStorage.setItem("qubix.token:/realtime", "saved");
 
   const session = { close: vi.fn(), update: vi.fn() };
 

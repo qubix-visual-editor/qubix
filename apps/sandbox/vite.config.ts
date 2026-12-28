@@ -30,7 +30,7 @@ export default defineConfig(({ mode, command }) => {
     ],
     server: {
       port: 5174,
-      proxy: local ? { "/collaboration": { target, ws: true } } : undefined,
+      proxy: local ? { "/realtime": { target, ws: true } } : undefined,
     },
   };
 });

@@ -1,7 +1,7 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { AccessDenied, endpointBase, available, resolveSession, SessionChanged } from "./network";
 
-const options = { endpoint: "/collaboration", room: "a/b", token: "project-key" };
+const options = { endpoint: "/realtime", room: "a/b", token: "project-key" };
 
 const signal = new AbortController().signal;
 
@@ -22,7 +22,7 @@ it("checks readiness without sending credentials or creating a room", async () =
   expect(await available(options.endpoint, signal)).toBe(false);
 
   for (const [url, init] of fetch.mock.calls) {
-    expect(url).toBe("/collaboration/health");
+    expect(url).toBe("/realtime/health");
     expect(init.headers).toBeUndefined();
     expect(init.body).toBeUndefined();
   }
@@ -40,7 +40,7 @@ it("resumes the existing session without sending a seed", async () => {
 
   const [url, init] = fetch.mock.calls[0];
 
-  expect(url).toBe("/collaboration/session?room=a%2Fb");
+  expect(url).toBe("/realtime/session?room=a%2Fb");
   expect(init.headers.get("authorization")).toBe("Bearer project-key");
 });
 
@@ -82,6 +82,6 @@ it("does not seed a forbidden or replaced session", async () => {
 });
 
 it("accepts a server origin or a custom proxy prefix", () => {
-  expect(endpointBase("https://collab.example/")).toBe("https://collab.example/collaboration");
-  expect(endpointBase("/api/collaboration/")).toBe("/api/collaboration");
+  expect(endpointBase("https://collab.example/")).toBe("https://collab.example/realtime");
+  expect(endpointBase("/api/realtime/")).toBe("/api/realtime");
 });

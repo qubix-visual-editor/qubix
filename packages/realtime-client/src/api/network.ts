@@ -7,7 +7,7 @@ export class SessionChanged extends Error {}
 export function endpointBase(endpoint: string) {
   const base = endpoint.replace(/\/+$/, "");
 
-  return /^https?:\/\/[^/]+$/i.test(base) ? base + "/collaboration" : base || "/collaboration";
+  return /^https?:\/\/[^/]+$/i.test(base) ? base + "/realtime" : base || "/realtime";
 }
 
 export async function available(endpoint: string, signal: AbortSignal) {
