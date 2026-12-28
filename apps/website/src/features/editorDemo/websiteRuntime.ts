@@ -1,3 +1,5 @@
+import { createElement } from "react";
+import { WebsiteModalHost } from "./WebsiteModalHost";
 import { coreQubixNodesCatalog } from "@qubix-editor/editor/catalog";
 import { Box, Image, RichText, Text } from "@qubix-editor/editor/integration";
 import {
@@ -30,6 +32,7 @@ export const websiteCatalogGroups = [
 
 export const qubix = createQubix<WebsiteAppQubixNode>({
   catalogGroups: websiteCatalogGroups,
+  renderModal: (params) => createElement(WebsiteModalHost, { ...params, key: "website-modal" }),
   actionNames: ["launchDemo"],
   loadEditorOptions: () => import("./websiteEditor").then((module) => module.options),
 });
