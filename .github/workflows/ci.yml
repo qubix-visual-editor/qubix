@@ -1,14 +1,17 @@
 name: CI
 
 on:
-  # pull_request:
-  # push:
-  #   branches: [main]
+  pull_request:
+  push:
+    branches: [main]
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   check:
@@ -35,3 +38,78 @@ jobs:
 
       - name: Unit tests
         run: yarn test:code
+
+      - name: Package website and docs
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: |
+          test -s apps/website/dist/index.html
+          test -s apps/docs/.vitepress/dist/index.html
+          tar -czf static.tar.gz apps/website/dist apps/docs/.vitepress/dist
+
+      - uses: actions/upload-artifact@v4
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with:
+          name: static
+          path: static.tar.gz
+          if-no-files-found: error
+          retention-days: 7
+          overwrite: true
+
+  deploy:
+    needs: check
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: static
+
+      - name: Extract checked build
+        run: |
+          tar -xzf static.tar.gz
+          test -s apps/website/dist/index.html
+          test -s apps/docs/.vitepress/dist/index.html
+
+      - name: Setup SSH
+        env:
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_SSH_PORT: ${{ secrets.VPS_SSH_PORT }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          PORT="${VPS_SSH_PORT:-22}"
+          ssh-keyscan -p "$PORT" -H "$VPS_HOST" >> ~/.ssh/known_hosts
+
+      - name: Rsync website
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_SSH_PORT: ${{ secrets.VPS_SSH_PORT }}
+        run: |
+          PORT="${VPS_SSH_PORT:-22}"
+          rsync -az --delete \
+            -e "ssh -i ~/.ssh/deploy_key -p ${PORT} -o StrictHostKeyChecking=yes" \
+            apps/website/dist/ \
+            "${VPS_USER}@${VPS_HOST}:/opt/qubix/www/"
+
+      - name: Rsync docs
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_SSH_PORT: ${{ secrets.VPS_SSH_PORT }}
+        run: |
+          PORT="${VPS_SSH_PORT:-22}"
+          rsync -az --delete \
+            -e "ssh -i ~/.ssh/deploy_key -p ${PORT} -o StrictHostKeyChecking=yes" \
+            apps/docs/.vitepress/dist/ \
+            "${VPS_USER}@${VPS_HOST}:/opt/qubix/docs/"
+
+      - name: Smoke check
+        run: |
+          curl -fsSIL --max-time 20 https://qubix-editor.dev/ >/dev/null
+          curl -fsSIL --max-time 20 https://qubix-editor.dev/demo >/dev/null
+          curl -fsSI --max-time 20 https://www.qubix-editor.dev/ | grep -i '^location: https://qubix-editor.dev/'
+          curl -fsSIL --max-time 20 https://docs.qubix-editor.dev/ >/dev/null
+          curl -fsSIL --max-time 20 https://docs.qubix-editor.dev/overview/getting-started.html >/dev/null
