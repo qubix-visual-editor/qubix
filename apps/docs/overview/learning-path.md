@@ -6,7 +6,7 @@ Recommended reading order for integrating Qubix into a React app. You can follow
 
 Start with the big picture — the two catalog paths, page config, and the runtimes:
 
-1. [Introduction](/) — concepts and package overview
+1. [Introduction](/) — what Qubix is, catalog, editor, renderer and docs sections
 2. [Architecture](/overview/architecture) — React-only catalog or split catalog for server Core
 3. [Getting Started](/overview/getting-started) — install and embed the editor
 

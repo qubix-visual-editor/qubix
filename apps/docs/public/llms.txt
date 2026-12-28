@@ -24,7 +24,7 @@ Node-safe imports: `/catalog`, `/core`, `/schema`. Browser React: `/runtime`. Ed
 
 ## Start here
 
-- [Introduction](https://docs.qubix-editor.dev/): what Qubix is and how a page is edited
+- [Introduction](https://docs.qubix-editor.dev/): what Qubix is, how catalog, editor and renderer work, and where each docs section lives
 - [Quick start](https://docs.qubix-editor.dev/overview/getting-started): install and embed the editor
 - [Architecture](https://docs.qubix-editor.dev/overview/architecture): catalog paths, JSON and runtimes
 - [Learning path](https://docs.qubix-editor.dev/overview/learning-path): recommended reading order

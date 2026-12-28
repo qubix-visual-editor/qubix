@@ -188,6 +188,40 @@
 .vp-doc .intro-actions a + a:hover {
   background: var(--vp-c-bg-soft);
 }
+.vp-doc .home-sections {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 20px 0 8px;
+}
+.vp-doc .home-section {
+  border: 1px solid var(--qubix-border-subtle);
+  border-radius: 14px;
+  background: var(--qubix-surface-secondary);
+  padding: 16px 18px 14px;
+}
+.vp-doc .home-section > p:first-child {
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 670;
+  letter-spacing: -0.02em;
+  color: var(--qubix-foreground);
+}
+.vp-doc .home-section ul {
+  margin: 0;
+  padding-left: 18px;
+}
+.vp-doc .home-section li {
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--qubix-muted);
+}
+.vp-doc .home-section li + li {
+  margin-top: 6px;
+}
+.vp-doc .home-section a {
+  font-weight: 560;
+}
 .vp-doc div[class*="language-"] {
   border: 1px solid var(--qubix-border-subtle);
   letter-spacing: normal;
@@ -223,5 +257,8 @@
   }
   .vp-doc h2 {
     font-size: 24px;
+  }
+  .vp-doc .home-sections {
+    grid-template-columns: 1fr;
   }
 }
