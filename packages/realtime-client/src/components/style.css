@@ -1,6 +1,7 @@
 .qx-guests {
+  container: qx-guests / inline-size;
   flex: none;
-  padding: 5px 10px;
+  padding: 8px 10px;
   border-bottom: 1px solid var(--line);
   font-size: 12px;
 }
@@ -11,26 +12,152 @@
   gap: 8px;
   min-width: 0;
 }
-.qx-avatars {
-  overflow-x: auto;
-  overflow-y: hidden;
-  scrollbar-width: none;
-  gap: 4px;
-  padding: 2px;
-  flex: 1;
+.qx-session {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
 }
-.qx-avatars::-webkit-scrollbar {
-  display: none;
+.qx-roster {
+  flex: 1 1 max-content;
+}
+.qx-roster > :is(.qx-status, .qx-settings) {
+  flex: none;
+}
+.qx-avatars {
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 6px;
+  max-height: 114px;
+  overflow-y: auto;
+}
+.qx-actions {
+  margin-left: auto;
+  gap: 4px;
+}
+.qx-session[data-in-call] .qx-actions {
+  flex: 1 0 100%;
+  border-top: 1px solid var(--line);
+  padding-top: 6px;
+}
+.qx-speaker {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+  color: var(--muted);
+  padding-left: 2px;
+}
+.qx-speaker svg {
+  flex: none;
+}
+.qx-speaker span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.qx-speaker[data-active] {
+  color: var(--ink);
+  font-weight: 600;
+}
+.qx-speaker[data-active] svg {
+  color: #16a36b;
+}
+.qx-actions .qx-leave {
+  flex: none;
+  border-radius: 6px;
+}
+.qx-actions .qx-leave:hover {
+  background: var(--surface-hover);
+  color: var(--ink);
+}
+.qx-guests .qx-actions .qx-join-voice {
+  display: inline-flex;
+  gap: 6px;
+  color: var(--ink);
+  background: var(--surface-hover);
+  white-space: nowrap;
+}
+.qx-guests .qx-actions .qx-leave-voice {
+  background: #d33742;
+  color: white;
+  min-width: 34px;
+}
+.qx-guests .qx-actions .qx-leave-voice:hover {
+  background: #b62032;
+  color: white;
+}
+.qx-action-divider {
+  height: 16px;
+  width: 1px;
+  background: var(--line);
+  margin: 0 2px;
 }
 .qx-avatar {
   display: grid;
   place-items: center;
   flex: none;
+  position: relative;
   width: 26px;
   height: 26px;
   color: white;
   font: 600 13px system-ui;
   border-radius: 50%;
+}
+@container qx-guests (max-width: 290px) {
+  .qx-avatars {
+    gap: 8px;
+  }
+  .qx-avatar {
+    width: 24px;
+    height: 24px;
+  }
+}
+.qx-avatar[data-speaking] {
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 0 0 4px var(--qx-voice);
+}
+.qx-avatar[data-speaking]::before,
+.qx-avatar[data-speaking]::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border: 2px solid var(--qx-voice);
+  border-radius: 50%;
+  pointer-events: none;
+  animation: qx-speak 1.2s ease-out infinite;
+}
+.qx-avatar[data-speaking]::after {
+  animation-delay: 0.6s;
+}
+@keyframes qx-speak {
+  from {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+  to {
+    transform: scale(1.28);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .qx-avatar[data-speaking]::before,
+  .qx-avatar[data-speaking]::after {
+    animation: none;
+    opacity: 0.7;
+  }
+}
+.qx-mute {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  z-index: 1;
+  padding: 1px;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--ink);
 }
 .qx-status {
   width: 7px;
@@ -149,13 +276,22 @@
 }
 .qx-guests .qx-settings {
   display: flex;
-  padding: 2px 6px 2px 2px;
+  padding: 4px 8px 4px 4px;
   gap: 6px;
   border: 1px solid var(--line);
   border-radius: 18px;
+  overflow: visible;
 }
 .qx-guests .qx-leave {
+  display: inline-grid;
+  place-items: center;
+  min-width: 28px;
+  min-height: 28px;
+  padding: 6px;
+  border: 0;
+  background: transparent;
   color: var(--muted);
+  cursor: pointer;
 }
 .qx-peer {
   pointer-events: none;
@@ -166,6 +302,9 @@
   visibility: hidden;
   overflow: hidden;
   border-radius: 3px;
+}
+.qx-peer[data-speaking] {
+  box-shadow: 0 0 0 3px var(--qx-voice);
 }
 .qx-peer span {
   position: absolute;

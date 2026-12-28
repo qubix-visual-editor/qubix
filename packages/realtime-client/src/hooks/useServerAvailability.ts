@@ -1,20 +1,30 @@
 import { useEffect, useState } from "react";
-import { available } from "../api/network";
+import { health } from "../api/network";
 
-export function useServerAvailability(endpoint: string) {
-  const [ready, setReady] = useState(false);
+export function useServerAvailability(endpoint: string, online: boolean) {
+  const [ready, setReady] = useState({ ok: false, voice: false });
 
   useEffect(() => {
     const controller = new AbortController();
 
-    available(endpoint, controller.signal).then((ok) => {
-      if (!controller.signal.aborted) {
-        setReady(ok);
-      }
-    });
+    async function check() {
+      const next = await health(endpoint, controller.signal);
 
-    return () => controller.abort();
-  }, [endpoint]);
+      // A missed poll should not disconnect a healthy call.
+      if (!controller.signal.aborted && next.ok) {
+        setReady((current) => (current.ok && current.voice === next.voice ? current : next));
+      }
+    }
+
+    void check();
+
+    const timer = online ? setInterval(check, 15000) : undefined;
+
+    return () => {
+      clearInterval(timer);
+      controller.abort();
+    };
+  }, [endpoint, online]);
 
   return ready;
 }

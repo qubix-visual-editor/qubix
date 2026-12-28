@@ -3,12 +3,15 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, expect, it, vi } from "vitest";
 import { startSession } from "../session/startSession";
+import { startVoice } from "../voice/session";
 import type { Api } from "../types";
 import { Collaboration } from "./Collaboration";
 
+vi.mock("../voice/session", () => ({ startVoice: vi.fn() }));
 vi.mock("../session/startSession", () => ({ startSession: vi.fn() }));
 
 afterEach(() => {
+  vi.useRealTimers();
   localStorage.clear();
   vi.unstubAllGlobals();
 });
@@ -18,7 +21,7 @@ it("starts manually, updates presence in place and leaves when the room changes"
   vi.stubGlobal("fetch", async () => Response.json({ ok: true }));
   localStorage.setItem("qubix.token:/realtime", "saved");
 
-  const session = { close: vi.fn(), update: vi.fn() };
+  const session = { close: vi.fn(), update: vi.fn(), setVoiceId: vi.fn() };
 
   vi.mocked(startSession).mockReturnValue(session);
 
@@ -79,6 +82,96 @@ it("starts manually, updates presence in place and leaves when the room changes"
     expect(session.close).toHaveBeenCalledTimes(1);
     expect(startSession).toHaveBeenCalledTimes(1);
     expect(host.querySelector("form")).toBeTruthy();
+  } finally {
+    await act(async () => root.unmount());
+  }
+});
+
+it("shows voice controls only after the room is online and the server supports voice", async () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  vi.useFakeTimers();
+  let voice = true;
+
+  vi.stubGlobal("fetch", async () => Response.json({ ok: true, voice }));
+  localStorage.setItem("qubix.token:/realtime", "saved");
+
+  const closeEditor = vi.fn();
+
+  const stop = vi.fn(async () => undefined);
+
+  const setMuted = vi.fn();
+
+  const startAudio = vi.fn(async () => undefined);
+
+  vi.mocked(startVoice).mockImplementation(async (_options, _setId, events) => {
+    const snapshot = () => ({ joined: true, muted: true, deafened: false, peers: new Map() });
+
+    events.onChange(snapshot());
+
+    return { snapshot, stop, setMuted, startAudio, setDeafened: vi.fn() };
+  });
+
+  vi.mocked(startSession).mockImplementation((_api, _options, _guest, report) => {
+    report("online");
+
+    return { close: closeEditor, update: vi.fn(), setVoiceId: vi.fn() };
+  });
+
+  const host = document.createElement("div");
+
+  const root = createRoot(host);
+
+  const api: Api = {
+    getConfig: vi.fn(),
+    applyRemote: vi.fn(),
+    attach: vi.fn(),
+    loadRichText: vi.fn(),
+    selectedIds: [],
+    overlay: null,
+    notify: vi.fn(),
+  };
+
+  try {
+    await act(async () => {
+      root.render(<Collaboration room="page" api={api} />);
+    });
+
+    expect(host.querySelector('[aria-label="Unmute microphone"]')).toBeNull();
+
+    await act(async () => {
+      host.querySelector("form")!.dispatchEvent(new Event("submit", { bubbles: true }));
+    });
+
+    expect(host.querySelector('[aria-label="Unmute microphone"]')).toBeNull();
+    expect(host.querySelector('[aria-label="Mute sound"]')).toBeNull();
+
+    const button = (label: string) =>
+      host.querySelector<HTMLButtonElement>(`[aria-label="${label}"]`);
+
+    await act(async () => button("Join voice chat")!.click());
+    expect(button("Join voice chat")).toBeNull();
+    expect(button("Unmute microphone")).toBeTruthy();
+    expect(startAudio).toHaveBeenCalledOnce();
+    expect(setMuted).not.toHaveBeenCalled();
+    expect(button("Mute sound")).toBeTruthy();
+    await act(async () => button("Leave voice chat")!.click());
+    expect(stop).toHaveBeenCalledOnce();
+    expect(closeEditor).not.toHaveBeenCalled();
+    expect(button("Join voice chat")).toBeTruthy();
+    expect(button("Mute sound")).toBeNull();
+    expect(button("Unmute microphone")).toBeNull();
+
+    voice = false;
+    await act(async () => vi.advanceTimersByTimeAsync(15000));
+    expect(host.querySelector('[aria-label="Unmute microphone"]')).toBeNull();
+
+    expect(button("Join voice chat")).toBeNull();
+
+    voice = true;
+    await act(async () => vi.advanceTimersByTimeAsync(15000));
+    expect(host.querySelector('[aria-label="Unmute microphone"]')).toBeNull();
+    expect(button("Join voice chat")).toBeTruthy();
+    expect(startSession).toHaveBeenCalled();
   } finally {
     await act(async () => root.unmount());
   }
