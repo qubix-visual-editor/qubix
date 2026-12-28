@@ -3,6 +3,7 @@ import { useRef } from "react";
 import { websiteDemoPageConfig, type WebsitePage } from "../features/editorDemo/demoPageConfig";
 import { EditorTour } from "../features/editorDemo/EditorTour";
 import { LaunchDemoContext, useDemoSession } from "../features/editorDemo/useDemoSession";
+import { websiteCollaboration } from "../features/editorDemo/WebsiteCollaboration";
 import { qubix } from "../features/editorDemo/websiteRuntime";
 
 import "./landing.css";
@@ -43,6 +44,7 @@ function EditableLanding({ original }: { original: WebsitePage }) {
               onActiveChange={demo.changeEditorState}
               uploadFile={demo.uploadFile}
               draggable
+              collaboration={websiteCollaboration}
             />
           )}
         </qubix.Page>
