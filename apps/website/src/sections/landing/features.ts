@@ -1,10 +1,11 @@
-import { Group, Move, Paintbrush, PencilLine, Users } from "lucide-react";
+import { Bot, Group, Move, Paintbrush, PencilLine, Users } from "lucide-react";
 
 import richTextVideo from "../../assets/demos/02-rich-text.mp4";
 import dragAndDropVideo from "../../assets/demos/03-drag-and-drop.mp4";
 import groupingVideo from "../../assets/demos/04-grouping.mp4";
 import collaborationVideo from "../../assets/demos/05-collaboration.mp4";
 import boxStylesVideo from "../../assets/demos/06-box-styles.mp4";
+import mcpVideo from "../../assets/demos/07-mcp.mp4";
 
 export const features = {
   "Rich text": {
@@ -46,6 +47,14 @@ export const features = {
     heading: "Write together, live",
     description:
       "With collaboration enabled, teammates can work in the same paragraph. See who’s typing and watch their changes appear as you write.",
+  },
+  MCP: {
+    anchor: "mcp",
+    video: mcpVideo,
+    icon: Bot,
+    heading: "Edit the page from chat",
+    description:
+      "Join collaboration, copy the room link and paste it into your agent. Ask for a change and watch the page update while the agent works.",
   },
 } as const;
 

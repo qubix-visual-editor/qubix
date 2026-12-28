@@ -44,6 +44,7 @@ export function FooterSection({ message, links, layout, className }: FooterProps
           <nav aria-label="Guides">
             <strong>Guides</strong>
             <a href={LINKS.docs + "/guides/inline-editing.html"}>Inline editing</a>
+            <a href={LINKS.docs + "/guides/mcp.html"}>MCP</a>
             <a href={LINKS.docs + "/guides/responsive-styling.html"}>Responsive styles</a>
             <a href={LINKS.docs + "/guides/slots.html"}>Slots</a>
             <a href={LINKS.docs + "/guides/locales.html"}>Localization</a>

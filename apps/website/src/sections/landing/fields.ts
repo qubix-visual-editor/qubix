@@ -65,7 +65,7 @@ export const introFields = {
   description: field.textarea({
     label: "Description",
     default:
-      "Give your team the freedom to edit text, move blocks and style pages right on your website, using the React components you already have.",
+      "Give your team the freedom to edit text, move blocks and style pages right on your website, using the React components you already have. With collaboration on, an agent can join the same room and edit the page from chat.",
   }),
 };
 
