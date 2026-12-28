@@ -4,7 +4,10 @@ import { prosemirrorToYXmlFragment, yXmlFragmentToProseMirrorRootNode } from "@t
 import type { Api } from "../types";
 import type { TextCodec } from "./codec";
 
-export function textCodec(tools: Awaited<ReturnType<Api["loadRichText"]>>): TextCodec {
+export function textCodec(
+  tools: Awaited<ReturnType<Api["loadRichText"]>>,
+  dom: Document = document,
+): TextCodec {
   const schema = getSchema(tools.extensions);
 
   const parser = Parser.fromSchema(schema);
@@ -13,16 +16,18 @@ export function textCodec(tools: Awaited<ReturnType<Api["loadRichText"]>>): Text
 
   return {
     write(xml, html) {
-      const root = document.createElement("div");
+      const root = dom.createElement("div");
 
       root.innerHTML = tools.sanitize(html);
       prosemirrorToYXmlFragment(parser.parse(root), xml);
     },
     read(xml) {
-      const root = document.createElement("div");
+      const root = dom.createElement("div");
 
       root.append(
-        serializer.serializeFragment(yXmlFragmentToProseMirrorRootNode(xml, schema).content),
+        serializer.serializeFragment(yXmlFragmentToProseMirrorRootNode(xml, schema).content, {
+          document: dom,
+        }),
       );
 
       return tools.sanitize(root.innerHTML);

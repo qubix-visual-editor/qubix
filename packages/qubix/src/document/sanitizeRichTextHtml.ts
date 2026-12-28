@@ -109,11 +109,11 @@ function sanitizeChildren(source: ParentNode, doc: Document): DocumentFragment {
 }
 
 function sanitizeNode(node: Node, doc: Document): Node | null {
-  if (node.nodeType === Node.TEXT_NODE) {
+  if (node.nodeType === 3) {
     return doc.createTextNode(node.textContent ?? "");
   }
 
-  if (node.nodeType !== Node.ELEMENT_NODE) {
+  if (node.nodeType !== 1) {
     return null;
   }
 
@@ -190,12 +190,15 @@ function sanitizeNode(node: Node, doc: Document): Node | null {
  * Strips anything outside the rich-text allowlist (headings, marks, links, lists, tables, color spans).
  * Keep in lockstep with TipTap schema in `richTextExtensions`.
  */
-export function sanitizeRichTextHtml(html: string): string {
+export function sanitizeRichTextHtml(html: string, parser?: DOMParser): string {
   if (!html) {
     return "";
   }
 
-  const doc = new DOMParser().parseFromString(`<div id="root">${html}</div>`, "text/html");
+  const doc = (parser ?? new DOMParser()).parseFromString(
+    `<div id="root">${html}</div>`,
+    "text/html",
+  );
   const root = doc.getElementById("root");
 
   if (!root) {
