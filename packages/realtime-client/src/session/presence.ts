@@ -8,6 +8,7 @@ export function label(guest: Profile) {
 }
 
 export function publish(provider: HocuspocusProvider, guest: Guest) {
+  provider.setAwarenessField("clientType", "browser");
   provider.setAwarenessField("guest", guest);
   provider.setAwarenessField("user", { name: label(guest), color: guest.color });
 }
@@ -38,6 +39,7 @@ export function readPeers(provider: HocuspocusProvider): Peer[] {
 
     peers.push({
       id,
+      ...(state.clientType === "agent" && { agent: true }),
       name: guest.name.slice(0, 40),
       emoji: guest.emoji.slice(0, 8),
       color: guest.color,

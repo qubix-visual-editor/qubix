@@ -1,3 +1,4 @@
+import { Link } from "lucide-react";
 import { createPortal } from "react-dom";
 import { t } from "@qubix-editor/locale";
 import { endpointBase } from "../api/network";
@@ -6,6 +7,7 @@ import { useCollaborationSession } from "../hooks/useCollaborationSession";
 import { useGuest } from "../hooks/useGuest";
 import { useServerAvailability } from "../hooks/useServerAvailability";
 import type { CollaborationProps } from "../types";
+import { RepairBlocks } from "./RepairBlocks";
 import { Frames } from "./Frames";
 import { Participants } from "./Participants";
 import { TokenForm } from "./TokenForm";
@@ -22,7 +24,10 @@ function Panel(props: Required<CollaborationProps>) {
 
   const ready = useServerAvailability(props.endpoint);
   const { user, editing, setEditing, rename } = useGuest();
-  const { status, peers, token, changeToken, join, leave } = useCollaborationSession(props, user);
+  const { repair, status, peers, token, changeToken, join, leave } = useCollaborationSession(
+    props,
+    user,
+  );
 
   function start() {
     setEditing(false);
@@ -52,11 +57,34 @@ function Panel(props: Required<CollaborationProps>) {
             data-status={status}
           />
           <Participants user={user} peers={peers} edit={() => setEditing(!editing)} />
+          {status === "online" && (
+            <button
+              type="button"
+              className="qx-leave"
+              aria-label={t("collaboration.copyRoom")}
+              title={t("collaboration.copyRoom")}
+              onClick={async () => {
+                const url = new URL(location.pathname, location.origin);
+
+                url.searchParams.set("room", props.room);
+
+                try {
+                  await navigator.clipboard.writeText(url.href);
+                  api.notify(t("collaboration.copied"));
+                } catch {
+                  api.notify(t("collaboration.copyFailed"));
+                }
+              }}
+            >
+              <Link size={14} />
+            </button>
+          )}
           <button type="button" className="qx-leave" onClick={leave}>
             {t("collaboration.leave")}
           </button>
         </div>
       )}
+      {repair && <RepairBlocks key={JSON.stringify(repair.blocks)} repair={repair} />}
       {editing && !inactive && (
         <label className="qx-row">
           {t("collaboration.name")}

@@ -5,7 +5,7 @@ import type { Profile, Peer } from "../types";
 function Avatar({ user }: { user: Profile }) {
   return (
     <span className="qx-avatar" title={label(user)} style={{ background: user.color }}>
-      {Array.from(user.name.trim())[0]?.toUpperCase() || user.emoji}
+      {user.agent ? "🤖" : Array.from(user.name.trim())[0]?.toUpperCase() || user.emoji}
     </span>
   );
 }

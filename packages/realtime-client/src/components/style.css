@@ -207,3 +207,38 @@
 .qx-peer[data-shared-field-active] span {
   display: none;
 }
+.qx-guests .qx-repair {
+  display: grid;
+  flex-basis: 100%;
+  min-width: 0;
+  gap: 8px;
+  max-height: 50vh;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.qx-guests .qx-repair textarea {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  font: 12px monospace;
+}
+.qx-guests .qx-repair label {
+  display: grid;
+  gap: 4px;
+}
+.qx-guests .qx-repair textarea {
+  padding: 8px;
+  resize: vertical;
+  color: var(--ink);
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.qx-guests .qx-repair button {
+  padding: 6px;
+  color: var(--ink);
+  background: var(--surface-hover);
+  border-radius: 6px;
+  cursor: pointer;
+}

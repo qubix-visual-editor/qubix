@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState } from "react";
+import type { Repair } from "../session/repair";
 import { startSession } from "../session/startSession";
 import type { CollaborationProps, Peer, Profile, Status } from "../types";
 import { readSetting, remember } from "./storage";
@@ -11,6 +12,7 @@ export function useCollaborationSession(
 
   const [token, setToken] = useState(() => readSetting(tokenKey));
   const [status, setStatus] = useState<Status>();
+  const [repair, setRepair] = useState<Repair>();
   const [peers, setPeers] = useState<Peer[]>([]);
   const session = useRef<ReturnType<typeof startSession> | null>(null);
 
@@ -59,6 +61,7 @@ export function useCollaborationSession(
         setStatus(next);
       },
       setPeers,
+      setRepair,
     );
   }
 
@@ -67,5 +70,5 @@ export function useCollaborationSession(
     setToken(value);
   }
 
-  return { status, peers, token, changeToken, join, leave };
+  return { repair, status, peers, token, changeToken, join, leave };
 }

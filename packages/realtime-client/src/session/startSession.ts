@@ -10,6 +10,7 @@ import { encodePage, nodes } from "../document/codec";
 import { textCodec } from "../document/textCodec";
 import type { Api, Guest, Peer, Status } from "../types";
 import { openConnection } from "./connection";
+import type { Repair } from "./repair";
 import { createReplica } from "./replica";
 
 export function startSession(
@@ -18,6 +19,7 @@ export function startSession(
   guest: Guest,
   report: (status: Status) => void,
   peers: (value: Peer[]) => void,
+  onRepair?: (value: Repair | undefined) => void,
 ) {
   const controller = new AbortController();
 
@@ -95,7 +97,10 @@ export function startSession(
       const id = await resolveSession(
         options,
         signal,
-        () => (replica ? Y.encodeStateAsUpdate(replica.doc) : encodePage(initial, codec)),
+        () =>
+          replica
+            ? Y.encodeStateAsUpdate(replica.doc)
+            : encodePage(initial, codec, api.getMetadata?.()),
         sessionId,
       );
 
@@ -103,7 +108,7 @@ export function startSession(
         return;
       }
 
-      replica ??= createReplica(api, codec, () => stop("invalid"), checkSelection);
+      replica ??= createReplica(api, codec, () => stop("invalid"), checkSelection, onRepair);
 
       connection = openConnection(options, id, replica.doc, self, {
         onRejected: () => handleRejection(id),

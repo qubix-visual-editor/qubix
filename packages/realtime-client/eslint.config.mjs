@@ -62,7 +62,10 @@ const hookSpacing = {
 export default [
   {
     files: ["**/*.{ts,tsx}"],
-    languageOptions: { parser: tseslint.parser },
+    languageOptions: {
+      parser: tseslint.parser,
+      parserOptions: { tsconfigRootDir: import.meta.dirname },
+    },
     plugins: { local: { rules: { "hook-spacing": hookSpacing } } },
     rules: {
       "local/hook-spacing": "error",

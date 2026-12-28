@@ -3,16 +3,19 @@ import { ySyncPluginKey } from "@tiptap/y-tiptap";
 import * as Y from "yjs";
 import { fragment, nodes, readPage, writePage, type TextCodec } from "../document/codec";
 import { sharedField } from "../document/sharedField";
+import { publishValidation } from "./validation";
+import { prepareRepair, type Repair } from "./repair";
 import { PropertyHistory } from "./propertyHistory";
 import type { Api } from "../types";
 
 const local = Symbol("qubix");
 
 export function createReplica(
-  api: Pick<Api, "attach" | "applyRemote" | "notify">,
+  api: Pick<Api, "attach" | "applyRemote" | "notify" | "validateRemote" | "setRepairing">,
   codec: TextCodec,
   onInvalid: () => void,
   onChange: () => void,
+  onRepair?: (value: Repair | undefined) => void,
 ) {
   const doc = new Y.Doc();
 
@@ -33,12 +36,60 @@ export function createReplica(
 
   let fields = new WeakMap<Y.XmlFragment, ReturnType<typeof sharedField>>();
 
-  function applyDocument() {
-    try {
-      if (!api.applyRemote(readPage(doc, codec))) {
-        return onInvalid();
+  let repair: Repair | undefined;
+
+  function changeRepair(next?: Repair) {
+    repair = next;
+    onRepair?.(next);
+    api.setRepairing?.(!!next);
+  }
+
+  function reportValidation() {
+    if (provider && onRepair) {
+      publishValidation(provider, repair);
+    }
+  }
+
+  function handleInvalidPage(page: ReturnType<typeof readPage>) {
+    const validate = api.validateRemote;
+
+    if (!validate || !onRepair) {
+      return onInvalid();
+    }
+
+    const result = validate(page);
+
+    if (result.success) {
+      return onInvalid();
+    }
+
+    const next = prepareRepair(page, result.error.issues, validate, (draft) => {
+      // A newer remote edit may have replaced the draft while the form was open.
+      if (!ready || repair !== next) {
+        return;
       }
 
+      writePage(doc, draft, codec, local);
+      applyDocument();
+    });
+
+    changeRepair(next);
+    reportValidation();
+  }
+
+  function applyDocument() {
+    try {
+      const page = readPage(doc, codec);
+
+      if (!api.applyRemote(page)) {
+        return handleInvalidPage(page);
+      }
+
+      if (repair) {
+        changeRepair();
+      }
+
+      reportValidation();
       onChange();
     } catch {
       onInvalid();
@@ -53,7 +104,7 @@ export function createReplica(
 
   const binding: Parameters<Api["attach"]>[0] = {
     commit(_previous, next, grouped) {
-      if (!ready) {
+      if (!ready || repair) {
         return false;
       }
 
@@ -63,18 +114,20 @@ export function createReplica(
 
       writePage(doc, next, codec, local);
 
+      reportValidation();
+
       return true;
     },
     finish: () => history.stopCapturing(),
     clear: () => history.clear(),
-    undo: () => history.undo(),
-    redo: () => history.redo(),
-    canUndo: () => history.canUndo(),
-    canRedo: () => history.canRedo(),
+    undo: () => !repair && history.undo(),
+    redo: () => !repair && history.redo(),
+    canUndo: () => !repair && history.canUndo(),
+    canRedo: () => !repair && history.canRedo(),
     richText(id) {
       const xml = fragment(doc, id);
 
-      if (!ready || !provider || !xml) {
+      if (!ready || repair || !provider || !xml) {
         return;
       }
 
@@ -103,6 +156,11 @@ export function createReplica(
     },
     dispose() {
       ready = false;
+
+      if (repair) {
+        changeRepair();
+      }
+
       detach?.();
       history.destroy();
       doc.destroy();

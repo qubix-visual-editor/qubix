@@ -14,7 +14,7 @@ export type Status =
 
 export type CollaborationProps = { api: Api; room: string; endpoint?: string };
 
-export type Profile = { name: string; emoji: string; color: string };
+export type Profile = { agent?: boolean; name: string; emoji: string; color: string };
 
 export type Guest = Profile & { selectedIds: string[] };
 
