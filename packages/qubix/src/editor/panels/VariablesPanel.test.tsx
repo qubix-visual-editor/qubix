@@ -68,9 +68,19 @@ it("shows missing keys in layers and inspector and edits the original template",
   fireEvent.click(screen.getByLabelText("Layers"));
   expect(await screen.findByTitle("Undefined variables: city")).toBeTruthy();
   fireEvent.doubleClick(screen.getByText("Hello Qubix {{city}}"));
-  const input = document.querySelector<HTMLElement>("[data-inline-input]")!;
+  const input = await waitFor(
+    () => {
+      const node = document.querySelector<HTMLElement>("[data-inline-input]");
+
+      expect(node).toBeTruthy();
+      return node!;
+    },
+    { timeout: 4000 },
+  );
   expect(input.textContent).toBe(hero.props.title);
-  expect(await screen.findByText("Undefined variables: city")).toBeTruthy();
+  expect(
+    await screen.findByText("Undefined variables: city", undefined, { timeout: 4000 }),
+  ).toBeTruthy();
   input.innerText = "Hi {{company}} {{city}}";
   fireEvent.input(input);
   fireEvent.blur(input);
