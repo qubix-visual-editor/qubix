@@ -1,0 +1,12 @@
+{
+  "extends": "../qubix/tsconfig.app.json",
+  "compilerOptions": {
+    "lib": ["ES2024", "DOM", "DOM.Iterable"],
+    "types": ["node", "vite/client"],
+    "erasableSyntaxOnly": false,
+    "preserveSymlinks": false,
+    "tsBuildInfoFile": "./node_modules/.tmp/tsbuildinfo",
+    "paths": { "@/*": ["../qubix/src/*"] }
+  },
+  "include": ["src"]
+}

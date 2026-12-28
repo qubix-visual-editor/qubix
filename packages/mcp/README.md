@@ -1,0 +1,24 @@
+# @qubix-editor/mcp
+
+Local stdio MCP server for an existing Qubix collaboration room. Requires Node.js 22.13 or later. Build with `yarn workspace @qubix-editor/mcp build`. Use the absolute path to the built executable in your MCP client.
+
+```json
+{
+  "mcpServers": {
+    "qubix": {
+      "command": "node",
+      "args": ["/path/to/qubix/packages/mcp/dist/index.js"],
+      "env": {
+        "QUBIX_ENDPOINT": "https://realtime.example.com",
+        "QUBIX_TOKEN": "<project token>"
+      }
+    }
+  }
+}
+```
+
+Open the editor, join collaboration and copy the room link. Ask your agent to join that link and inspect the available components. The project token grants access across the project. Keep it out of prompts and links. The server address comes from configuration.
+
+Changes are live. Save in the editor before the last participant leaves. No automatic backup or agent undo is available. If validation fails, use `get_validation_errors` and correct the affected block. A room without a connected browser has only portable validation.
+
+See the MCP guide in `apps/docs/guides/mcp.md` for operations and recovery.
