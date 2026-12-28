@@ -1,5 +1,13 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { AccessDenied, endpointBase, available, resolveSession, SessionChanged } from "./network";
+import {
+  requestVoice,
+  RoomLimit,
+  AccessDenied,
+  endpointBase,
+  available,
+  resolveSession,
+  SessionChanged,
+} from "./network";
 
 const options = { endpoint: "/realtime", room: "a/b", token: "project-key" };
 
@@ -84,4 +92,35 @@ it("does not seed a forbidden or replaced session", async () => {
 it("accepts a server origin or a custom proxy prefix", () => {
   expect(endpointBase("https://collab.example/")).toBe("https://collab.example/realtime");
   expect(endpointBase("/api/realtime/")).toBe("/api/realtime");
+});
+
+it("reports a room quota separately from access denial", async () => {
+  const fetch = vi
+    .fn()
+    .mockResolvedValueOnce(Response.json({ id: null }))
+    .mockResolvedValueOnce(new Response(null, { status: 429 }));
+
+  vi.stubGlobal("fetch", fetch);
+  await expect(resolveSession(options, signal, () => new Uint8Array([1]))).rejects.toThrow(
+    RoomLimit,
+  );
+});
+
+it("uses the current private seat for both voice requests and renewals", async () => {
+  const fetch = vi
+    .fn()
+    .mockImplementation(() =>
+      Promise.resolve(Response.json({ token: "jwt", identity: "id", url: "ws://localhost" })),
+    );
+
+  vi.stubGlobal("fetch", fetch);
+
+  const seat = { ...options, voiceSeat: () => "seat-key" };
+
+  await requestVoice(seat);
+  await requestVoice(seat, "jwt");
+  expect(fetch.mock.calls.map(([, init]) => JSON.parse(init.body))).toEqual([
+    { seat: "seat-key" },
+    { seat: "seat-key", token: "jwt" },
+  ]);
 });

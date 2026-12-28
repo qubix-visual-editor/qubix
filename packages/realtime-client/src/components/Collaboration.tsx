@@ -35,11 +35,11 @@ function Panel(props: PanelProps) {
   const { api } = props;
 
   const { user, editing, setEditing, rename } = useGuest();
-  const { repair, status, peers, token, changeToken, join, leave, setVoiceId } =
+  const { repair, status, peers, token, changeToken, join, leave, setVoiceId, voiceSeat } =
     useCollaborationSession(props, user);
   const ready = useServerAvailability(props.endpoint, status === "online");
   const voice = useVoice(
-    { endpoint: props.endpoint, room: props.room, token },
+    { endpoint: props.endpoint, room: props.room, token, voiceSeat },
     status === "online" && ready.voice,
     setVoiceId,
     (error) => {
@@ -63,7 +63,13 @@ function Panel(props: PanelProps) {
     return null;
   }
 
-  const inactive = !status || status === "revoked" || status === "denied" || status === "error";
+  const inactive =
+    !status ||
+    status === "roomFull" ||
+    status === "roomLimit" ||
+    status === "revoked" ||
+    status === "denied" ||
+    status === "error";
 
   const call = voice.voice;
 

@@ -29,7 +29,12 @@ it.each([true, false])("seeds a new room and handles expiry (template: %s)", asy
 
   const connect = vi.mocked(openConnection);
 
-  connect.mockReturnValue({ close: vi.fn(), update: vi.fn(), setVoiceId: vi.fn() });
+  connect.mockReturnValue({
+    close: vi.fn(),
+    update: vi.fn(),
+    voiceSeat: vi.fn(),
+    setVoiceId: vi.fn(),
+  });
 
   const api: Api = {
     getConfig: () => draft,
@@ -66,7 +71,7 @@ it.each([true, false])("seeds a new room and handles expiry (template: %s)", asy
     events.onSync({} as Parameters<typeof events.onSync>[0]);
     expect(report).toHaveBeenLastCalledWith("online");
     doc.getMap("page").set("version", "offline-edit");
-    events.onRejected();
+    events.onRejected("permission-denied");
 
     if (templated) {
       await vi.waitFor(() => expect(report).toHaveBeenLastCalledWith("changed"));

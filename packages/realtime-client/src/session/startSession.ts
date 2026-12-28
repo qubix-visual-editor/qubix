@@ -2,6 +2,7 @@ import { t } from "@qubix-editor/locale";
 import * as Y from "yjs";
 import {
   AccessDenied,
+  RoomLimit,
   SessionChanged,
   resolveSession,
   type ConnectionOptions,
@@ -117,7 +118,7 @@ export function startSession(
       replica ??= createReplica(api, codec, () => stop("invalid"), checkSelection, onRepair);
 
       connection = openConnection(options, id, replica.doc, self, {
-        onRejected: () => handleRejection(id),
+        onRejected: (reason) => (reason === "room-full" ? stop("roomFull") : handleRejection(id)),
         onRevoked: () => stop("revoked"),
         onOffline: offline,
         onPeers: peers,
@@ -139,6 +140,10 @@ export function startSession(
     } catch (error) {
       if (signal.aborted) {
         return;
+      }
+
+      if (error instanceof RoomLimit) {
+        return stop("roomLimit");
       }
 
       if (error instanceof AccessDenied) {
@@ -169,6 +174,7 @@ export function startSession(
         connection?.update(next);
       }
     },
+    voiceSeat: () => connection?.voiceSeat(),
     setVoiceId(voiceId?: string) {
       if (!signal.aborted) {
         connection?.setVoiceId(voiceId);

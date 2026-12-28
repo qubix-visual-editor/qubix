@@ -5,7 +5,7 @@ import type { Guest, Peer } from "../types";
 import { publish, readPeers } from "./presence";
 
 type ConnectionEvents = {
-  onRejected: () => void;
+  onRejected: (reason: string) => void;
   onRevoked: () => void;
   onOffline: () => void;
   onSync: (provider: HocuspocusProvider) => void;
@@ -23,6 +23,7 @@ export function openConnection(
 
   const { signal } = controller;
 
+  let seat: string | undefined;
   let initialized = false;
 
   function refreshPeers() {
@@ -36,9 +37,14 @@ export function openConnection(
     name: id,
     token: options.token,
     document,
-    onAuthenticationFailed() {
+    onStateless({ payload }) {
+      if (payload.startsWith("voice-seat:")) {
+        seat = payload.slice("voice-seat:".length);
+      }
+    },
+    onAuthenticationFailed({ reason }) {
       if (!signal.aborted) {
-        events.onRejected();
+        events.onRejected(reason);
       }
     },
     onClose({ event }) {
@@ -47,6 +53,8 @@ export function openConnection(
       }
     },
     onDisconnect() {
+      seat = undefined;
+
       if (!signal.aborted) {
         events.onOffline();
       }
@@ -74,6 +82,7 @@ export function openConnection(
   publish(provider, guest);
 
   return {
+    voiceSeat: () => seat,
     update(next: Guest) {
       publish(provider, next);
     },

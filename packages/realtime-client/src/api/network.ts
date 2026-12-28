@@ -1,6 +1,13 @@
-export type ConnectionOptions = { endpoint: string; room: string; token: string };
+export type ConnectionOptions = {
+  endpoint: string;
+  room: string;
+  token: string;
+  voiceSeat?: () => string | undefined;
+};
 
 export class AccessDenied extends Error {}
+
+export class RoomLimit extends Error {}
 
 export class SessionChanged extends Error {}
 
@@ -34,7 +41,7 @@ export async function available(endpoint: string, signal: AbortSignal) {
 }
 
 export async function requestVoice(
-  { endpoint, room, token }: ConnectionOptions,
+  { endpoint, room, token, voiceSeat }: ConnectionOptions,
   previous?: string,
   signal?: AbortSignal,
 ) {
@@ -44,7 +51,7 @@ export async function requestVoice(
       Authorization: "Bearer " + token,
       "Content-Type": "application/json",
     },
-    body: JSON.stringify(previous ? { token: previous } : {}),
+    body: JSON.stringify({ token: previous, seat: voiceSeat?.() }),
     cache: "no-store",
     signal: signal
       ? AbortSignal.any([signal, AbortSignal.timeout(10000)])
@@ -105,6 +112,10 @@ export async function resolveSession(
 
     if (response.status === 401 || response.status === 403) {
       throw new AccessDenied();
+    }
+
+    if (response.status === 429) {
+      throw new RoomLimit();
     }
 
     if (!response.ok) {

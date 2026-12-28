@@ -10,6 +10,8 @@ export type Status =
   | "invalid"
   | "error"
   | "revoked"
+  | "roomLimit"
+  | "roomFull"
   | "denied";
 
 export type CollaborationProps = {

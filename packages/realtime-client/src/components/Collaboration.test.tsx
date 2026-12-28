@@ -21,7 +21,7 @@ it("starts manually, updates presence in place and leaves when the room changes"
   vi.stubGlobal("fetch", async () => Response.json({ ok: true }));
   localStorage.setItem("qubix.token:/realtime", "saved");
 
-  const session = { close: vi.fn(), update: vi.fn(), setVoiceId: vi.fn() };
+  const session = { close: vi.fn(), update: vi.fn(), voiceSeat: vi.fn(), setVoiceId: vi.fn() };
 
   vi.mocked(startSession).mockReturnValue(session);
 
@@ -119,7 +119,7 @@ it("shows voice controls only after the room is online and the server supports v
   vi.mocked(startSession).mockImplementation((_api, _options, _guest, report) => {
     report("online");
 
-    return { close: closeEditor, update: vi.fn(), setVoiceId: vi.fn() };
+    return { close: closeEditor, update: vi.fn(), voiceSeat: vi.fn(), setVoiceId: vi.fn() };
   });
 
   const host = document.createElement("div");

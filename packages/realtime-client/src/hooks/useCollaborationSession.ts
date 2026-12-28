@@ -78,6 +78,7 @@ export function useCollaborationSession(
     changeToken,
     join,
     leave,
+    voiceSeat: () => session.current?.voiceSeat(),
     setVoiceId(voiceId?: string) {
       session.current?.setVoiceId(voiceId);
     },

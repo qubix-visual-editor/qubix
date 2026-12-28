@@ -17,6 +17,8 @@ export const en = {
   "collaboration.leave": "Leave",
   "collaboration.you": "You",
   "collaboration.revoked": "Project token revoked. You can continue editing locally.",
+  "collaboration.roomFull": "This room is full.",
+  "collaboration.roomLimit": "This token has reached its room limit.",
   "collaboration.denied": "Access denied. Check the token and site address.",
   "collaboration.title": "Collaboration",
   "collaboration.guest": "Guest",
