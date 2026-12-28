@@ -70,5 +70,16 @@ export function useCollaborationSession(
     setToken(value);
   }
 
-  return { repair, status, peers, token, changeToken, join, leave };
+  return {
+    repair,
+    status,
+    peers,
+    token,
+    changeToken,
+    join,
+    leave,
+    setVoiceId(voiceId?: string) {
+      session.current?.setVoiceId(voiceId);
+    },
+  };
 }

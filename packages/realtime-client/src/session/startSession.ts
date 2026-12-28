@@ -163,5 +163,10 @@ export function startSession(
         connection?.update(next);
       }
     },
+    setVoiceId(voiceId?: string) {
+      if (!signal.aborted) {
+        connection?.setVoiceId(voiceId);
+      }
+    },
   };
 }

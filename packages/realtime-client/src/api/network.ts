@@ -10,17 +10,66 @@ export function endpointBase(endpoint: string) {
   return /^https?:\/\/[^/]+$/i.test(base) ? base + "/realtime" : base || "/realtime";
 }
 
-export async function available(endpoint: string, signal: AbortSignal) {
+export async function health(endpoint: string, signal: AbortSignal) {
   try {
     const response = await fetch(endpoint + "/health", {
       signal: AbortSignal.any([signal, AbortSignal.timeout(4000)]),
       cache: "no-store",
     });
 
-    return response.ok && (await response.json()).ok === true;
+    if (!response.ok) {
+      return { ok: false, voice: false };
+    }
+
+    const body = await response.json();
+
+    return { ok: body.ok === true, voice: body.ok === true && body.voice === true };
   } catch {
-    return false;
+    return { ok: false, voice: false };
   }
+}
+
+export async function available(endpoint: string, signal: AbortSignal) {
+  return (await health(endpoint, signal)).ok;
+}
+
+export async function requestVoice(
+  { endpoint, room, token }: ConnectionOptions,
+  previous?: string,
+  signal?: AbortSignal,
+) {
+  const response = await fetch(endpoint + "/voice?room=" + encodeURIComponent(room), {
+    method: "POST",
+    headers: {
+      Authorization: "Bearer " + token,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(previous ? { token: previous } : {}),
+    cache: "no-store",
+    signal: signal
+      ? AbortSignal.any([signal, AbortSignal.timeout(10000)])
+      : AbortSignal.timeout(10000),
+  });
+
+  if (response.status === 401 || response.status === 403) {
+    throw new AccessDenied();
+  }
+
+  if (!response.ok) {
+    throw new Error("Voice request failed");
+  }
+
+  const result = await response.json();
+
+  if (
+    typeof result.url !== "string" ||
+    typeof result.token !== "string" ||
+    typeof result.identity !== "string"
+  ) {
+    throw new Error("Invalid voice response");
+  }
+
+  return result as { url: string; token: string; identity: string };
 }
 
 export function socketUrl(endpoint: string) {

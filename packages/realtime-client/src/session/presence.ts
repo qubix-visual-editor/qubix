@@ -46,6 +46,9 @@ export function readPeers(provider: HocuspocusProvider): Peer[] {
       selectedIds: guest.selectedIds
         .filter((value: unknown) => typeof value === "string")
         .slice(0, 100),
+      ...(state.clientType !== "agent" &&
+        typeof state.voiceId === "string" &&
+        state.voiceId.length <= 64 && { voiceId: state.voiceId }),
     });
   });
 

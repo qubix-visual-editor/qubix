@@ -77,6 +77,9 @@ export function openConnection(
     update(next: Guest) {
       publish(provider, next);
     },
+    setVoiceId(voiceId?: string) {
+      provider.setAwarenessField("voiceId", voiceId);
+    },
     close() {
       controller.abort();
 

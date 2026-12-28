@@ -18,4 +18,6 @@ export type Profile = { agent?: boolean; name: string; emoji: string; color: str
 
 export type Guest = Profile & { selectedIds: string[] };
 
-export type Peer = Guest & { id: number };
+export type Peer = Guest & { id: number; voiceId?: string };
+
+export type VoicePeer = { isSpeaking: boolean; isMuted: boolean };
