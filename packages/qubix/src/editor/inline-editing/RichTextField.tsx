@@ -10,6 +10,7 @@ import { isRichTextChromeTarget } from "./richTextChrome";
 import { createRichTextExtensions, richTextExtensions } from "./richTextExtensions";
 import { RichTextFormatToolbar } from "./RichTextFormatToolbar";
 
+import type { RichEdit } from "./useRichCanvasEdit";
 import type { EmbeddedEnvironment } from "../provider/context";
 
 type Props = {
@@ -17,7 +18,7 @@ type Props = {
   collaboration?: import("@tiptap/react").AnyExtension;
   onChange: (html: string) => void;
   onExit: () => void;
-  target: HTMLElement;
+  edit: RichEdit;
   presets?: readonly string[];
   environment: EmbeddedEnvironment;
 };
@@ -27,7 +28,7 @@ export default function RichTextField({
   collaboration,
   onChange,
   onExit,
-  target,
+  edit: { target, tap },
   presets,
   environment,
 }: Props) {
@@ -105,11 +106,20 @@ export default function RichTextField({
     if (!editor) return;
     // Focus only after StrictMode has finished detaching and reattaching EditorContent.
     const frame = requestAnimationFrame(() => {
-      if (!editor.isDestroyed) editor.commands.focus("end");
+      if (editor.isDestroyed) return;
+      if (!tap) {
+        editor.commands.focus("end");
+        return;
+      }
+
+      // Resolve the tap after TipTap mounts, even if the page scrolled while loading.
+      const rect = mount.getBoundingClientRect();
+      const hit = editor.view.posAtCoords({ left: rect.left + tap.x, top: rect.top + tap.y });
+      editor.commands.focus(hit?.pos ?? "start", { scrollIntoView: false });
     });
 
     return () => cancelAnimationFrame(frame);
-  }, [editor, mount]);
+  }, [editor, mount, tap]);
 
   useEffect(() => {
     if (
@@ -126,12 +136,13 @@ export default function RichTextField({
   const overlay = document.querySelector(
     `[data-qubix-embedded-ui="${CSS.escape(environment.scope)}"]`,
   );
+  const toolbarHost = overlay?.querySelector("[data-panel][data-phone]") ?? overlay;
   const colorPresets = presets ?? environment.colorPresets ?? BASE_COLORS_PRESETS;
 
   return (
     <>
       {createPortal(<EditorContent editor={editor} />, mount)}
-      {overlay && marks
+      {toolbarHost && marks
         ? createPortal(
             <RichTextFormatToolbar
               marks={marks}
@@ -153,7 +164,7 @@ export default function RichTextField({
               onUnsetLink={() => editor.chain().focus().extendMarkRange("link").unsetLink().run()}
               onRestoreFocus={() => editor.commands.focus()}
             />,
-            overlay,
+            toolbarHost,
           )
         : null}
     </>

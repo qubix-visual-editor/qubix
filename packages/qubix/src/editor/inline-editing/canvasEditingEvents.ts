@@ -82,7 +82,12 @@ export const pickBlock = (event: MouseEvent, session: InlineEditSession) => {
     locate(current.environment.pageConfig, id)?.block.type === "richText"
   ) {
     if (current.phone) current.collapse(true);
-    session.setRich(prose);
+    const rect = current.phone && event.detail ? prose.getBoundingClientRect() : null;
+
+    session.setRich({
+      target: prose,
+      tap: rect ? { x: event.clientX - rect.left, y: event.clientY - rect.top } : undefined,
+    });
     return;
   }
 

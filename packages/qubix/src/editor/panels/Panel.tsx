@@ -176,7 +176,7 @@ export function Panel({ commands, options, onClose, drag, editing, overlay }: Pr
                       : target?.querySelector<HTMLElement>("[data-rich-text]");
                     if (prose) {
                       collapse(true);
-                      editing.setRich(prose);
+                      editing.setRich({ target: prose });
                     }
                   }}
                 >

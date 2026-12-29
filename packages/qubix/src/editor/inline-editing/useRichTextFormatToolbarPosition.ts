@@ -31,11 +31,7 @@ function prefersReducedMotion() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-function chromeInsets(toolbar: Element) {
-  const panel = toolbar
-    .closest("[data-qubix-embedded-ui]")
-    ?.querySelector<HTMLElement>("[data-panel]");
-
+function chromeInsets(panel: Element | null | undefined) {
   if (!panel || panel.hasAttribute("data-phone")) {
     return { left: 0, right: 0 };
   }
@@ -56,7 +52,8 @@ function chromeInsets(toolbar: Element) {
 }
 
 function measureToolbar(toolbar: HTMLElement): ToolbarLayout {
-  const insets = chromeInsets(toolbar);
+  const panel = toolbar.closest("[data-qubix-embedded-ui]")?.querySelector("[data-panel]");
+  const insets = chromeInsets(panel);
 
   return {
     toolbarWidth: toolbar.offsetWidth,
@@ -64,11 +61,7 @@ function measureToolbar(toolbar: HTMLElement): ToolbarLayout {
     leftChromeWidth: insets.left,
     rightChromeWidth: insets.right,
     viewportWidth: window.innerWidth,
-    viewportHeight:
-      toolbar
-        .closest("[data-qubix-embedded-ui]")
-        ?.querySelector("[data-panel][data-phone]")
-        ?.getBoundingClientRect().top ?? window.innerHeight,
+    viewportHeight: window.innerHeight,
   };
 }
 

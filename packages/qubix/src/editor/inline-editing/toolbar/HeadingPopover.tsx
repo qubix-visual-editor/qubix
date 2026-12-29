@@ -30,13 +30,7 @@ function headingTriggerLabel(
   named: boolean,
 ) {
   if (headingLevel !== null) {
-    const labels = {
-      1: "richText.heading.h1",
-      2: "richText.heading.h2",
-      3: "richText.heading.h3",
-    } as const;
-
-    return named ? t(labels[headingLevel]) : `H${headingLevel}`;
+    return `H${headingLevel}`;
   }
 
   if (paragraph) {

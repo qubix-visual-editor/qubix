@@ -86,7 +86,15 @@ export function useOptionPopover(activeOptionIndex: number, count: number, isOpe
       return;
     }
 
-    optionRefs.current[Math.max(activeOptionIndex, 0)]?.focus();
+    const option = optionRefs.current[Math.max(activeOptionIndex, 0)];
+    // Moving focus out of the editor dismisses the phone keyboard.
+    if (
+      option?.closest("[data-phone-toolbar]") &&
+      document.activeElement?.closest("[contenteditable]")
+    ) {
+      return;
+    }
+    option?.focus();
   }, [activeOptionIndex, isOpen]);
   return { registerOption, focusOption };
 }

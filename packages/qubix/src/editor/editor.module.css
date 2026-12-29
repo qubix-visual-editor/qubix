@@ -1,5 +1,6 @@
 .root {
   all: initial;
+  --phone-surface: #fff;
   position: fixed;
   inset: 0;
   z-index: 2147483000;

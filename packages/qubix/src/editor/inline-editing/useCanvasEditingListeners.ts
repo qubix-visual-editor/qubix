@@ -2,12 +2,13 @@ import { useEffect, type Dispatch, type RefObject, type SetStateAction } from "r
 
 import { hoverBlock, pickBlock } from "./canvasEditingEvents";
 
+import type { RichEdit } from "./useRichCanvasEdit";
 import type { Session } from "../api/useSession";
 
 export type InlineEditSession = {
   latest: RefObject<Session>;
   scope: string;
-  setRich: Dispatch<SetStateAction<HTMLElement | undefined>>;
+  setRich: Dispatch<SetStateAction<RichEdit | undefined>>;
   onHover: Dispatch<SetStateAction<string | undefined>>;
   cleanup?: () => void;
 };

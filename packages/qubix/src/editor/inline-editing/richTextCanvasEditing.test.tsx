@@ -243,6 +243,7 @@ it("on phones selects first, then edits without opening the sheet", async () => 
       return node!;
     });
     expect(toolbar).toHaveAttribute("data-phone-toolbar");
+    expect(document.querySelector("[data-selected-frame]")).toBeNull();
     expect(screen.getByRole("button", { name: "Text style" })).toHaveTextContent("Paragraph");
     view.unmount();
   } finally {

@@ -64,7 +64,7 @@ export default function EmbeddedEditor({ options, onClose }: Props) {
             .map((id) => (
               <div key={id} className={styles.frame} data-overlay-for={id} data-selected-extra="" />
             ))}
-        {!repairing && (
+        {!repairing && !(session.phone && editing.rich) && (
           <Frame
             phone={session.phone}
             environment={session.environment}
@@ -82,7 +82,7 @@ export default function EmbeddedEditor({ options, onClose }: Props) {
           <RichTextField
             key={commands.block.id}
             collaboration={session.api.richText(commands.block.id)}
-            target={editing.rich}
+            edit={editing.rich}
             value={String((commands.block.props as { content?: unknown }).content ?? "")}
             presets={session.environment.colorPresets}
             environment={session.environment}

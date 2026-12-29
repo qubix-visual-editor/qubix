@@ -2,12 +2,17 @@ import { useEffect, useRef, useState, type RefObject } from "react";
 
 import type { Session } from "../api/useSession";
 
+export type RichEdit = {
+  target: HTMLElement;
+  tap?: { x: number; y: number };
+};
+
 export function useRichCanvasEdit(session: Session, latest: RefObject<Session>) {
   const { selected, revision, tab, collapsed } = session;
-  const [rich, setRich] = useState<HTMLElement>();
+  const [rich, setRich] = useState<RichEdit>();
   const [openedRevision, setOpenedRevision] = useState(revision);
   const richWasOpen = useRef(false);
-  const richNodeId = rich?.closest<HTMLElement>("[data-qubix-node-id]")?.dataset.qubixNodeId;
+  const richNodeId = rich?.target.closest<HTMLElement>("[data-qubix-node-id]")?.dataset.qubixNodeId;
 
   // Selection, tab, and history settle in the same click that opens the overlay.
   // Drop the target during render when that block is no longer the active edit.
