@@ -1,15 +1,5 @@
 import { t } from "@qubix-editor/locale";
-import {
-  AppWindow,
-  Box,
-  Keyboard,
-  Layers,
-  LayoutGrid,
-  Minus,
-  Plus,
-  Variable,
-  X,
-} from "lucide-react";
+import { X } from "lucide-react";
 import { Suspense, useState } from "react";
 
 import { serializeCatalog } from "../../catalog/portable";
@@ -19,6 +9,7 @@ import { useEditorSession } from "../provider/editorSession";
 import { useLazyPanel } from "../react/useLazyPanel";
 import { ModalMark } from "../ui/ModalMark";
 
+import { DesktopHeader } from "./DesktopHeader";
 import { InspectorPath } from "./InspectorPath";
 import { ShortcutsHelp } from "./ShortcutsHelp";
 import { Toolbar } from "./Toolbar";
@@ -62,9 +53,7 @@ export function Panel({ commands, options, onClose, drag, editing, overlay }: Pr
     selectFromEvent,
     tab: activeTab,
     collapsed,
-    collapse,
     helpOpen,
-    toggleHelp,
     closeHelp,
     notice,
     setNotice,
@@ -179,91 +168,12 @@ export function Panel({ commands, options, onClose, drag, editing, overlay }: Pr
       data-json={tab === "json" && !helpOpen ? "" : undefined}
       data-collapsed={collapsed && !drag.dragging}
     >
-      <header {...handle} className={styles.header} data-movable={options.draggable !== false}>
-        <nav className={styles.tabs} aria-label={t("embedded.edit")}>
-          <button
-            type="button"
-            title={t("embedded.properties")}
-            aria-label={t("embedded.properties")}
-            aria-current={tab === "edit" ? true : undefined}
-            onClick={() => api.openTab("edit")}
-          >
-            <Box />
-            <span className={styles.propertiesLabel}>{t("embedded.properties")}</span>
-          </button>
-          <button
-            type="button"
-            title={t("embedded.layers")}
-            aria-label={t("embedded.layers")}
-            aria-current={tab === "layers" ? true : undefined}
-            onClick={() => api.openTab("layers")}
-          >
-            <Layers />
-          </button>
-          <button
-            type="button"
-            title={t("embedded.components")}
-            aria-label={t("embedded.components")}
-            aria-current={tab === "components" ? true : undefined}
-            onClick={() => api.openTab("components")}
-          >
-            <LayoutGrid />
-          </button>
-          <button
-            type="button"
-            title={t("embedded.modals")}
-            aria-label={t("embedded.modals")}
-            aria-current={tab === "modals" ? true : undefined}
-            onClick={() => api.openTab("modals")}
-          >
-            <AppWindow />
-          </button>
-          <button
-            type="button"
-            title={t("variables.title")}
-            aria-label={t("variables.title")}
-            aria-current={tab === "variables" ? true : undefined}
-            onClick={() => api.openTab("variables")}
-          >
-            <Variable />
-          </button>
-          <button
-            type="button"
-            className={styles.jsonTab}
-            title={t("pageJson.title")}
-            aria-current={tab === "json" ? true : undefined}
-            onClick={() => api.openTab("json")}
-          >
-            JSON
-          </button>
-        </nav>
-        <button
-          type="button"
-          title={t("sidebar.keyboardShortcuts")}
-          aria-label={t("sidebar.keyboardShortcuts")}
-          aria-pressed={helpOpen}
-          onClick={() => toggleHelp()}
-        >
-          <Keyboard />
-        </button>
-        <button
-          type="button"
-          title={collapsed ? t("embedded.expand") : t("embedded.collapse")}
-          onClick={() => collapse(!collapsed)}
-        >
-          {collapsed ? <Plus /> : <Minus />}
-        </button>
-        {onClose ? (
-          <button
-            type="button"
-            title={t("embedded.close")}
-            aria-label={t("embedded.close")}
-            onClick={onClose}
-          >
-            <X />
-          </button>
-        ) : null}
-      </header>
+      <DesktopHeader
+        handle={handle}
+        movable={options.draggable !== false}
+        tab={tab}
+        onClose={onClose}
+      />
 
       {options.collaboration?.({
         getMetadata: () => serializeCatalog(environment.resolvedCatalog, environment.templates),

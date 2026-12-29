@@ -6,13 +6,39 @@ import { useEditorSession } from "../provider/editorSession";
 
 import styles from "../editor.module.css";
 
+export function PreviewSwitch() {
+  const {
+    environment: { preview, mode = "desktop", setPreview },
+  } = useEditorSession();
+  const desired = preview ?? mode;
+  return (
+    <div className={styles.segment}>
+      <button
+        type="button"
+        title={t("embedded.desktop")}
+        aria-pressed={desired === "desktop"}
+        onClick={() => setPreview("desktop")}
+      >
+        <Monitor />
+      </button>
+      <button
+        type="button"
+        title={t("embedded.mobile")}
+        aria-pressed={desired === "mobile"}
+        onClick={() => setPreview("mobile")}
+      >
+        <Smartphone />
+      </button>
+    </div>
+  );
+}
 export function Toolbar() {
   const {
-    environment: { preview, mode = "desktop", setPreview, persistence },
+    environment: { persistence },
     api: { undo, redo, canUndo, canRedo, save, isSaving },
     persist,
   } = useEditorSession();
-  const desired = preview ?? mode;
+
   const mod = modifierLabel();
 
   return (
@@ -35,24 +61,7 @@ export function Toolbar() {
           <Redo2 />
         </button>
       </div>
-      <div className={styles.segment}>
-        <button
-          type="button"
-          title={t("embedded.desktop")}
-          aria-pressed={desired === "desktop"}
-          onClick={() => setPreview("desktop")}
-        >
-          <Monitor />
-        </button>
-        <button
-          type="button"
-          title={t("embedded.mobile")}
-          aria-pressed={desired === "mobile"}
-          onClick={() => setPreview("mobile")}
-        >
-          <Smartphone />
-        </button>
-      </div>
+      <PreviewSwitch />
       <div className={styles.toolbarActions}>
         {persistence?.onSaveDraft && (
           <button
