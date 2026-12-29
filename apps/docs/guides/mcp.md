@@ -9,7 +9,7 @@ import mcpVideo from "../../website/src/assets/demos/07-mcp.mp4";
 
 # Edit a page through MCP
 
-An MCP agent can join the same [collaboration room](/guides/collaboration) as your editor. You copy the room link, paste it into the agent chat and ask for a change. The agent reads the page and the block catalog, then applies the edit. The open editor shows the result as it happens.
+An MCP agent can join the same [collaboration room](/guides/collaboration) as your editor. Connect the local MCP server, copy the room link, paste it into the agent chat and ask for a change. The agent reads the page and the block catalog, then applies the edit. The open editor shows the result as it happens.
 
 <video class="collaboration-demo" :src="mcpVideo" controls playsinline muted preload="metadata" aria-label="An agent translating the first block and adding a note on a Qubix page">
   <a :href="mcpVideo">Watch the MCP demo</a>
@@ -26,25 +26,33 @@ In the demo, the editor is already in a room. The chat receives the room link an
 
 The MCP server does not save or publish the page. Your app still owns persistence. Agents join the document room only: they do not request a LiveKit token, publish `voiceId` or appear in the voice session.
 
-## Try it
-
-1. Open the page, start the editor and join collaboration.
-2. Click **Copy room link**.
-3. In the agent chat, paste the link and the change you want. For example: “Join https://example.com/editor?room=travel%2Fhome and add a heading below the cover.”
-4. Watch the editor. The agent appears as a participant, highlights the blocks it touches and writes the change.
-5. **Save before the last participant leaves.** Leaving an empty room on purpose removes its contents immediately. If the last participant disconnects unexpectedly, the room stays for 30 seconds by default. Restarting the server clears rooms.
-
-If the room or its catalog is missing, open an updated editor to start a new session. Save existing work before you leave an older room.
-
 ## Connect the MCP server
 
-From this repository, build the package:
+Add the server to Claude Desktop, Cursor or another stdio MCP client. Put the project token in the client configuration.
+
+```json
+{
+  "mcpServers": {
+    "qubix": {
+      "command": "npx",
+      "args": ["-y", "@qubix-editor/mcp"],
+      "env": {
+        "QUBIX_ENDPOINT": "https://realtime.example.com",
+        "QUBIX_TOKEN": "<project token>"
+      }
+    }
+  }
+}
+```
+
+`QUBIX_ENDPOINT` is the realtime server address. The room link supplies the site origin and the exact room name. The MCP server contacts only the configured endpoint.
+
+::: details Build from this repository
+From the monorepo, build the package and point the client at the built file. Use an absolute path.
 
 ```bash
 yarn workspace @qubix-editor/mcp build
 ```
-
-Point a stdio MCP client at the built file. Use an absolute path.
 
 ```json
 {
@@ -61,9 +69,19 @@ Point a stdio MCP client at the built file. Use an absolute path.
 }
 ```
 
-`QUBIX_ENDPOINT` is the realtime server address. The room link supplies the site origin and the exact room name. The MCP server contacts only the configured endpoint.
+A local tarball can also run as `npx --no-install qubix-mcp`.
+:::
 
-For a packaged distribution, install the tarball locally and run `npx --no-install qubix-mcp`. After publication the equivalent npm command is `npx -y @qubix-editor/mcp`.
+## Try it
+
+1. Connect the MCP server in your client, then restart the client if it asks.
+2. Open the page, start the editor and join collaboration.
+3. Click **Copy room link**.
+4. In the agent chat, paste the link and the change you want. For example: “Join https://example.com/editor?room=travel%2Fhome and add a heading below the cover.”
+5. Watch the editor. The agent appears as a participant, highlights the blocks it touches and writes the change.
+6. **Save before the last participant leaves.** Leaving an empty room on purpose removes its contents immediately. If the last participant disconnects unexpectedly, the room stays for 30 seconds by default. Restarting the server clears rooms.
+
+If the room or its catalog is missing, open an updated editor to start a new session. Save existing work before you leave an older room.
 
 ## What the agent can do
 
@@ -132,19 +150,19 @@ Pass a Rich Text block ID from `get_page` to `type_text`.
 { "id": "block-id", "text": "The next chapter begins here.", "position": "newParagraph", "speed": 80 }
 ```
 
-The default position adds a paragraph. Use `end` to continue the last paragraph or heading, or `start` to prepend one line. Each newline creates a paragraph. The tool inserts literal text and keeps existing formatting. Use `apply_changes` when you need HTML.
-
-With a browser connected, the agent highlights the block and sends four characters at a time. The caret appears in the active rich text editor. Speed is 20–200 characters per second, default 80. Without a browser, the agent inserts the remaining text immediately.
-
-Core checks a preview before streaming. Each chunk then syncs through Yjs. A concurrent `stop_typing` call or MCP cancellation keeps the text already sent. If typing is interrupted, read the block before continuing. Keep passages short enough for the client request timeout.
+- **Position.** The default `newParagraph` adds a paragraph. Use `end` to continue the last paragraph or heading, or `start` to prepend one line. Each newline creates a paragraph.
+- **Text.** The tool inserts literal text and keeps existing formatting. Use `apply_changes` when you need HTML.
+- **In the browser.** The agent highlights the block and sends four characters at a time. The caret appears in the active rich text editor. Speed is 20–200 characters per second, default 80.
+- **Without a browser.** The agent inserts the remaining text immediately.
+- **If typing stops.** Core checks a preview before streaming. Each chunk then syncs through Yjs. A concurrent `stop_typing` call or MCP cancellation keeps the text already sent. Read the block before continuing. Keep passages short enough for the client request timeout.
 
 ## If a change is rejected
 
-The browser stores a versioned catalog and section data in the Yjs map `__meta`. Repeated field definitions share indices. Project code stays in the browser. The Node client rebuilds the portable rules from that snapshot. Dynamic behavior and custom checks can differ from the browser. Keep clients on the same catalog version for the life of a room.
+The browser stores a versioned catalog in the Yjs map `__meta`. The Node client rebuilds portable rules from that snapshot. Keep clients on the same catalog version for the life of a room.
 
-A rejected local batch leaves the shared document unchanged. A successful write uses normal Yjs merging and can overwrite an edit to the same field. If the acknowledgement is uncertain, read the page before you retry an insertion.
-
-When the browser rejects a readable update, it stays connected, pauses normal editing and sends the validation details through presence. Inspect `get_validation_errors`, read the affected block again and correct it. Users can also edit the affected block properties as JSON and apply the corrections. Full validation must pass before normal editing and saving resume. With no connected browser, there is no full validation result. The document may still need a correction when someone returns.
+- **Agent-side error.** A rejected local batch leaves the shared document unchanged. A successful write uses normal Yjs merging and can overwrite an edit to the same field. If the acknowledgement is uncertain, read the page before you retry an insertion.
+- **Browser validation.** When the browser rejects a readable update, it stays connected, pauses normal editing and sends the validation details through presence. Inspect `get_validation_errors`, read the affected block again and correct it. Users can also edit the affected block properties as JSON. Full validation must pass before normal editing and saving resume.
+- **No open browser.** There is no full validation result. The document may still need a correction when someone returns. Dynamic behavior and custom checks can differ from the browser.
 
 ## Related
 
