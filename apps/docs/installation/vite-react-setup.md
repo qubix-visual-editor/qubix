@@ -77,6 +77,6 @@ Sandbox depends on the local `@qubix-editor/editor` workspace package (`"*"`) an
 
 ## Next steps
 
-- [Getting Started](/overview/getting-started) — minimal editor embed
+- [Quick start](/overview/getting-started) — minimal editor embed
 - [Catalog & custom blocks](/guides/catalog) — define blocks
 - [Editor CSS](/installation/editor-css) — style integration details

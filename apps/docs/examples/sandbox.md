@@ -115,7 +115,7 @@ Typography variants (`heading` / `body` / `caption`) come from [`textCatalogOver
 
 ## Next steps
 
-- [Getting Started](/overview/getting-started) — reproduce this setup in your app
+- [Quick start](/overview/getting-started) — reproduce this setup in your app
 - [Locales](/guides/locales) — switch editor language
 - [Catalog & custom blocks](/guides/catalog) — define blocks
 - [Recipes](/examples/recipes) — focused patterns from sandbox blocks

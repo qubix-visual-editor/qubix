@@ -8,7 +8,7 @@ Start with the big picture — the two catalog paths, page config, and the runti
 
 1. [Introduction](/) — what Qubix is, catalog, editor and renderer
 2. [Architecture](/overview/architecture) — React-only catalog or split catalog for server Core
-3. [Getting Started](/overview/getting-started) — install and embed the editor
+3. [Quick start](/overview/getting-started) — install and embed the editor
 
 ## 2. Install and configure
 
@@ -83,5 +83,5 @@ Study reference apps in the monorepo:
 
 ## Related
 
-- [Getting Started](/overview/getting-started) — hands-on first embed
+- [Quick start](/overview/getting-started) — hands-on first embed
 - [Architecture](/overview/architecture) — catalog paths and mental model diagram

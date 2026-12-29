@@ -1,11 +1,11 @@
 ---
-title: Getting Started
+title: Quick start
 description: Install @qubix-editor/editor and embed the on-page editor in a React + Vite app. The host owns JSON; published pages render separately.
 ---
 
-# Getting Started
+# Quick start
 
-Embed the Qubix editor on a React page. This guide follows the sandbox reference app and stays in the browser: no server Core is required. Built-in blocks are attached with `withCatalogComponents`. A custom block can keep `component` on `defineBlock` from `/runtime`. If Node.js also needs to update the same JSON, keep field definitions in a [shared catalog](/guides/catalog#split-catalog-for-server-core).
+Embed the Qubix editor on a React page in under two minutes using built-in blocks.
 
 ## Installation
 
@@ -31,27 +31,9 @@ See [Packages & peer dependencies](/installation/packages) for version requireme
 
 Try the [live editor](https://qubix-editor.dev) on qubix-editor.dev before you integrate locally.
 
-## Set up a React project
-
-Start with a [Vite React project](/installation/vite-react-setup). In `src/main.tsx`, mount the app in the root element.
-
-```tsx
-import { StrictMode } from "react";
-import { createRoot } from "react-dom/client";
-import App from "./App";
-
-createRoot(document.getElementById("root")!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-);
-```
-
-Overlay styles ship with `@qubix-editor/editor/editor`. Public pages that only call `renderPage` do not load editor chrome.
-
 ## Minimal working example
 
-Replace `src/App.tsx` with the following code. The app keeps the page in React state, so refreshing the browser resets edits.
+In any React 18+ app (for example, `npm create vite@latest`), replace `src/App.tsx` with the code below. The app keeps the page in React state, so refreshing the browser resets edits. A full Vite scaffold is on [Vite & React](/installation/vite-react-setup).
 
 ```tsx
 import { useState } from "react";
@@ -80,7 +62,11 @@ export default function App() {
 }
 ```
 
-Built-in `box`, `text`, `richText` and `image` already ship as a data catalog. `withCatalogComponents` attaches the React components. For a custom block, pass `component` to `defineBlock` from `@qubix-editor/editor/runtime`. See [Catalog & custom blocks](/guides/catalog).
+Run `npm run dev`, click **Open editor** in the top-right corner, and double-click the text block to edit it.
+
+`@qubix-editor/editor/runtime` injects built-in Box CSS. Opening `qubix.Editor` loads overlay styles. The package supplies those styles. See [Editor CSS](/installation/editor-css).
+
+Built-in `box`, `text`, `richText` and `image` already ship as a data catalog. `withCatalogComponents` attaches the React components. For a custom block, pass `component` to `defineBlock` from `@qubix-editor/editor/runtime`. If Node.js also needs to update the same JSON, keep field definitions in a [shared catalog](/guides/catalog#split-catalog-for-server-core). See [Catalog & custom blocks](/guides/catalog).
 
 ## Render a published page
 

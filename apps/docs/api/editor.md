@@ -145,4 +145,4 @@ Build templates with `createCatalogTemplates` from [`@qubix-editor/editor/catalo
 
 - [Editor runtime](/guides/editor-runtime)
 - [List search adapters](/guides/list-search-adapters)
-- [Getting Started](/overview/getting-started)
+- [Quick start](/overview/getting-started)

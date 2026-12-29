@@ -133,7 +133,7 @@ This writes Rollup visualizer reports to `packages/qubix/dist/analyze/` (`stats.
 
 ## Related
 
-- [Getting Started](/overview/getting-started) — minimal editor embed
+- [Quick start](/overview/getting-started) — minimal editor embed
 - [Locales](/guides/locales) — switch editor language
 - [Vite / React setup](/installation/vite-react-setup) — project configuration
 - [@qubix-editor/editor/editor](/api/editor) — editor factory exports
