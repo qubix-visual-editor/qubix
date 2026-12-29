@@ -15,6 +15,7 @@ import type { CatalogTemplate } from "../../runtime/publicCatalogTypes";
 import type { QubixNode } from "../../validation";
 import type { Session } from "../api/useSession";
 import type { SelectionPatch } from "../core/commands/blockMutations";
+import type { Target } from "../core/commands/drop";
 
 export function createBlockMutations(session: Session, selectedBlock: SelectedBlock) {
   const {
@@ -120,12 +121,12 @@ export function createBlockMutations(session: Session, selectedBlock: SelectedBl
     core.moveMany(ids, direction);
   };
 
-  const insertCatalogTemplate = (value: CatalogTemplate<QubixNode>) => {
+  const insertCatalogTemplate = (value: CatalogTemplate<QubixNode>, target?: Target) => {
     if (value.kind === "page" && !window.confirm(t("embedded.replace"))) {
       return;
     }
 
-    if (core.insertTemplate(value, { modalId, after: selected }) === true) {
+    if (core.insertTemplate(value, target ?? { modalId, after: selected }) === true) {
       select(undefined);
     }
   };

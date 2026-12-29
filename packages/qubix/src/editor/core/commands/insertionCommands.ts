@@ -88,16 +88,22 @@ export function createInsertionCommands<Node extends QubixNode>(context: Command
 
   function insertTemplate(
     template: { kind?: "page" | "section"; blocks: Node[] },
-    position: Position = {},
+    position: Position | Target = {},
   ): Result {
-    const target = resolvePosition(template.kind === "page" ? {} : position);
+    const anchor =
+      "side" in position ? { modalId: position.modalId, after: position.id } : position;
+    const target = resolvePosition(template.kind === "page" ? {} : anchor);
 
     if ("error" in target) {
       return target;
     }
 
     const next = changeCanvas(getConfig(), target.modalId, (canvas) =>
-      insertTemplateBlocks(canvas, { ...template, selectedBlockId: target.after }),
+      insertTemplateBlocks(canvas, {
+        ...template,
+        selectedBlockId: target.after,
+        side: "side" in position ? position.side : "after",
+      }),
     );
 
     return commit(sanitizeRichTextPage(next));

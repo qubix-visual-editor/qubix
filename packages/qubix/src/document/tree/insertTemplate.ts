@@ -10,11 +10,12 @@ type InsertTemplateParams = {
   kind?: "section" | "page";
   blocks: QubixNode[];
   selectedBlockId?: string;
+  side?: "before" | "after" | "inside";
 };
 
 export function insertTemplate(
   config: PageConfig,
-  { kind = "section", blocks, selectedBlockId }: InsertTemplateParams,
+  { kind = "section", blocks, selectedBlockId, side = "after" }: InsertTemplateParams,
 ): PageConfig {
   if (blocks.length === 0) {
     return config;
@@ -29,14 +30,7 @@ export function insertTemplate(
     };
   }
 
-  if (!selectedBlockId) {
-    return {
-      ...config,
-      blocks: [...config.blocks, ...templateBlocks],
-    };
-  }
-
-  const location = findBlockById(config.blocks, selectedBlockId);
+  const location = selectedBlockId ? findBlockById(config.blocks, selectedBlockId) : undefined;
 
   if (!location) {
     return {
@@ -45,28 +39,16 @@ export function insertTemplate(
     };
   }
 
-  if (location.parent && isBlockSlot(location.parent)) {
-    const siblings = getBlockChildren(location.parent);
-    const insertIndex = siblings.findIndex((item) => item.id === location.block.id);
-
-    if (insertIndex === -1) {
-      return config;
-    }
-
-    const nextSlots = [
-      ...siblings.slice(0, insertIndex + 1),
+  if (side === "inside") {
+    if (!isBlockSlot(location.block)) return config;
+    return updateParentSlotsInConfig(config, location.block.id, [
+      ...getBlockChildren(location.block),
       ...templateBlocks,
-      ...siblings.slice(insertIndex + 1),
-    ];
-
-    return updateParentSlotsInConfig(config, location.parent.id, nextSlots);
+    ]);
   }
-
-  const nextBlocks = [...config.blocks];
-
-  nextBlocks.splice(location.index + 1, 0, ...templateBlocks);
-  return {
-    ...config,
-    blocks: nextBlocks,
-  };
+  const nextBlocks = [...location.siblings];
+  nextBlocks.splice(location.index + (side === "after" ? 1 : 0), 0, ...templateBlocks);
+  return location.parent
+    ? updateParentSlotsInConfig(config, location.parent.id, nextBlocks)
+    : { ...config, blocks: nextBlocks };
 }

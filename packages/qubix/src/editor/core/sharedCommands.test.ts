@@ -124,3 +124,18 @@ it("resolves the modal from the anchor and rejects conflicting positions atomica
   expect(result).toMatchObject({ error: { code: "missing" } });
   expect(editor.getSnapshot()).toBe(before);
 });
+
+it("inserts a section inside a selected container or before a child in one undo step", () => {
+  const editor = makeEditor();
+  const box = editor.group(["a", "b"]);
+  if (typeof box !== "string") throw Error(box.error.message);
+  const section = { blocks: [hero("template")] };
+  expect(editor.insertTemplate(section, { id: box, side: "inside" })).toBe(true);
+  const children = () => editor.getConfig().blocks[0].children?.map((node) => node.id);
+  expect(children()).toEqual(["a", "b", expect.any(String)]);
+  const previous = children();
+  expect(editor.insertTemplate(section, { id: "a", side: "before" })).toBe(true);
+  expect(children()?.slice(1)).toEqual(previous);
+  editor.undo();
+  expect(children()).toEqual(previous);
+});

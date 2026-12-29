@@ -48,7 +48,7 @@ export type EditorCore<Node extends QubixNode = QubixNode> = {
   paste(block: Node, position?: Position): Result<string>;
   insertTemplate(
     template: { kind?: "section" | "page"; blocks: Node[] },
-    position?: Position,
+    position?: Position | Target,
   ): Result;
   drop(item: EditorDragItem, target: Target): Result<string>;
   toggleVisibility(id: string, mode?: "desktop" | "mobile", ids?: string[]): Result;
