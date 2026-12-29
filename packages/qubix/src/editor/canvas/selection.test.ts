@@ -1,6 +1,7 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { renderHook } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { overlayRect, targetRect } from "./selection";
+import { nudgeOverlays, overlayRect, targetRect, useOverlayPositions } from "./selection";
 
 function box(parent: HTMLElement, x: number, width: number) {
   const element = document.createElement("div");
@@ -105,5 +106,59 @@ describe("canvas overlay bounds", () => {
     expect(overlayRect(target, [])).toMatchObject({ left: 297, width: 216 });
     target.dataset.overlayMaxWidth = "400";
     expect(overlayRect(target, [])).toMatchObject({ width: 200 });
+  });
+});
+
+describe("overlay scroll sync", () => {
+  afterEach(() => {
+    document.body.replaceChildren();
+    vi.restoreAllMocks();
+  });
+
+  it("shifts frames with the scroll delta before the next measure", () => {
+    const root = document.createElement("div");
+    const frame = document.createElement("div");
+
+    frame.dataset.overlayFor = "hero";
+    root.append(frame);
+    document.body.append(root);
+
+    const target = document.createElement("div");
+    let top = 80;
+
+    target.dataset.qubixNodeId = "hero";
+    target.dataset.qubixNodeScope = "page";
+    target.style.visibility = "visible";
+    target.getBoundingClientRect = () => new DOMRect(10, top, 120, 40);
+    document.body.append(target);
+
+    let scrollY = 0;
+
+    Object.defineProperty(window, "scrollY", { configurable: true, get: () => scrollY });
+    Object.defineProperty(window, "scrollX", { configurable: true, get: () => 0 });
+    vi.spyOn(window, "requestAnimationFrame").mockImplementation(() => 1);
+
+    const { unmount } = renderHook(() => useOverlayPositions("page", { current: root }));
+
+    expect(frame.style.transform).toBe("translate(10px,80px)");
+
+    scrollY = 30;
+    top = 50;
+    window.dispatchEvent(new Event("scroll"));
+
+    expect(frame.style.transform).toBe("translate(10px,50px)");
+
+    unmount();
+  });
+
+  it("nudges every overlay frame by the same delta", () => {
+    const root = document.createElement("div");
+
+    root.innerHTML =
+      '<div data-overlay-for="a" style="transform: translate(4px,20px)"></div><div data-overlay-for="b" style="transform: translate(8px,60px)"></div>';
+    nudgeOverlays(root, 0, 15);
+
+    expect((root.children[0] as HTMLElement).style.transform).toBe("translate(4px,5px)");
+    expect((root.children[1] as HTMLElement).style.transform).toBe("translate(8px,45px)");
   });
 });

@@ -24,16 +24,26 @@ const HEADING_OPTIONS: HeadingOption[] = [
   { key: 3, labelKey: "richText.heading.h3", optionClassName: styles.optionH3 },
 ];
 
-function headingTriggerLabel(paragraph: boolean, headingLevel: RichTextHeadingLevel | null) {
+function headingTriggerLabel(
+  paragraph: boolean,
+  headingLevel: RichTextHeadingLevel | null,
+  named: boolean,
+) {
   if (headingLevel !== null) {
-    return `H${headingLevel}`;
+    const labels = {
+      1: "richText.heading.h1",
+      2: "richText.heading.h2",
+      3: "richText.heading.h3",
+    } as const;
+
+    return named ? t(labels[headingLevel]) : `H${headingLevel}`;
   }
 
   if (paragraph) {
-    return "P";
+    return named ? t("richText.heading.paragraph") : "P";
   }
 
-  return "Aa";
+  return named ? t("richText.heading.label") : "Aa";
 }
 
 export function HeadingPopover({
@@ -43,6 +53,7 @@ export function HeadingPopover({
   onSetParagraph,
   onSetHeading,
   popover,
+  named = false,
 }: {
   paragraph: boolean;
   headingLevel: RichTextHeadingLevel | null;
@@ -50,6 +61,7 @@ export function HeadingPopover({
   onSetParagraph: () => void;
   onSetHeading: (level: RichTextHeadingLevel) => void;
   popover: ToolbarPopover;
+  named?: boolean;
 }) {
   const hasCurrentBlockStyle = paragraph || headingLevel !== null;
   const styleLabel = t("richText.heading.label");
@@ -119,7 +131,7 @@ export function HeadingPopover({
         aria-controls={isOpen ? panelId : undefined}
       >
         <span className={styles.headingLabel} aria-hidden>
-          {headingTriggerLabel(paragraph, headingLevel)}
+          {headingTriggerLabel(paragraph, headingLevel, named)}
         </span>
       </button>
       {isOpen ? (

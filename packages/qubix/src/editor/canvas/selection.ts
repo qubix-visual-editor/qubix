@@ -106,6 +106,49 @@ export function overlayRect(target: HTMLElement, observed: Element[]) {
   return new DOMRect(rect.left + offset, rect.top, maxWidth, rect.height);
 }
 
+const overlayShift = /translate\(([-\d.]+)px,\s*([-\d.]+)px\)/;
+
+export function nudgeOverlays(root: HTMLElement, dx: number, dy: number) {
+  if (!dx && !dy) return;
+
+  for (const frame of root.querySelectorAll<HTMLElement>("[data-overlay-for]")) {
+    const match = overlayShift.exec(frame.style.transform);
+
+    if (!match) continue;
+
+    frame.style.transform = `translate(${Number(match[1]) - dx}px,${Number(match[2]) - dy}px)`;
+  }
+}
+
+function scrollportOffset(target: EventTarget | null) {
+  if (
+    target instanceof Element &&
+    target !== document.documentElement &&
+    target !== document.body
+  ) {
+    return { key: target, x: target.scrollLeft, y: target.scrollTop };
+  }
+
+  return { key: window, x: window.scrollX, y: window.scrollY };
+}
+
+function collectNodeTargets(scope: string) {
+  const targets = new Map<string, HTMLElement>();
+  const selector = `[data-qubix-node-scope="${CSS.escape(scope)}"][data-qubix-node-id]`;
+
+  document.querySelectorAll<HTMLElement>(selector).forEach((target) => {
+    const id = target.dataset.qubixNodeId;
+
+    if (id) targets.set(id, target);
+  });
+
+  return targets;
+}
+
+function embeddedUiEvent(event: Event) {
+  return event.target instanceof Element && !!event.target.closest("[data-qubix-embedded-ui]");
+}
+
 function placeOverlay(frame: HTMLElement, rect: DOMRect | null, sharedField: boolean) {
   const visible =
     rect && rect.bottom > 0 && rect.top < innerHeight && rect.right > 0 && rect.left < innerWidth;
@@ -155,6 +198,11 @@ export function useOverlayPositions(scope: string, rootRef: RefObject<HTMLDivEle
 
     let request = 0;
     let observed: Element[] = [];
+    let targets: Map<string, HTMLElement> | undefined;
+    const offsets = new Map<EventTarget, { x: number; y: number }>();
+
+    offsets.set(window, { x: window.scrollX, y: window.scrollY });
+
     const schedule = () => {
       if (!request) request = requestAnimationFrame(measure);
     };
@@ -166,21 +214,19 @@ export function useOverlayPositions(scope: string, rootRef: RefObject<HTMLDivEle
       if (!frames.length) {
         resize?.disconnect();
         observed = [];
+        targets = undefined;
         return;
       }
 
-      const targets = new Map<string, HTMLElement>();
+      const nodes = targets ?? collectNodeTargets(scope);
 
-      document
-        .querySelectorAll<HTMLElement>(
-          `[data-qubix-node-scope="${CSS.escape(scope)}"][data-qubix-node-id]`,
-        )
-        .forEach((target) => targets.set(target.dataset.qubixNodeId!, target));
+      targets = nodes;
+
       const selected = root.querySelector<HTMLElement>("[data-selected-frame]")?.dataset.overlayFor;
       const canvas = document.querySelector(`[data-qubix-canvas="${CSS.escape(scope)}"]`);
       const boxes: Element[] = canvas ? [document.body, canvas] : [document.body];
       const positions = frames.map((frame) => {
-        const target = targets.get(frame.dataset.overlayFor!);
+        const target = nodes.get(frame.dataset.overlayFor!);
 
         const sharedField =
           selected === frame.dataset.overlayFor && !!target?.querySelector("[data-shared-field]");
@@ -211,8 +257,10 @@ export function useOverlayPositions(scope: string, rootRef: RefObject<HTMLDivEle
             r.attributeName === "data-overlay-for" ||
             !(r.target instanceof Element && r.target.closest("[data-qubix-embedded-ui]")),
         )
-      )
+      ) {
+        targets = undefined;
         schedule();
+      }
     });
 
     mutation.observe(document.body, {
@@ -230,20 +278,41 @@ export function useOverlayPositions(scope: string, rootRef: RefObject<HTMLDivEle
       ],
     });
 
+    const onScroll = (event: Event) => {
+      if (embeddedUiEvent(event)) return;
+
+      const next = scrollportOffset(event.target);
+      const previous = offsets.get(next.key) ?? next;
+
+      offsets.set(next.key, { x: next.x, y: next.y });
+      nudgeOverlays(root, next.x - previous.x, next.y - previous.y);
+      schedule();
+    };
+    const viewport = window.visualViewport;
+    let viewportOffset = { x: viewport?.offsetLeft ?? 0, y: viewport?.offsetTop ?? 0 };
+
+    const onViewportScroll = () => {
+      const next = { x: viewport?.offsetLeft ?? 0, y: viewport?.offsetTop ?? 0 };
+
+      nudgeOverlays(root, next.x - viewportOffset.x, next.y - viewportOffset.y);
+      viewportOffset = next;
+      schedule();
+    };
+
     measure();
-    window.addEventListener("scroll", schedule, true);
+    window.addEventListener("scroll", onScroll, true);
     window.addEventListener("resize", schedule);
-    window.visualViewport?.addEventListener("resize", schedule);
-    window.visualViewport?.addEventListener("scroll", schedule);
+    viewport?.addEventListener("resize", schedule);
+    viewport?.addEventListener("scroll", onViewportScroll);
 
     return () => {
       mutation.disconnect();
       resize?.disconnect();
       cancelAnimationFrame(request);
-      window.removeEventListener("scroll", schedule, true);
+      window.removeEventListener("scroll", onScroll, true);
       window.removeEventListener("resize", schedule);
-      window.visualViewport?.removeEventListener("resize", schedule);
-      window.visualViewport?.removeEventListener("scroll", schedule);
+      viewport?.removeEventListener("resize", schedule);
+      viewport?.removeEventListener("scroll", onViewportScroll);
     };
   }, [scope, rootRef]);
 }

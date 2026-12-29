@@ -3,6 +3,8 @@ import "../inspectorHero.css";
 import { t } from "@qubix-editor/locale";
 import { Bold, Italic, List, ListOrdered, Underline } from "lucide-react";
 
+import { useEditorSession } from "../provider/editorSession";
+
 import { preventRichTextToolbarBlur } from "./richTextChrome";
 import { ColorPopover } from "./toolbar/ColorPopover";
 import { HeadingPopover } from "./toolbar/HeadingPopover";
@@ -50,22 +52,37 @@ export function RichTextFormatToolbar({
   onUnsetLink: () => void;
   onRestoreFocus: () => void;
 }) {
+  const { phone } = useEditorSession();
   const { toolbarRef, position } = useRichTextFormatToolbarPosition({
-    active: true,
+    active: !phone,
     getSelectionClientRect,
   });
   const popover = useToolbarPopovers(toolbarRef, onRestoreFocus);
-  const openPanelsUpward = position?.openPanelsUpward ?? false;
+  const openPanelsUpward = phone || (position?.openPanelsUpward ?? false);
+  const hidden = !phone && !position?.visible;
+  const className = [
+    styles.anchor,
+    phone && styles.anchorDocked,
+    hidden && styles.anchorHidden,
+    !phone && position?.animate && styles.anchorAnimate,
+  ]
+    .filter(Boolean)
+    .join(" ");
 
   return (
     <div
       ref={toolbarRef}
-      className={`${styles.anchor}${!position?.visible ? ` ${styles.anchorHidden}` : ""}${
-        position?.animate ? ` ${styles.anchorAnimate}` : ""
-      }`}
+      className={className}
       data-rich-text-format-toolbar=""
+      data-phone-toolbar={phone ? "" : undefined}
       data-theme="light"
-      style={position ? { top: position.top, left: position.left } : { top: 0, left: 8 }}
+      style={
+        phone
+          ? undefined
+          : position
+            ? { top: position.top, left: position.left }
+            : { top: 0, left: 8 }
+      }
       onMouseDown={(event) => {
         preventRichTextToolbarBlur(event);
         event.stopPropagation();
@@ -79,6 +96,7 @@ export function RichTextFormatToolbar({
           paragraph={marks.paragraph}
           headingLevel={marks.headingLevel}
           openUpward={openPanelsUpward}
+          named={phone}
           onSetParagraph={onParagraph}
           onSetHeading={onHeading}
           popover={popover("heading")}

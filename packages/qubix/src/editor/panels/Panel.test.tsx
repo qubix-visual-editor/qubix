@@ -66,12 +66,34 @@ it("keeps desktop tabs available in mobile preview", async () => {
 
 it("tracks the phone keyboard before the first panel interaction", async () => {
   const viewport = Object.assign(new EventTarget(), { height: 700, offsetTop: 0 });
+
   vi.stubGlobal("visualViewport", viewport);
   await setup(true);
+
   const panel = screen.getByRole("complementary");
+
   viewport.height = 420;
   viewport.dispatchEvent(new Event("resize"));
+
   expect(panel.style.getPropertyValue("--available")).toBe("420px");
+  expect(panel.style.bottom).toBe(`${Math.max(0, innerHeight - 420)}px`);
+});
+
+it("ignores small visualViewport scrolls while the keyboard is closed", async () => {
+  const viewport = Object.assign(new EventTarget(), { height: innerHeight, offsetTop: 0 });
+
+  vi.stubGlobal("visualViewport", viewport);
+  await setup(true);
+
+  const panel = screen.getByRole("complementary");
+
+  expect(panel.style.bottom).toBe("0px");
+
+  viewport.offsetTop = 24;
+  viewport.height = innerHeight - 24;
+  viewport.dispatchEvent(new Event("scroll"));
+
+  expect(panel.style.bottom).toBe("0px");
 });
 
 it("moves selected phone layers together and excludes them from destinations", async () => {

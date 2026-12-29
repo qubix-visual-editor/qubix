@@ -252,6 +252,7 @@ button.modalContext:hover {
   left: 0;
   bottom: 0;
   width: 100%;
+  transform: translateZ(0);
   max-height: var(--available, 100dvh);
   --surface: #fff;
   border: 0;

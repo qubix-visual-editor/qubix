@@ -237,6 +237,13 @@ it("on phones selects first, then edits without opening the sheet", async () => 
     expect(document.querySelector(".ProseMirror")).toBeNull();
     await openRichText();
     expect(panel).toHaveAttribute("data-collapsed", "true");
+    const toolbar = await waitFor(() => {
+      const node = document.querySelector("[data-rich-text-format-toolbar]");
+      expect(node).toBeTruthy();
+      return node!;
+    });
+    expect(toolbar).toHaveAttribute("data-phone-toolbar");
+    expect(screen.getByRole("button", { name: "Text style" })).toHaveTextContent("Paragraph");
     view.unmount();
   } finally {
     mock.mockRestore();
