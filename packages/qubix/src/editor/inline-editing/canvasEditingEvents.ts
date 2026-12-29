@@ -61,11 +61,11 @@ export const pickBlock = (event: MouseEvent, session: InlineEditSession) => {
   if (current.phone) {
     if (event.type !== "click") return;
     if (current.selected !== id || current.selectedIds.length !== 1) {
-      current.selectBlock(id);
+      current.selectBlock(id, false);
       return;
     }
   } else {
-    current.selectFromEvent(id, event);
+    current.selectFromEvent(id, event, false);
     current.api.openTab("edit");
   }
 

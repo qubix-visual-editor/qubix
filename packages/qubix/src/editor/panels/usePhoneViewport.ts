@@ -19,6 +19,7 @@ type RevealState = {
   collapsed: boolean;
   tab: string;
   helpOpen: boolean;
+  scroll: boolean;
 };
 
 // URL-bar show/hide is usually under this; the keyboard is much taller.
@@ -111,6 +112,7 @@ function revealSelectedBlock({
   collapsed,
   tab,
   helpOpen,
+  scroll,
 }: RevealState) {
   publishPhoneChrome(panel);
 
@@ -118,9 +120,10 @@ function revealSelectedBlock({
 
   spacer?.style.setProperty("height", `${panel.offsetHeight}px`);
 
-  const target = selected ? findTarget(scope, selected) : null;
+  if (!scroll || !selected || (!collapsed && (tab !== "edit" || helpOpen))) return;
 
-  if (!target || (!collapsed && (tab !== "edit" || helpOpen))) return;
+  const target = findTarget(scope, selected);
+  if (!target) return;
 
   const rect = targetRect(target);
   const bottom = panel.getBoundingClientRect().top - 10;
@@ -169,7 +172,9 @@ function usePhoneSheet(panel: PanelRef, spacer: RefObject<HTMLDivElement | null>
     collapsed,
     tab,
     helpOpen,
+    canvasReveal,
   } = useEditorSession();
+  const revealed = useRef(0);
 
   useLayoutEffect(() => {
     const el = panel?.current;
@@ -179,6 +184,10 @@ function usePhoneSheet(panel: PanelRef, spacer: RefObject<HTMLDivElement | null>
     if (collapsed) el.style.removeProperty("--sheet");
 
     const reveal = () => {
+      const scroll = canvasReveal !== revealed.current;
+
+      if (scroll) revealed.current = canvasReveal;
+
       revealSelectedBlock({
         panel: el,
         spacer: spacer.current,
@@ -187,6 +196,7 @@ function usePhoneSheet(panel: PanelRef, spacer: RefObject<HTMLDivElement | null>
         collapsed,
         tab,
         helpOpen,
+        scroll,
       });
     };
     const viewport = window.visualViewport;
@@ -204,7 +214,7 @@ function usePhoneSheet(panel: PanelRef, spacer: RefObject<HTMLDivElement | null>
       viewport?.removeEventListener("resize", onCaret);
       document.removeEventListener("selectionchange", onCaret);
     };
-  }, [panel, spacer, scope, selected, collapsed, tab, helpOpen]);
+  }, [panel, spacer, scope, selected, collapsed, tab, helpOpen, canvasReveal]);
 }
 
 // Run in the component that owns the panel ref, after React attaches it.

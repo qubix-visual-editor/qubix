@@ -3,8 +3,11 @@ import { isToggleSelect } from "../core/selection/selection";
 
 import type { EmbeddedEnvironment } from "../provider/context";
 
-export function useBlockSelection(environment: EmbeddedEnvironment) {
-  const reveal = (id: string) => {
+export function useBlockSelection(
+  environment: EmbeddedEnvironment,
+  requestCanvasReveal: () => void,
+) {
+  const openContainingModal = (id: string) => {
     const location = locate(environment.pageConfig, id);
 
     if (location?.modalId) {
@@ -14,13 +17,17 @@ export function useBlockSelection(environment: EmbeddedEnvironment) {
     return location;
   };
 
-  const selectBlock = (id: string) => {
-    reveal(id);
+  const selectBlock = (id: string, revealCanvas = true) => {
+    openContainingModal(id);
     environment.select(id);
+
+    if (revealCanvas) {
+      requestCanvasReveal();
+    }
   };
 
-  const toggleBlock = (id: string) => {
-    const location = reveal(id);
+  const toggleBlock = (id: string, revealCanvas = true) => {
+    const location = openContainingModal(id);
 
     if (!location) {
       return;
@@ -32,19 +39,26 @@ export function useBlockSelection(environment: EmbeddedEnvironment) {
 
     if (mixed || !environment.selectedIds.length) {
       environment.select(id);
-      return;
+    } else {
+      environment.toggleSelect(id);
     }
 
-    environment.toggleSelect(id);
+    if (revealCanvas) {
+      requestCanvasReveal();
+    }
   };
 
-  const selectFromEvent = (id: string, event?: { metaKey: boolean; ctrlKey: boolean }) => {
+  const selectFromEvent = (
+    id: string,
+    event?: { metaKey: boolean; ctrlKey: boolean },
+    revealCanvas = true,
+  ) => {
     if (event && isToggleSelect(event)) {
-      toggleBlock(id);
+      toggleBlock(id, revealCanvas);
       return;
     }
 
-    selectBlock(id);
+    selectBlock(id, revealCanvas);
   };
 
   return {

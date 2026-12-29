@@ -75,7 +75,7 @@ export function BlockToolbar({
           type="button"
           className={styles.parent}
           title={t("embedded.parent") + " · " + parentName}
-          onClick={() => selectBlock(parent.id)}
+          onClick={() => selectBlock(parent.id, false)}
         >
           <CornerLeftUp />
           <span>{parentName}</span>

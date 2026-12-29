@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 
 import { useEnvironment } from "../provider/context";
 import { useHistory } from "../react/useHistory";
@@ -29,7 +29,11 @@ export function useSession(
   const environment = useEnvironment();
   const [notice, setNotice] = useState("");
   const chrome = useEditorChrome(options, active, change);
-  const selection = useBlockSelection(environment);
+  const [canvasReveal, setCanvasReveal] = useState(0);
+  const requestCanvasReveal = useCallback(() => {
+    setCanvasReveal((value) => value + 1);
+  }, []);
+  const selection = useBlockSelection(environment, requestCanvasReveal);
   const history = useHistory(environment, setNotice, environment.suspendHistory);
   const [repairing, setRepairing] = useState(false);
 
@@ -78,6 +82,8 @@ export function useSession(
     selectBlock: selection.selectBlock,
     toggleBlock: selection.toggleBlock,
     selectFromEvent: selection.selectFromEvent,
+    canvasReveal,
+    requestCanvasReveal,
     closeModal: environment.closeModal,
     notice,
     setNotice,

@@ -25,11 +25,17 @@ export function createBlockMutations(session: Session, selectedBlock: SelectedBl
     select,
     selectBlock,
     selectIds,
+    requestCanvasReveal,
     api: { core },
   } = session;
   const { pageConfig } = environment;
   const { block } = selectedBlock;
   const modalId = editingModalId(selectedBlock);
+
+  function selectAndReveal(ids: string[], active = ids.at(-1)) {
+    selectIds(ids, active);
+    requestCanvasReveal();
+  }
 
   const insert = (type: string) => {
     const node = core.insert(type, undefined, { modalId, after: selected });
@@ -47,7 +53,7 @@ export function createBlockMutations(session: Session, selectedBlock: SelectedBl
     const copies = core.duplicateMany(actionBlockIds(pageConfig, selectedIds, id));
 
     if (Array.isArray(copies)) {
-      selectIds(copies, copies.at(-1));
+      selectAndReveal(copies);
     }
   };
 
@@ -67,7 +73,7 @@ export function createBlockMutations(session: Session, selectedBlock: SelectedBl
     const ids = core.ungroup(selected);
 
     if (Array.isArray(ids)) {
-      selectIds(ids, ids.at(-1));
+      selectAndReveal(ids);
     }
   };
 
@@ -91,7 +97,7 @@ export function createBlockMutations(session: Session, selectedBlock: SelectedBl
     );
 
     if (selection.ids.length) {
-      selectIds(selection.ids, selection.active);
+      selectAndReveal(selection.ids, selection.active);
       return;
     }
 
