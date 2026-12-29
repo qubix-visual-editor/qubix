@@ -102,7 +102,13 @@ export default function RichTextField({
   }, [editor, variant]);
 
   useEffect(() => {
-    if (mount && editor) editor.commands.focus("end");
+    if (!editor) return;
+    // Focus only after StrictMode has finished detaching and reattaching EditorContent.
+    const frame = requestAnimationFrame(() => {
+      if (!editor.isDestroyed) editor.commands.focus("end");
+    });
+
+    return () => cancelAnimationFrame(frame);
   }, [editor, mount]);
 
   useEffect(() => {
