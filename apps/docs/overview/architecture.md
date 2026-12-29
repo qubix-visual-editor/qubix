@@ -152,7 +152,11 @@ The lower-level [`createEditorFromCatalog`](/api/editor) factory still returns `
 
 ## Live collaboration
 
-The optional client connects editors in the same room and synchronizes their changes. Your application still saves and publishes the page JSON. [Watch the demo and connect two tabs](/guides/collaboration). An [MCP agent](/guides/mcp) can join that same room, read the catalog and apply live edits.
+Start with a page in your app. Your backend controls who can save and publish the page JSON. Enabling collaboration keeps those responsibilities in your app.
+
+<ArchitectureFlow variant="collaboration" />
+
+[Realtime](/guides/collaboration) syncs edits across a room. Voice sends audio from the browser to LiveKit over WebRTC. An [MCP agent](/guides/mcp) can join the room to edit the same document, even when voice is off.
 
 ## Page runtime
 

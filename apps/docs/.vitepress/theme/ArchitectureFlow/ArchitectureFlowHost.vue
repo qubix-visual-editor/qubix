@@ -3,16 +3,20 @@ import { createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { onBeforeUnmount, onMounted, ref, shallowRef, watch } from "vue";
 
+const props = defineProps<{ variant?: "collaboration" }>();
 const host = ref<HTMLElement | null>(null);
 const root = shallowRef<Root | null>(null);
 
 async function mountFlow(el: HTMLElement) {
   if (root.value) return;
-  const { ArchitectureFlow } = await import("./ArchitectureFlow");
+  const Flow =
+    props.variant === "collaboration"
+      ? (await import("./CollaborationFlow")).CollaborationFlow
+      : (await import("./ArchitectureFlow")).ArchitectureFlow;
   if (!host.value || root.value) return;
   const r = createRoot(el);
   root.value = r;
-  r.render(createElement(ArchitectureFlow));
+  r.render(createElement(Flow));
 }
 
 onMounted(() => {
@@ -30,5 +34,5 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div ref="host" class="architecture-flow-mount" />
+  <div ref="host" class="architecture-flow-mount" :data-variant="variant" />
 </template>

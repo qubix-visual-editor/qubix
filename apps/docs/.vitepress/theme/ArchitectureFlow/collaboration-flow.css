@@ -1,0 +1,251 @@
+.cf {
+  --cf-bg: var(--qubix-surface);
+  --cf-text: var(--qubix-foreground);
+  --cf-muted: var(--qubix-muted);
+  --cf-brand: var(--qubix-accent);
+  --cf-border: var(--qubix-border);
+  --cf-line: #93919e;
+  --cf-cloud: #077a70;
+  --cf-tint: color-mix(in srgb, var(--cf-brand) 6%, var(--cf-bg));
+  background: var(--cf-bg);
+  color: var(--cf-text);
+  border: 1px solid var(--cf-border);
+  border-radius: 14px;
+  overflow: hidden;
+  line-height: 1.4;
+  font-size: 14px;
+  container-type: inline-size;
+}
+.cf[data-dark="true"] {
+  --cf-bg: #1c1c23;
+  --cf-text: #f5f4fb;
+  --cf-muted: #c1c0cc;
+  --cf-brand: #b6a4ff;
+  --cf-border: #484752;
+  --cf-line: #9894ac;
+  --cf-cloud: #6adbc9;
+}
+.cf button:focus-visible {
+  outline: 2px solid var(--cf-brand);
+  outline-offset: 2px;
+}
+.cf-controls,
+.cf-controls button,
+.cf-part {
+  display: flex;
+  align-items: center;
+}
+.cf-controls {
+  padding: 10px 16px 0;
+  gap: 20px;
+}
+.cf-controls button {
+  gap: 7px;
+  min-height: 40px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--cf-text);
+}
+.cf-controls button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.cf-controls span {
+  width: 30px;
+  height: 18px;
+  border-radius: 20px;
+  background: var(--cf-line);
+  padding: 3px;
+  box-sizing: border-box;
+}
+.cf-controls span::before {
+  content: "";
+  display: block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: white;
+}
+.cf-controls [aria-checked="true"] span {
+  background: var(--cf-brand);
+}
+.cf-controls [aria-checked="true"] span::before {
+  transform: translateX(12px);
+  background: var(--cf-bg);
+}
+.cf-theme {
+  margin-left: auto;
+  justify-content: center;
+  width: 32px;
+}
+.cf-hint {
+  padding: 0 16px 12px;
+  color: var(--cf-muted);
+  font-size: 13px;
+}
+.cf-canvas {
+  position: relative;
+  border-top: 1px solid var(--cf-border);
+  background-color: var(--cf-tint);
+  background-image: radial-gradient(
+    color-mix(in srgb, var(--cf-line) 27%, transparent) 1px,
+    transparent 1px
+  );
+  background-size: 16px 16px;
+}
+.cf-canvas .react-flow {
+  background: transparent;
+  touch-action: pan-y;
+}
+.cf-canvas .react-flow__pane {
+  cursor: default;
+  touch-action: pan-y;
+}
+.cf-canvas .react-flow__node {
+  pointer-events: all !important;
+}
+.cf-zone {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 16px 18px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cf-brand);
+}
+.cf-cloud,
+.cf-external {
+  top: 352px;
+  padding-top: 14px;
+  bottom: 0;
+  right: 0;
+  border-top: 1px dashed var(--cf-border);
+  pointer-events: none;
+}
+.cf-cloud {
+  color: var(--cf-cloud);
+  background: color-mix(in srgb, var(--cf-cloud) 6%, var(--cf-bg) 87%);
+  border-left: 1px dashed var(--cf-border);
+}
+.cf-external {
+  color: var(--cf-muted);
+  right: 0;
+  border-top: 0;
+}
+.cf .cf-part {
+  width: 100%;
+  height: 78px;
+  justify-content: center;
+  flex-direction: column;
+  gap: 4px;
+  text-align: center;
+  background: var(--cf-bg);
+  border-radius: 10px;
+  border: 1px solid var(--cf-border);
+  box-shadow: 0 2px 4px #18122608;
+  color: var(--cf-text);
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.25;
+  cursor: pointer;
+}
+.cf-part svg {
+  color: var(--cf-brand);
+}
+.cf-part:is([data-id="room"], [data-id="voice"]) svg {
+  color: var(--cf-cloud);
+}
+.cf-part[data-id="agent"] svg {
+  color: var(--cf-muted);
+}
+.cf-part small {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+  margin-top: 2px;
+  color: var(--cf-muted);
+}
+.cf .cf-part:hover,
+.cf .cf-part[aria-pressed="true"] {
+  border-color: var(--cf-brand);
+}
+.cf .cf-part[aria-pressed="true"] {
+  box-shadow: 0 0 0 2px var(--cf-brand);
+}
+.cf-detail {
+  padding: 16px 18px;
+  line-height: 1.55;
+  border-top: 1px solid var(--cf-border);
+  min-height: 118px;
+  color: var(--cf-muted);
+}
+.cf-detail strong {
+  display: block;
+  color: var(--cf-text);
+  margin-bottom: 3px;
+}
+.cf-stack {
+  border-top: 1px solid var(--cf-border);
+  padding: 0 14px 14px;
+  background: var(--cf-tint);
+}
+.cf-route {
+  font-size: 12px;
+  color: var(--cf-muted);
+  padding: 14px 0 7px;
+}
+.cf-stack .cf-part {
+  flex-direction: row;
+  text-align: left;
+  justify-content: flex-start;
+  padding: 12px 16px;
+  gap: 12px;
+  height: auto;
+}
+.cf-stack .cf-detail {
+  border: 0;
+  padding: 12px 4px 0;
+  min-height: 0;
+}
+.cf-stack strong {
+  display: none;
+}
+@container (max-width: 430px) {
+  .cf-controls {
+    gap: 4px;
+    justify-content: space-between;
+    padding: 6px 9px 0;
+  }
+  .cf-controls button {
+    font-size: 12px;
+    gap: 3px;
+  }
+  .cf-theme {
+    margin: 0;
+    width: 24px;
+  }
+  .cf-controls span {
+    width: 24px;
+    height: 14px;
+    padding: 2px;
+  }
+  .cf-controls span::before {
+    width: 10px;
+    height: 10px;
+  }
+  .cf-controls [aria-checked="true"] span::before {
+    transform: translateX(10px);
+  }
+  .cf-hint {
+    font-size: 12px;
+    padding: 3px 10px 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cf .react-flow__edge.animated path {
+    animation: none;
+    stroke-dasharray: none;
+  }
+}
