@@ -65,8 +65,8 @@ export async function openConnection(link: string, endpoint: string, token: stri
         super(address, { origin });
       }
     },
-    onAuthenticationFailed() {
-      ready.reject(new Error("Room access denied"));
+    onAuthenticationFailed({ reason }: { reason: string }) {
+      ready.reject(new Error(reason === "room-full" ? "Room full" : "Room access denied"));
     },
     onSynced({ state }: { state: boolean }) {
       if (state) {

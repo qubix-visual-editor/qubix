@@ -46,3 +46,18 @@ it("joins only existing rooms, syncs two clients and respects revocation", async
     await server.destroy();
   }
 }, 20000);
+
+it("counts each MCP connection toward the five available seats", async () => {
+  const { server, endpoint, token } = await testProject();
+  const clients: Room[] = [];
+  try {
+    await seedRoom(endpoint, token);
+    for (let i = 0; i < 5; i++) {
+      clients.push(await connect(link, endpoint, token));
+    }
+    await expect(connect(link, endpoint, token)).rejects.toThrow("Room full");
+  } finally {
+    clients.forEach((client) => client.close());
+    await server.destroy();
+  }
+});
