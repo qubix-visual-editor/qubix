@@ -37,6 +37,7 @@ it("starts manually, updates presence in place and leaves when the room changes"
     selectedIds: [],
     overlay: null,
     notify: vi.fn(),
+    setPresence: vi.fn(),
   };
 
   const initialPage = { version: "1", blocks: [], modals: {} };
@@ -64,6 +65,17 @@ it("starts manually, updates presence in place and leaves when the room changes"
       initialPage,
     });
 
+    const [, , guest, report, peers] = vi.mocked(startSession).mock.calls[0];
+
+    expect(api.setPresence).toHaveBeenLastCalledWith({ state: "connecting" });
+    await act(async () => report("online"));
+    expect(api.setPresence).toHaveBeenLastCalledWith({ state: "online", count: 1 });
+    await act(async () => peers([{ ...guest, id: 2 }]));
+    expect(api.setPresence).toHaveBeenLastCalledWith({ state: "online", count: 2 });
+    await act(async () => report("offline"));
+    expect(api.setPresence).toHaveBeenLastCalledWith({ state: "offline" });
+    await act(async () => report("online"));
+
     await act(async () => host.querySelector<HTMLButtonElement>(".qx-settings")!.click());
 
     const input = host.querySelector<HTMLInputElement>('input[type="text"]')!;
@@ -84,6 +96,7 @@ it("starts manually, updates presence in place and leaves when the room changes"
     expect(session.close).not.toHaveBeenCalled();
 
     await render("second");
+    expect(api.setPresence).toHaveBeenLastCalledWith(undefined);
     expect(session.close).toHaveBeenCalledTimes(1);
     expect(startSession).toHaveBeenCalledTimes(1);
     expect(host.querySelector("form")).toBeTruthy();

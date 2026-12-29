@@ -14,6 +14,27 @@ export function useCollaborationSession(
   const [status, setStatus] = useState<Status>();
   const [repair, setRepair] = useState<Repair>();
   const [peers, setPeers] = useState<Peer[]>([]);
+
+  const { setPresence } = api;
+
+  useLayoutEffect(() => {
+    if (!setPresence) {
+      return;
+    }
+
+    if (status === "online") {
+      setPresence({ state: status, count: peers.length + 1 });
+    } else if (status === "connecting" || status === "offline") {
+      setPresence({ state: status });
+    } else if (status === "changed" || status === "invalid") {
+      setPresence({ state: "paused" });
+    } else {
+      setPresence(undefined);
+    }
+
+    return () => setPresence(undefined);
+  }, [setPresence, status, peers.length]);
+
   const session = useRef<ReturnType<typeof startSession> | null>(null);
 
   useLayoutEffect(
