@@ -4,7 +4,10 @@ import type { UseEditorOptions } from "../types";
 
 const dragThreshold = 5;
 
-export function usePlacement({ placement = "top-right", draggable = true }: UseEditorOptions) {
+export function usePlacement(
+  { placement = "top-right", draggable = true }: UseEditorOptions,
+  phone: boolean,
+) {
   const ref = useRef<HTMLElement>(null);
   const [position, setPosition] = useState<{ left: number; top: number }>();
   const origin = useRef<{ pointerId: number; x: number; y: number; left: number; top: number }>(
@@ -60,6 +63,8 @@ export function usePlacement({ placement = "top-right", draggable = true }: UseE
     : {};
 
   useLayoutEffect(() => {
+    if (phone) return;
+
     function fit() {
       if (ref.current) setPosition((p) => p && clamp(p.left, p.top));
     }
@@ -72,7 +77,7 @@ export function usePlacement({ placement = "top-right", draggable = true }: UseE
       observer?.disconnect();
       window.removeEventListener("resize", fit);
     };
-  }, []);
+  }, [phone]);
 
   return {
     ref,

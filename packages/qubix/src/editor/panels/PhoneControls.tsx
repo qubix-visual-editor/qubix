@@ -21,11 +21,19 @@ import type { RefObject } from "react";
 
 type Props = {
   presence?: SessionPresence;
-  panel: RefObject<HTMLElement | null>;
   team: boolean;
   setTeam: (value: boolean) => void;
 };
-export function PhoneControls({ panel, presence, team, setTeam }: Props) {
+
+export function PhoneControls({
+  sheetRef,
+  team,
+  setTeam,
+}: {
+  sheetRef: RefObject<HTMLElement | null>;
+  team: boolean;
+  setTeam: (value: boolean) => void;
+}) {
   const { api, tab, collapsed, collapse, helpOpen, toggleHelp } = useEditorSession();
   const titles = {
     layers: t("embedded.layers"),
@@ -41,7 +49,7 @@ export function PhoneControls({ panel, presence, team, setTeam }: Props) {
     <>
       {!collapsed && (
         <div className={styles.grip} inert={api.repairing}>
-          <PhoneGrip panel={panel} />
+          <PhoneGrip sheetRef={sheetRef} />
           <div className={styles.phoneHeader}>
             <button
               type="button"
@@ -61,18 +69,13 @@ export function PhoneControls({ panel, presence, team, setTeam }: Props) {
           </div>
         </div>
       )}
-      <PhoneDock presence={presence} team={team} setTeam={setTeam} nested={nested} />
     </>
   );
 }
 
-function PhoneDock({
-  presence,
-  team,
-  setTeam,
-  nested,
-}: Omit<Props, "panel"> & { nested: boolean }) {
+export function PhoneDock({ presence, team, setTeam }: Props) {
   const { api, tab, collapsed, collapse, helpOpen, toggleHelp } = useEditorSession();
+  const nested = !helpOpen && ["modals", "variables", "json"].includes(tab);
   const presenceLabel =
     presence?.state === "online"
       ? t("phone.participants", { count: presence.count })

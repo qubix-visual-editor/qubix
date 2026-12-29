@@ -22,6 +22,7 @@
 }
 .contents {
   min-height: 0;
+  flex: 1;
   display: flex;
   flex-direction: column;
 }
@@ -72,6 +73,7 @@
   color: var(--accent);
 }
 .body {
+  flex: 1;
   min-height: 0;
   overflow: auto;
   overscroll-behavior: contain;
@@ -250,28 +252,92 @@ button.modalContext:hover {
 .panel[data-phone],
 .panel[data-phone][data-json][data-collapsed="false"] {
   left: 0;
+  right: 0;
   bottom: 0;
   width: 100%;
-  transform: translateZ(0);
-  max-height: var(--available, 100dvh);
-  --surface: #fff;
+  height: auto;
+  max-height: none;
+  transform: none;
+  --surface: var(--phone-surface);
   border: 0;
+  border-radius: 0;
+  background: var(--surface);
+  box-shadow: none;
+  pointer-events: none;
+  overflow: visible;
+  padding: 0 env(safe-area-inset-right) var(--panel-bottom, env(safe-area-inset-bottom))
+    env(safe-area-inset-left);
+}
+.panel[data-phone] > * {
+  pointer-events: auto;
+}
+.panel[data-phone] > nav {
+  position: relative;
+  z-index: 6;
+  background: var(--surface);
+}
+.sheetFrame {
+  --full-height: calc(var(--available, 100dvh) - 62px - env(safe-area-inset-bottom));
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  z-index: 3;
+  height: 0;
+  min-height: min(var(--full-height), max(290px, var(--available, 100dvh) * 0.55));
+  max-height: var(--full-height);
+}
+.panel[data-phone][data-keyboard] {
+  --panel-bottom: 0px;
+}
+.panel[data-keyboard] > nav {
+  display: none;
+}
+.panel[data-keyboard] .sheetFrame {
+  --full-height: var(--available);
+}
+.sheetFrame[data-expanded] {
+  height: var(--full-height);
+}
+.phoneSheet {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--surface);
   border-top: 1px solid var(--line);
   border-radius: 20px 20px 0 0;
   box-shadow:
     0 -4px 24px #1515150d,
     0 -1px 4px #15151505;
-  padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  pointer-events: auto;
+  overflow: hidden;
+  contain: layout style paint;
 }
-.panel[data-phone][data-collapsed="false"] {
-  height: min(var(--sheet, max(55dvh, 290px)), var(--available, 100dvh));
+.sheetFrame[data-moving] .phoneSheet {
+  height: var(--full-height);
+  will-change: transform;
 }
 .panel[data-phone] .contents {
   flex: 1;
+  min-height: 0;
 }
 .panel[data-phone] .body {
   flex: 1;
+  min-height: 0;
   overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+.phoneSheet [data-inspector] {
+  --inspector-control-height: 32px;
+  --inspector-control-font: 14px;
+  contain: layout style;
+}
+/* Keep the 16px computed font for iOS focus while matching the 14px controls. */
+.phoneSheet [data-inspector] :is(input, textarea) {
+  font-size-adjust: 0.46;
 }
 .panel[data-phone] .contents[hidden] {
   display: none;
@@ -281,16 +347,7 @@ button.modalContext:hover {
   min-height: 44px;
   min-width: 44px;
 }
-.panel[data-menu][data-collapsed="false"] {
-  height: var(--sheet, auto);
-}
-.panel[data-catalog][data-collapsed="false"] {
-  height: min(var(--sheet, clamp(340px, 68dvh, 552px)), var(--available, 100dvh));
-}
-.panel[data-catalog][data-collapsed="false"]:has([data-templates]) {
-  height: min(var(--sheet, clamp(340px, 60dvh, 430px)), var(--available, 100dvh));
-}
-.panel[data-catalog] .body {
+.panel[data-phone][data-catalog] .body {
   padding: 0;
   overflow: hidden;
 }

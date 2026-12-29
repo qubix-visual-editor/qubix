@@ -232,9 +232,6 @@
     padding-inline: 13px;
   }
 }
-[data-panel][data-catalog]:has(input[type="search"]:focus) .dock {
-  display: none;
-}
 .dock[data-session] {
   grid-template-columns: repeat(5, minmax(0, 1fr));
   --presence: #bd7100;

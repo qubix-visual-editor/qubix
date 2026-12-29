@@ -7,7 +7,6 @@ type PanelRef = RefObject<HTMLElement | null> | null;
 
 type ViewportBox = {
   height: number;
-  offsetTop: number;
   inset: number;
 };
 
@@ -25,9 +24,7 @@ type RevealState = {
 // URL-bar show/hide is usually under this; the keyboard is much taller.
 const keyboardInset = 120;
 
-export const sheetDragAttribute = "data-sheet-drag";
-
-const phoneChromeProperty = "--phone-chrome";
+const caretMargin = 12;
 
 function readViewport(): ViewportBox {
   const viewport = window.visualViewport;
@@ -36,7 +33,6 @@ function readViewport(): ViewportBox {
 
   return {
     height,
-    offsetTop,
     inset: Math.max(0, innerHeight - height - offsetTop),
   };
 }
@@ -45,63 +41,29 @@ function keyboardOpen({ height, inset }: ViewportBox) {
   return inset >= keyboardInset || innerHeight - height >= keyboardInset;
 }
 
-function phoneRoot(panel: HTMLElement) {
-  return panel.closest<HTMLElement>("[data-qubix-embedded-ui]");
+function clearKeyboard(panel: HTMLElement) {
+  panel.removeAttribute("data-keyboard");
+  panel.style.removeProperty("bottom");
+  panel.style.removeProperty("--available");
 }
 
-function publishPhoneChrome(panel: HTMLElement) {
-  const root = phoneRoot(panel);
+function syncKeyboard(panel: HTMLElement) {
+  const box = readViewport();
+  if (!keyboardOpen(box)) {
+    if (!panel.hasAttribute("data-keyboard")) return false;
+    clearKeyboard(panel);
+    return true;
+  }
 
-  if (!root) return;
-
-  const chrome = Math.max(0, innerHeight - panel.getBoundingClientRect().top);
-
-  root.style.setProperty(phoneChromeProperty, `${chrome}px`);
-}
-
-function useKeyboardInset(panel: PanelRef) {
-  useLayoutEffect(() => {
-    const el = panel?.current;
-
-    if (!el) return;
-
-    const viewport = window.visualViewport;
-    let lastHeight = -1;
-    let lastOffset = -1;
-
-    const apply = () => {
-      const next = readViewport();
-
-      if (next.height === lastHeight && next.offsetTop === lastOffset) return;
-
-      lastHeight = next.height;
-      lastOffset = next.offsetTop;
-      el.style.setProperty("--available", `${next.height}px`);
-      el.style.setProperty("bottom", `${next.inset}px`);
-      publishPhoneChrome(el);
-    };
-
-    const onScroll = () => {
-      // Page scroll and the iOS URL bar also fire visualViewport scroll.
-      if (!keyboardOpen(readViewport())) return;
-
-      apply();
-    };
-
-    apply();
-    viewport?.addEventListener("resize", apply);
-    viewport?.addEventListener("scroll", onScroll);
-    window.addEventListener("resize", apply);
-
-    return () => {
-      viewport?.removeEventListener("resize", apply);
-      viewport?.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", apply);
-      el.style.removeProperty("bottom");
-      el.style.removeProperty("--available");
-      phoneRoot(el)?.style.removeProperty(phoneChromeProperty);
-    };
-  }, [panel]);
+  const height = `${box.height}px`;
+  const bottom = `${box.inset}px`;
+  if (panel.style.bottom === bottom && panel.style.getPropertyValue("--available") === height) {
+    return false;
+  }
+  panel.setAttribute("data-keyboard", "");
+  panel.style.setProperty("--available", height);
+  panel.style.bottom = bottom;
+  return true;
 }
 
 function revealSelectedBlock({
@@ -114,11 +76,13 @@ function revealSelectedBlock({
   helpOpen,
   scroll,
 }: RevealState) {
-  publishPhoneChrome(panel);
+  const sheet = panel.querySelector<HTMLElement>("[data-phone-sheet]");
+  if (sheet?.hasAttribute("data-moving")) return;
 
-  if (panel.hasAttribute(sheetDragAttribute)) return;
-
-  spacer?.style.setProperty("height", `${panel.offsetHeight}px`);
+  const top = (sheet ?? panel).getBoundingClientRect().top;
+  const visible = Math.max(0, innerHeight - top);
+  const reserve = visible + (panel.querySelector("[data-phone-toolbar]") ? caretMargin : 0);
+  if (spacer && spacer.style.height !== `${reserve}px`) spacer.style.height = `${reserve}px`;
 
   if (!scroll || !selected || (!collapsed && (tab !== "edit" || helpOpen))) return;
 
@@ -126,7 +90,7 @@ function revealSelectedBlock({
   if (!target) return;
 
   const rect = targetRect(target);
-  const bottom = panel.getBoundingClientRect().top - 10;
+  const bottom = top - 10;
 
   if (!rect || bottom < 80) return;
 
@@ -135,7 +99,7 @@ function revealSelectedBlock({
   }
 }
 
-function keepCaretVisible(panel: HTMLElement, viewport: VisualViewport | null) {
+function keepCaretVisible(panel: HTMLElement) {
   const active = document.activeElement;
 
   if (!active?.closest("[contenteditable]") || !active.closest("[data-qubix-node-scope]")) {
@@ -144,28 +108,37 @@ function keepCaretVisible(panel: HTMLElement, viewport: VisualViewport | null) {
 
   const selection = window.getSelection();
 
-  if (!selection?.rangeCount) return;
+  if (!selection?.rangeCount || !selection.isCollapsed || !active.contains(selection.anchorNode))
+    return;
 
   const rect = selection.getRangeAt(0).getBoundingClientRect();
-  const top = (viewport?.offsetTop ?? 0) + 60;
-  const toolbar = document.querySelector("[data-phone-toolbar]");
-  const chromeTop = Math.min(
-    panel.getBoundingClientRect().top,
-    toolbar?.getBoundingClientRect().top ?? Number.POSITIVE_INFINITY,
-  );
-  const bottom = chromeTop - 12;
+
+  if (!rect.height) return;
+
+  const top = (window.visualViewport?.offsetTop ?? 0) + 8;
+  const bottom =
+    (panel.querySelector("[data-phone-sheet]") ?? panel).getBoundingClientRect().top - caretMargin;
+  if (bottom <= top) return;
 
   if (rect.bottom > bottom) {
     window.scrollBy(0, rect.bottom - bottom);
     return;
   }
 
-  if (rect.top < top && rect.height) {
+  if (rect.top < top) {
     window.scrollBy(0, rect.top - top);
   }
 }
 
-function usePhoneSheet(panel: PanelRef, spacer: RefObject<HTMLDivElement | null>) {
+export function usePhoneViewport(panel: PanelRef) {
+  const spacer = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    const el = panel?.current;
+    if (!el) return;
+    return () => clearKeyboard(el);
+  }, [panel]);
+
   const {
     selected,
     environment: { scope },
@@ -180,8 +153,6 @@ function usePhoneSheet(panel: PanelRef, spacer: RefObject<HTMLDivElement | null>
     const el = panel?.current;
 
     if (!el) return;
-
-    if (collapsed) el.style.removeProperty("--sheet");
 
     const reveal = () => {
       const scroll = canvasReveal !== revealed.current;
@@ -200,29 +171,42 @@ function usePhoneSheet(panel: PanelRef, spacer: RefObject<HTMLDivElement | null>
       });
     };
     const viewport = window.visualViewport;
-    const onCaret = () => keepCaretVisible(el, viewport);
-    const observer = new ResizeObserver(reveal);
-
-    viewport?.addEventListener("resize", onCaret);
-    document.addEventListener("selectionchange", onCaret);
-    el.addEventListener("sheetdragend", reveal);
+    const sheet = el.querySelector("[data-phone-sheet]");
+    const onCaret = () => {
+      if (!sheet?.hasAttribute("data-moving")) keepCaretVisible(el);
+    };
+    const onViewport = () => {
+      if (syncKeyboard(el)) reveal();
+      onCaret();
+    };
+    // The spacer changes document height. Write it outside ResizeObserver delivery.
+    let pending: number | undefined;
+    const observer = new ResizeObserver(() => {
+      if (pending !== undefined || sheet?.hasAttribute("data-moving")) return;
+      pending = requestAnimationFrame(() => {
+        pending = undefined;
+        reveal();
+        onCaret();
+      });
+    });
+    syncKeyboard(el);
+    reveal();
     observer.observe(el);
+    if (sheet) observer.observe(sheet);
+    viewport?.addEventListener("resize", onViewport);
+    viewport?.addEventListener("scroll", onViewport);
+    window.addEventListener("resize", onViewport);
+    document.addEventListener("selectionchange", onCaret);
 
     return () => {
       observer.disconnect();
-      el.removeEventListener("sheetdragend", reveal);
-      viewport?.removeEventListener("resize", onCaret);
+      if (pending !== undefined) cancelAnimationFrame(pending);
+      viewport?.removeEventListener("resize", onViewport);
+      viewport?.removeEventListener("scroll", onViewport);
+      window.removeEventListener("resize", onViewport);
       document.removeEventListener("selectionchange", onCaret);
     };
-  }, [panel, spacer, scope, selected, collapsed, tab, helpOpen, canvasReveal]);
-}
-
-// Run in the component that owns the panel ref, after React attaches it.
-export function usePhoneViewport(panel: PanelRef) {
-  const spacer = useRef<HTMLDivElement>(null);
-
-  useKeyboardInset(panel);
-  usePhoneSheet(panel, spacer);
+  }, [panel, scope, selected, collapsed, tab, helpOpen, canvasReveal]);
 
   return spacer;
 }

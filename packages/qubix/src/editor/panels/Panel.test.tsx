@@ -51,9 +51,42 @@ it("returns from a nested phone tab and keeps collaboration mounted while collap
   fireEvent.click(screen.getByRole("button", { name: "Modals" }));
   fireEvent.click(screen.getByRole("button", { name: "Back" }));
   expect(screen.getByRole("button", { name: "Modals" })).toBeTruthy();
-  fireEvent.click(more);
-  expect(more.hasAttribute("aria-current")).toBe(false);
+  fireEvent.click(screen.getByRole("button", { name: "More" }));
+  expect(screen.getByRole("button", { name: "More" }).hasAttribute("aria-current")).toBe(false);
   expect(screen.getByTestId("session")).toBe(session);
+});
+
+it("keeps an unfinished JSON draft when the phone sheet unmounts its content", async () => {
+  const dock = await setup(true);
+  const more = dock.getByRole("button", { name: "More" });
+  function openJson() {
+    fireEvent.click(more);
+    fireEvent.click(screen.getByRole("button", { name: "Page JSON" }));
+    return screen.findByRole("textbox", { name: "Page JSON" });
+  }
+
+  const draft = '{"blocks": [';
+  fireEvent.change(await openJson(), { target: { value: draft } });
+  fireEvent.click(screen.getByRole("button", { name: "Back" }));
+  fireEvent.click(more);
+  expect(document.querySelector("[data-phone-sheet]")).toBeNull();
+  expect(await openJson()).toHaveValue(draft);
+});
+
+it("keeps the Styles tab when reopening the phone sheet", async () => {
+  const dock = await setup(true, ["First"]);
+  fireEvent.click(dock.getByRole("button", { name: "Layers" }));
+  fireEvent.click(await screen.findByTitle("First"));
+  const properties = dock.getByRole("button", { name: "Properties" });
+  fireEvent.click(properties);
+  fireEvent.click(await screen.findByRole("button", { name: "Styles" }));
+  fireEvent.click(properties);
+  expect(document.querySelector("[data-phone-sheet]")).toBeNull();
+  fireEvent.click(properties);
+  expect(await screen.findByRole("button", { name: "Styles" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
 });
 
 it("keeps desktop tabs available in mobile preview", async () => {
@@ -65,36 +98,69 @@ it("keeps desktop tabs available in mobile preview", async () => {
   expect(tabs.queryByRole("button", { name: "More" })).toBeNull();
 });
 
-it("tracks the phone keyboard before the first panel interaction", async () => {
-  const viewport = Object.assign(new EventTarget(), { height: 700, offsetTop: 0 });
-
+async function setupViewport() {
+  const viewport = Object.assign(new EventTarget(), { height: innerHeight, offsetTop: 0 });
   vi.stubGlobal("visualViewport", viewport);
   await setup(true);
 
   const panel = screen.getByRole("complementary");
+  function resize(height: number, offsetTop = 0) {
+    viewport.height = height;
+    viewport.offsetTop = offsetTop;
+    viewport.dispatchEvent(new Event(offsetTop ? "scroll" : "resize"));
+  }
 
-  viewport.height = 420;
-  viewport.dispatchEvent(new Event("resize"));
+  return { panel, resize };
+}
 
+it("tracks the keyboard before the first panel interaction and as the viewport shifts", async () => {
+  const { panel, resize } = await setupViewport();
+  resize(420);
+  expect(panel.hasAttribute("data-keyboard")).toBe(true);
   expect(panel.style.getPropertyValue("--available")).toBe("420px");
-  expect(panel.style.bottom).toBe(`${Math.max(0, innerHeight - 420)}px`);
+  expect(panel.style.bottom).toBe(`${innerHeight - 420}px`);
+
+  resize(420, 36);
+  expect(panel.hasAttribute("data-keyboard")).toBe(true);
+  expect(panel.style.bottom).toBe(`${innerHeight - 420 - 36}px`);
 });
 
-it("ignores small visualViewport scrolls while the keyboard is closed", async () => {
-  const viewport = Object.assign(new EventTarget(), { height: innerHeight, offsetTop: 0 });
+it.each([
+  [24, 24],
+  [48, 0],
+])("ignores a %ipx viewport change from browser controls", async (delta, offset) => {
+  const { panel, resize } = await setupViewport();
+  resize(innerHeight - delta, offset);
+  expect(panel.hasAttribute("data-keyboard")).toBe(false);
+  expect(panel.style.bottom).toBe("");
+  expect(panel.style.getPropertyValue("--available")).toBe("");
+});
 
-  vi.stubGlobal("visualViewport", viewport);
-  await setup(true);
+it("restores the dock when the keyboard closes even if search keeps focus", async () => {
+  const { panel, resize } = await setupViewport();
+  fireEvent.click(screen.getByRole("button", { name: "Add" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Search components" }));
+  const search = screen.getByRole("searchbox");
+  search.focus();
+  resize(420);
+  expect(panel.hasAttribute("data-keyboard")).toBe(true);
+  resize(innerHeight);
+  expect(document.activeElement).toBe(search);
+  expect(panel.hasAttribute("data-keyboard")).toBe(false);
+  expect(panel.style.bottom).toBe("");
+  expect(panel.style.getPropertyValue("--available")).toBe("");
+});
 
-  const panel = screen.getByRole("complementary");
+it("opens the phone sheet from the dock and keeps the dock clickable", async () => {
+  const dock = await setup(true);
+  fireEvent.click(dock.getByRole("button", { name: "Properties" }));
 
-  expect(panel.style.bottom).toBe("0px");
+  expect(document.querySelector("[data-phone-sheet]")).toBeTruthy();
+  expect(screen.queryByRole("dialog")).toBeNull();
 
-  viewport.offsetTop = 24;
-  viewport.height = innerHeight - 24;
-  viewport.dispatchEvent(new Event("scroll"));
-
-  expect(panel.style.bottom).toBe("0px");
+  fireEvent.click(dock.getByRole("button", { name: "Layers" }));
+  expect(dock.getByRole("button", { name: "Layers" }).getAttribute("aria-current")).toBe("true");
+  expect(document.querySelector("[data-phone-sheet]")).toBeTruthy();
 });
 
 it("moves selected phone layers together and excludes them from destinations", async () => {
@@ -118,4 +184,49 @@ it("moves selected phone layers together and excludes them from destinations", a
     "First",
     "Second",
   ]);
+});
+
+it("moves only the sheet surface once per frame and cancels a pending drag", async () => {
+  const dock = await setup(true);
+  fireEvent.click(dock.getByRole("button", { name: "Properties" }));
+  const sheet = document.querySelector<HTMLElement>("[data-phone-sheet]")!;
+  const surface = sheet.firstElementChild as HTMLElement;
+  const grip = sheet.querySelector("button")!;
+  grip.setPointerCapture = vi.fn();
+  const spacer = document.querySelector<HTMLElement>("[data-phone-spacer]")!;
+  const height = spacer.style.height;
+  const measure = vi
+    .spyOn(sheet, "getBoundingClientRect")
+    .mockReturnValue(new DOMRect(0, 300, 390, 450));
+  const request = vi.fn<(callback: FrameRequestCallback) => number>().mockReturnValue(42);
+  const cancel = vi.fn();
+  vi.stubGlobal("requestAnimationFrame", request);
+  vi.stubGlobal("cancelAnimationFrame", cancel);
+
+  fireEvent.pointerDown(grip, { pointerId: 1, clientY: 310, button: 0 });
+  measure.mockClear();
+  fireEvent.pointerMove(grip, { pointerId: 1, clientY: 340 });
+  fireEvent.pointerMove(grip, { pointerId: 1, clientY: 380 });
+  expect(request).toHaveBeenCalledTimes(1);
+  request.mock.calls[0][0](16);
+  expect(surface.style.transform).toContain("70px");
+  expect(measure).not.toHaveBeenCalled();
+  expect(spacer.style.height).toBe(height);
+  fireEvent.pointerMove(grip, { pointerId: 1, clientY: 390 });
+  fireEvent.pointerCancel(grip, { pointerId: 1 });
+  expect(cancel).toHaveBeenCalledWith(42);
+  expect(sheet.hasAttribute("data-moving")).toBe(false);
+  expect(surface.style.transform).toBe("");
+});
+
+
+it("keeps More in the same expanded phone sheet as Properties", async () => {
+  const dock = await setup(true);
+  fireEvent.click(dock.getByRole("button", { name: "Properties" }));
+  const sheet = document.querySelector<HTMLElement>("[data-phone-sheet]")!;
+  fireEvent.click(sheet.querySelector("button")!, { detail: 0 });
+  expect(sheet.hasAttribute("data-expanded")).toBe(true);
+  fireEvent.click(dock.getByRole("button", { name: "More" }));
+  expect(within(sheet).getByRole("button", { name: "Modals" })).toBeTruthy();
+  expect(sheet.hasAttribute("data-expanded")).toBe(true);
 });
