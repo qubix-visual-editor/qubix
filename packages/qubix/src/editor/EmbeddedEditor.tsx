@@ -52,6 +52,7 @@ export default function EmbeddedEditor({ options, onClose }: Props) {
         <VisibilityOverlays environment={session.environment} />
 
         {!repairing &&
+          !session.phone &&
           editing.hover &&
           editing.hover !== session.selected &&
           !session.selectedIds.includes(editing.hover) && (
@@ -65,6 +66,7 @@ export default function EmbeddedEditor({ options, onClose }: Props) {
             ))}
         {!repairing && (
           <Frame
+            phone={session.phone}
             environment={session.environment}
             commands={commands}
             start={drag.start}

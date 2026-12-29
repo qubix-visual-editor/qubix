@@ -36,5 +36,5 @@ export function useCanvasEditing(session: Session) {
     };
   }, [setPreview, setEditing]);
 
-  return { hover, onHover, rich, closeRich };
+  return { hover, onHover, rich, setRich, closeRich };
 }

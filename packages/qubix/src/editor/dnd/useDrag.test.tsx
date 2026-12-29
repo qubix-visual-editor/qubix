@@ -271,3 +271,33 @@ it("moves only the overlay within a slot and refreshes the drop when visible chi
   expect(rendered).toHaveBeenLastCalledWith(false);
   expect(parent.querySelector("[data-drop-gap]")).toBeNull();
 });
+
+it("rejects a phone layer drag released over the canvas", () => {
+  const commit = vi.fn(() => true);
+  const session = {
+    phone: true,
+    environment: {
+      scope: "local",
+      pageConfig: { blocks: [{ id: "a" }, { id: "b", children: [] }] },
+      resolvedCatalog: [],
+    },
+    selectIds: vi.fn(),
+  } as unknown as Session;
+  const { result } = renderHook(() => useDrag(withCore(session, commit)));
+  document.body.innerHTML =
+    '<div data-qubix-node-id="b" data-qubix-node-scope="local"><div data-qubix-drop-parent data-qubix-layout="column"></div></div>';
+  const box = document.querySelector("[data-qubix-drop-parent]")!;
+  vi.spyOn(document, "elementFromPoint").mockReturnValue(box);
+  vi.spyOn(box, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 100, 100));
+  const point = { pointerId: 1, clientX: 50, clientY: 50 };
+  act(() => {
+    result.current.start(
+      { button: 0, pointerId: 1, isPrimary: true, clientX: 0, clientY: 0 } as ReactPointerEvent,
+      { type: "layer", id: "a", ids: ["a"] },
+      "A",
+    );
+    window.dispatchEvent(new PointerEvent("pointermove", point));
+    window.dispatchEvent(new PointerEvent("pointerup", point));
+  });
+  expect(commit).not.toHaveBeenCalled();
+});

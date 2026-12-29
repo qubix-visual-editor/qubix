@@ -7,11 +7,13 @@ import type { Commands } from "../commands/createCommands";
 import type { StartDrag } from "../dnd/useDrag";
 
 export function Frame({
+  phone,
   environment,
   commands,
   start,
   selectBlock,
 }: {
+  phone?: boolean;
   environment: Session["environment"];
   commands: Commands;
   start: StartDrag;
@@ -23,12 +25,14 @@ export function Frame({
 
   return (
     <div className={styles.frame} data-overlay-for={block.id} data-selected-frame="">
-      <BlockToolbar
-        commands={commands}
-        environment={environment}
-        start={start}
-        selectBlock={selectBlock}
-      />
+      {!phone && (
+        <BlockToolbar
+          commands={commands}
+          environment={environment}
+          start={start}
+          selectBlock={selectBlock}
+        />
+      )}
     </div>
   );
 }

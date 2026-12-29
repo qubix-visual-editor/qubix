@@ -36,7 +36,7 @@ function chromeInsets(toolbar: Element) {
     .closest("[data-qubix-embedded-ui]")
     ?.querySelector<HTMLElement>("[data-panel]");
 
-  if (!panel) {
+  if (!panel || panel.hasAttribute("data-phone")) {
     return { left: 0, right: 0 };
   }
 
@@ -64,7 +64,11 @@ function measureToolbar(toolbar: HTMLElement): ToolbarLayout {
     leftChromeWidth: insets.left,
     rightChromeWidth: insets.right,
     viewportWidth: window.innerWidth,
-    viewportHeight: window.innerHeight,
+    viewportHeight:
+      toolbar
+        .closest("[data-qubix-embedded-ui]")
+        ?.querySelector("[data-panel][data-phone]")
+        ?.getBoundingClientRect().top ?? window.innerHeight,
   };
 }
 

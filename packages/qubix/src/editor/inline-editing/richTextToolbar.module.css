@@ -309,3 +309,8 @@
 .removeButton {
   flex-shrink: 0;
 }
+[data-qubix-embedded-ui]:has([data-phone]) .toolbar {
+  max-width: calc(100vw - 16px);
+  flex-wrap: wrap;
+  justify-content: center;
+}

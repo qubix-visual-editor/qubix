@@ -117,7 +117,7 @@ export function startDragSession(
       hit = hitTest(environment, x, y);
     }
 
-    if (!hit) return;
+    if (!hit || (getSession().phone && !hit.tree)) return;
 
     if (overGap?.destination) {
       const visibleIds = visibleChildIds(overGap.destination.parent, environment.scope);
@@ -139,7 +139,7 @@ export function startDragSession(
     const element = document.elementFromPoint(x, y);
     const area = layerScrollArea(scope, element);
     const box = area?.getBoundingClientRect();
-    const delta = autoScrollDelta(box, y);
+    const delta = getSession().phone && !area ? 0 : autoScrollDelta(box, y);
 
     if (delta) {
       (area ?? window).scrollBy(0, delta);

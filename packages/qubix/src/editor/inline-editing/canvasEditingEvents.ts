@@ -58,14 +58,22 @@ export const pickBlock = (event: MouseEvent, session: InlineEditSession) => {
 
   const current = session.latest.current;
 
-  current.selectFromEvent(id, event);
-  current.api.openTab("edit");
+  if (current.phone) {
+    if (event.type !== "click") return;
+    if (current.selected !== id || current.selectedIds.length !== 1) {
+      current.selectBlock(id);
+      return;
+    }
+  } else {
+    current.selectFromEvent(id, event);
+    current.api.openTab("edit");
+  }
 
   if (event.metaKey || event.ctrlKey) {
     return;
   }
 
-  // Inspector hides richText content, so a single click must open TipTap.
+  // Desktop enters TipTap immediately. Phone selection is handled above.
   const prose = target.closest<HTMLElement>("[data-rich-text]");
 
   if (
@@ -73,17 +81,19 @@ export const pickBlock = (event: MouseEvent, session: InlineEditSession) => {
     prose &&
     locate(current.environment.pageConfig, id)?.block.type === "richText"
   ) {
+    if (current.phone) current.collapse(true);
     session.setRich(prose);
     return;
   }
 
-  if (event.type !== "dblclick") {
+  if (!current.phone && event.type !== "dblclick") {
     return;
   }
 
   const plain = target.closest<HTMLElement>("[data-editable-text]");
 
   if (plain?.dataset.editableText) {
+    if (current.phone) current.collapse(true);
     startInlineEdit(plain, id, plain.dataset.editableText, session);
   }
 };
