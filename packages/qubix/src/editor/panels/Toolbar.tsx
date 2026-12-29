@@ -34,6 +34,7 @@ export function PreviewSwitch() {
 }
 export function Toolbar() {
   const {
+    phone,
     environment: { persistence },
     api: { undo, redo, canUndo, canRedo, save, isSaving },
     persist,
@@ -42,7 +43,12 @@ export function Toolbar() {
   const mod = modifierLabel();
 
   return (
-    <div className={styles.toolbar} role="group" aria-label={t("embedded.edit")}>
+    <div
+      className={styles.toolbar}
+      data-compact={phone ? "" : undefined}
+      role="group"
+      aria-label={t("embedded.edit")}
+    >
       <div className={styles.toolbarGroup}>
         <button
           type="button"
@@ -61,7 +67,7 @@ export function Toolbar() {
           <Redo2 />
         </button>
       </div>
-      <PreviewSwitch />
+      {!phone && <PreviewSwitch />}
       <div className={styles.toolbarActions}>
         {persistence?.onSaveDraft && (
           <button
@@ -80,6 +86,7 @@ export function Toolbar() {
         {persistence?.onPublish && (
           <button
             type="button"
+            data-publish=""
             className={styles.publish}
             title={t("embedded.publish")}
             disabled={isSaving}

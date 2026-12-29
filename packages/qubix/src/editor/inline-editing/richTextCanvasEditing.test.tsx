@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { useState } from "react";
-import { describe, expect, it } from "vitest";
+import { StrictMode, useState } from "react";
+import { describe, expect, it, vi } from "vitest";
 
 import { buildListEditableTextPath } from "../../integration/editableTextPath";
 import { RichText } from "../../integration/RichText/RichText";
@@ -205,4 +205,40 @@ describe("rich text canvas editing", () => {
     click(screen.getByText("Other"));
     await waitFor(() => expect(document.querySelector(".ProseMirror")).toBeNull());
   });
+});
+
+it("on phones selects first, then edits without opening the sheet", async () => {
+  const media = window.matchMedia.bind(window);
+  const mock = vi
+    .spyOn(window, "matchMedia")
+    .mockImplementation((query) =>
+      query.includes("pointer: coarse") ? ({ matches: true } as MediaQueryList) : media(query),
+    );
+  try {
+    const view = render(
+      <StrictMode>
+        <Harness
+          initial={pageOf([
+            { id: "rt", type: "richText", props: { content: "<p>Hello</p>" }, layout: {} },
+            { id: "other", type: "text", props: { text: "Other" }, layout: {} },
+          ])}
+        />
+      </StrictMode>,
+    );
+    await screen.findByRole("button", { name: "Add" });
+    const panel = document.querySelector("[data-panel]");
+    expect(panel).toHaveAttribute("data-phone");
+    click(screen.getByText("Other"));
+    expect(panel).toHaveAttribute("data-collapsed", "true");
+    expect(document.querySelector("[data-inline-input]")).toBeNull();
+    click(screen.getByText("Other"));
+    expect(document.querySelector("[data-inline-input]")).toBeTruthy();
+    click(screen.getByText("Hello"));
+    expect(document.querySelector(".ProseMirror")).toBeNull();
+    await openRichText();
+    expect(panel).toHaveAttribute("data-collapsed", "true");
+    view.unmount();
+  } finally {
+    mock.mockRestore();
+  }
 });

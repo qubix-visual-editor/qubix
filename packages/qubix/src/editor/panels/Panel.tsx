@@ -1,9 +1,11 @@
 import { t } from "@qubix-editor/locale";
 import { X } from "lucide-react";
 import { Suspense, useState } from "react";
+import { createPortal } from "react-dom";
 
 import { serializeCatalog } from "../../catalog/portable";
 import { activeCanvas, ancestorChain } from "../../document/canvas";
+import { findTarget } from "../canvas/selection";
 import { editableSelectedIds } from "../core/selection/selection";
 import { useEditorSession } from "../provider/editorSession";
 import { useLazyPanel } from "../react/useLazyPanel";
@@ -11,13 +13,17 @@ import { ModalMark } from "../ui/ModalMark";
 
 import { DesktopHeader } from "./DesktopHeader";
 import { InspectorPath } from "./InspectorPath";
+import { PhoneControls } from "./PhoneControls";
+import { PhoneMore } from "./PhoneMore";
 import { ShortcutsHelp } from "./ShortcutsHelp";
 import { Toolbar } from "./Toolbar";
+import { usePhoneViewport } from "./usePhoneViewport";
 import { usePlacement } from "./usePlacement";
 
 import styles from "./panel.module.css";
 
 import type { JsonDraft } from "./JsonPanel";
+import type { SessionPresence } from "../collaboration";
 import type { Commands } from "../commands/createCommands";
 import type { useDrag } from "../dnd/useDrag";
 import type { useCanvasEditing } from "../inline-editing/useCanvasEditing";
@@ -34,11 +40,14 @@ type Props = {
 
 export function Panel({ commands, options, onClose, drag, editing, overlay }: Props) {
   const [showStyles, onTab] = useState(false);
+  const [presence, setPresence] = useState<SessionPresence>();
+  const [team, setTeam] = useState(false);
   const [draft, setDraft] = useState<JsonDraft>();
 
   const VariablesPanel = useLazyPanel(() => import("./VariablesPanel"));
   const JsonPanel = useLazyPanel(() => import("./JsonPanel"));
   const LayersPanel = useLazyPanel(() => import("../layers/LayersPanel"));
+  const PhoneCatalog = useLazyPanel(() => import("../catalog/PhoneCatalog"));
   const Catalog = useLazyPanel(() => import("../catalog/CatalogPanel"));
   const ModalsPanel = useLazyPanel(() => import("../modals/ModalsPanel"));
   const Properties = useLazyPanel(() => import("../inspector/PropertiesPanel"));
@@ -47,28 +56,32 @@ export function Panel({ commands, options, onClose, drag, editing, overlay }: Pr
   const {
     environment,
     api,
+    phone,
     selected,
     selectedIds,
     selectBlock,
     selectFromEvent,
     tab: activeTab,
     collapsed,
+    collapse,
     helpOpen,
     closeHelp,
     notice,
     setNotice,
     revision,
   } = useEditorSession();
+  const spacer = usePhoneViewport(phone ? ref : null);
   const { block, duplicate, remove } = commands;
   const tab = drag.dragging ? "layers" : activeTab;
   const canvas = activeCanvas(environment.pageConfig, environment.openedModalId);
-  const canEditSelection =
-    editableSelectedIds(environment.pageConfig, selectedIds, selected).length > 0;
 
   function renderTab() {
     if (tab === "layers") {
       return (
         <LayersPanel
+          toggleVisibility={commands.toggleVisibility}
+          group={commands.group}
+          ungroup={commands.ungroup}
           environment={environment}
           selected={selected}
           selectedIds={selectedIds}
@@ -84,6 +97,14 @@ export function Panel({ commands, options, onClose, drag, editing, overlay }: Pr
     }
 
     if (tab === "components") {
+      if (phone)
+        return (
+          <PhoneCatalog
+            key={JSON.stringify([selected, canvas.modalId])}
+            onTemplate={commands.insertTemplate}
+          />
+        );
+
       return (
         <Catalog
           environment={environment}
@@ -123,14 +144,18 @@ export function Panel({ commands, options, onClose, drag, editing, overlay }: Pr
     }
 
     if (block) {
+      const multiple = selectedIds.length > 1;
+      const mixed =
+        multiple && !editableSelectedIds(environment.pageConfig, selectedIds, selected).length;
+
       return (
         <>
-          {selectedIds.length > 1 ? (
+          {multiple ? (
             <p className={styles.modalContext}>
               {t("embedded.selectedCount", { count: selectedIds.length })}
             </p>
           ) : null}
-          {selectedIds.length > 1 && !canEditSelection ? (
+          {mixed ? (
             <p className={styles.muted}>{t("properties.mixedTypes")}</p>
           ) : (
             <>
@@ -141,6 +166,23 @@ export function Panel({ commands, options, onClose, drag, editing, overlay }: Pr
                   onSelect={selectBlock}
                 />
               ) : null}
+              {phone && block.type === "richText" && selectedIds.length === 1 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const target = findTarget(environment.scope, block.id);
+                    const prose = target?.matches("[data-rich-text]")
+                      ? target
+                      : target?.querySelector<HTMLElement>("[data-rich-text]");
+                    if (prose) {
+                      collapse(true);
+                      editing.setRich(prose);
+                    }
+                  }}
+                >
+                  {t("phone.text")}
+                </button>
+              )}
               <Properties
                 key={[block.id, selectedIds.join(","), environment.mode, revision].join(":")}
                 block={block}
@@ -159,45 +201,68 @@ export function Panel({ commands, options, onClose, drag, editing, overlay }: Pr
     return <p className={styles.empty}>{modalId ? t("embedded.pickModal") : t("embedded.pick")}</p>;
   }
 
+  const hideTab = phone && (collapsed || helpOpen);
+  const message = notice ? (
+    <div role="status" className={styles.notice}>
+      {notice}
+      <button type="button" title={t("embedded.close")} onClick={() => setNotice("")}>
+        <X />
+      </button>
+    </div>
+  ) : null;
+
+  const collaboration = options.collaboration?.({
+    getMetadata: () => serializeCatalog(environment.resolvedCatalog, environment.templates),
+    validateRemote: api.core.validateConfig,
+    setRepairing: api.setRepairing,
+    setPresence: phone ? setPresence : undefined,
+    getConfig: api.core.getConfig,
+    applyRemote: api.applyRemote,
+    attach: api.attach,
+    loadRichText: api.loadRichText,
+    selectedIds,
+    overlay: overlay ?? null,
+    notify: setNotice,
+  });
+
   return (
     <aside
       ref={ref}
-      style={style}
+      style={phone ? undefined : style}
+      data-phone={phone ? "" : undefined}
       className={styles.panel}
+      data-catalog={phone && tab === "components" && !helpOpen ? "" : undefined}
+      data-menu={phone && helpOpen && !api.repairing ? "" : undefined}
       data-panel=""
       data-json={tab === "json" && !helpOpen ? "" : undefined}
-      data-collapsed={collapsed && !drag.dragging}
+      data-collapsed={collapsed && !drag.dragging && !(phone && api.repairing)}
     >
-      <DesktopHeader
-        handle={handle}
-        movable={options.draggable !== false}
-        tab={tab}
-        onClose={onClose}
-      />
+      {phone && createPortal(<div ref={spacer} aria-hidden="true" />, document.body)}
+      {phone ? (
+        <PhoneControls presence={presence} panel={ref} team={team && helpOpen} setTeam={setTeam} />
+      ) : (
+        <DesktopHeader
+          handle={handle}
+          movable={options.draggable !== false}
+          tab={tab}
+          onClose={onClose}
+        />
+      )}
 
-      {options.collaboration?.({
-        getMetadata: () => serializeCatalog(environment.resolvedCatalog, environment.templates),
-        validateRemote: api.core.validateConfig,
-        setRepairing: api.setRepairing,
-        getConfig: api.core.getConfig,
-        applyRemote: api.applyRemote,
-        attach: api.attach,
-        loadRichText: api.loadRichText,
-        selectedIds,
-        overlay: overlay ?? null,
-        notify: setNotice,
-      })}
+      {phone && !collapsed && message}
+      {phone ? (
+        <PhoneMore collaboration={collaboration} team={team} setTeam={setTeam} onClose={onClose} />
+      ) : (
+        collaboration
+      )}
 
-      <div className={styles.contents} inert={api.repairing}>
-        <Toolbar />
-        {notice ? (
-          <div role="status" className={styles.notice}>
-            {notice}
-            <button type="button" title={t("embedded.close")} onClick={() => setNotice("")}>
-              <X />
-            </button>
-          </div>
-        ) : null}
+      <div
+        className={styles.contents}
+        hidden={phone && (helpOpen || api.repairing)}
+        inert={api.repairing}
+      >
+        {!phone && <Toolbar />}
+        {!phone && message}
         {canvas.modalId && canvas.title ? (
           <button
             type="button"
@@ -213,7 +278,7 @@ export function Panel({ commands, options, onClose, drag, editing, overlay }: Pr
           data-layer-scroll={!helpOpen && tab === "layers" ? "" : undefined}
           key={helpOpen ? "help" : tab}
         >
-          {helpOpen ? (
+          {hideTab ? null : helpOpen ? (
             <ShortcutsHelp onClose={closeHelp} />
           ) : (
             <Suspense fallback={t("embedded.loading")}>{renderTab()}</Suspense>

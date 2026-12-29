@@ -1,0 +1,272 @@
+.grip {
+  flex: none;
+  border-bottom: 1px solid var(--line);
+}
+[data-panel] button.grabber {
+  display: flex;
+  width: 100%;
+  height: 20px;
+  min-height: 20px;
+  touch-action: none;
+  padding: 0;
+}
+[data-panel] button.grabber:hover {
+  background: none;
+}
+.grabber span {
+  width: 36px;
+  height: 4px;
+  border-radius: 4px;
+  background: #d3d3d0;
+}
+.phoneHeader {
+  display: flex;
+  align-items: center;
+  padding: 0 10px 8px 14px;
+  gap: 4px;
+}
+[data-panel] .heading {
+  flex: 1;
+  min-width: 0;
+  justify-content: start;
+  padding: 0;
+  gap: 7px;
+  min-height: 44px;
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -0.4px;
+}
+.heading span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+[data-panel] .heading svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--muted);
+}
+[data-panel] [data-compact] {
+  flex: none;
+  flex-wrap: nowrap;
+  gap: 6px;
+  border: 0;
+  background: none;
+  padding: 0;
+}
+[data-panel] [data-compact] > div {
+  gap: 0;
+}
+[data-panel] [data-compact] button {
+  min-height: 44px;
+  min-width: 44px;
+  color: var(--ink);
+  border: 0;
+  box-shadow: none;
+  background: none;
+  padding: 0;
+}
+[data-panel] [data-compact] button svg {
+  width: 19px;
+  height: 19px;
+}
+[data-panel] [data-compact] button span {
+  display: none;
+}
+[data-panel] [data-compact] button[data-publish] {
+  background: var(--ink);
+  color: white;
+  border-radius: 14px;
+}
+[data-panel] [data-compact] > div + div:not(:empty)::before {
+  content: "";
+  height: 18px;
+  width: 1px;
+  background: var(--line);
+  margin-right: 5px;
+}
+.dock {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  flex: none;
+  order: 10;
+  margin-top: auto;
+  border-top: 1px solid var(--line);
+  padding: 6px 6px 7px;
+}
+[data-panel] .dock button {
+  min-height: 48px;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0;
+  font-size: 11px;
+  line-height: 15px;
+  font-weight: 550;
+  color: var(--muted);
+}
+[data-panel] .dock button span {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 30px;
+  border-radius: 18px;
+}
+[data-panel] .dock button svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.85;
+}
+[data-panel] .dock button[aria-current] {
+  background: transparent;
+  color: var(--ink);
+  font-weight: 650;
+}
+[data-panel] .dock button[aria-current] span {
+  background: var(--ink);
+  color: white;
+}
+[data-panel][data-phone] .phoneMenu[hidden] {
+  display: none;
+}
+.phoneMenu {
+  overflow: auto;
+  overscroll-behavior: contain;
+  min-height: 0;
+  padding: 0 18px 8px;
+}
+.more {
+  display: grid;
+}
+[data-panel] .more > button,
+[data-panel] button.exit,
+.preview {
+  display: flex;
+  align-items: center;
+  justify-content: start;
+  gap: 14px;
+  min-height: 51px;
+  font-size: 14px;
+  font-weight: 530;
+  letter-spacing: -0.1px;
+  padding: 0 2px;
+  border-radius: 0;
+}
+[data-panel] .more > button {
+  border-top: 1px solid #efefed;
+}
+[data-panel] .more button span,
+.preview span {
+  flex: 1;
+  text-align: left;
+  white-space: normal;
+}
+[data-panel] .more button svg,
+[data-panel] .preview > svg,
+[data-panel] button.exit svg {
+  width: 19px;
+  height: 19px;
+  flex: none;
+  stroke-width: 1.8;
+}
+[data-panel] .more button > svg:last-child {
+  width: 16px;
+  height: 16px;
+  color: #a6a6a1;
+}
+[data-panel] .more .preview {
+  min-height: 60px;
+}
+[data-panel] .preview > div {
+  background: var(--field);
+  border-radius: 12px;
+  gap: 0;
+  padding: 3px;
+}
+[data-panel] .preview button {
+  justify-content: center;
+  min-width: 44px;
+  min-height: 34px;
+  padding: 0;
+  border-radius: 10px;
+}
+[data-panel] .preview button svg:only-child {
+  width: 17px;
+  height: 17px;
+  color: var(--muted);
+}
+[data-panel] .preview button[aria-pressed="true"] {
+  background: white;
+  box-shadow: 0 1px 4px #0002;
+}
+[data-panel] .preview button[aria-pressed="true"] svg {
+  color: var(--ink);
+}
+[data-panel] button.exit {
+  width: 100%;
+  margin-top: 4px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+}
+.phoneMenu:has(.collaboration:empty) .teamLink {
+  display: none;
+}
+[data-panel] .phoneMenu:has(.collaboration:not([hidden])) {
+  padding: 8px;
+}
+@media (max-width: 355px) {
+  .phoneHeader {
+    padding-inline: 8px;
+    gap: 0;
+  }
+  [data-panel] .heading {
+    font-size: 15px;
+    gap: 3px;
+  }
+  [data-panel] [data-compact] {
+    gap: 0;
+  }
+  [data-panel] [data-compact] > div + div:not(:empty)::before {
+    display: none;
+  }
+  .phoneMenu {
+    padding-inline: 13px;
+  }
+}
+[data-panel][data-catalog]:has(input[type="search"]:focus) .dock {
+  display: none;
+}
+.dock[data-session] {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  --presence: #bd7100;
+}
+.dock[data-session="online"] {
+  --presence: #138353;
+}
+[data-panel] .dock .session span {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  position: relative;
+}
+[data-panel] .dock .session span::after {
+  content: "";
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  width: 8px;
+  height: 8px;
+  border: 1.5px solid var(--surface);
+  background: var(--presence);
+  border-radius: 50%;
+}
+.session b {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 355px) {
+  [data-panel] .dock[data-session] button {
+    font-size: 10px;
+    letter-spacing: -0.15px;
+  }
+}

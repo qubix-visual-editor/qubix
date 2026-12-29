@@ -1,0 +1,238 @@
+.catalog {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  container-type: size;
+  --inset: clamp(12px, 4vw, 20px);
+}
+.catalog button {
+  touch-action: pan-y;
+  user-select: none;
+  min-height: 44px;
+}
+.switcher {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 0 var(--inset);
+  border-bottom: 1px solid var(--line);
+}
+.catalog .switcher button {
+  padding: 0;
+  background: none;
+  border-radius: 0;
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 14px;
+}
+.catalog .switcher button[aria-pressed="true"] {
+  color: var(--ink);
+  box-shadow: inset 0 -2px var(--ink);
+}
+.switcher button:last-child {
+  width: 44px;
+  margin-left: auto;
+  margin-right: -10px;
+}
+.catalog .switcher button svg {
+  width: 19px;
+  height: 19px;
+  color: var(--ink);
+}
+.search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+.catalog .search input {
+  min-width: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+.results {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 16px var(--inset) 8px;
+  scrollbar-width: thin;
+}
+.results section + section {
+  margin-top: 16px;
+}
+.catalog .results h3 {
+  margin: 0 0 6px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.catalog .grid button {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  padding: 0;
+  gap: 7px;
+  font-size: 12px;
+  letter-spacing: -0.15px;
+  font-weight: 550;
+}
+.icon {
+  display: grid;
+  place-items: center;
+  background: var(--surface-muted);
+  border-radius: 12px;
+  height: 38px;
+  width: 38px;
+  flex: none;
+  font-size: 11px;
+  font-weight: 650;
+  color: var(--muted);
+  overflow: hidden;
+}
+.grid .icon {
+  width: 100%;
+  height: 56px;
+  color: var(--ink);
+}
+.catalog .grid .icon svg {
+  width: 24px;
+  height: 24px;
+  stroke-width: 1.55;
+}
+.catalog .grid button:active .icon {
+  background: var(--surface-hover);
+}
+.catalog .grid button:hover {
+  background: none;
+}
+.catalog .list button {
+  width: 100%;
+  display: flex;
+  justify-content: start;
+  gap: 12px;
+  padding: 6px 0;
+  font-size: 14px;
+  font-weight: 550;
+  border-radius: 0;
+}
+.catalog .list button + button {
+  border-top: 1px solid #efefed;
+}
+.catalog .list button > svg {
+  margin-left: auto;
+  color: var(--muted);
+  width: 18px;
+  height: 18px;
+}
+.catalog button span:nth-child(2) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.list button span:nth-child(2) {
+  text-align: left;
+}
+.list small {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 450;
+}
+.icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.destination {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 9px;
+  margin: 6px var(--inset) 10px;
+  padding: 0 12px;
+  height: 44px;
+  background: var(--surface-muted);
+  border-radius: 12px;
+  color: var(--muted);
+}
+.destination span {
+  flex: 1;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.destination select {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.destination:focus-within {
+  outline: 2px solid var(--focus);
+}
+.catalog .results p {
+  text-align: center;
+  color: var(--muted);
+  margin: 18px;
+}
+@media (max-width: 355px) {
+  .catalog .grid button {
+    font-size: 11px;
+  }
+}
+@media (max-height: 500px) {
+  .results {
+    padding-block: 8px;
+  }
+  .grid .icon {
+    height: 42px;
+  }
+  .destination {
+    margin-block: 2px;
+  }
+}
+@container (min-width: 580px) {
+  .results:has(section + section) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    align-content: start;
+  }
+  .results section + section {
+    margin-top: 0;
+  }
+  .grid .icon {
+    height: 48px;
+  }
+}
+@container (max-height: 190px) {
+  .results {
+    padding-block: 6px;
+  }
+  .catalog .switcher {
+    gap: 12px;
+  }
+  .catalog .grid button {
+    gap: 2px;
+  }
+  .grid .icon {
+    height: 40px;
+  }
+  .destination {
+    margin-block: 2px;
+  }
+}

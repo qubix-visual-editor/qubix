@@ -128,6 +128,7 @@ export function createBlockMutations(session: Session, selectedBlock: SelectedBl
 
     if (core.insertTemplate(value, target ?? { modalId, after: selected }) === true) {
       select(undefined);
+      if (session.phone) session.collapse(true);
     }
   };
 

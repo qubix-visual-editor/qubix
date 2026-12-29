@@ -90,3 +90,34 @@
   font-size: 12px;
   border-radius: 5px;
 }
+[data-phone] .row {
+  flex-wrap: wrap;
+}
+[data-phone] .row .layer {
+  touch-action: pan-y;
+  cursor: pointer;
+}
+[data-phone] .row .actions {
+  display: none;
+}
+[data-phone] .row[data-active="true"] .actions {
+  display: flex;
+  flex-wrap: wrap;
+  flex-basis: 100%;
+}
+[data-phone] .row .handle {
+  touch-action: none;
+  cursor: grab;
+}
+[data-phone] .branch {
+  margin-left: 6px;
+}
+[data-phone] .row .move {
+  gap: 4px;
+  padding-inline: 6px;
+}
+@media (max-width: 365px) {
+  [data-phone] .row .move span {
+    display: none;
+  }
+}

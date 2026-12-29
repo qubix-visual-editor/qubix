@@ -12,6 +12,7 @@ import type { UseEditorOptions } from "./types";
 import "./overlayTokens.css";
 import "./editor.module.css";
 import "./panels/panel.module.css";
+import "./panels/phoneControls.module.css";
 import "./inspector/inspector.module.css";
 import "./ui/color.module.css";
 import "./linkTypeIndicators.css";

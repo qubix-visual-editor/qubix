@@ -13,7 +13,12 @@ export interface CollaborationBinding {
   richText(id: string): AnyExtension | undefined;
 }
 
+export type SessionPresence =
+  | { state: "online"; count: number }
+  | { state: "connecting" | "offline" | "paused" };
+
 export interface CollaborationApi {
+  setPresence?(presence: SessionPresence | undefined): void;
   getMetadata?(): import("../catalog/portable").PortableCatalog;
   validateRemote?: import("../catalog/validate").ValidateConfigFn;
   setRepairing?(active: boolean): void;

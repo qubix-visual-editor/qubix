@@ -246,3 +246,50 @@ button.modalContext:hover {
     display: none;
   }
 }
+
+.panel[data-phone],
+.panel[data-phone][data-json][data-collapsed="false"] {
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  max-height: var(--available, 100dvh);
+  --surface: #fff;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 20px 20px 0 0;
+  box-shadow:
+    0 -4px 24px #1515150d,
+    0 -1px 4px #15151505;
+  padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+.panel[data-phone][data-collapsed="false"] {
+  height: min(var(--sheet, max(55dvh, 290px)), var(--available, 100dvh));
+}
+.panel[data-phone] .contents {
+  flex: 1;
+}
+.panel[data-phone] .body {
+  flex: 1;
+  overflow-x: hidden;
+}
+.panel[data-phone] .contents[hidden] {
+  display: none;
+}
+.panel[data-phone] [data-layer-row] button,
+.panel[data-phone] .body > button {
+  min-height: 44px;
+  min-width: 44px;
+}
+.panel[data-menu][data-collapsed="false"] {
+  height: var(--sheet, auto);
+}
+.panel[data-catalog][data-collapsed="false"] {
+  height: min(var(--sheet, clamp(340px, 68dvh, 552px)), var(--available, 100dvh));
+}
+.panel[data-catalog][data-collapsed="false"]:has([data-templates]) {
+  height: min(var(--sheet, clamp(340px, 60dvh, 430px)), var(--available, 100dvh));
+}
+.panel[data-catalog] .body {
+  padding: 0;
+  overflow: hidden;
+}
