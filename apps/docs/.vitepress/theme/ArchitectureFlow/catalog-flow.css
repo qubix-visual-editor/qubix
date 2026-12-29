@@ -1,0 +1,246 @@
+.af {
+  --af-bg: var(--qubix-surface);
+  --af-text: var(--qubix-foreground);
+  --af-muted: var(--qubix-muted);
+  --af-brand: var(--qubix-accent);
+  --af-border: var(--qubix-border);
+  --af-line: #93919e;
+  --af-server: #077a70;
+  --af-tint: color-mix(in srgb, var(--af-brand) 6%, var(--af-bg));
+  background: var(--af-bg);
+  color: var(--af-text);
+  border: 1px solid var(--af-border);
+  border-radius: 14px;
+  overflow: hidden;
+  line-height: 1.4;
+  font-size: 14px;
+  container-type: inline-size;
+}
+.af[data-dark="true"] {
+  --af-bg: #1c1c23;
+  --af-text: #f5f4fb;
+  --af-muted: #c1c0cc;
+  --af-brand: #b6a4ff;
+  --af-border: #484752;
+  --af-line: #9894ac;
+  --af-server: #6adbc9;
+}
+.af button:focus-visible {
+  outline: 2px solid var(--af-brand);
+  outline-offset: 2px;
+}
+.af-controls,
+.af-paths,
+.af-paths button,
+.af-part {
+  display: flex;
+  align-items: center;
+}
+.af-controls {
+  padding: 10px 16px 0;
+  gap: 12px;
+}
+.af-paths {
+  gap: 4px;
+  padding: 3px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--af-brand) 8%, var(--af-bg));
+}
+.af-paths button {
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--af-muted);
+  white-space: nowrap;
+}
+.af-paths button[aria-selected="true"] {
+  background: var(--af-bg);
+  color: var(--af-text);
+  box-shadow: 0 1px 2px #18122614;
+}
+.af-theme {
+  margin-left: auto;
+  justify-content: center;
+  width: 32px;
+  min-height: 40px;
+  color: var(--af-text);
+}
+.af-hint {
+  padding: 8px 16px 12px;
+  color: var(--af-muted);
+  font-size: 13px;
+}
+.af-canvas {
+  position: relative;
+  border-top: 1px solid var(--af-border);
+  background-color: var(--af-tint);
+  background-image: radial-gradient(
+    color-mix(in srgb, var(--af-line) 27%, transparent) 1px,
+    transparent 1px
+  );
+  background-size: 16px 16px;
+}
+.af-canvas .react-flow {
+  background: transparent;
+  touch-action: pan-y;
+}
+.af-canvas .react-flow__pane {
+  cursor: default;
+  touch-action: pan-y;
+}
+.af-canvas .react-flow__node {
+  pointer-events: all !important;
+}
+.af-zone {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 14px 16px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--af-brand);
+  pointer-events: none;
+}
+.af-browser,
+.af-server,
+.af-runtime {
+  bottom: 0;
+  right: 0;
+  border-top: 1px dashed var(--af-border);
+}
+.af-browser,
+.af-server {
+  top: 138px;
+  padding-top: 12px;
+}
+.af-browser {
+  right: 34%;
+  border-right: 1px dashed var(--af-border);
+}
+.af-server {
+  left: 66%;
+  padding-right: 16px;
+  text-align: right;
+  color: var(--af-server);
+  background: color-mix(in srgb, var(--af-server) 6%, var(--af-bg) 87%);
+}
+.af-runtime {
+  top: 416px;
+  padding-top: 10px;
+  color: var(--af-muted);
+  background: color-mix(in srgb, var(--af-bg) 72%, transparent);
+}
+.af[data-path="react"] .af-server,
+.af[data-path="react"] .af-browser {
+  opacity: 0.42;
+}
+.af .af-part {
+  width: 100%;
+  height: 78px;
+  justify-content: center;
+  flex-direction: column;
+  gap: 3px;
+  padding: 0 8px;
+  text-align: center;
+  background: var(--af-bg);
+  border-radius: 10px;
+  border: 1px solid var(--af-border);
+  box-shadow: 0 2px 4px #18122608;
+  color: var(--af-text);
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.2;
+  cursor: pointer;
+}
+.af-part svg {
+  color: var(--af-brand);
+  flex: none;
+}
+.af-part[data-id="core"] svg {
+  color: var(--af-server);
+}
+.af-part small {
+  display: block;
+  font-size: 11px;
+  font-weight: 400;
+  margin-top: 2px;
+  color: var(--af-muted);
+}
+.af .af-part:hover,
+.af .af-part[aria-pressed="true"] {
+  border-color: var(--af-brand);
+}
+.af .af-part[aria-pressed="true"] {
+  box-shadow: 0 0 0 2px var(--af-brand);
+}
+.af .af-part[data-dimmed="true"] {
+  opacity: 0.38;
+}
+.af-detail {
+  padding: 16px 18px;
+  line-height: 1.55;
+  border-top: 1px solid var(--af-border);
+  min-height: 96px;
+  color: var(--af-muted);
+}
+.af-detail strong {
+  display: block;
+  color: var(--af-text);
+  margin-bottom: 3px;
+}
+.af-stack {
+  border-top: 1px solid var(--af-border);
+  padding: 0 14px 14px;
+  background: var(--af-tint);
+}
+.af-route {
+  font-size: 12px;
+  color: var(--af-muted);
+  padding: 14px 0 7px;
+}
+.af-stack .af-part {
+  flex-direction: row;
+  text-align: left;
+  justify-content: flex-start;
+  padding: 12px 16px;
+  gap: 12px;
+  height: auto;
+  font-size: 14px;
+}
+.af-stack .af-detail {
+  border: 0;
+  padding: 12px 4px 0;
+  min-height: 0;
+}
+.af-stack strong {
+  display: none;
+}
+@container (max-width: 520px) {
+  .af-controls {
+    padding: 8px 10px 0;
+  }
+  .af-paths button {
+    font-size: 12px;
+    padding: 0 8px;
+  }
+}
+@container (max-width: 340px) {
+  .af-paths button {
+    font-size: 11px;
+    padding: 0 7px;
+  }
+  .af-hint {
+    font-size: 12px;
+    padding: 6px 10px 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .af .react-flow__edge.animated path {
+    animation: none;
+    stroke-dasharray: none;
+  }
+}

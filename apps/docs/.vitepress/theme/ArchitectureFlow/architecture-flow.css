@@ -4,14 +4,8 @@
   margin: 1.5rem 0;
 }
 
-.architecture-flow {
-  width: 100%;
-  height: 42rem;
-  border: 1px solid var(--qubix-border-subtle);
-  border-radius: 0.5rem;
-  overflow: hidden;
-  background: var(--qubix-surface);
-  font-family: var(--vp-font-family-base);
+.architecture-flow-mount:not([data-variant]):empty {
+  height: 36rem;
 }
 
 .architecture-flow .react-flow {
@@ -101,7 +95,7 @@
 }
 
 @media (max-width: 640px) {
-  .architecture-flow {
+  .architecture-flow-mount:not([data-variant]):empty {
     height: 22rem;
   }
 }

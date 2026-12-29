@@ -1,260 +1,366 @@
+import { useEffect, useRef, useState } from "react";
 import {
+  BaseEdge,
   Handle,
   MarkerType,
   Position,
   ReactFlow,
   type Edge,
+  type EdgeProps,
   type Node,
   type NodeProps,
-  type NodeTypes,
 } from "@xyflow/react";
-import { useMemo, useEffect, useState } from "react";
-
+import {
+  Blocks,
+  Braces,
+  FileJson,
+  Moon,
+  Package,
+  PanelsTopLeft,
+  Puzzle,
+  Server,
+  Sun,
+  AppWindow,
+} from "lucide-react";
 import "@xyflow/react/dist/style.css";
+import "./catalog-flow.css";
 
-type ItemData = {
-  title: string;
-  subtitle?: string;
-  section?: string;
+const parts = {
+  reactCatalog: {
+    title: "React catalog",
+    icon: Blocks,
+    sub: "/runtime defineBlock",
+    detail:
+      "Keep definitions and components together. Import defineBlock from @qubix-editor/editor/runtime and pass component in the same call.",
+  },
+  dataCatalog: {
+    title: "catalog.ts",
+    icon: Braces,
+    sub: "Fields and schemas",
+    detail:
+      "Keep field definitions in a module with no React imports. Core reads that catalog. The browser attaches components later.",
+  },
+  config: {
+    title: "Page config JSON",
+    icon: FileJson,
+    sub: "Blocks, props, layout",
+    detail:
+      "The host owns the page document. createQubix renders those blocks and can attach an editor on demand. Server Core reads and writes the same JSON.",
+  },
+  bind: {
+    title: "withCatalogComponents",
+    icon: Puzzle,
+    sub: "Attach React components",
+    detail:
+      "The browser binds each shared definition to a React component. The same Page and Editor API works after that.",
+  },
+  core: {
+    title: "createEditorCore",
+    icon: Server,
+    sub: "Commands on JSON",
+    detail:
+      "Node.js inserts, updates and validates blocks with the shared catalog. The job writes the updated JSON back for the browser.",
+  },
+  qubix: {
+    title: "createQubix",
+    icon: Package,
+    sub: "Catalog and validator",
+    detail:
+      "createQubix prepares the catalog and validator once. Each Page keeps its own canvas, layout and modal state.",
+  },
+  editor: {
+    title: "qubix.Editor",
+    icon: PanelsTopLeft,
+    sub: "Loads on first open",
+    detail:
+      "The editor loads QubixEditorProvider on first activation. Opening and closing it keeps the same block elements.",
+  },
+  page: {
+    title: "qubix.Page",
+    icon: AppWindow,
+    sub: "Page runtime",
+    detail:
+      "Page renders the canvas through QubixProvider. Without onChange this is the published view.",
+  },
 };
 
-type BundleData = {
-  title: string;
+type Part = keyof typeof parts;
+type Path = "all" | "react" | "server";
+type Lane = "react" | "server" | "shared";
+type Card = { id: Part; selected: boolean; dimmed: boolean; select: (id: Part) => void };
+
+const lanes: Record<Part, Lane> = {
+  reactCatalog: "react",
+  dataCatalog: "server",
+  bind: "server",
+  core: "server",
+  config: "shared",
+  qubix: "shared",
+  editor: "shared",
+  page: "shared",
 };
 
-function ArchItemNode({ data }: NodeProps<Node<ItemData, "archItem">>) {
+function PartButton({ id, selected, dimmed, select }: Card) {
+  const { title, icon: Icon, sub } = parts[id];
   return (
-    <div className="arch-rf-item">
-      <Handle type="target" position={Position.Top} className="arch-rf-handle" />
-      {data.section ? <div className="arch-rf-item__section">{data.section}</div> : null}
-      <div className="arch-rf-item__title">{data.title}</div>
-      {data.subtitle ? <div className="arch-rf-item__sub">{data.subtitle}</div> : null}
-      <Handle type="source" position={Position.Bottom} className="arch-rf-handle" />
-    </div>
+    <button
+      type="button"
+      className="af-part"
+      data-id={id}
+      data-dimmed={dimmed}
+      aria-pressed={selected}
+      onClick={() => select(id)}
+    >
+      <Icon size={20} aria-hidden />
+      <span>
+        {title}
+        <small>{sub}</small>
+      </span>
+    </button>
   );
 }
 
-function ArchBundleNode({ data }: NodeProps<Node<BundleData, "archBundle">>) {
+function FlowPart({ data }: NodeProps<Node<Card>>) {
   return (
-    <div className="arch-rf-bundle">
-      <Handle type="target" position={Position.Top} className="arch-rf-handle" />
-      <span>{data.title}</span>
-      <Handle type="source" position={Position.Bottom} className="arch-rf-handle" />
-    </div>
+    <>
+      <Handle type="target" position={Position.Left} id="left" className="arch-rf-handle" />
+      <Handle type="target" position={Position.Top} id="top" className="arch-rf-handle" />
+      <Handle type="target" position={Position.Right} id="right" className="arch-rf-handle" />
+      <PartButton {...data} />
+      <Handle type="source" position={Position.Right} id="right" className="arch-rf-handle" />
+      <Handle type="source" position={Position.Bottom} id="bottom" className="arch-rf-handle" />
+      <Handle type="source" position={Position.Left} id="left" className="arch-rf-handle" />
+    </>
   );
 }
 
-const nodeTypes = {
-  archItem: ArchItemNode,
-  archBundle: ArchBundleNode,
-} satisfies NodeTypes;
+function CatalogCoreEdge({ sourceX, sourceY, targetX, targetY, style, markerEnd }: EdgeProps) {
+  const laneX = sourceX + 16;
+  const bendY = sourceY + 58;
+  const path = `M${sourceX} ${sourceY} L${laneX} ${sourceY} L${laneX} ${bendY} L${targetX - 16} ${bendY} L${targetX - 16} ${targetY} L${targetX} ${targetY}`;
+  return <BaseEdge path={path} style={style} markerEnd={markerEnd} />;
+}
 
-const NODE_W = 240;
-const NODE_H = 72;
-const BUNDLE_W = 140;
-const BUNDLE_H = 32;
+const nodeTypes = { part: FlowPart };
+const edgeTypes = { catalogCore: CatalogCoreEdge };
+const paths = [
+  { id: "all", label: "Both paths" },
+  { id: "react", label: "React-only" },
+  { id: "server", label: "Server Core" },
+] as const;
 
-const graphNodes: Node[] = [
-  {
-    id: "react-catalog",
-    type: "archItem",
-    position: { x: 24, y: 16 },
-    data: {
-      section: "React-only",
-      title: "React catalog",
-      subtitle: "/runtime defineBlock + component",
-    },
-  },
-  {
-    id: "data-catalog",
-    type: "archItem",
-    position: { x: 400, y: 16 },
-    data: {
-      section: "Shared catalog",
-      title: "catalog.ts",
-      subtitle: "fields and schemas, no React",
-    },
-  },
-  {
-    id: "bind-components",
-    type: "archItem",
-    position: { x: 280, y: 140 },
-    data: {
-      section: "Browser",
-      title: "withCatalogComponents",
-      subtitle: "attach React components",
-    },
-  },
-  {
-    id: "core",
-    type: "archItem",
-    position: { x: 560, y: 140 },
-    data: {
-      section: "Server",
-      title: "createEditorCore",
-      subtitle: "commands on JSON",
-    },
-  },
-  {
-    id: "page-config",
-    type: "archItem",
-    position: { x: 24, y: 260 },
-    data: {
-      section: "Host app",
-      title: "Page config JSON",
-      subtitle: "blocks, props, layout",
-    },
-  },
-  {
-    id: "bundle",
-    type: "archBundle",
-    position: { x: 300, y: 364 },
-    data: { title: "createQubix" },
-  },
-  {
-    id: "create-editor",
-    type: "archItem",
-    position: { x: 80, y: 440 },
-    data: {
-      section: "Editor runtime",
-      title: "qubix.Editor",
-      subtitle: "loads on first open",
-    },
-  },
-  {
-    id: "create-renderer",
-    type: "archItem",
-    position: { x: 460, y: 440 },
-    data: {
-      section: "Page runtime",
-      title: "qubix.Page",
-    },
-  },
-  {
-    id: "editor-ui",
-    type: "archItem",
-    position: { x: 80, y: 552 },
-    data: {
-      title: "QubixEditorProvider",
-      subtitle: "selection, history and controls",
-    },
-  },
-  {
-    id: "render-page",
-    type: "archItem",
-    position: { x: 460, y: 552 },
-    data: {
-      title: "QubixProvider",
-      subtitle: "page canvas and blocks",
-    },
-  },
+const order: Part[] = [
+  "reactCatalog",
+  "dataCatalog",
+  "config",
+  "bind",
+  "core",
+  "qubix",
+  "editor",
+  "page",
 ];
 
-const edgeStyle = { strokeWidth: 1.5 };
-
-const graphEdges: Edge[] = [
-  { id: "e-react-catalog-bundle", source: "react-catalog", target: "bundle", style: edgeStyle },
-  { id: "e-data-catalog-bind", source: "data-catalog", target: "bind-components", style: edgeStyle },
-  { id: "e-data-catalog-core", source: "data-catalog", target: "core", style: edgeStyle },
-  { id: "e-bind-bundle", source: "bind-components", target: "bundle", style: edgeStyle },
-  { id: "e-config-bundle", source: "page-config", target: "bundle", style: edgeStyle },
-  {
-    id: "e-bundle-renderer",
-    source: "bundle",
-    target: "create-renderer",
-    style: edgeStyle,
-    markerEnd: { type: MarkerType.ArrowClosed, width: 16, height: 16 },
-  },
-  {
-    id: "e-bundle-editor",
-    source: "bundle",
-    target: "create-editor",
-    style: edgeStyle,
-    markerEnd: { type: MarkerType.ArrowClosed, width: 16, height: 16 },
-  },
-  {
-    id: "e-renderer-page",
-    source: "create-renderer",
-    target: "render-page",
-    style: edgeStyle,
-    markerEnd: { type: MarkerType.ArrowClosed, width: 16, height: 16 },
-  },
-  {
-    id: "e-editor-ui",
-    source: "create-editor",
-    target: "editor-ui",
-    style: edgeStyle,
-    markerEnd: { type: MarkerType.ArrowClosed, width: 16, height: 16 },
-  },
-];
-
-function withNodeSize(nodes: Node[]): Node[] {
-  return nodes.map((node) => {
-    const isBundle = node.type === "archBundle";
-    return {
-      ...node,
-      style: {
-        width: isBundle ? BUNDLE_W : NODE_W,
-        height: isBundle ? BUNDLE_H : NODE_H,
-      },
-    };
-  });
-}
-
-function useColorMode(): "light" | "dark" {
-  const [mode, setMode] = useState<"light" | "dark">(() =>
-    typeof document !== "undefined" && document.documentElement.classList.contains("dark")
-      ? "dark"
-      : "light",
-  );
+export function ArchitectureFlow() {
+  const host = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(0);
+  const [dark, setDark] = useState(() => document.documentElement.classList.contains("dark"));
+  const [path, setPath] = useState<Path>("all");
+  const [selected, setSelected] = useState<Part>("qubix");
 
   useEffect(() => {
-    const root = document.documentElement;
-    const sync = () => setMode(root.classList.contains("dark") ? "dark" : "light");
-    sync();
-    const observer = new MutationObserver(sync);
-    observer.observe(root, { attributes: true, attributeFilter: ["class"] });
+    const el = host.current;
+    if (!el) return;
+    const update = () => setWidth(Math.floor(el.getBoundingClientRect().width));
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
     return () => observer.disconnect();
   }, []);
 
-  return mode;
-}
+  function onPath(next: Path) {
+    setPath(next);
+    if (next === "react" && lanes[selected] === "server") setSelected("reactCatalog");
+    if (next === "server" && lanes[selected] === "react") setSelected("dataCatalog");
+  }
 
-export function ArchitectureFlow() {
-  const colorMode = useColorMode();
-  const nodes = useMemo(() => withNodeSize(graphNodes), []);
-  const edges = useMemo(
-    () =>
-      graphEdges.map((edge) => ({
-        ...edge,
-        type: "smoothstep" as const,
-      })),
-    [],
+  function select(id: Part) {
+    setSelected(id);
+    if (path === "react" && lanes[id] === "server") setPath("all");
+    if (path === "server" && lanes[id] === "react") setPath("all");
+  }
+
+  const desktop = width >= 620;
+  const cardWidth = desktop ? Math.min(176, Math.floor((width - 72) / 3)) : width;
+  const dim = (lane: Lane) => path !== "all" && lane !== "shared" && lane !== path;
+
+  const nodes: Node<Card>[] = [];
+  const edges: Edge[] = [];
+
+  function add(id: Part, column: number, y: number) {
+    const x = 16 + (column * (width - 32 - cardWidth)) / 2;
+    nodes.push({
+      id,
+      type: "part",
+      position: { x, y },
+      width: cardWidth,
+      height: 78,
+      data: { id, selected: id === selected, dimmed: dim(lanes[id]), select },
+    });
+  }
+  function link(
+    source: Part,
+    target: Part,
+    from = "right",
+    to = "left",
+    lane: Lane = "shared",
+    label?: string,
+    type = "smoothstep",
+  ) {
+    const inactive = dim(lane);
+    const active = !inactive && (selected === source || selected === target);
+    const color = active ? "var(--af-brand)" : "var(--af-line)";
+    const arrow = { type: MarkerType.ArrowClosed, color, width: 15, height: 15 };
+    edges.push({
+      id: source + "-" + target,
+      source,
+      target,
+      sourceHandle: from,
+      targetHandle: to,
+      type,
+      animated: active,
+      markerEnd: arrow,
+      style: { stroke: color, strokeWidth: active ? 2 : 1.5, opacity: inactive ? 0.28 : 1 },
+      label,
+      labelStyle: {
+        fontSize: 12,
+        fill: "var(--af-text)",
+        fontWeight: 550,
+        opacity: inactive ? 0.35 : 1,
+      },
+      labelBgStyle: { fill: "var(--af-bg)", opacity: inactive ? 0.35 : 1 },
+      labelBgPadding: [5, 3],
+    });
+  }
+
+  add("reactCatalog", 0, 42);
+  add("dataCatalog", 1, 42);
+  add("config", 2, 42);
+  add("bind", 1, 168);
+  add("core", 2, 168);
+  add("qubix", 1, 300);
+  add("editor", 0, 456);
+  add("page", 2, 456);
+  link("reactCatalog", "qubix", "bottom", "left", "react");
+  link("dataCatalog", "bind", "bottom", "top", "server");
+  link("dataCatalog", "core", "right", "left", "server", undefined, "catalogCore");
+  link("config", "core", "bottom", "top", "server", "JSON");
+  link("bind", "qubix", "bottom", "top", "server");
+  link("config", "qubix", "left", "right", "shared");
+  link("qubix", "editor", "bottom", "top");
+  link("qubix", "page", "bottom", "top");
+
+  const visible = order.filter((id) => path === "all" || lanes[id] === "shared" || lanes[id] === path);
+  const detail = (
+    <div className="af-detail" aria-live="polite">
+      <strong>{parts[selected].title}</strong>
+      <div>{parts[selected].detail}</div>
+    </div>
   );
 
   return (
-    <div className="architecture-flow" role="img" aria-label="Qubix architecture diagram">
-      <ReactFlow
-        nodes={nodes}
-        edges={edges}
-        nodeTypes={nodeTypes}
-        colorMode={colorMode}
-        fitView
-        fitViewOptions={{ padding: 0.12, minZoom: 0.25, maxZoom: 1.25 }}
-        minZoom={0.25}
-        maxZoom={1.5}
-        nodesDraggable={false}
-        nodesConnectable={false}
-        elementsSelectable={false}
-        panOnScroll
-        zoomOnScroll
-        preventScrolling={false}
-        proOptions={{ hideAttribution: true }}
-        defaultEdgeOptions={{
-          type: "smoothstep",
-          style: edgeStyle,
-        }}
-      />
+    <div
+      ref={host}
+      className="af"
+      data-dark={dark}
+      data-path={path}
+      role="group"
+      aria-label="Choose a Qubix catalog path"
+    >
+      <div className="af-controls">
+        <div className="af-paths" role="tablist" aria-label="Catalog path">
+          {paths.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              role="tab"
+              aria-selected={path === item.id}
+              onClick={() => onPath(item.id)}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+        <button
+          type="button"
+          className="af-theme"
+          aria-label={dark ? "Use light diagram" : "Use dark diagram"}
+          onClick={() => setDark(!dark)}
+        >
+          {dark ? <Sun size={17} /> : <Moon size={17} />}
+        </button>
+      </div>
+      <div className="af-hint">
+        {desktop
+          ? path === "all"
+            ? "Select a node to trace its connections. Choose a path to focus one catalog."
+            : "Select a node to trace its connections. Dimmed nodes belong to the other path."
+          : "Select a card to learn how it works."}
+      </div>
+      {width === 0 ? null : desktop ? (
+        <>
+          <div className="af-canvas" style={{ height: 554 }}>
+            <div className="af-zone">Your application</div>
+            <div className="af-zone af-browser">Browser</div>
+            <div className="af-zone af-server">Server</div>
+            <div className="af-zone af-runtime">Runtime</div>
+            <ReactFlow
+              nodes={nodes}
+              edges={edges}
+              nodeTypes={nodeTypes}
+              edgeTypes={edgeTypes}
+              id="catalog-path"
+              nodesDraggable={false}
+              nodesConnectable={false}
+              elementsSelectable={false}
+              nodesFocusable={false}
+              edgesFocusable={false}
+              panOnDrag={false}
+              zoomOnScroll={false}
+              zoomOnPinch={false}
+              zoomOnDoubleClick={false}
+              preventScrolling={false}
+              proOptions={{ hideAttribution: true }}
+            />
+          </div>
+          {detail}
+        </>
+      ) : (
+        <div className="af-stack">
+          {visible.map((id) => (
+            <div key={id}>
+              <div className="af-route">{routes[id]}</div>
+              <PartButton
+                id={id}
+                selected={selected === id}
+                dimmed={false}
+                select={select}
+              />
+              {selected === id && detail}
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
+
+const routes: Record<Part, string> = {
+  reactCatalog: "Your application · React catalog",
+  dataCatalog: "Your application · shared catalog",
+  config: "Your application · page JSON",
+  bind: "Browser · attach components",
+  core: "Server · commands on JSON",
+  qubix: "Runtime · createQubix",
+  editor: "Runtime · editor on demand",
+  page: "Runtime · published canvas",
+};
