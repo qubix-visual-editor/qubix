@@ -40,6 +40,50 @@ export const qubix = createQubix({ catalog });
 
 `qubix.Page` renders the page. Mount `qubix.Editor` inside that page for visual editing.
 
+## Block component pattern
+
+`Hero` is a normal React component. Qubix passes the catalog field values as props, plus `layout`. Spread `getQubixRootProps` on the root and mark editable text with `data-editable-text`. The attribute value must match the field name.
+
+```tsx
+import { getQubixRootProps } from "@qubix-editor/editor/integration";
+import type { DeviceLayout } from "@qubix-editor/editor/validation";
+
+type Props = {
+  title: string;
+  description: string;
+  layout: DeviceLayout;
+};
+
+export function Hero({ title, description, layout }: Props) {
+  const rootProps = getQubixRootProps(layout, { type: "hero" });
+
+  return (
+    <div {...rootProps}>
+      <h1 data-editable-text="title">{title}</h1>
+      <p data-editable-text="description">{description}</p>
+    </div>
+  );
+}
+```
+
+For canvas insertion, mark the parent and each child. See [explicit canvas drop](/guides/slots#explicit-canvas-drop).
+
+```tsx
+import {
+  getQubixDropParentProps,
+  getQubixRootProps,
+  RenderBlockChildren,
+} from "@qubix-editor/editor/integration";
+
+return (
+  <div {...getQubixRootProps(layout, { type: "section" })}>
+    <div {...getQubixDropParentProps("column")}>
+      <RenderBlockChildren children={children} dropCells />
+    </div>
+  </div>
+);
+```
+
 ## Split catalog for server Core
 
 If Node.js also needs to insert, update or validate blocks, split definitions from components.
@@ -169,7 +213,11 @@ For a React-only app, merge the catalogs that already include `component`, and i
 
 `InferCatalogBlock` works on either catalog. Adding a block updates the union automatically.
 
-## Extend existing definitions
+## Advanced catalog options
+
+These helpers are optional. Use them after the catalog already renders and edits.
+
+### Extend existing definitions
 
 `withCatalogProps` is optional. Use it when you add or replace fields on an existing catalog, for example a `variant` on built-in Text and RichText.
 
@@ -198,7 +246,7 @@ If a changed block has a custom validator, pass a replacement as the third argum
 
 Then attach components as usual.
 
-## Optional editor chrome and custom fields
+### Optional editor chrome and custom fields
 
 `layerIcon`, `getLayerName` and custom field UI are optional.
 
@@ -226,7 +274,7 @@ withCatalogComponents(appCatalog, components, {
 });
 ```
 
-### Custom fields
+#### Custom fields
 
 Declare `field.custom` in the catalog. Bind the control only in the React module. `/runtime` `defineBlock` does not take `fields`; pass a React catalog back through `withCatalogComponents` when you need a custom control.
 
@@ -262,7 +310,7 @@ fields: {
 
 See [Field schema](/guides/field-schema#custom-fields) for the renderer context.
 
-## Catalog groups
+### Catalog groups
 
 Organize the block picker into sections. Groups take React catalogs:
 
@@ -277,59 +325,7 @@ export const catalogGroups: QubixCatalogGroup<AppNode>[] = [
 
 Pass `catalogGroups` to `createQubix({ catalogGroups })`.
 
-## Block component pattern
-
-Custom block components receive typed props and layout:
-
-```tsx
-import { getQubixRootProps } from "@qubix-editor/editor/integration";
-import type { DeviceLayout } from "@qubix-editor/editor/validation";
-import type { HeroSectionProps } from "./HeroSection.config";
-import styles from "./HeroSection.module.scss";
-
-type Props = HeroSectionProps & { layout: DeviceLayout };
-
-export function HeroSection({ heading, description, layout }: Props) {
-  const rootProps = getQubixRootProps(layout, { type: "docHeroSection" });
-
-  return (
-    <div {...rootProps} className={styles.root}>
-      <h1 data-editable-text="heading">{heading}</h1>
-      <p data-editable-text="description">{description}</p>
-    </div>
-  );
-}
-```
-
-For canvas insertion, mark the parent and each child. See [migration examples](/guides/slots#explicit-canvas-drop).
-
-```tsx
-import {
-  getQubixDropParentProps,
-  getQubixRootProps,
-  RenderBlockChildren,
-} from "@qubix-editor/editor/integration";
-
-return (
-  <div {...getQubixRootProps(layout, { type: "section" })}>
-    <div {...getQubixDropParentProps("column")}>
-      <RenderBlockChildren children={children} dropCells />
-    </div>
-  </div>
-);
-```
-
-## Scaffold with CLI
-
-Generate block boilerplate:
-
-```bash
-npx @qubix-editor/cli create block HeroSection --style scss
-```
-
-See [qubix create block](/cli/create-block).
-
-## Templates for the insert menu
+### Templates for the insert menu
 
 Build insert-menu presets with `createCatalogTemplates`, then pass them to `createQubix({ templates })`:
 
@@ -340,14 +336,24 @@ export const appTemplates = createCatalogTemplates(catalog, [
   {
     id: "hero-section",
     title: "Hero",
-    blocks: (create) => [create("docHeroSection", { props: { heading: "Welcome" } })],
+    blocks: (create) => [create("hero", { props: { title: "Welcome" } })],
   },
 ]);
 ```
 
 See [Editor runtime](/guides/editor-runtime) and [`createCatalogTemplates` API](/api/catalog#createcatalogtemplates).
 
-## Migration
+### Scaffold with CLI
+
+Generate block boilerplate:
+
+```bash
+npx @qubix-editor/cli create block Hero --style scss
+```
+
+See [qubix create block](/cli/create-block).
+
+## Migrating from earlier versions
 
 1. Keep `/runtime` `defineBlock` when the definition includes `component`. Move to `/catalog` only if Core must run without React.
 2. Move `props` overrides out of `withCatalogComponents`. Call `withCatalogProps` first and supply only the fields you want to add or replace.
