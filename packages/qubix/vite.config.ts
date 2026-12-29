@@ -94,10 +94,12 @@ export default defineConfig({
           postcssPlugin: "qubix-inspector-scope",
           Once(root, { result }) {
             if (!result.opts.from?.endsWith("inspectorHero.css")) return;
-            // HeroUI imports a reset and theme tokens. Keep both inside our portal roots.
+            // HeroUI ships a Tailwind reset (`*` / `::backdrop`). Keep it off the
+            // full-screen editor overlay so opening Properties cannot restyle the
+            // tab bar, layers, catalog and selection frames.
             const scope = atRule({
               name: "scope",
-              params: "([data-qubix-embedded-ui], [data-qubix-popover])",
+              params: "([data-inspector], [data-rich-text-format-toolbar], [data-qubix-popover])",
             });
             root.walkRules((rule) => {
               rule.selector = rule.selector.replace(/:root|:host(?!-)/g, ":scope");

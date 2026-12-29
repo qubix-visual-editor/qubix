@@ -1,0 +1,42 @@
+.destination [data-slot="select-trigger"] {
+  min-height: 44px;
+  padding-inline: 12px;
+  border-radius: 12px;
+  background: var(--surface-muted);
+  color: var(--muted);
+  box-shadow: none;
+}
+.destination [data-slot="select-value"] {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 9px;
+  font-size: 14px;
+}
+.destination [data-slot="select-value"] span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink);
+}
+[data-qubix-popover][data-slot="select-popover"]:has(.options) {
+  border-radius: 14px;
+  max-width: calc(100vw - 24px);
+}
+[data-qubix-popover] .options[role="listbox"] {
+  max-height: 45dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+[data-qubix-popover] .options[role="listbox"] [role="option"] {
+  border-radius: 9px;
+  min-height: 44px;
+  padding-inline: 12px 36px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+[data-qubix-popover] .options [role="option"][aria-selected="true"] {
+  background: var(--field);
+  color: var(--ink);
+  font-weight: 600;
+}

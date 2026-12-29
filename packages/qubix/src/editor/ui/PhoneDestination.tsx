@@ -1,4 +1,11 @@
+import { ListBox, Select } from "@heroui/react";
 import { t } from "@qubix-editor/locale";
+import { CornerDownRight } from "lucide-react";
+
+import { EditorSelect } from "./EditorSelect";
+
+import "../inspectorHero.css";
+import styles from "./phoneDestination.module.css";
 
 import type { useDestination } from "./useDestination";
 
@@ -7,19 +14,37 @@ export function PhoneDestination({
 }: {
   destination: ReturnType<typeof useDestination>;
 }) {
-  const { options, index, select } = destination;
+  const { options, index, select, label } = destination;
   return (
-    <select
-      style={{ minHeight: 44, width: "100%" }}
+    <Select
+      data-inspector=""
+      className={styles.destination}
       aria-label={t("phone.destination")}
-      value={index}
-      onChange={(event) => select(Number(event.target.value))}
+      variant="secondary"
+      fullWidth
+      isDisabled={index < 0}
+      selectedKey={index < 0 ? null : index}
+      onSelectionChange={(key) => {
+        if (typeof key === "number") select(key);
+      }}
     >
-      {options.map((label, i) => (
-        <option key={i} value={i}>
-          {label}
-        </option>
-      ))}
-    </select>
+      <EditorSelect
+        value={
+          <>
+            <CornerDownRight aria-hidden="true" size={18} />
+            <span>{label}</span>
+          </>
+        }
+      >
+        <ListBox className={styles.options}>
+          {options.map((option, i) => (
+            <ListBox.Item key={i} id={i} textValue={option}>
+              {option}
+              <ListBox.ItemIndicator />
+            </ListBox.Item>
+          ))}
+        </ListBox>
+      </EditorSelect>
+    </Select>
   );
 }

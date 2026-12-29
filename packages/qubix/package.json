@@ -28,8 +28,8 @@
     "test:code": "vitest run"
   },
   "dependencies": {
-    "@heroui/react": "^3",
-    "@heroui/styles": "^3",
+    "@heroui/react": "3.2.9",
+    "@heroui/styles": "3.2.9",
     "@qubix-editor/locale": "*",
     "@tiptap/extension-color": "^3.27.4",
     "@tiptap/extension-link": "^3.27.4",
@@ -41,6 +41,8 @@
     "clsx": "^2.1.1",
     "jsonc-parser": "^3.3.1",
     "lucide-react": "^1.17.0",
+    "react-aria": "^3.54.0",
+    "react-aria-components": "^1.23.0",
     "use-sync-external-store": "^1.6.0"
   },
   "peerDependencies": {
@@ -146,7 +148,9 @@
   },
   "typesVersions": {
     "*": {
-      "core": ["./dist/lib/types/core/index.d.ts"],
+      "core": [
+        "./dist/lib/types/core/index.d.ts"
+      ],
       "catalog": [
         "./dist/lib/types/catalog/index.d.ts"
       ],

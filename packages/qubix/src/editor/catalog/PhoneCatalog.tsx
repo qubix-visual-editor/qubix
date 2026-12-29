@@ -1,14 +1,5 @@
 import { t } from "@qubix-editor/locale";
-import {
-  ChevronDown,
-  CornerDownRight,
-  Layers,
-  LayoutTemplate,
-  PanelTop,
-  Plus,
-  Search,
-  X,
-} from "lucide-react";
+import { Layers, LayoutTemplate, PanelTop, Plus, Search, X } from "lucide-react";
 import { useState } from "react";
 
 import { useEditorSession } from "../provider/editorSession";
@@ -24,7 +15,7 @@ import type { Commands } from "../commands/createCommands";
 export default function PhoneCatalog({ onTemplate }: { onTemplate: Commands["insertTemplate"] }) {
   const { environment, api, selectBlock, collapse, setNotice } = useEditorSession();
   const destination = useDestination();
-  const { target, label } = destination;
+  const { target } = destination;
   const [templatesOpen, showTemplates] = useState(false);
   const [search, setSearch] = useState<string>();
   const query = search?.trim().toLocaleLowerCase() ?? "";
@@ -168,12 +159,9 @@ export default function PhoneCatalog({ onTemplate }: { onTemplate: Commands["ins
         )}
         {empty && <p role="status">{t("embedded.none")}</p>}
       </div>
-      <label className={styles.destination}>
-        <CornerDownRight />
-        <span>{label}</span>
-        <ChevronDown />
+      <div className={styles.destination}>
         <PhoneDestination destination={destination} />
-      </label>
+      </div>
     </div>
   );
 }

@@ -1,13 +1,12 @@
-import { ComboBox, Input, ListBox } from "@heroui/react";
+import { ComboBox, ListBox } from "@heroui/react";
 import { t, type MessageKey } from "@qubix-editor/locale";
 import { RotateCcw } from "lucide-react";
-import { useContext } from "react";
 
 import { type PaddingField } from "../../document/paddingValue";
 import { BASE_GAP_VALUES } from "../../validation";
-import { DisplayContext } from "../provider/context";
 
 import { usePresetInput } from "./draftCommit";
+import { PresetInput, PresetPopover } from "./PresetPopover";
 
 import styles from "./inspector.module.css";
 
@@ -66,19 +65,8 @@ function PaddingSideControl({
   value?: string;
   onChange: (field: PaddingField, value: string | undefined) => void;
 }) {
-  const scope = useContext(DisplayContext)?.scope;
   const options = paddingOptions(value);
   const input = usePresetInput(value, options, (next) => onChange(field, next));
-
-  function openMenu(event: { currentTarget: HTMLInputElement }) {
-    const trigger = event.currentTarget
-      .closest(".combo-box")
-      ?.querySelector<HTMLButtonElement>(".combo-box__trigger");
-
-    if (trigger && trigger.getAttribute("aria-expanded") !== "true") {
-      trigger.click();
-    }
-  }
 
   return (
     <div className={`${className} ${styles.paddingSide}`}>
@@ -95,10 +83,10 @@ function PaddingSideControl({
         data-has-value={value ? "true" : "false"}
       >
         <ComboBox.InputGroup>
-          <Input placeholder="—" variant="secondary" onFocus={openMenu} />
+          <PresetInput placeholder="—" />
           <ComboBox.Trigger className={styles.paddingTrigger} />
         </ComboBox.InputGroup>
-        <ComboBox.Popover data-qubix-popover={scope} placement={placement}>
+        <PresetPopover controlRef={input.ref} placement={placement}>
           <ListBox aria-label={label}>
             {options.map((option) => (
               <ListBox.Item key={option} id={option} textValue={option}>
@@ -107,7 +95,7 @@ function PaddingSideControl({
               </ListBox.Item>
             ))}
           </ListBox>
-        </ComboBox.Popover>
+        </PresetPopover>
       </ComboBox>
     </div>
   );

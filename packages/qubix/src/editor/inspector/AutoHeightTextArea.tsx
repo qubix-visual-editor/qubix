@@ -1,6 +1,8 @@
 import { TextArea } from "@heroui/react";
 import { useLayoutEffect, useRef } from "react";
 
+import styles from "./inspector.module.css";
+
 function syncTextAreaHeight(element: HTMLTextAreaElement, maxRows?: number) {
   element.style.height = "auto";
   const computed = getComputedStyle(element);
@@ -9,20 +11,12 @@ function syncTextAreaHeight(element: HTMLTextAreaElement, maxRows?: number) {
     Number.parseFloat(computed.paddingTop) + Number.parseFloat(computed.paddingBottom);
   const border =
     Number.parseFloat(computed.borderTopWidth) + Number.parseFloat(computed.borderBottomWidth);
-  const nextHeight = element.scrollHeight;
+  const nextHeight = element.scrollHeight + border;
 
-  if (maxRows && maxRows > 0) {
-    const maxHeight = lineHeight * maxRows + padding + border;
+  const maxHeight = maxRows && maxRows > 0 ? lineHeight * maxRows + padding + border : Infinity;
 
-    if (nextHeight > maxHeight) {
-      element.style.height = `${maxHeight}px`;
-      element.style.overflowY = "auto";
-      return;
-    }
-  }
-
-  element.style.height = `${nextHeight}px`;
-  element.style.overflowY = "hidden";
+  element.style.height = `${Math.min(nextHeight, maxHeight)}px`;
+  element.style.overflowY = nextHeight > maxHeight ? "auto" : "hidden";
 }
 
 export function AutoHeightTextArea({
@@ -40,11 +34,11 @@ export function AutoHeightTextArea({
   minRows?: number;
   maxRows?: number;
 }) {
-  const hostRef = useRef<HTMLSpanElement>(null);
+  const ref = useRef<HTMLTextAreaElement>(null);
   const rows = Math.max(1, minRows);
 
   useLayoutEffect(() => {
-    const element = hostRef.current?.querySelector("textarea");
+    const element = ref.current;
 
     if (element) {
       syncTextAreaHeight(element, maxRows);
@@ -52,19 +46,16 @@ export function AutoHeightTextArea({
   }, [value, rows, maxRows]);
 
   return (
-    <span ref={hostRef} style={{ display: "contents" }}>
-      <TextArea
-        value={value}
-        rows={rows}
-        placeholder={placeholder}
-        disabled={disabled}
-        variant="secondary"
-        fullWidth
-        onChange={(event) => {
-          onChange(event.target.value);
-          syncTextAreaHeight(event.currentTarget, maxRows);
-        }}
-      />
-    </span>
+    <TextArea
+      ref={ref}
+      className={styles.autoHeight}
+      value={value}
+      rows={rows}
+      placeholder={placeholder}
+      disabled={disabled}
+      variant="secondary"
+      fullWidth
+      onChange={(event) => onChange(event.target.value)}
+    />
   );
 }

@@ -24,10 +24,10 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  min-width: 28px;
-  height: 28px;
-  min-height: 28px;
+  width: var(--inspector-control-height, 28px);
+  min-width: var(--inspector-control-height, 28px);
+  height: var(--inspector-control-height, 28px);
+  min-height: var(--inspector-control-height, 28px);
   padding: 0;
   overflow: hidden;
   border: 2px solid var(--line);
@@ -191,7 +191,7 @@
   align-items: center;
   gap: 4px;
   min-width: 0;
-  height: 28px;
+  height: var(--inspector-control-height, 28px);
   padding: 0 6px;
   border: 1px solid transparent;
   border-radius: 8px;
@@ -268,8 +268,8 @@
 .paddingCombo :global(.combo-box__input-group),
 .paddingCombo :global(.input-group) {
   width: 70px;
-  height: 28px;
-  min-height: 28px;
+  height: var(--inspector-control-height, 28px);
+  min-height: var(--inspector-control-height, 28px);
   padding-inline: 8px;
   border: 1px solid transparent;
   border-radius: 8px;
@@ -280,7 +280,7 @@
   border-color: var(--line);
 }
 .paddingCombo :global(.input) {
-  height: 28px;
+  height: var(--inspector-control-height, 28px);
   padding: 0;
   text-align: center;
   font-size: 12px;
@@ -677,4 +677,24 @@
 }
 .suggestion:disabled svg {
   color: var(--ink);
+}
+
+textarea.autoHeight {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 0;
+  padding: calc((var(--inspector-control-height, 28px) - 22px) / 2) 7px;
+  resize: none;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: var(--editor-field-bg, var(--field));
+  font-size: var(--inspector-control-font, 12px);
+  line-height: 20px;
+  overflow-wrap: anywhere;
+  box-shadow: none;
+}
+textarea.autoHeight:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: none;
 }

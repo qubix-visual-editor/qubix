@@ -18,14 +18,19 @@ function destinations(nodes: QubixNode[], modalId?: string) {
   function visit(node: QubixNode, depth: number) {
     const add = (side: Target["side"]) =>
       choices.push({ target: { modalId, id: node.id, side, tree: true }, node, depth });
+
     add("before");
+
     if (isBlockSlot(node)) {
       add("inside");
       node.children?.forEach((child) => visit(child, depth + 1));
     }
+
     add("after");
   }
+
   nodes.forEach((node) => visit(node, 0));
+
   return choices;
 }
 
@@ -50,9 +55,12 @@ export function useDestination(moving?: LayerDragItem) {
         node?.id === selected && target.side === (node && isBlockSlot(node) ? "inside" : "after"),
     ) ??
     list[0];
+
   function format({ node, target }: (typeof list)[number]) {
-    if (!node) return t("phone.end") + " · " + (title ?? t("embedded.page"));
+    if (!node) return title ? t("phone.end") + " · " + title : t("phone.endPage");
+
     const name = blockName(environment, node);
+
     return (
       t(`phone.${target.side}`) + " · " + (node.layerTitle ? name : blockLabel(node.type, name))
     );
@@ -60,7 +68,7 @@ export function useDestination(moving?: LayerDragItem) {
 
   return {
     target: current?.target,
-    label: current && (current.node || title) ? format(current) : t("phone.endPage"),
+    label: current ? format(current) : t("phone.endPage"),
     options: list.map((item) => "· ".repeat(item.depth) + format(item)),
     index: list.indexOf(current),
     select: (index: number) => choose(list[index].target),

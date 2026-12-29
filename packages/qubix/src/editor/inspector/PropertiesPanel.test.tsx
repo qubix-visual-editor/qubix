@@ -44,7 +44,8 @@ it("keeps an invalid nested draft, recovers and updates the open row", async () 
   const updated = { ...block, props: { items: [valid, items[1]] } };
 
   rerender(<PropertiesPanel block={updated} environment={environment} onPatch={patch} />);
-  await user.click(screen.getByRole("button", { name: t("lists.actionsAria", { title }) }));
+  screen.getByRole("button", { name: t("lists.actionsAria", { title }) }).focus();
+  await user.keyboard("{Enter}");
   await user.click(await screen.findByText(t("lists.moveDown")));
   expect(patch).toHaveBeenLastCalledWith({ props: { items: [items[1], valid] } });
 });

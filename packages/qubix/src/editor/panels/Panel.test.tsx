@@ -1,4 +1,5 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, expect, it, vi } from "vitest";
 
 import { defineBlock, defineCatalog } from "../../runtime/blockCatalog";
@@ -104,9 +105,13 @@ it("moves selected phone layers together and excludes them from destinations", a
   fireEvent.click(screen.getByTitle("First"));
   fireEvent.click(screen.getByTitle("Second"));
   fireEvent.click(screen.getByRole("button", { name: "Move to" }));
-  const destinations = screen.getByRole("combobox");
+  const user = userEvent.setup();
+  act(() => screen.getByRole("button", { name: /Destination/ }).focus());
+  await user.keyboard("{Enter}");
+  const destinations = await screen.findByRole("listbox");
   expect(destinations.textContent).not.toMatch(/First|Second/);
   expect(destinations.textContent).toContain("Third");
+  await user.keyboard("{Escape}");
   fireEvent.click(screen.getByRole("button", { name: "Move to" }));
   expect(change.mock.lastCall?.[0].blocks.map(({ id }: { id: string }) => id)).toEqual([
     "Third",

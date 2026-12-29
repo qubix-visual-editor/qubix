@@ -1,4 +1,5 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
 
 import { EditorSessionContext } from "../provider/editorSession";
@@ -52,9 +53,14 @@ it("adds inside the selected container only when tapped", () => {
   expect(collapse).toHaveBeenCalledWith(true);
 });
 
-it("retains the chosen destination across template browsing and search", () => {
+it("retains the chosen destination across template browsing and search", async () => {
   const { onTemplate, template } = setup();
-  fireEvent.change(screen.getByRole("combobox"), { target: { value: "1" } });
+  const user = userEvent.setup();
+  const destination = screen.getByRole("button", { name: /Destination/ });
+  act(() => destination.focus());
+  await user.keyboard("{Enter}");
+  await user.click(await screen.findByRole("option", { name: /Before/ }));
+  expect(destination.textContent).toContain("Before");
   fireEvent.click(screen.getByRole("button", { name: "Templates" }));
   expect(screen.queryByRole("button", { name: "Text" })).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "Search components" }));

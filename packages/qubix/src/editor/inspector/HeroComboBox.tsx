@@ -1,9 +1,9 @@
-import { ComboBox, Input, ListBox } from "@heroui/react";
-import { useContext, type ReactNode } from "react";
-
-import { DisplayContext } from "../provider/context";
+import { ComboBox, ListBox } from "@heroui/react";
 
 import { usePresetInput } from "./draftCommit";
+import { PresetInput, PresetPopover } from "./PresetPopover";
+
+import type { ReactNode } from "react";
 
 export function HeroComboBox({
   label,
@@ -24,7 +24,6 @@ export function HeroComboBox({
   renderItemStart?: (preset: string) => ReactNode;
   onChange: (value: string | undefined) => void;
 }) {
-  const scope = useContext(DisplayContext)?.scope;
   const input = usePresetInput(value, presets, onChange);
 
   return (
@@ -40,10 +39,10 @@ export function HeroComboBox({
       isDisabled={disabled}
     >
       <ComboBox.InputGroup>
-        <Input placeholder={placeholder} variant="secondary" />
+        <PresetInput placeholder={placeholder} />
         <ComboBox.Trigger />
       </ComboBox.InputGroup>
-      <ComboBox.Popover data-qubix-popover={scope}>
+      <PresetPopover controlRef={input.ref}>
         <ListBox>
           {presets.map((preset) => (
             <ListBox.Item key={preset} id={preset} textValue={preset}>
@@ -59,7 +58,7 @@ export function HeroComboBox({
             </ListBox.Item>
           ))}
         </ListBox>
-      </ComboBox.Popover>
+      </PresetPopover>
     </ComboBox>
   );
 }

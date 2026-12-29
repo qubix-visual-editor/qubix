@@ -1,4 +1,39 @@
-@import "@heroui/styles";
+/* Only the HeroUI pieces the editor actually mounts. The full package also
+   ships Tailwind, tw-animate and unused widgets, which is too heavy for phone swipe. */
+@layer theme, base, components, utilities;
+
+@import "tailwindcss" source(none);
+/* Overlay enter/exit classes in popover, select, combo-box and dropdown. */
+@import "tw-animate-css";
+
+@import "@heroui/styles/base" layer(base);
+@import "@heroui/styles/themes/default" layer(theme);
+@import "@heroui/styles/utilities";
+@import "@heroui/styles/variants";
+
+@import "@heroui/styles/components/close-button.css" layer(components);
+@import "@heroui/styles/components/description.css" layer(components);
+@import "@heroui/styles/components/error-message.css" layer(components);
+@import "@heroui/styles/components/field-error.css" layer(components);
+@import "@heroui/styles/components/label.css" layer(components);
+@import "@heroui/styles/components/header.css" layer(components);
+@import "@heroui/styles/components/button.css" layer(components);
+@import "@heroui/styles/components/dropdown.css" layer(components);
+@import "@heroui/styles/components/list-box-item.css" layer(components);
+@import "@heroui/styles/components/list-box-section.css" layer(components);
+@import "@heroui/styles/components/list-box.css" layer(components);
+@import "@heroui/styles/components/menu-item.css" layer(components);
+@import "@heroui/styles/components/menu-section.css" layer(components);
+@import "@heroui/styles/components/menu.css" layer(components);
+@import "@heroui/styles/components/switch.css" layer(components);
+@import "@heroui/styles/components/input.css" layer(components);
+@import "@heroui/styles/components/input-group.css" layer(components);
+@import "@heroui/styles/components/textfield.css" layer(components);
+@import "@heroui/styles/components/textarea.css" layer(components);
+@import "@heroui/styles/components/popover.css" layer(components);
+@import "@heroui/styles/components/combo-box.css" layer(components);
+@import "@heroui/styles/components/select.css" layer(components);
+
 /* Reapply the shared palette inside HeroUI's scope, including portaled menus. */
 @import "./overlayTokens.css";
 
@@ -19,124 +54,72 @@
   font-size: 12px;
 }
 
-[data-inspector] :is(.input--secondary, .textarea--secondary) {
-  --input-bg: var(--editor-field-bg);
-  --input-bg-hover: var(--editor-field-bg);
-  --input-bg-focus: var(--editor-field-bg);
-  --textarea-bg: var(--editor-field-bg);
-  --textarea-bg-hover: var(--editor-field-bg);
-  --textarea-bg-focus: var(--editor-field-bg);
-}
+/* Keep the inspector compact without resizing the catalog or formatting toolbar. */
+:scope:where([data-inspector]:not(.select)) {
+  & :is(.input, .select__trigger, .input-group, .combo-box__input-group, .button) {
+    height: var(--inspector-control-height, 28px);
+    min-height: var(--inspector-control-height, 28px);
+    font-size: var(--inspector-control-font, 12px);
+    box-shadow: none;
+  }
 
-[data-inspector] .select--secondary .select__trigger {
-  --select-trigger-bg: var(--editor-field-bg);
-  --select-trigger-bg-hover: var(--editor-field-bg);
-  --select-trigger-bg-focus: var(--editor-field-bg);
-}
+  & :is(.input, .select__trigger) {
+    padding: 0 8px;
+    line-height: 20px;
+  }
 
-[data-inspector] :is(.input-group--secondary, .combo-box--secondary) {
-  --input-group-bg: var(--editor-field-bg);
-  --input-group-bg-hover: var(--editor-field-bg);
-  --input-group-bg-focus: var(--editor-field-bg);
-}
+  &
+    :is(
+      .input--secondary,
+      .select--secondary .select__trigger,
+      .combo-box__input-group,
+      .input-group--secondary
+    ) {
+    background: var(--editor-field-bg);
+  }
 
-[data-inspector] .input {
-  height: 1.75rem;
-  min-height: 1.75rem;
-  padding-block: 0;
-  padding-inline: 0.5rem;
-  font-size: 0.75rem;
-  line-height: 1.75rem;
-  box-shadow: none;
-}
+  & .combo-box__input-group .input {
+    height: 100%;
+    min-height: 0;
+    background: transparent;
+    border: 0;
+  }
 
-[data-inspector] .textarea {
-  field-sizing: content;
-  min-height: 1.75rem;
-  height: auto;
-  padding: 0.25rem 0.5rem;
-  font-size: 0.75rem;
-  line-height: 1.25rem;
-  overflow-wrap: anywhere;
-  resize: none;
-  box-shadow: none;
-}
+  & .select__trigger {
+    align-items: center;
+  }
 
-:is([data-inspector], [data-rich-text-format-toolbar]) .select__trigger {
-  display: flex;
-  align-items: center;
-  min-height: 1.75rem;
-  height: 1.75rem;
-  padding-block: 0;
-  padding-inline: 0.5rem;
-  font-size: 0.75rem;
-  line-height: 1.25rem;
-  box-shadow: none;
-}
+  & .select__trigger:has(.select__indicator) {
+    padding-inline-end: 24px;
+  }
 
-:is([data-inspector], [data-rich-text-format-toolbar]) .select__trigger:has(.select__indicator) {
-  padding-inline-end: 1.5rem;
-}
+  & .select__value {
+    min-width: 0;
+    overflow: hidden;
+    font-size: inherit;
+    line-height: 20px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 
-:is([data-inspector], [data-rich-text-format-toolbar]) .select__value {
-  min-width: 0;
-  overflow: hidden;
-  font-size: 0.75rem;
-  line-height: 1.25rem;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
+  & :is(.select__indicator, .button svg) {
+    width: 14px;
+    height: 14px;
+  }
 
-:is([data-inspector], [data-rich-text-format-toolbar]) .select__indicator {
-  width: 0.875rem;
-  height: 0.875rem;
-}
+  & .button--icon-only.button--sm {
+    width: var(--inspector-control-height, 28px);
+    min-width: var(--inspector-control-height, 28px);
+  }
 
-[data-inspector] :is(.input-group, .combo-box__input-group) {
-  min-height: 1.75rem;
-  height: 1.75rem;
-  box-shadow: none;
-}
+  & :is(.input, .select__trigger, .input-group, .combo-box__input-group):focus-within {
+    outline: 1px solid var(--focus);
+    outline-offset: -1px;
+  }
 
-[data-inspector] .combo-box__input-group .input {
-  height: 100%;
-  min-height: 0;
-  border: 0;
-  background: transparent;
-  box-shadow: none;
-}
-
-[data-inspector] :is(.button, .button--sm, .button--icon-only.button--sm) {
-  height: 1.75rem;
-  min-height: 1.75rem;
-  font-size: 0.75rem;
-}
-
-[data-inspector] .button--icon-only.button--sm {
-  width: 1.75rem;
-  min-width: 1.75rem;
-}
-
-[data-inspector] .button svg {
-  width: 0.875rem;
-  height: 0.875rem;
-}
-
-[data-inspector]
-  :is(
-    .input:focus,
-    .input[data-focused="true"],
-    .textarea:focus,
-    .textarea[data-focused="true"],
-    .select__trigger:focus,
-    .select__trigger[data-focused="true"],
-    .input-group:focus-within,
-    .combo-box__input-group:focus-within
-  ) {
-  box-shadow: none;
-  outline: 1px solid var(--focus);
-  outline-offset: -1px;
-  border-color: var(--focus);
+  & .combo-box__input-group .input:focus {
+    outline: none;
+  }
 }
 
 :scope[data-qubix-popover] {

@@ -89,6 +89,7 @@ export function usePresetInput(
   presets: readonly string[],
   onChange: (value: string | undefined) => void,
 ) {
+  const ref = useRef<HTMLDivElement>(null);
   const committed = value ?? "";
   const normalize = (text: string) => resolvePresetValue(text, presets);
   const { draft, setDraft, commit, scheduleCommit, handleSelectionChange } = useDraftCommit({
@@ -98,6 +99,7 @@ export function usePresetInput(
   });
 
   return {
+    ref,
     inputValue: draft ?? committed,
     selectedKey: usePresetSelectedKey(draft, committed, presets),
     onInputChange: (input: string) => setDraft(normalize(input)),

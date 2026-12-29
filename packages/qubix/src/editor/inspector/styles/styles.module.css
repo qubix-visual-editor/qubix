@@ -182,7 +182,7 @@
   border: 1px solid transparent;
   background: var(--field);
   font: inherit;
-  height: 30px;
+  height: var(--inspector-control-height, 30px);
   padding: 0 7px;
   min-width: 0;
   box-sizing: border-box;
