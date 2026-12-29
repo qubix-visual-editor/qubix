@@ -1,5 +1,7 @@
 import { useState } from "react";
 
+import { usePhone } from "./usePhone";
+
 import type { EditorTab, UseEditorOptions } from "../types";
 
 export function useEditorChrome(
@@ -8,11 +10,12 @@ export function useEditorChrome(
   change: (active: boolean) => void,
 ) {
   const [tab, setTab] = useState<EditorTab>(options.defaultTab ?? "layers");
-  const [collapsed, collapse] = useState(false);
+  const phone = usePhone();
+  const [collapsed, collapse] = useState(phone);
   const [helpOpen, setHelpOpen] = useState(false);
 
   const open = () => {
-    collapse(false);
+    collapse(phone);
     change(true);
   };
 
@@ -53,6 +56,7 @@ export function useEditorChrome(
   };
 
   return {
+    phone,
     tab,
     collapsed,
     collapse,

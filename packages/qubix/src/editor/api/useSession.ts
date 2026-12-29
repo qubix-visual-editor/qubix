@@ -64,6 +64,7 @@ export function useSession(
   return {
     environment,
     api,
+    phone: chrome.phone,
     tab: chrome.tab,
     collapsed: chrome.collapsed,
     collapse: chrome.collapse,
