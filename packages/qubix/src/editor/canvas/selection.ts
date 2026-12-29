@@ -57,44 +57,45 @@ function bounds(
   return new DOMRect(left, top, right - left, bottom - top);
 }
 
+function measureOverlayRoot(root: Element, observed: Element[]) {
+  const container = Array.from(root.children).find(
+    (child) =>
+      !child.matches(marker) &&
+      getComputedStyle(child).getPropertyValue("--qubix-overlay-container").trim() === "1",
+  );
+
+  if (!container) return root.getBoundingClientRect();
+
+  observed.push(container);
+
+  const inner = container.getBoundingClientRect();
+  if (!inner.width || !inner.height || getComputedStyle(container).visibility !== "visible") {
+    return new DOMRect();
+  }
+
+  // The container's border box includes its own padding, but not the root's gutters.
+  const style = getComputedStyle(root);
+  const scale = canvasScale(root);
+  const left = (parseFloat(style.paddingLeft) || 0) * scale;
+  const right = (parseFloat(style.paddingRight) || 0) * scale;
+  const top = (parseFloat(style.paddingTop) || 0) * scale;
+  const bottom = (parseFloat(style.paddingBottom) || 0) * scale;
+
+  return new DOMRect(
+    inner.left - left,
+    inner.top - top,
+    inner.width + left + right,
+    inner.height + top + bottom,
+  );
+}
+
 // Keep drag targets on the full row. Only the overlay follows the aligned container.
 export function overlayRect(target: HTMLElement, observed: Element[]) {
   const roots = renderedBoxes(target);
 
   observed.push(...roots);
 
-  const rect = bounds(roots, (root) => {
-    const container = Array.from(root.children).find(
-      (child) =>
-        !child.matches(marker) &&
-        getComputedStyle(child).getPropertyValue("--qubix-overlay-container").trim() === "1",
-    );
-
-    if (!container) return root.getBoundingClientRect();
-
-    observed.push(container);
-
-    const inner = container.getBoundingClientRect();
-    if (!inner.width || !inner.height || getComputedStyle(container).visibility !== "visible") {
-      return new DOMRect();
-    }
-
-    // The container's border box includes its own padding, but not the root's gutters.
-    const style = getComputedStyle(root);
-    const scale = canvasScale(root);
-    const left = (parseFloat(style.paddingLeft) || 0) * scale;
-    const right = (parseFloat(style.paddingRight) || 0) * scale;
-    const top = (parseFloat(style.paddingTop) || 0) * scale;
-    const bottom = (parseFloat(style.paddingBottom) || 0) * scale;
-
-    return new DOMRect(
-      inner.left - left,
-      inner.top - top,
-      inner.width + left + right,
-      inner.height + top + bottom,
-    );
-  });
-
+  const rect = bounds(roots, (root) => measureOverlayRoot(root, observed));
   const maxWidth = Number(target.dataset.overlayMaxWidth) * canvasScale(target);
 
   if (!rect || !(maxWidth > 0) || rect.width <= maxWidth) return rect;
@@ -149,6 +150,29 @@ function embeddedUiEvent(event: Event) {
   return event.target instanceof Element && !!event.target.closest("[data-qubix-embedded-ui]");
 }
 
+function mutationElement(record: MutationRecord) {
+  return record.target instanceof Element ? record.target : record.target.parentElement;
+}
+
+function richTextMutation(record: MutationRecord) {
+  return !!mutationElement(record)?.closest(
+    "[contenteditable], .ProseMirror, [data-inline-source]",
+  );
+}
+
+function overlayMutation(record: MutationRecord) {
+  const element = mutationElement(record);
+
+  if (record.attributeName === "data-overlay-for") return true;
+  if (
+    element?.closest("[data-panel], [data-phone-sheet], [data-qubix-popover], [data-phone-spacer]")
+  ) {
+    return false;
+  }
+
+  return record.type === "childList" || !element?.closest("[data-qubix-embedded-ui]");
+}
+
 function placeOverlay(frame: HTMLElement, rect: DOMRect | null, sharedField: boolean) {
   const visible =
     rect && rect.bottom > 0 && rect.top < innerHeight && rect.right > 0 && rect.left < innerWidth;
@@ -197,19 +221,50 @@ export function useOverlayPositions(scope: string, rootRef: RefObject<HTMLDivEle
     if (!root) return;
 
     let request = 0;
+    let idle = 0;
+    let fullMeasure = true;
     let observed: Element[] = [];
     let targets: Map<string, HTMLElement> | undefined;
     const offsets = new Map<EventTarget, { x: number; y: number }>();
+    const scrollIdle = 120;
 
     offsets.set(window, { x: window.scrollX, y: window.scrollY });
 
-    const schedule = () => {
+    const schedule = (onlySelected = false) => {
+      if (!onlySelected) fullMeasure = true;
       if (!request) request = requestAnimationFrame(measure);
     };
-    const resize = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(schedule);
+    const deferMeasure = () => {
+      if (idle) window.clearTimeout(idle);
+
+      idle = window.setTimeout(() => {
+        idle = 0;
+        schedule();
+      }, scrollIdle);
+    };
+    const finishScroll = () => {
+      if (idle) {
+        window.clearTimeout(idle);
+        idle = 0;
+      }
+
+      schedule();
+    };
+    const onResize = () => schedule();
+    const resize = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(onResize);
     const measure = () => {
       request = 0;
-      const frames = Array.from(root.querySelectorAll<HTMLElement>("[data-overlay-for]"));
+      const onlySelected = !fullMeasure;
+
+      fullMeasure = false;
+
+      const selectedFrame = root.querySelector<HTMLElement>("[data-selected-frame]");
+      if (onlySelected && !selectedFrame) return;
+
+      const frames =
+        onlySelected && selectedFrame
+          ? [selectedFrame]
+          : Array.from(root.querySelectorAll<HTMLElement>("[data-overlay-for]"));
 
       if (!frames.length) {
         resize?.disconnect();
@@ -218,11 +273,8 @@ export function useOverlayPositions(scope: string, rootRef: RefObject<HTMLDivEle
         return;
       }
 
-      const nodes = targets ?? collectNodeTargets(scope);
-
-      targets = nodes;
-
-      const selected = root.querySelector<HTMLElement>("[data-selected-frame]")?.dataset.overlayFor;
+      const nodes = (targets ??= collectNodeTargets(scope));
+      const selected = selectedFrame?.dataset.overlayFor;
       const canvas = document.querySelector(`[data-qubix-canvas="${CSS.escape(scope)}"]`);
       const boxes: Element[] = canvas ? [document.body, canvas] : [document.body];
       const positions = frames.map((frame) => {
@@ -234,7 +286,11 @@ export function useOverlayPositions(scope: string, rootRef: RefObject<HTMLDivEle
         return { frame, sharedField, rect: target ? overlayRect(target, boxes) : null };
       });
 
-      if (boxes.length !== observed.length || boxes.some((el, i) => observed[i] !== el)) {
+      // A text edit only measures the selection. Keep watching the other badges.
+      if (
+        !onlySelected &&
+        (boxes.length !== observed.length || boxes.some((el, i) => observed[i] !== el))
+      ) {
         resize?.disconnect();
         boxes.forEach((el) => resize?.observe(el));
         observed = boxes;
@@ -250,17 +306,17 @@ export function useOverlayPositions(scope: string, rootRef: RefObject<HTMLDivEle
       }
     };
     const mutation = new MutationObserver((records) => {
-      if (
-        records.some(
-          (r) =>
-            r.type === "childList" ||
-            r.attributeName === "data-overlay-for" ||
-            !(r.target instanceof Element && r.target.closest("[data-qubix-embedded-ui]")),
-        )
-      ) {
-        targets = undefined;
-        schedule();
+      const relevant = records.filter(overlayMutation);
+
+      if (!relevant.length) return;
+
+      if (relevant.every(richTextMutation)) {
+        schedule(true);
+        return;
       }
+
+      targets = undefined;
+      schedule();
     });
 
     mutation.observe(document.body, {
@@ -286,7 +342,7 @@ export function useOverlayPositions(scope: string, rootRef: RefObject<HTMLDivEle
 
       offsets.set(next.key, { x: next.x, y: next.y });
       nudgeOverlays(root, next.x - previous.x, next.y - previous.y);
-      schedule();
+      deferMeasure();
     };
     const viewport = window.visualViewport;
     let viewportOffset = { x: viewport?.offsetLeft ?? 0, y: viewport?.offsetTop ?? 0 };
@@ -296,22 +352,25 @@ export function useOverlayPositions(scope: string, rootRef: RefObject<HTMLDivEle
 
       nudgeOverlays(root, next.x - viewportOffset.x, next.y - viewportOffset.y);
       viewportOffset = next;
-      schedule();
+      deferMeasure();
     };
 
     measure();
     window.addEventListener("scroll", onScroll, true);
-    window.addEventListener("resize", schedule);
-    viewport?.addEventListener("resize", schedule);
+    window.addEventListener("scrollend", finishScroll, true);
+    window.addEventListener("resize", onResize);
+    viewport?.addEventListener("resize", onResize);
     viewport?.addEventListener("scroll", onViewportScroll);
 
     return () => {
       mutation.disconnect();
       resize?.disconnect();
       cancelAnimationFrame(request);
+      window.clearTimeout(idle);
       window.removeEventListener("scroll", onScroll, true);
-      window.removeEventListener("resize", schedule);
-      viewport?.removeEventListener("resize", schedule);
+      window.removeEventListener("scrollend", finishScroll, true);
+      window.removeEventListener("resize", onResize);
+      viewport?.removeEventListener("resize", onResize);
       viewport?.removeEventListener("scroll", onViewportScroll);
     };
   }, [scope, rootRef]);

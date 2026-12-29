@@ -151,6 +151,62 @@ describe("overlay scroll sync", () => {
     unmount();
   });
 
+  it("ignores phone panel mutations when placing overlays", async () => {
+    const ui = document.createElement("div");
+    const panel = document.createElement("aside");
+    const root = document.createElement("div");
+    const frame = document.createElement("div");
+    const target = document.createElement("div");
+
+    ui.dataset.qubixEmbeddedUi = "page";
+    panel.dataset.panel = "";
+    frame.dataset.overlayFor = "hero";
+    root.append(frame);
+    ui.append(root, panel);
+    target.dataset.qubixNodeId = "hero";
+    target.dataset.qubixNodeScope = "page";
+    target.style.visibility = "visible";
+    target.getBoundingClientRect = () => new DOMRect(10, 80, 120, 40);
+    document.body.append(ui, target);
+
+    const { unmount } = renderHook(() => useOverlayPositions("page", { current: root }));
+    let measures = 0;
+
+    target.getBoundingClientRect = () => {
+      measures += 1;
+      return new DOMRect(10, 80, 120, 40);
+    };
+
+    panel.append(document.createElement("input"));
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+
+    expect(measures).toBe(0);
+
+    unmount();
+  });
+
+  it("keeps observing other badges during inline edits", async () => {
+    const root = document.createElement("div");
+    root.innerHTML =
+      '<div data-selected-frame data-overlay-for="a"></div><div data-overlay-for="b"></div>';
+    document.body.append(root);
+    const selected = box(document.body, 0, 100);
+    const other = box(document.body, 0, 100);
+    Object.assign(selected.dataset, { qubixNodeId: "a", qubixNodeScope: "page" });
+    Object.assign(other.dataset, { qubixNodeId: "b", qubixNodeScope: "page" });
+    selected.setAttribute("contenteditable", "true");
+    const disconnect = vi.spyOn(ResizeObserver.prototype, "disconnect");
+    const { unmount } = renderHook(() => useOverlayPositions("page", { current: root }));
+    disconnect.mockClear();
+    const measure = vi.spyOn(selected, "getBoundingClientRect");
+    selected.textContent = "changed";
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+
+    expect(measure).toHaveBeenCalled();
+    expect(disconnect).not.toHaveBeenCalled();
+    unmount();
+  });
+
   it("nudges every overlay frame by the same delta", () => {
     const root = document.createElement("div");
 
