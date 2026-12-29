@@ -2,6 +2,7 @@ import { t } from "@qubix-editor/locale";
 import { Suspense, type ReactNode } from "react";
 
 import { activeCanvas } from "../../document/canvas";
+import { editorCommit, editorVersion } from "../buildInfo";
 import { useEditorSession } from "../provider/editorSession";
 import { ModalMark } from "../ui/ModalMark";
 
@@ -143,6 +144,11 @@ export function PanelContent({
       >
         <Suspense fallback={t("embedded.loading")}>{renderTab()}</Suspense>
       </div>
+      {tab === "edit" && !helpOpen ? (
+        <p className={styles.build}>
+          {editorVersion} · {editorCommit}
+        </p>
+      ) : null}
     </div>
   );
 }

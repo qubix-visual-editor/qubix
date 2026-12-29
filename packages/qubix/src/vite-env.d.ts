@@ -1,5 +1,8 @@
 /// <reference types="vite/client" />
 
+declare const __QUBIX_VERSION__: string;
+declare const __QUBIX_COMMIT__: string;
+
 declare module "*.module.scss" {
   const classes: { readonly [key: string]: string };
   export default classes;

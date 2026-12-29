@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, expect, it, vi } from "vitest";
 
 import { defineBlock, defineCatalog } from "../../runtime/blockCatalog";
+import { editorCommit, editorVersion } from "../buildInfo";
 import { createEditorFromCatalog } from "../createEditorFromCatalog";
 import { useEditor } from "../useEditor";
 
@@ -219,6 +220,15 @@ it("moves only the sheet surface once per frame and cancels a pending drag", asy
   expect(surface.style.transform).toBe("");
 });
 
+it("shows editor version and commit on the properties tab", async () => {
+  const stamp = `${editorVersion} · ${editorCommit}`;
+  const tabs = await setup(false);
+  expect(screen.queryByText(stamp)).toBeNull();
+  fireEvent.click(tabs.getByRole("button", { name: "Properties" }));
+  expect(await screen.findByText(stamp)).toBeTruthy();
+  fireEvent.click(tabs.getByRole("button", { name: "Layers" }));
+  expect(screen.queryByText(stamp)).toBeNull();
+});
 
 it("keeps More in the same expanded phone sheet as Properties", async () => {
   const dock = await setup(true);

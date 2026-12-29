@@ -9,6 +9,7 @@ import { defineConfig, type PluginOption } from "vite";
 import dts from "vite-plugin-dts";
 import { libInjectCss } from "vite-plugin-lib-inject-css";
 
+import { editorBuildDefine } from "./vite/buildInfo";
 import { rollupPublicApiTypes } from "./vite/rollupPublicApiTypes";
 
 const libEntrySources = {
@@ -87,6 +88,7 @@ const copyIntegrationThemeScssPlugin = (): PluginOption => ({
 
 // https://vite.dev/config/
 export default defineConfig({
+  define: editorBuildDefine(),
   css: {
     postcss: {
       plugins: [
