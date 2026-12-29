@@ -49,6 +49,7 @@ const unifiedSidebar = [
     collapsed: false,
     items: [
       { text: "Enable collaboration", link: "/guides/collaboration" },
+      { text: "Voice chat", link: "/guides/collaboration#voice-chat" },
       { text: "Edit through MCP", link: "/guides/mcp" },
       { text: "Realtime client", link: "/api/realtime-client" },
     ],
