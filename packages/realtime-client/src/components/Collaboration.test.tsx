@@ -39,9 +39,13 @@ it("starts manually, updates presence in place and leaves when the room changes"
     notify: vi.fn(),
   };
 
+  const initialPage = { version: "1", blocks: [], modals: {} };
+
   async function render(room: string, selectedIds: string[] = []) {
     await act(async () => {
-      root.render(<Collaboration room={room} api={{ ...api, selectedIds }} />);
+      root.render(
+        <Collaboration initialPage={initialPage} room={room} api={{ ...api, selectedIds }} />,
+      );
     });
   }
 
@@ -57,6 +61,7 @@ it("starts manually, updates presence in place and leaves when the room changes"
     expect(vi.mocked(startSession).mock.calls[0][1]).toMatchObject({
       token: "saved",
       room: "first",
+      initialPage,
     });
 
     await act(async () => host.querySelector<HTMLButtonElement>(".qx-settings")!.click());

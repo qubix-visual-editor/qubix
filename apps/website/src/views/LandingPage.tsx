@@ -3,12 +3,13 @@ import { useRef } from "react";
 import { websiteDemoPageConfig, type WebsitePage } from "../features/editorDemo/demoPageConfig";
 import { EditorTour } from "../features/editorDemo/EditorTour";
 import { LaunchDemoContext, useDemoSession } from "../features/editorDemo/useDemoSession";
-import { websiteCollaboration } from "../features/editorDemo/WebsiteCollaboration";
+import { createWebsiteCollaboration } from "../features/editorDemo/WebsiteCollaboration";
 import { qubix } from "../features/editorDemo/websiteRuntime";
 
 import "./landing.css";
 
 const initial = qubix.validateConfig(websiteDemoPageConfig);
+const websiteCollaboration = initial.success ? createWebsiteCollaboration(initial.data) : undefined;
 
 export function LandingPage({ canEdit }: { canEdit: boolean }) {
   if (!initial.success) return <p role="alert">Invalid demo page configuration</p>;

@@ -8,14 +8,14 @@ import {
 } from "../api/network";
 import { encodePage, nodes } from "../document/codec";
 import { textCodec } from "../document/textCodec";
-import type { Api, Guest, Peer, Status } from "../types";
+import type { Api, CollaborationProps, Guest, Peer, Status } from "../types";
 import { openConnection } from "./connection";
 import type { Repair } from "./repair";
 import { createReplica } from "./replica";
 
 export function startSession(
   api: Api,
-  options: ConnectionOptions,
+  options: ConnectionOptions & Pick<CollaborationProps, "initialPage">,
   guest: Guest,
   report: (status: Status) => void,
   peers: (value: Peer[]) => void,
@@ -97,10 +97,16 @@ export function startSession(
       const id = await resolveSession(
         options,
         signal,
-        () =>
-          replica
+        () => {
+          // A stale replica would merge its edits into the fresh room on WebSocket sync.
+          if (replica && options.initialPage) {
+            throw new SessionChanged();
+          }
+
+          return replica
             ? Y.encodeStateAsUpdate(replica.doc)
-            : encodePage(initial, codec, api.getMetadata?.()),
+            : encodePage(options.initialPage ?? initial, codec, api.getMetadata?.());
+        },
         sessionId,
       );
 

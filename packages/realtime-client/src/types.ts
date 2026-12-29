@@ -12,7 +12,15 @@ export type Status =
   | "revoked"
   | "denied";
 
-export type CollaborationProps = { api: Api; room: string; endpoint?: string };
+export type CollaborationProps = {
+  api: Api;
+  room: string;
+  endpoint?: string;
+  /** Seed new rooms from this page and stop reconnecting when the previous room expires. */
+  initialPage?: ReturnType<Api["getConfig"]>;
+};
+
+export type PanelProps = CollaborationProps & { endpoint: string };
 
 export type Profile = { agent?: boolean; name: string; emoji: string; color: string };
 

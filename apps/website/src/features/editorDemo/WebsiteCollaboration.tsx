@@ -1,6 +1,8 @@
 import { lazy, Suspense } from "react";
 import type { QubixEditorProps } from "@qubix-editor/editor/runtime";
 
+import type { WebsitePage } from "./demoPageConfig";
+
 const HOSTED_COLLAB = "https://realtime.qubix-editor.dev";
 
 const endpoint =
@@ -12,10 +14,14 @@ const Collaboration = endpoint
     }))
   : null;
 
-export const websiteCollaboration: QubixEditorProps["collaboration"] = Collaboration
-  ? (api) => (
-      <Suspense fallback={null}>
-        <Collaboration api={api} room="website" endpoint={endpoint} />
-      </Suspense>
-    )
-  : undefined;
+export function createWebsiteCollaboration(
+  original: WebsitePage,
+): QubixEditorProps["collaboration"] {
+  return Collaboration
+    ? (api) => (
+        <Suspense fallback={null}>
+          <Collaboration api={api} room="website" endpoint={endpoint} initialPage={original} />
+        </Suspense>
+      )
+    : undefined;
+}

@@ -16,7 +16,7 @@ import { useCollaborationSession } from "../hooks/useCollaborationSession";
 import { useGuest } from "../hooks/useGuest";
 import { useServerAvailability } from "../hooks/useServerAvailability";
 import { useVoice } from "../hooks/useVoice";
-import type { CollaborationProps } from "../types";
+import type { CollaborationProps, PanelProps } from "../types";
 import { label } from "../session/presence";
 import { peerVoice } from "../voice/peers";
 import { RepairBlocks } from "./RepairBlocks";
@@ -25,13 +25,13 @@ import { Participants } from "./Participants";
 import { TokenForm } from "./TokenForm";
 import css from "./style.css?inline";
 
-export function Collaboration({ api, room, endpoint = "/realtime" }: CollaborationProps) {
+export function Collaboration({ endpoint = "/realtime", ...props }: CollaborationProps) {
   const base = endpointBase(endpoint);
 
-  return <Panel key={JSON.stringify([base, room])} api={api} room={room} endpoint={base} />;
+  return <Panel key={JSON.stringify([base, props.room])} {...props} endpoint={base} />;
 }
 
-function Panel(props: Required<CollaborationProps>) {
+function Panel(props: PanelProps) {
   const { api } = props;
 
   const { user, editing, setEditing, rename } = useGuest();

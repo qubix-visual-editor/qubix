@@ -1,11 +1,11 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import type { Repair } from "../session/repair";
 import { startSession } from "../session/startSession";
-import type { CollaborationProps, Peer, Profile, Status } from "../types";
+import type { PanelProps, Peer, Profile, Status } from "../types";
 import { readSetting, remember } from "./storage";
 
 export function useCollaborationSession(
-  { api, room, endpoint }: Required<CollaborationProps>,
+  { api, room, endpoint, initialPage }: PanelProps,
   user: Profile,
 ) {
   const tokenKey = "qubix.token:" + endpoint;
@@ -43,7 +43,7 @@ export function useCollaborationSession(
 
     session.current = startSession(
       api,
-      { endpoint, room, token: key },
+      { endpoint, room, token: key, initialPage },
       { ...user, selectedIds: api.selectedIds },
       (next) => {
         if (next === "online") {
