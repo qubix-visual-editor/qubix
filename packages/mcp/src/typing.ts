@@ -56,7 +56,9 @@ export function createTyping(
 
   function stop() {
     const typing = !!active;
+
     active?.abort();
+
     return { typing };
   }
 
@@ -66,11 +68,13 @@ export function createTyping(
 
     const doc = provider.document;
     const xml = fragment(doc, id);
+
     if (!xml) {
       throw new Error("Expected an existing richText block");
     }
 
     const input = text.replace(/\r\n?/g, "\n");
+
     if (position === "start" && input.includes("\n")) {
       throw new Error("Use end or newParagraph for multiline text");
     }
@@ -79,8 +83,11 @@ export function createTyping(
 
     const append = createInsertion(xml, position);
     const characters = Array.from(segmenter.segment(input), (part) => part.segment);
+
     active = new AbortController();
+
     const cancel = signal ? AbortSignal.any([signal, active.signal]) : active.signal;
+
     let inserted = 0;
 
     try {
@@ -95,6 +102,7 @@ export function createTyping(
         const size = live ? CHUNK_SIZE : characters.length;
         const chunk = characters.slice(inserted, inserted + size);
         const caret = append(chunk.join(""));
+
         inserted += chunk.length;
 
         if (live) {
@@ -107,14 +115,17 @@ export function createTyping(
       }
 
       await waitForSync(provider);
+
       return { id, inserted, stopped: inserted < characters.length };
     } catch (error) {
       const reason = error instanceof Error ? error.message : "Typing failed";
+
       throw new Error(
         reason + ". Read the block before retrying. Characters inserted locally: " + inserted,
       );
     } finally {
       active = undefined;
+
       if (!disposed && provider.awareness?.getLocalState()) {
         provider.setAwarenessField("cursor", null);
         selection.highlight([id]);

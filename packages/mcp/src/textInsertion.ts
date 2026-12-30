@@ -19,14 +19,18 @@ function target(xml: Y.XmlFragment, position: Position) {
     }
 
     const text = new Y.XmlText();
+
     edge.insert(start ? 0 : edge.length, [text]);
+
     return text;
   }
 
   const paragraph = new Y.XmlElement("paragraph");
   const text = new Y.XmlText();
+
   paragraph.insert(0, [text]);
   xml.insert(start ? 0 : xml.length, [paragraph]);
+
   return text;
 }
 
@@ -37,6 +41,7 @@ export function createInsertion(xml: Y.XmlFragment, position: Position) {
 
   function append(chunk: string) {
     const doc = xml.doc;
+
     if (!doc) {
       throw new Error("Missing rich text document");
     }
@@ -45,7 +50,9 @@ export function createInsertion(xml: Y.XmlFragment, position: Position) {
       for (const [index, line] of chunk.split("\n").entries()) {
         if (!text || index > 0) {
           text = target(xml, index > 0 ? "newParagraph" : position);
+
           const at = position === "start" ? 0 : text.length;
+
           caret = Y.createRelativePositionFromTypeIndex(text, at, at ? -1 : 0);
         }
 
@@ -74,8 +81,10 @@ export function preview(xml: Y.XmlFragment, position: Position, text: string) {
 
   try {
     const copy = xml.clone();
+
     doc.getMap().set("preview", copy);
     createInsertion(copy, position)(text);
+
     return codec.read(copy);
   } finally {
     doc.destroy();

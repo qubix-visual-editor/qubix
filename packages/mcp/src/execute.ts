@@ -81,6 +81,7 @@ export function execute(core: EditorCore, meta: PortableCatalog, op: Operation, 
   switch (op.op) {
     case "insert":
       checkProps(meta, op.type, op.props);
+
       return insert(core, op, resolve);
     case "paste":
       return core.paste(block(resolve(op.id)), position(op, resolve));
@@ -105,8 +106,10 @@ export function execute(core: EditorCore, meta: PortableCatalog, op: Operation, 
       const changes = op.op === "update" ? { props: op.props } : op.changes;
 
       checkProps(meta, block(id).type, changes.props);
+
       return core.patch(id, changes as EditorPatch);
     }
+
     case "patchMany": {
       const ids = op.ids.map(resolve);
 

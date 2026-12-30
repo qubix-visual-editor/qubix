@@ -20,6 +20,7 @@ export async function connect(link: string, endpoint: string, token: string) {
     return createRoom(connection);
   } catch (error) {
     connection.close();
+
     throw error;
   }
 }
@@ -29,9 +30,7 @@ function createRoom(connection: Awaited<ReturnType<typeof openConnection>>) {
   const meta = unpackMetadata(doc.getMap("__meta").toJSON() as WireMetadata);
   const runBatch = createBatchRunner(meta);
   const writer = createPageWriter(doc);
-
   const selection = createSelection(provider);
-
   const typing = createTyping(provider, selection, (id, content) => {
     runBatch(page(), [{ op: "update", id, props: { content } }]);
   });
@@ -39,6 +38,7 @@ function createRoom(connection: Awaited<ReturnType<typeof openConnection>>) {
   function select(ids: string[]) {
     check();
     typing.assertIdle();
+
     return selection.select(ids);
   }
 
@@ -50,16 +50,19 @@ function createRoom(connection: Awaited<ReturnType<typeof openConnection>>) {
 
   function page() {
     check();
+
     return readPage(doc, codec);
   }
 
   function status() {
     check();
+
     return { room, participants: readParticipants(provider), warning };
   }
 
   async function apply(operations: Operation[]) {
     typing.assertIdle();
+
     const result = runBatch(page(), operations);
 
     writer.write(result.page);

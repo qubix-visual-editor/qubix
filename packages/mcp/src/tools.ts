@@ -37,6 +37,7 @@ export function registerRoomTools(
     { description: warning + " Explicitly leaves the room." },
     async () => {
       leave();
+
       return output({ left: true });
     },
   );

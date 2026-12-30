@@ -13,6 +13,7 @@ it("measures 100 serialized block definitions and the entire seed", () => {
   const meta = serializeCatalog(items as Parameters<typeof serializeCatalog>[0]);
   const snapshot = encodePage({ version: "1", blocks: [], modals: {} }, codec, meta);
   const doc = new Y.Doc();
+
   Y.applyUpdate(doc, snapshot);
   expect(Object.keys(doc.getMap("__meta").get("catalog") as object)).toHaveLength(100);
   console.info(

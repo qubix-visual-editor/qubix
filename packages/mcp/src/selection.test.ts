@@ -17,6 +17,7 @@ it("publishes only presence, prunes removed blocks and cancels stale timers", ()
   try {
     blocks.set("a", new Y.Map());
     blocks.set("b", new Y.Map());
+
     const snapshot = Y.encodeStateAsUpdate(document);
 
     selection.highlight(["a", "missing"]);

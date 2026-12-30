@@ -31,9 +31,13 @@ it("delivers guidance through the room without changing the saved page or valida
 
   try {
     Y.applyUpdate(doc, encodePage(page, codec, meta));
+
     const room = unpackMetadata(doc.getMap("__meta").toJSON() as WireMetadata);
+
     expect(room.devices?.slots).toEqual(["desktop", "mobile"]);
+
     const [summary] = listComponents(room);
+
     expect(summary).toMatchObject({
       description: "Opening section",
       usage: "Top of page",
@@ -43,6 +47,7 @@ it("delivers guidance through the room without changing the saved page or valida
     expect(summary).not.toHaveProperty("props");
 
     const detail = getComponent(room, "cover");
+
     expect(detail.description).toBe("Editor description");
     expect(detail.ai?.guidelines).toEqual(["Keep it short"]);
     expect(detail.props.title).toMatchObject({
@@ -53,6 +58,7 @@ it("delivers guidance through the room without changing the saved page or valida
     expect(readPage(doc, codec)).toEqual(page);
 
     const run = createBatchRunner(room);
+
     expect(run(page, [{ op: "insert", type: "cover" }]).page.blocks[0]).not.toHaveProperty("ai");
     expect(() => run(page, [{ op: "insert", type: "cover", props: { title: 1 } }])).toThrow();
   } finally {
@@ -62,6 +68,7 @@ it("delivers guidance through the room without changing the saved page or valida
 
 it("derives supported edits from the catalog, including rooms without AI metadata", () => {
   const meta = serializeCatalog(coreQubixNodesCatalog as Parameters<typeof serializeCatalog>[0]);
+
   expect(getComponent(meta, "box").supports.children).toBe(true);
   expect(getComponent(meta, "richText").supports.typeText).toBe(true);
   expect(getComponent(meta, "image").props.url).toMatchObject({

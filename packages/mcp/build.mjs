@@ -1,7 +1,9 @@
 import { build } from "esbuild";
 import { chmod } from "node:fs/promises";
 import { readFile } from "node:fs/promises";
+
 const pkg = JSON.parse(await readFile("package.json", "utf8"));
+
 await build({
   entryPoints: ["src/index.ts"],
   outfile: "dist/index.js",

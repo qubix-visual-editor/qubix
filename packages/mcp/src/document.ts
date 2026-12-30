@@ -17,6 +17,7 @@ export const codec = textCodec(
 
 function syncChanges(source: Y.Doc, target: Y.Doc) {
   const changes = Y.encodeStateAsUpdate(source, Y.encodeStateVector(target));
+
   Y.applyUpdate(target, changes);
 }
 
@@ -32,6 +33,7 @@ export function createPageWriter(doc: Y.Doc) {
     } catch (error) {
       stage.destroy();
       stage = new Y.Doc();
+
       throw error;
     }
   }

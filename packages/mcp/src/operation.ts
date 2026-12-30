@@ -4,15 +4,12 @@ const id = z.string().min(1);
 const ids = z.array(id).min(1);
 const props = z.record(z.string(), z.unknown());
 const position = { after: id.optional(), modalId: id.optional() };
-
 const ref = z
   .string()
   .regex(/^[A-Za-z][A-Za-z0-9_]*$/)
   .optional()
   .describe("Name this result. Use $name as an ID in later operations.");
-
 const direction = z.union([z.literal(-1), z.literal(1)]);
-
 const patch = z.strictObject({
   props: props.optional(),
   layout: props.optional(),

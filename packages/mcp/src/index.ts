@@ -5,6 +5,7 @@ import { connect, type Room } from "./session";
 import { registerCatalogTools, registerDocumentTools, registerRoomTools } from "./tools";
 
 const server = new McpServer({ name: "qubix", version: "1.0.0" }, { instructions });
+
 let current: Room | undefined;
 let joining = false;
 
@@ -20,6 +21,7 @@ async function join(url: string) {
 
     if (process.stdin.readableEnded) {
       leave();
+
       throw new Error("Client disconnected");
     }
 
@@ -38,7 +40,9 @@ function room() {
   if (!current) {
     throw new Error("Join a room first");
   }
+
   current.check();
+
   return current;
 }
 

@@ -39,6 +39,7 @@ it("restores nested defaults and validates the whole batch", () => {
     { op: "insert", type: "tabs" },
     { op: "insert", type: "tabs" },
   ]);
+
   expect(next.blocks[0].layout.alignment).toEqual(["center"]);
   expect(next.blocks[1].children).toHaveLength(2);
   expect(next.blocks[2].children?.[0].id).not.toBe(next.blocks[1].children?.[0].id);
@@ -55,9 +56,11 @@ it("restricts whole-page replacement and supports rebuilding with references", (
   for (const op of ["setConfig", "applyConfig", "undo", "redo"]) {
     expect(operation.safeParse({ op }).success).toBe(false);
   }
+
   expect(operation.safeParse({ op: "insertTemplate", templateId: "a", kind: "page" }).success).toBe(
     false,
   );
+
   const start = runBatch(page, [
     { op: "createModal", title: "Contact" },
     { op: "saveVariable", name: "color", value: "red" },
@@ -68,6 +71,7 @@ it("restricts whole-page replacement and supports rebuilding with references", (
     { op: "insert", type: "box", ref: "section" },
     { op: "insert", type: "text", inside: "$section", props: { text: "Hello" } },
   ]);
+
   expect(next.blocks[0].id).toBe(refs.section);
   expect(next.blocks[0].children?.[0].props).toMatchObject({ text: "Hello" });
   expect(next.vars).toEqual(start.vars);
@@ -79,8 +83,11 @@ it("sanitizes HTML and preserves rich text through Yjs without globals", () => {
   const html =
     '<p><strong>Hello</strong> <a href="https://example.com">link</a><script>bad()</script></p>';
   const next = runBatch(page, [{ op: "insert", type: "richText", props: { content: html } }]).page;
+
   writePage(doc, next, codec);
+
   const first = readPage(doc, codec);
+
   expect(first.blocks[0].props.content).toContain("<strong>Hello</strong>");
   expect(first.blocks[0].props.content).toContain("https://example.com");
   expect(first.blocks[0].props.content).not.toContain("bad()");
@@ -111,6 +118,7 @@ it("builds responsive sections and limits templates to sections", () => {
     })),
     { op: "patch", id: "$cards", changes: { layout: { paddingTop: ["24px", "8px"] } } },
   ]);
+
   expect(next.blocks[0].type).toBe("hero");
   expect(next.blocks[1].children?.map((b) => b.props)).toMatchObject([
     { text: "Basic" },

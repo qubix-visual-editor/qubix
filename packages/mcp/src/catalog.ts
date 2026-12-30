@@ -35,5 +35,6 @@ export function getComponent(meta: PortableCatalog, type: string) {
   }
 
   const entry = meta.catalog[type];
+
   return { ...entry, type, supports: supports(type, entry), devices: deviceContract(meta) };
 }

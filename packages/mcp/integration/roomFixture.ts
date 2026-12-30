@@ -6,7 +6,9 @@ import { codec } from "../src/document";
 
 const origin = "https://site.test";
 const query = "?room=a%2Fb";
+
 export const link = origin + "/editor" + query;
+
 export const admin = { authorization: "Bearer example", "content-type": "application/json" };
 
 async function createProject(endpoint: string) {
@@ -19,13 +21,13 @@ async function createProject(endpoint: string) {
   if (!response.ok) {
     throw new Error("Project setup failed: " + response.status);
   }
+
   return response.json() as Promise<{ token: string; projectId: string }>;
 }
 
 export async function seedRoom(endpoint: string, token: string) {
   const meta = serializeCatalog(coreQubixNodesCatalog as Parameters<typeof serializeCatalog>[0]);
   const snapshot = encodePage({ version: "1", blocks: [], modals: {} }, codec, meta);
-
   const res = await fetch(endpoint + "/realtime/session" + query, {
     method: "POST",
     headers: {
@@ -43,13 +45,16 @@ export async function seedRoom(endpoint: string, token: string) {
 
 export async function testProject() {
   const server = createServer({ port: 0, database: ":memory:", adminKey: "example" });
+
   await server.listen();
+
   const endpoint = server.httpURL;
 
   try {
     return { server, endpoint, ...(await createProject(endpoint)) };
   } catch (error) {
     await server.destroy();
+
     throw error;
   }
 }

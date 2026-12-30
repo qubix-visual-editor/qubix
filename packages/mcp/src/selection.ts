@@ -5,6 +5,7 @@ import type { HocuspocusProvider } from "@hocuspocus/provider";
 import type { Operation } from "./operation";
 
 export const MAX_SELECTION = 100;
+
 export const HIGHLIGHT_MS = 5000;
 
 const agent = { name: "Qubix MCP", emoji: "🤖", color: "#6842dd" };
@@ -58,6 +59,7 @@ export function createSelection(
   provider: Pick<HocuspocusProvider, "document" | "setAwarenessField">,
 ) {
   const blocks = nodes(provider.document);
+
   let selectedIds: string[] = [];
   let timer: ReturnType<typeof setTimeout> | undefined;
 
@@ -77,6 +79,7 @@ export function createSelection(
 
     clearTimeout(timer);
     publish(unique);
+
     return { selectedIds };
   }
 

@@ -10,6 +10,7 @@ const ACK_TIMEOUT_MS = 5_000;
 async function findRoom(link: string, endpoint: string, token: string) {
   const url = new URL(link);
   const room = url.searchParams.get("room");
+
   if (!room || !["https:", "http:"].includes(url.protocol)) {
     throw new Error("Copy the room link from Collaboration");
   }
@@ -19,6 +20,7 @@ async function findRoom(link: string, endpoint: string, token: string) {
   }
 
   const base = new URL(endpointBase(endpoint));
+
   if (
     !["https:", "http:"].includes(base.protocol) ||
     base.search ||
@@ -54,7 +56,6 @@ export async function openConnection(link: string, endpoint: string, token: stri
   const { room, id, socket, origin } = await findRoom(link, endpoint, token);
   const doc = new Y.Doc();
   const ready = Promise.withResolvers<void>();
-
   const options = {
     url: socket,
     name: id,
@@ -74,7 +75,6 @@ export async function openConnection(link: string, endpoint: string, token: stri
       }
     },
   };
-
   const provider = new HocuspocusProvider(options);
 
   function close() {
@@ -96,6 +96,7 @@ export async function openConnection(link: string, endpoint: string, token: stri
     return { room, doc, provider, close };
   } catch (error) {
     close();
+
     throw error;
   } finally {
     clearTimeout(timer);
