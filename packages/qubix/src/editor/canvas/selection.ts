@@ -107,12 +107,15 @@ export function overlayRect(target: HTMLElement, observed: Element[]) {
   return new DOMRect(rect.left + offset, rect.top, maxWidth, rect.height);
 }
 
+const selectionFrames = "[data-selected-frame], [data-selected-extra]";
 const overlayShift = /translate\(([-\d.]+)px,\s*([-\d.]+)px\)/;
 
 export function nudgeOverlays(root: HTMLElement, dx: number, dy: number) {
   if (!dx && !dy) return;
 
   for (const frame of root.querySelectorAll<HTMLElement>("[data-overlay-for]")) {
+    if (frame.matches(selectionFrames)) continue;
+
     const match = overlayShift.exec(frame.style.transform);
 
     if (!match) continue;
@@ -234,7 +237,10 @@ export function useOverlayPositions(scope: string, rootRef: RefObject<HTMLDivEle
       if (!onlySelected) fullMeasure = true;
       if (!request) request = requestAnimationFrame(measure);
     };
-    const deferMeasure = () => {
+    const syncScroll = (dx: number, dy: number) => {
+      // Sticky targets and nested scrollers can move independently of the scroll delta.
+      nudgeOverlays(root, dx, dy);
+      schedule(true);
       if (idle) window.clearTimeout(idle);
 
       idle = window.setTimeout(() => {
@@ -259,14 +265,12 @@ export function useOverlayPositions(scope: string, rootRef: RefObject<HTMLDivEle
       fullMeasure = false;
 
       const selectedFrame = root.querySelector<HTMLElement>("[data-selected-frame]");
-      if (onlySelected && !selectedFrame) return;
-
-      const frames =
-        onlySelected && selectedFrame
-          ? [selectedFrame]
-          : Array.from(root.querySelectorAll<HTMLElement>("[data-overlay-for]"));
+      const frames = Array.from(
+        root.querySelectorAll<HTMLElement>(onlySelected ? selectionFrames : "[data-overlay-for]"),
+      );
 
       if (!frames.length) {
+        if (onlySelected) return;
         resize?.disconnect();
         observed = [];
         targets = undefined;
@@ -286,7 +290,7 @@ export function useOverlayPositions(scope: string, rootRef: RefObject<HTMLDivEle
         return { frame, sharedField, rect: target ? overlayRect(target, boxes) : null };
       });
 
-      // A text edit only measures the selection. Keep watching the other badges.
+      // Selection-only updates must keep watching the other badges.
       if (
         !onlySelected &&
         (boxes.length !== observed.length || boxes.some((el, i) => observed[i] !== el))
@@ -341,8 +345,7 @@ export function useOverlayPositions(scope: string, rootRef: RefObject<HTMLDivEle
       const previous = offsets.get(next.key) ?? next;
 
       offsets.set(next.key, { x: next.x, y: next.y });
-      nudgeOverlays(root, next.x - previous.x, next.y - previous.y);
-      deferMeasure();
+      syncScroll(next.x - previous.x, next.y - previous.y);
     };
     const viewport = window.visualViewport;
     let viewportOffset = { x: viewport?.offsetLeft ?? 0, y: viewport?.offsetTop ?? 0 };
@@ -350,9 +353,8 @@ export function useOverlayPositions(scope: string, rootRef: RefObject<HTMLDivEle
     const onViewportScroll = () => {
       const next = { x: viewport?.offsetLeft ?? 0, y: viewport?.offsetTop ?? 0 };
 
-      nudgeOverlays(root, next.x - viewportOffset.x, next.y - viewportOffset.y);
+      syncScroll(next.x - viewportOffset.x, next.y - viewportOffset.y);
       viewportOffset = next;
-      deferMeasure();
     };
 
     measure();

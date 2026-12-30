@@ -112,6 +112,7 @@ describe("canvas overlay bounds", () => {
 describe("overlay scroll sync", () => {
   afterEach(() => {
     document.body.replaceChildren();
+    vi.unstubAllGlobals();
     vi.restoreAllMocks();
   });
 
@@ -132,22 +133,77 @@ describe("overlay scroll sync", () => {
     target.getBoundingClientRect = () => new DOMRect(10, top, 120, 40);
     document.body.append(target);
 
-    let scrollY = 0;
-
-    Object.defineProperty(window, "scrollY", { configurable: true, get: () => scrollY });
-    Object.defineProperty(window, "scrollX", { configurable: true, get: () => 0 });
+    vi.stubGlobal("scrollY", 0);
     vi.spyOn(window, "requestAnimationFrame").mockImplementation(() => 1);
 
     const { unmount } = renderHook(() => useOverlayPositions("page", { current: root }));
 
     expect(frame.style.transform).toBe("translate(10px,80px)");
 
-    scrollY = 30;
+    vi.stubGlobal("scrollY", 30);
     top = 50;
     window.dispatchEvent(new Event("scroll"));
 
     expect(frame.style.transform).toBe("translate(10px,50px)");
 
+    unmount();
+  });
+
+  it("tracks selected bounds independently on each scroll frame before scrollend", async () => {
+    const root = document.createElement("div");
+    root.dataset.qubixEmbeddedUi = "page";
+    root.innerHTML =
+      '<div data-selected-frame data-overlay-for="a"></div><div data-selected-extra data-overlay-for="b"></div>';
+    document.body.append(root);
+    const [frame, extra] = Array.from(root.querySelectorAll("div"));
+    const sticky = box(document.body, 10, 100);
+    const moving = box(document.body, 20, 100);
+    Object.assign(sticky.dataset, { qubixNodeId: "a", qubixNodeScope: "page" });
+    Object.assign(moving.dataset, { qubixNodeId: "b", qubixNodeScope: "page" });
+    vi.stubGlobal("scrollY", 100);
+    const { unmount } = renderHook(() => useOverlayPositions("page", { current: root }));
+    const measure = vi.spyOn(moving, "getBoundingClientRect");
+    const scroll = async (top: number) => {
+      vi.stubGlobal("scrollY", 130 - top);
+      measure.mockReturnValue(new DOMRect(20, top, 100, 100));
+      window.dispatchEvent(new Event("scroll"));
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+    };
+
+    window.dispatchEvent(new Event("scroll"));
+    await scroll(12.5);
+    expect(measure).toHaveBeenCalledTimes(1);
+    expect(frame.style.transform).toBe("translate(10px,30px)");
+    expect(extra.style.transform).toBe("translate(20px,12.5px)");
+    await scroll(-110);
+    expect(extra.style.visibility).toBe("hidden");
+    await scroll(55);
+    expect(extra.style.visibility).toBe("visible");
+    expect(extra.style.transform).toBe("translate(20px,55px)");
+    window.dispatchEvent(new Event("scrollend"));
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    expect(extra.style.transform).toBe("translate(20px,55px)");
+    unmount();
+  });
+
+  it("keeps the selection still while a sibling container scrolls", async () => {
+    const root = document.createElement("div");
+    const sibling = document.createElement("div");
+    const frame = document.createElement("div");
+    frame.dataset.selectedFrame = "";
+    frame.dataset.overlayFor = "a";
+    root.append(frame);
+    document.body.append(root, sibling);
+    const target = box(document.body, 10, 100);
+    Object.assign(target.dataset, { qubixNodeId: "a", qubixNodeScope: "page" });
+    const { unmount } = renderHook(() => useOverlayPositions("page", { current: root }));
+
+    sibling.dispatchEvent(new Event("scroll"));
+    sibling.scrollTop = 90;
+    sibling.dispatchEvent(new Event("scroll"));
+    expect(frame.style.transform).toBe("translate(10px,30px)");
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    expect(frame.style.transform).toBe("translate(10px,30px)");
     unmount();
   });
 
@@ -207,7 +263,7 @@ describe("overlay scroll sync", () => {
     unmount();
   });
 
-  it("nudges every overlay frame by the same delta", () => {
+  it("nudges unselected overlays by the same delta", () => {
     const root = document.createElement("div");
 
     root.innerHTML =
