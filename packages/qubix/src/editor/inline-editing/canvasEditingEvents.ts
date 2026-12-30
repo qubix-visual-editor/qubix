@@ -14,6 +14,15 @@ const isEditorChrome = (element: Element) =>
   );
 const isModalLink = (element: Element) =>
   Boolean(parseModalIdFromHref(element.closest("a")?.getAttribute("href") ?? undefined));
+const isCanvasLink = (element: Element) => Boolean(element.closest("a"));
+const isCanvasButton = (element: Element) =>
+  Boolean(element.closest('button, [role="button"], [role="tab"]'));
+const restrictCanvasClick = (event: MouseEvent, target: Element) => {
+  if (isCanvasLink(target) || !isCanvasButton(target)) {
+    event.preventDefault();
+    event.stopPropagation();
+  }
+};
 
 export const pickBlock = (event: MouseEvent, session: InlineEditSession) => {
   const target = event.target;
@@ -29,11 +38,6 @@ export const pickBlock = (event: MouseEvent, session: InlineEditSession) => {
     return;
   }
 
-  // Let an opted-in disclosure expose otherwise hidden editable content.
-  if (target.closest('button[type="button"][data-qubix-disclosure][aria-expanded]')) {
-    return;
-  }
-
   if (isModalLink(target)) {
     session.latest.current.select(undefined);
 
@@ -41,7 +45,7 @@ export const pickBlock = (event: MouseEvent, session: InlineEditSession) => {
   }
 
   if (target.closest("[contenteditable]")) {
-    if (target.closest("a")) {
+    if (isCanvasLink(target)) {
       event.preventDefault();
       event.stopPropagation();
     }
@@ -49,8 +53,7 @@ export const pickBlock = (event: MouseEvent, session: InlineEditSession) => {
     return;
   }
 
-  event.preventDefault();
-  event.stopPropagation();
+  restrictCanvasClick(event, target);
 
   if (event.type === "auxclick") {
     return;

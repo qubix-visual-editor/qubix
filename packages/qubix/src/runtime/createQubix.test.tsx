@@ -119,6 +119,60 @@ describe("Qubix Page", () => {
     expect(screen.getByText("Tab 2")).toBeTruthy();
     expect(loadEditorOptions).toHaveBeenCalledTimes(1);
   });
+  it("lets canvas buttons work while the editor is open and still blocks links", async () => {
+    const onLinkClick = vi.fn();
+    const q = createQubix({
+      catalog: defineCatalog([
+        defineBlock({ type: "tabs", name: "Tabs", component: Tabs, props: {} }),
+        defineBlock({
+          type: "cta",
+          name: "CTA",
+          component: () => (
+            <a href="https://example.com/docs" onClick={onLinkClick}>
+              Open docs
+            </a>
+          ),
+          props: {},
+        }),
+        defineBlock({
+          type: "help",
+          name: "Help",
+          component: () => <a href="modal://promo">Show help</a>,
+          props: {},
+        }),
+      ]),
+      renderModal: ({ isOpen, modalId }) => (isOpen ? <div>Modal {modalId}</div> : null),
+    });
+    const config = {
+      version: "1.0.0",
+      blocks: [q.createBlock("tabs"), q.createBlock("cta"), q.createBlock("help")],
+      modals: { promo: { title: "Promo", blocks: [] } },
+    };
+
+    render(
+      <q.Page config={config} onChange={vi.fn()}>
+        <q.Editor defaultActive />
+      </q.Page>,
+    );
+    await close();
+
+    const tabs = screen.getByText("Tab 1");
+    const tabsId = tabs.closest("[data-qubix-node-id]")?.getAttribute("data-qubix-node-id");
+
+    fireEvent.click(tabs);
+    expect(screen.getByText("Tab 2")).toBeTruthy();
+    await waitFor(() =>
+      expect(
+        document.querySelector("[data-selected-frame]")?.getAttribute("data-overlay-for"),
+      ).toBe(tabsId),
+    );
+
+    fireEvent.click(screen.getByText("Open docs"));
+    expect(onLinkClick).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByText("Show help"));
+    expect(screen.getByText("Modal promo")).toBeTruthy();
+  });
   it("keeps an empty editor canvas measurable for dropping the first block", async () => {
     const q = createQubix({ catalog });
     const config = { version: "1.0.0", blocks: [], modals: {} };
