@@ -34,6 +34,7 @@ export function DesktopHeader({ handle, movable, tab, onClose }: Props) {
     ["modals", AppWindow, t("embedded.modals")],
     ["variables", Variable, t("variables.title")],
   ] as const;
+
   return (
     <header {...handle} className={styles.header} data-movable={movable}>
       <nav className={styles.tabs} aria-label={t("embedded.edit")}>

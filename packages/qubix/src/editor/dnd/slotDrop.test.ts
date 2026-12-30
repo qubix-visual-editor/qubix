@@ -19,16 +19,21 @@ function mount(content: string) {
   document.body.innerHTML = `<div data-qubix-drop-root="mine" data-qubix-drop-parent data-qubix-layout="column"><div data-qubix-drop-cell>
 <div data-qubix-node-id="tabs" data-qubix-node-scope="mine">${content}</div>
 </div></div>`;
+
   for (const node of document.querySelectorAll<HTMLElement>("[data-qubix-node-id]")) {
     node.style.visibility = "visible";
     vi.spyOn(node, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 100, 100));
   }
+
   vi.spyOn(document, "elementFromPoint");
 }
+
 function pointAt(selector: string) {
   vi.mocked(document.elementFromPoint).mockReturnValue(document.querySelector(selector));
+
   return hitTest(env, 20, 50)!;
 }
+
 afterEach(() => {
   vi.restoreAllMocks();
   document.body.replaceChildren();
@@ -36,6 +41,7 @@ afterEach(() => {
 
 it("keeps a nested child inside its own panel for both index and preview", () => {
   mount(`<div id="panel" data-qubix-drop-parent data-qubix-layout="column">${child("b")}</div>`);
+
   const hit = pointAt("[data-qubix-node-id=b]");
 
   expect(hit.position.visibleIds).toEqual(["b"]);
@@ -48,6 +54,7 @@ it("ignores a mounted hidden panel when dropping on the tabs header", () => {
     "a",
   )}</div>
 <div id="active" data-qubix-drop-parent data-qubix-layout="column">${child("b")}</div>`);
+
   const hit = pointAt("button");
 
   expect(hit.position.visibleIds).toEqual(["b"]);
@@ -62,6 +69,7 @@ it("moves the same gap between empty panels under the pointer", () => {
   mount(
     '<div id="one" data-qubix-drop-parent data-qubix-layout="column"></div><div id="two" data-qubix-drop-parent data-qubix-layout="column"></div>',
   );
+
   const gap = createDropGap("Text");
 
   gap.show(pointAt("#one"));
@@ -127,6 +135,7 @@ it("uses the empty modal root, not the page, and rejects another scope", () => {
   document.body.innerHTML =
     '<div data-qubix-drop-root="mine" data-qubix-drop-modal="promo" data-qubix-drop-parent data-qubix-layout="column"></div>';
   vi.spyOn(document, "elementFromPoint").mockReturnValue(document.body.firstElementChild);
+
   const modalEnv = {
     ...env,
     pageConfig: { ...env.pageConfig, modals: { promo: { title: "Promo", blocks: [] } } },
@@ -143,6 +152,7 @@ it("accepts an empty page root and rejects a root owned by another instance", ()
   document.body.innerHTML =
     '<main class="unrelated" data-qubix-drop-parent data-qubix-layout="column" data-qubix-drop-root="mine"></main>';
   vi.spyOn(document, "elementFromPoint").mockReturnValue(document.body.firstElementChild);
+
   const hit = hitTest(env, 0, 0)!;
 
   expect(hit.position).toMatchObject({ side: "inside", visibleIds: [] });

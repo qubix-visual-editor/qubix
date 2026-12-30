@@ -15,7 +15,6 @@ export function applyPreparedDrop(drop: PreparedDrop, create: CreateBlock) {
   const { config, item, modalId, position, moving } = drop;
   const nodes =
     item.type === "component" ? [create(item.componentType)] : moving.map(({ block }) => block);
-
   const next = changeCanvas(config, modalId, (canvas) => {
     const { blocks } = moving.reduce(
       (current, { block }) => deleteFrame(current, block.id),
@@ -27,6 +26,7 @@ export function applyPreparedDrop(drop: PreparedDrop, create: CreateBlock) {
       const updated = [...blocks];
 
       updated.splice(rootLevelIndex ?? blocks.length, 0, ...nodes);
+
       return { ...canvas, blocks: updated };
     }
 
@@ -34,6 +34,7 @@ export function applyPreparedDrop(drop: PreparedDrop, create: CreateBlock) {
       const children = [...(parent.children ?? [])];
 
       children.splice(childIndex ?? children.length, 0, ...nodes);
+
       return { ...parent, children };
     });
 

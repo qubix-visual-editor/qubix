@@ -34,8 +34,10 @@ export function InspectorTab({
   const { environment, selected, selectedIds, selectBlock, revision, phone, collapse } =
     useEditorSession();
   const { block } = commands;
+
   if (!block) {
     if (!modalId) return <p className={styles.empty}>{t("embedded.pick")}</p>;
+
     return (
       <ModalSettings
         key={modalId}
@@ -53,6 +55,7 @@ export function InspectorTab({
       {t("embedded.selectedCount", { count: selectedIds.length })}
     </p>
   );
+
   if (multiple && !editableSelectedIds(environment.pageConfig, selectedIds, selected).length) {
     return (
       <>
@@ -67,7 +70,9 @@ export function InspectorTab({
     const prose = target?.matches("[data-rich-text]")
       ? target
       : target?.querySelector<HTMLElement>("[data-rich-text]");
+
     if (!prose) return;
+
     collapse(true);
     setRich({ target: prose });
   };

@@ -32,7 +32,6 @@ export function useCanvasEditingListeners({
     };
     const onClick = (event: MouseEvent) => pickBlock(event, editingSession);
     const onHoverEvent = (event: PointerEvent) => hoverBlock(event, editingSession);
-
     const controller = new AbortController();
     const { signal } = controller;
 

@@ -1,6 +1,7 @@
 import { createContext, useContext } from "react";
 
 type DropOwner = { id: string; scope: string };
+
 export const DropOwnerContext = createContext<DropOwner | null>(null);
 
 export type QubixDropOwnerProps = {

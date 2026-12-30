@@ -1,10 +1,15 @@
 import type { QubixDevice } from "./deviceContext";
 
 export const QUBIX_CONTAINER_NAME = "qubix";
+
 export const QUBIX_CONTAINER_ATTR = "data-qubix-container";
+
 export const QUBIX_VIEWPORT_ATTR = "data-qubix-viewport";
+
 export const QUBIX_DESKTOP_MIN_WIDTH = 1025;
+
 export const QUBIX_MOBILE_PREVIEW_WIDTH = 390;
+
 export const QUBIX_DESKTOP_MIN_VAR = "--qubix-desktop-min";
 
 export function deviceFromWidth(width: number, desktopMin = QUBIX_DESKTOP_MIN_WIDTH): QubixDevice {

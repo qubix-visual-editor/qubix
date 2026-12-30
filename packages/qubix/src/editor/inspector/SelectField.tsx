@@ -83,7 +83,6 @@ export function SelectField({
     const selectedKey = value != null ? String(value) : null;
     const selected = field.options.find((option) => String(option) === selectedKey);
     const preview = selected != null ? optionPreview(field, selected) : undefined;
-
     const renderItem = (option: SelectOptionValue) => (
       <ListBox.Item key={String(option)} id={String(option)} textValue={optionLabel(field, option)}>
         {renderTypographyOption(field, option)}

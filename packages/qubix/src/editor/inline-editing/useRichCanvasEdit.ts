@@ -37,6 +37,7 @@ export function useRichCanvasEdit(session: Session, latest: RefObject<Session>) 
   useEffect(() => {
     if (rich) {
       richWasOpen.current = true;
+
       return;
     }
 

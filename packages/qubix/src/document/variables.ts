@@ -3,6 +3,7 @@ import { walkBlockTree } from "./blockTreeTraversal";
 import type { PageConfig, QubixNode } from "../validation";
 
 export const variableName = /^[\p{L}\p{M}\p{Nd}_.-]+$/u;
+
 export const variableToken = /\{\{\s*([\p{L}\p{M}\p{Nd}_.-]+)\s*\}\}/gu;
 
 type Variables = Record<string, string>;
@@ -12,18 +13,23 @@ function countMissing(value: unknown, vars: Variables, counts: Counts) {
   if (typeof value === "string") {
     for (const [, name] of value.matchAll(variableToken)) {
       if (Object.hasOwn(vars, name)) continue;
+
       counts.set(name, (counts.get(name) ?? 0) + 1);
     }
+
     return;
   }
 
   if (!value || typeof value !== "object") return;
+
   for (const child of Object.values(value)) countMissing(child, vars, counts);
 }
 
 export function missingVariables(value: unknown, vars: Variables = {}) {
   const counts: Counts = new Map();
+
   countMissing(value, vars, counts);
+
   return counts;
 }
 
@@ -50,8 +56,11 @@ function mapList<T>(items: T[], transform: (item: T) => T): T[] {
 
   items.forEach((item, index) => {
     const next = transform(item);
+
     if (next === item) return;
+
     if (result === items) result = items.slice();
+
     result[index] = next;
   });
 
@@ -61,10 +70,12 @@ function mapList<T>(items: T[], transform: (item: T) => T): T[] {
 function replaceInValue(value: unknown, replace: ReplaceToken, html: boolean): unknown {
   if (typeof value === "string") {
     if (!value.includes("{{")) return value;
+
     return value.replace(variableToken, (token, name) => replace(token, name, html));
   }
 
   if (Array.isArray(value)) return mapList(value, (item) => replaceInValue(item, replace, false));
+
   if (value && typeof value === "object") return replaceInProps(value, replace);
 
   return value;
@@ -77,6 +88,7 @@ function replaceInProps(props: object, replace: ReplaceToken, richText = false) 
     const next = replaceInValue(value, replace, richText && key === "content");
 
     if (next === value) continue;
+
     copy ??= { ...props };
     copy[key] = next;
   }
@@ -90,19 +102,23 @@ function replaceInPage<P extends PageConfig>(page: P, replace: ReplaceToken): P 
     const children = block.children && mapList(block.children, updateBlock);
 
     if (props === block.props && children === block.children) return block;
+
     if (children === block.children) return { ...block, props };
 
     return { ...block, props, children };
   }
 
   const blocks = mapList<QubixNode>(page.blocks, updateBlock);
+
   let modals = page.modals;
 
   for (const [id, modal] of Object.entries(page.modals)) {
     const updated = mapList<QubixNode>(modal.blocks, updateBlock);
 
     if (updated === modal.blocks) continue;
+
     if (modals === page.modals) modals = { ...modals };
+
     modals[id] = { ...modal, blocks: updated };
   }
 
@@ -122,11 +138,14 @@ function escapeHtml(text: string) {
 
 export function resolveVariables<P extends PageConfig>(page: P): P {
   const { vars } = page;
+
   if (!vars || !Object.keys(vars).length) return page;
 
   return replaceInPage(page, (token, name, html) => {
     if (!Object.hasOwn(vars, name)) return token;
+
     const value = vars[name];
+
     return html ? escapeHtml(value) : value;
   });
 }
@@ -135,13 +154,14 @@ export function renameVariable(page: PageConfig, from: string, to: string) {
   const { vars } = page;
 
   if (!vars || !Object.hasOwn(vars, from)) return page;
+
   if (Object.hasOwn(vars, to) || !variableName.test(to)) return page;
 
   const updated = replaceInPage(page, (token, name) => {
     if (name !== from) return token;
+
     return token.replace(from, to);
   });
-
   const entries = Object.entries(vars).map(([name, value]) => [name === from ? to : name, value]);
 
   return { ...updated, vars: Object.fromEntries(entries) };

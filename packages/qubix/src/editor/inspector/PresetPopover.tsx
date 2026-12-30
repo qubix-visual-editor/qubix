@@ -30,20 +30,24 @@ export function PresetPopover({ controlRef, children, placement }: Props) {
 
   useEffect(() => {
     const control = controlRef.current;
+
     if (!state?.isOpen || !control) return;
 
     // On touch screens a tap on the layout may not move focus away from the input.
     const outside = (event: PointerEvent) => {
       const path = event.composedPath();
+
       if (path.includes(control) || (popover.current && path.includes(popover.current))) return;
 
       const active = control.ownerDocument.activeElement;
+
       if (active instanceof HTMLInputElement && control.contains(active)) active.blur();
       else state.close();
     };
-
     const doc = control.ownerDocument;
+
     doc.addEventListener("pointerdown", outside, true);
+
     return () => doc.removeEventListener("pointerdown", outside, true);
   }, [controlRef, state]);
 

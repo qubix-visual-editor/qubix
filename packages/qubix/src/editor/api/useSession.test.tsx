@@ -101,6 +101,7 @@ it("shares edits, history and persistence across panel toggles and releases the 
   const { wrapper, save } = harness();
   const { result, unmount } = renderHook(() => useEditor(), { wrapper, reactStrictMode: true });
   const { core } = result.current;
+
   act(() => {
     core.applyConfig({ ...initial, version: "2" });
   });
@@ -135,6 +136,7 @@ it("keeps controlled feedback in the current history and resets it on an externa
     wrapper,
   });
   const { core } = result.current;
+
   act(() => {
     core.applyConfig({ ...initial, version: "2" });
   });

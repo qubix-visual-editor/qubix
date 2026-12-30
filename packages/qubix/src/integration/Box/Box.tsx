@@ -49,9 +49,7 @@ export const Box = forwardRef<HTMLDivElement, BoxComponentProps>(function Box(
   ref,
 ) {
   const device = useDevice();
-
   const layoutTypeVal = getValueForMode(layoutType, device);
-
   const rootProps = getQubixRootProps(layout, { type: "box", styles: blockStyles });
   const rootDivProps = {
     ref,

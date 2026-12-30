@@ -17,11 +17,13 @@ export type StartDrag = (event: ReactPointerEvent, item: EditorDragItem, label: 
 
 function createPreviewStore() {
   let preview: Preview | undefined;
+
   const listeners = new Set<() => void>();
 
   return {
     subscribe(listener: () => void) {
       listeners.add(listener);
+
       return () => listeners.delete(listener);
     },
     getPreview: () => preview,

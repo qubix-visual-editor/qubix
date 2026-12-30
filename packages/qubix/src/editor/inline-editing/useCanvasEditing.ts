@@ -30,6 +30,7 @@ export function useCanvasEditing(session: Session) {
 
   useLayoutEffect(() => {
     setEditing(true);
+
     return () => {
       setEditing(false);
       setPreview(undefined);

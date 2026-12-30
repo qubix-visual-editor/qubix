@@ -3,6 +3,7 @@ import * as z from "zod/mini";
 import { deviceTupleSchema } from "./commonSchemas";
 
 export const sizes = ["cover", "contain", "auto", "tile"] as const;
+
 export const positions = [
   "top left",
   "top center",
@@ -14,6 +15,7 @@ export const positions = [
   "bottom center",
   "bottom right",
 ] as const;
+
 export const repeats = ["no-repeat", "repeat", "repeat-x", "repeat-y", "space", "round"] as const;
 
 export const borders = [

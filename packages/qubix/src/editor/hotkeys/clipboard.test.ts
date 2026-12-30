@@ -16,7 +16,6 @@ const catalog = defineCatalog([
     },
   }),
 ]);
-
 const validateConfig = createPageConfigValidatorFromCatalog({ catalog });
 
 describe("clipboard payload", () => {

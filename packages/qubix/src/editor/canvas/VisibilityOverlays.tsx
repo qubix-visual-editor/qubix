@@ -23,8 +23,11 @@ export function VisibilityOverlays({ environment }: { environment: EmbeddedEnvir
         if (node.children) walk(node.children, covered || hatched);
       }
     }
+
     walk(pageConfig.blocks);
+
     for (const modal of Object.values(pageConfig.modals)) walk(modal.blocks);
+
     return items;
   }, [pageConfig, mode]);
 

@@ -26,11 +26,17 @@ export function isDeviceTuple<T = unknown>(value: unknown): value is DeviceTuple
 }
 
 export type Layout = z.infer<typeof layoutSchema>;
+
 export type TextAlign = z.infer<typeof textAlignSchema>;
+
 export type DeviceLayout = z.infer<typeof deviceLayoutSchema>;
+
 export type QubixLayout = z.infer<typeof qubixLayoutSchema>;
+
 export type PageSeo = z.infer<typeof pageSeoSchema>;
+
 export type Attrs = z.infer<typeof attrSchema>;
+
 export type AttrsPatch = Attrs | undefined;
 
 export const qubixNodeSchema = z.object({
@@ -57,6 +63,7 @@ export type QubixNode<T extends string = string, P extends object = typeof _empt
 export const MODAL_WIDTH_VALUES = [400, 600, 800] as const;
 
 export type ModalWidth = (typeof MODAL_WIDTH_VALUES)[number];
+
 export const DEFAULT_MODAL_WIDTH: ModalWidth = 600;
 
 export const modalWidthSchema = z.union([z.literal(400), z.literal(600), z.literal(800)]);
@@ -97,13 +104,16 @@ export const pageConfigSchema = z.object({
 });
 
 export type PageConfig = z.infer<typeof pageConfigSchema>;
+
 export type ModalConfig = z.infer<typeof modalConfigSchema>;
+
 export type ModalConfigWithQubixNodes<Node extends QubixNode = QubixNode> = Omit<
   ModalConfig,
   "blocks"
 > & {
   blocks: Node[];
 };
+
 export type PageConfigWithQubixNodes<Node extends QubixNode = QubixNode> = Omit<
   PageConfig,
   "blocks" | "modals"
@@ -134,6 +144,7 @@ export function createPageConfigSchema<Node extends QubixNode>(
       z.superRefine((page, ctx) => {
         // Commands address blocks by ID across the page and every modal.
         const ids = new Set<string>();
+
         function scan(blocks: QubixNode[], prefix: string[]) {
           walkBlockTree(blocks, ({ block, path }) => {
             if (ids.has(block.id)) {
@@ -147,10 +158,13 @@ export function createPageConfigSchema<Node extends QubixNode>(
                 ],
               });
             }
+
             ids.add(block.id);
           });
         }
+
         scan(page.blocks, []);
+
         for (const [id, modal] of Object.entries(page.modals)) scan(modal.blocks, ["modals", id]);
       }),
     );

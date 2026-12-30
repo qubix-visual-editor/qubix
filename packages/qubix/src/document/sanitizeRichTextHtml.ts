@@ -23,7 +23,6 @@ const ALLOWED_TAGS = new Set([
   "TD",
   "CAPTION",
 ]);
-
 /** Drop entirely (do not unwrap text). */
 const VOID_TAGS = new Set([
   "SCRIPT",
@@ -40,9 +39,7 @@ const VOID_TAGS = new Set([
   "TEXTAREA",
   "SELECT",
 ]);
-
 const SAFE_HREF = /^(https?:|mailto:|modal:\/\/|action:\/\/)/i;
-
 /** Safe TipTap Color values only (hex / rgb / rgba). */
 const SAFE_COLOR =
   /^(#[0-9a-f]{3,8}|rgba?\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}(?:\s*,\s*(?:0|1|0?\.\d+))?\s*\))$/i;
@@ -105,6 +102,7 @@ function sanitizeChildren(source: ParentNode, doc: Document): DocumentFragment {
       out.appendChild(cleaned);
     }
   }
+
   return out;
 }
 
@@ -153,6 +151,7 @@ function sanitizeNode(node: Node, doc: Document): Node | null {
     }
 
     out.appendChild(sanitizeChildren(el, doc));
+
     return out;
   }
 
@@ -167,6 +166,7 @@ function sanitizeNode(node: Node, doc: Document): Node | null {
 
     out.setAttribute("style", `color: ${color}`);
     out.appendChild(sanitizeChildren(el, doc));
+
     return out;
   }
 
@@ -183,6 +183,7 @@ function sanitizeNode(node: Node, doc: Document): Node | null {
   }
 
   out.appendChild(sanitizeChildren(el, doc));
+
   return out;
 }
 

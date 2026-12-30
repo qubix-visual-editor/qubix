@@ -42,13 +42,16 @@ export default function PhoneCatalog({ onTemplate }: { onTemplate: Commands["ins
   const blocks = search !== undefined || !templatesOpen;
   const showSections = search !== undefined || templatesOpen;
   const empty = !(blocks && results.length) && !(showSections && sections.length);
+
   function insert(type: string) {
     const result = api.core.drop({ type: "component", componentType: type }, target);
+
     if (typeof result === "string") {
       selectBlock(result);
       collapse(true);
     } else setNotice(result.error.message);
   }
+
   return (
     <div className={styles.catalog} data-templates={!blocks ? "" : undefined}>
       <div className={styles.switcher}>

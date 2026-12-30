@@ -45,6 +45,7 @@ export function PhoneControls({
   };
   const nested = !helpOpen && ["modals", "variables", "json"].includes(tab);
   const title = team ? t("phone.back") : helpOpen ? t("phone.tools") : titles[tab];
+
   return (
     <>
       {!collapsed && (
@@ -92,10 +93,15 @@ export function PhoneDock({ presence, team, setTeam }: Props) {
 
   function navigate(key: (typeof items)[number][0]) {
     setTeam(false);
+
     if (key === "more" && team && !collapsed) return;
+
     if (key === "more" && nested) return toggleHelp();
+
     if (active === key) return collapse(true);
+
     if (key !== "more") return api.openTab(key);
+
     if (helpOpen) collapse(false);
     else toggleHelp();
   }
@@ -130,9 +136,12 @@ export function PhoneDock({ presence, team, setTeam }: Props) {
           onClick={() => {
             if (team && !collapsed) {
               collapse(true);
+
               return;
             }
+
             setTeam(true);
+
             if (!helpOpen) toggleHelp();
             else collapse(false);
           }}

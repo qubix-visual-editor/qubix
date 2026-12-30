@@ -110,6 +110,7 @@ export default function JsonPanel({ draft, setDraft }: Props) {
 
     if (JSON.stringify(result.data, null, 2) === current) {
       edit(current);
+
       return;
     }
 

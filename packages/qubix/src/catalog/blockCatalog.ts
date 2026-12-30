@@ -78,6 +78,7 @@ function compileFields(
   createOverrides?: () => Partial<QubixNode>,
 ) {
   const { schema, defaultProps } = createSchemaAndDefaultsFromFields(fields);
+
   return {
     fields,
     schema,
@@ -85,6 +86,7 @@ function compileFields(
     createOverrides,
     createQubixNode: () => {
       const custom = createOverrides?.();
+
       return {
         ...custom,
         type,
@@ -100,6 +102,7 @@ export function defineBlock<const Type extends string, const Fields extends Fiel
   definition: BlockDefinition<Type, Fields>,
 ): CatalogItem<QubixNode<Type, InferPropsFromFieldDefinitions<Fields>>> {
   const { type, name, description = "", slot, validateSchema, defaultChildren } = definition;
+
   return {
     type,
     ai: definition.ai,
@@ -131,9 +134,12 @@ export function withCatalogProps<
   options?: { validateSchema: Partial<Record<Node["type"], z.ZodMiniType | null>> },
 ): CatalogItem<ExtendedNode<Node, Changes>>[] {
   const patches: Partial<Record<Node["type"], FieldDefinitionsMap>> = changes;
+
   return catalog.map((item) => {
     const { type } = item;
+
     if (!Object.hasOwn(changes, type)) return item;
+
     if (!item.fields) {
       throw new Error(
         `Missing field definitions for ${type}. Use defineBlock before withCatalogProps.`,
@@ -143,6 +149,7 @@ export function withCatalogProps<
     const validators = options?.validateSchema;
     const validateSchema =
       validators && Object.hasOwn(validators, type) ? validators[type] : undefined;
+
     if (item.validateSchema && validateSchema === undefined) {
       throw new Error(
         `withCatalogProps: provide validateSchema for ${type} or pass null to use the generated schema.`,
@@ -150,6 +157,7 @@ export function withCatalogProps<
     }
 
     const fields = { ...item.fields, ...patches[type] };
+
     return {
       ...item,
       ...compileFields(type, fields, item.createOverrides),
@@ -183,10 +191,13 @@ export function defineCatalog<const Nodes extends readonly QubixNode[]>(blocks: 
   [K in keyof Nodes]: CatalogItem<Nodes[K]>;
 }): CatalogItem<Nodes[number]>[] {
   const types = new Set<string>();
+
   for (const block of blocks) {
     if (types.has(block.type)) throw new Error("Duplicate block type: " + block.type);
+
     types.add(block.type);
   }
+
   return [...blocks] as CatalogItem<Nodes[number]>[];
 }
 

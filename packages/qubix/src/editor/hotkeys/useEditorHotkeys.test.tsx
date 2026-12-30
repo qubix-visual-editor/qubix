@@ -25,7 +25,6 @@ const catalog = defineCatalog([
     props: {},
   }),
 ]);
-
 const editor = createEditorFromCatalog({ catalog });
 
 function pageOf(blocks: NonNullable<Parameters<typeof editor.validateConfig>[0]["blocks"]>) {
@@ -105,6 +104,7 @@ describe("embedded editor hotkeys", () => {
     await selectText("Right");
     expect(document.querySelectorAll("[data-selected-frame]")).toHaveLength(2);
     press("d", { ctrlKey: true });
+
     const sizes = () =>
       screen
         .getAllByTestId("page")
@@ -120,10 +120,12 @@ describe("embedded editor hotkeys", () => {
     fireEvent.click(document.body);
     press("Escape");
     expect(document.querySelectorAll("[data-selected-frame]")).toHaveLength(1);
+
     for (const close of screen.getAllByRole("button", { name: /^close$/i }))
       act(() => close.click());
     expect(document.querySelector("[data-editor-editing]")).toBeNull();
     expect(document.querySelector("[data-qubix-embedded-ui]")).toBeNull();
+
     const event = new KeyboardEvent("keydown", { key: "?", bubbles: true, cancelable: true });
 
     document.dispatchEvent(event);
@@ -144,7 +146,9 @@ describe("embedded editor hotkeys", () => {
   it("respects local Escape handlers and leaves external fields alone", async () => {
     await openEditor(pageOf([{ id: "a", type: "text", props: { text: "Hello" }, layout: {} }]));
     await selectText("Hello");
+
     const input = document.createElement("input");
+
     document.body.append(input);
     input.focus();
     fireEvent.keyDown(input, { key: "Escape" });
@@ -192,6 +196,7 @@ describe("embedded editor hotkeys", () => {
       fireEvent.click(screen.getByText("One"), modifier);
 
       press(key, modifier);
+
       const grouped = currentPage().blocks;
 
       expect(grouped).toEqual([expect.objectContaining({ type: "box", children: page.blocks })]);

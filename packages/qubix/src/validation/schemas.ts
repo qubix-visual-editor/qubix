@@ -10,6 +10,7 @@ export {
   textAlignSchema,
   attrSchema,
 } from "./commonSchemas";
+
 import { qubixLayoutSchema } from "./commonSchemas";
 
 export const pageSeoRobotsSchema = z.enum([

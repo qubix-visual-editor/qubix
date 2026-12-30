@@ -18,13 +18,11 @@ const TEXT_ALIGN_ICONS: Record<string, LucideIcon> = {
   right: TextAlignEnd,
   justify: TextAlignJustify,
 };
-
 const BLOCK_ALIGN_ICONS: Record<string, LucideIcon> = {
   left: AlignHorizontalJustifyStart,
   center: AlignHorizontalJustifyCenter,
   right: AlignHorizontalJustifyEnd,
 };
-
 const ALIGNMENT_ARIA_KEYS: Record<string, MessageKey> = {
   left: "properties.alignmentLeft",
   center: "properties.alignmentCenter",

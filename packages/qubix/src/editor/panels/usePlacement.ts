@@ -23,15 +23,18 @@ export function usePlacement(
       top: Math.max(8, Math.min(innerHeight - panel.offsetHeight - 8, top)),
     };
   }
+
   const handle = draggable
     ? {
         onPointerDown(e: PointerEvent<HTMLElement>) {
           if (e.button !== 0 || !e.isPrimary) return;
 
           dragged.current = false;
+
           const { left, top } = ref.current!.getBoundingClientRect();
 
           origin.current = { pointerId: e.pointerId, x: e.clientX, y: e.clientY, left, top };
+
           // Keep the click on the original button when the pointer barely moves.
           const target = (e.target as Element).closest("button") ?? e.currentTarget;
 
@@ -68,11 +71,13 @@ export function usePlacement(
     function fit() {
       if (ref.current) setPosition((p) => p && clamp(p.left, p.top));
     }
+
     const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(fit);
 
     if (ref.current) observer?.observe(ref.current);
 
     window.addEventListener("resize", fit);
+
     return () => {
       observer?.disconnect();
       window.removeEventListener("resize", fit);

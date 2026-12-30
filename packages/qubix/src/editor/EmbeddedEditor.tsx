@@ -27,7 +27,6 @@ type Props = {
 export default function EmbeddedEditor({ options, onClose }: Props) {
   const session = useEditorSession();
   const RichTextField = useLazyPanel(() => import("./inline-editing/RichTextField"));
-
   const commands = createCommands(session);
   const editing = useCanvasEditing(session);
   const drag = useDrag(session);

@@ -32,6 +32,7 @@ it("keeps an invalid nested draft, recovers and updates the open row", async () 
   );
 
   expect(container.querySelector("button button")).toBeNull();
+
   const title = t("lists.itemFallback", { n: 1 });
 
   await user.click(screen.getByRole("button", { name: t("lists.openItem", { title }) }));
@@ -40,6 +41,7 @@ it("keeps an invalid nested draft, recovers and updates the open row", async () 
   fireEvent.change(screen.getByDisplayValue("Invalid"), { target: { value: "Valid" } });
   expect(screen.queryByRole("alert")).toBeNull();
   expect(patch).toHaveBeenLastCalledWith({ props: { items: [{ name: "Valid" }, items[1]] } });
+
   const valid = { name: "Valid" };
   const updated = { ...block, props: { items: [valid, items[1]] } };
 
@@ -93,6 +95,7 @@ it("binds custom controls by path and writes to the current list row after reord
   const patch = vi.fn().mockReturnValue(true);
   const first = { image: "first" };
   const second = { image: "second" };
+
   function panel(slides: { image: string }[]) {
     const block = {
       id: "test",
@@ -100,14 +103,19 @@ it("binds custom controls by path and writes to the current list row after reord
       layout: {},
       props: { image: "main", background: { image: "bg" }, slides },
     };
+
     return <PropertiesPanel block={block} environment={environment} onPatch={patch} />;
   }
+
   const { rerender } = render(panel([first, second]));
+
   expect(screen.getByText("image")).toBeTruthy();
   expect(screen.getByText("background.image")).toBeTruthy();
   expect(screen.queryByText("Hidden renderer")).toBeNull();
   expect(screen.queryByText("Unbound")).toBeNull();
+
   const title = t("lists.itemFallback", { n: 2 });
+
   await user.click(screen.getByRole("button", { name: t("lists.openItem", { title }) }));
   await user.click(screen.getByText("slides.image second"));
   expect(patch).toHaveBeenLastCalledWith({ props: { slides: [first, { image: "new" }] } });
@@ -152,11 +160,15 @@ it("binds custom values to the active device and respects conditional visibility
     resolvedCatalog: catalog,
   } as unknown as EmbeddedEnvironment;
   const patch = vi.fn().mockReturnValue(true);
+
   function panel(mobile: string) {
     const block = { id: "test", type: "hero", layout: {}, props: { aspect: ["wide", mobile] } };
+
     return <PropertiesPanel block={block} environment={environment} onPatch={patch} />;
   }
+
   const { rerender } = render(panel("portrait"));
+
   fireEvent.click(screen.getByText("portrait"));
   expect(patch).toHaveBeenLastCalledWith({ props: { aspect: ["wide", "square"] } });
   rerender(panel("hidden"));

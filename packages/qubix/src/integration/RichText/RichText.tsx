@@ -49,7 +49,6 @@ export const RichText = forwardRef<HTMLDivElement, RichTextComponentProps>(funct
   const colorValue = color ? getValueForMode(color, device) : undefined;
   const resolvedVariant = variant ? getValueForMode(variant, device) : undefined;
   const resolvedTextAlign = resolveTypographyTextAlign({ textAlign }, layout, device);
-
   const rootProps = getQubixRootProps(layout, { type: "richText", styles: blockStyles });
   const containerStyle = useMemo(
     () => (colorValue ? { color: colorValue } : undefined),

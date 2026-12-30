@@ -55,7 +55,6 @@ export function Popup({
   const env = useContext(StyleEnvironment);
   const phone = usePhone();
   const [local, set] = useState(false);
-
   const change = onOpenChange ?? set;
 
   return (
@@ -172,7 +171,6 @@ export function Color({
   reset?: () => void;
 }) {
   const env = useContext(StyleEnvironment);
-
   const { hex, alpha } = colorParts(value);
 
   function update(color: string, a: number) {

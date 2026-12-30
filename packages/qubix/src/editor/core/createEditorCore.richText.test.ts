@@ -23,7 +23,6 @@ describe("headless richText writes", () => {
       ],
       config: { blocks: [] },
     });
-
     const inserted = editor.insert("richText", { content: LEXKIT_HTML });
 
     if ("error" in inserted) throw Error(inserted.error.message);

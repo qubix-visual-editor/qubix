@@ -60,6 +60,7 @@ it("keeps slot names and private adapters local to each editor", () => {
 
     return <div>{items[0]?.title}</div>;
   }
+
   function instance(titlePrefix: string) {
     const entries = defineCatalog([
       defineBlock({ type: "box", name: "Box", component: () => null, props: {} }),
@@ -87,6 +88,7 @@ it("keeps slot names and private adapters local to each editor", () => {
 
     return { create, editor };
   }
+
   const first = instance("Slide");
   const second = instance("Panel");
   const a = first.create("tabs");

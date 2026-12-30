@@ -11,14 +11,12 @@ const node = (id: string, children?: QubixNode[]): QubixNode => ({
   layout: {},
   ...(children ? { children } : {}),
 });
-
 const page = {
   version: "test",
   pageSettings: { layout: undefined },
   blocks: [node("a"), node("b"), node("c", [node("nested")]), node("empty", [])],
   modals: {},
 } as PageConfig;
-
 const layer = (id: string) => ({ type: "layer" as const, id, ids: [id] });
 const component = { type: "component" as const, componentType: "text" };
 const ids = (nodes?: QubixNode[]) => nodes?.map((item) => item.id);
@@ -148,6 +146,7 @@ describe("embedded layer drops", () => {
     } as PageConfig;
 
     expect(positionFor(config, layer("a"), { modalId: "sample", side: "inside" })).toBeUndefined();
+
     const next = applyDrop(config, component, { modalId: "sample", side: "inside" }, node)!.next;
 
     expect(next.blocks).toBe(page.blocks);

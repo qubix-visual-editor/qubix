@@ -12,7 +12,6 @@ const isEditorChrome = (element: Element) =>
       "[data-qubix-embedded-ui], [data-rich-text-format-toolbar], [data-rich-text-link-overlay]",
     ),
   );
-
 const isModalLink = (element: Element) =>
   Boolean(parseModalIdFromHref(element.closest("a")?.getAttribute("href") ?? undefined));
 
@@ -37,6 +36,7 @@ export const pickBlock = (event: MouseEvent, session: InlineEditSession) => {
 
   if (isModalLink(target)) {
     session.latest.current.select(undefined);
+
     return;
   }
 
@@ -60,8 +60,10 @@ export const pickBlock = (event: MouseEvent, session: InlineEditSession) => {
 
   if (current.phone) {
     if (event.type !== "click") return;
+
     if (current.selected !== id || current.selectedIds.length !== 1) {
       current.selectBlock(id, false);
+
       return;
     }
   } else {
@@ -82,12 +84,14 @@ export const pickBlock = (event: MouseEvent, session: InlineEditSession) => {
     locate(current.environment.pageConfig, id)?.block.type === "richText"
   ) {
     if (current.phone) current.collapse(true);
+
     const rect = current.phone && event.detail ? prose.getBoundingClientRect() : null;
 
     session.setRich({
       target: prose,
       tap: rect ? { x: event.clientX - rect.left, y: event.clientY - rect.top } : undefined,
     });
+
     return;
   }
 
@@ -99,6 +103,7 @@ export const pickBlock = (event: MouseEvent, session: InlineEditSession) => {
 
   if (plain?.dataset.editableText) {
     if (current.phone) current.collapse(true);
+
     startInlineEdit(plain, id, plain.dataset.editableText, session);
   }
 };

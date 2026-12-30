@@ -30,6 +30,7 @@ import styles from "./layers.module.css";
 import type { QubixNode } from "../../validation";
 import type { StartDrag } from "../dnd/useDrag";
 import type { EmbeddedEnvironment } from "../provider/context";
+
 type SelectEvent = { metaKey: boolean; ctrlKey: boolean };
 type Props = {
   environment: EmbeddedEnvironment;
@@ -55,6 +56,7 @@ type RowProps = Props & {
   modalId?: string;
   query: string;
 };
+
 function matches(env: EmbeddedEnvironment, node: QubixNode, query: string): boolean {
   return (
     !query ||
@@ -65,6 +67,7 @@ function matches(env: EmbeddedEnvironment, node: QubixNode, query: string): bool
     !!node.children?.some((n) => matches(env, n, query))
   );
 }
+
 function Row(props: RowProps) {
   const { node, environment, selected, selectedIds, modalId, onSelect } = props;
   const { resolvedCatalog } = environment;
@@ -93,6 +96,7 @@ function Row(props: RowProps) {
   };
   const drag = (e: React.PointerEvent) => {
     if (!node) return;
+
     const ids = selectionForDrag(selectedIds, node.id);
 
     props.start(
@@ -276,6 +280,7 @@ export default function LayersPanel(props: Props) {
   const [search, setSearch] = useState("");
   const query = search.trim().toLowerCase();
   const canvas = activeCanvas(props.environment.pageConfig, props.environment.openedModalId);
+
   if (phone && moving && props.selected) {
     return (
       <MovePicker
@@ -289,6 +294,7 @@ export default function LayersPanel(props: Props) {
       />
     );
   }
+
   const title =
     canvas.modalId && canvas.title ? modalContextLabel(canvas.title) : t("embedded.page");
   const row = {
@@ -299,6 +305,7 @@ export default function LayersPanel(props: Props) {
     query,
     modalId: canvas.modalId,
   };
+
   return (
     <>
       {phone && (
@@ -307,6 +314,7 @@ export default function LayersPanel(props: Props) {
           aria-pressed={multi}
           onClick={() => {
             if (multi && props.selected) props.onSelect(props.selected);
+
             setMulti(!multi);
           }}
         >

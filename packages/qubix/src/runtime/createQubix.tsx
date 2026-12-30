@@ -13,27 +13,32 @@ import type { EditorProviderProps, UseEditorOptions } from "../editor/types";
 import type { PageConfigWithQubixNodes, QubixNode } from "../validation";
 
 type DataMap = Record<string, unknown>;
+
 export type QubixPageProps<
   Node extends QubixNode = QubixNode,
   Data extends DataMap = DataMap,
 > = Omit<EditorProviderProps<Node, Data>, "persistence" | "onChange"> & {
   onChange?: (page: PageConfigWithQubixNodes<Node>) => void;
 };
+
 export type QubixEditorProps<Node extends QubixNode = QubixNode> = UseEditorOptions & {
   onSave?: (page: PageConfigWithQubixNodes<Node>) => Promise<void> | void;
   onPublish?: (page: PageConfigWithQubixNodes<Node>) => Promise<void> | void;
   uploadFile?: UploadFileHandler;
 };
+
 export type LazyEditorOptions<Node extends QubixNode = QubixNode> = Pick<
   CreateEditorFromCatalogParams<Node>,
   "listSearchAdapters" | "templates" | "supportsHeight" | "colorPresets"
 >;
+
 export type CreateQubixOptions<
   Node extends QubixNode = QubixNode,
   Data extends DataMap = DataMap,
 > = CreateEditorFromCatalogParams<Node, Data> & {
   loadEditorOptions?: () => Promise<LazyEditorOptions<Node>>;
 };
+
 export type Qubix<Node extends QubixNode = QubixNode, Data extends DataMap = DataMap> = {
   Page: ComponentType<QubixPageProps<Node, Data>>;
   Editor: ComponentType<QubixEditorProps<Node>>;
@@ -46,7 +51,6 @@ export function createQubix<Node extends QubixNode = QubixNode, Data extends Dat
 ): Qubix<Node, Data> {
   const { loadEditorOptions, ...params } = options;
   const { usePage, createBlock, validateConfig } = prepareCatalog<Node, Data>(params);
-
   const PageContext = createContext<PageState<Node> | null>(null);
 
   function useParentPage() {

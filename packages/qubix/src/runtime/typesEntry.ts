@@ -1,4 +1,5 @@
 export * from "./index";
+
 export type {
   PublicPageRuntimeFromCatalog,
   RenderPageFromCatalog,

@@ -3,6 +3,7 @@ import { getValueForMode } from "./deviceValue";
 import type { QubixNode } from "../validation";
 
 export type HiddenOn = "desktop" | "mobile" | "both";
+
 export function hiddenOn(block: QubixNode): HiddenOn | undefined {
   const hidden = block.layout?.hidden;
 
@@ -47,5 +48,6 @@ export function revealHidden<Node extends QubixNode>(blocks: Node[]): Node[] {
       ...(hidden && { layout: { ...node.layout, hidden: undefined } }),
     };
   });
+
   return result ?? blocks;
 }

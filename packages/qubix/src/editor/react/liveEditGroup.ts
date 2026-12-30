@@ -4,7 +4,6 @@ const LIVE_EDIT_SELECTOR = [
   "[contenteditable=true]",
   "[data-inline-input]",
 ].join(",");
-
 const groups = new WeakMap<Element, symbol>();
 
 export function liveEditGroup() {
@@ -23,5 +22,6 @@ export function liveEditGroup() {
   const group = Symbol();
 
   groups.set(input, group);
+
   return group;
 }

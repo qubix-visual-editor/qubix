@@ -28,10 +28,12 @@ describe("insertion preview", () => {
     const anchor = document.createElement("div");
 
     document.body.append(anchor);
+
     const gap = createDropGap("Text");
     const target = hit(anchor, "before");
 
     gap.show(target);
+
     const slot = anchor.previousElementSibling!;
 
     expect(slot.textContent).toBe("Text");
@@ -44,6 +46,7 @@ describe("insertion preview", () => {
 
   it("places a sibling after the whole expanded layer and a child in its branch", () => {
     document.body.innerHTML = "<div data-layer-row></div><div data-layer-branch><div></div></div>";
+
     const anchor = document.body.firstElementChild as HTMLElement;
     const branch = anchor.nextElementSibling!;
     const gap = createDropGap("Box");
@@ -59,6 +62,7 @@ describe("insertion preview", () => {
   it("reserves a horizontal flex item next to the drop cell", () => {
     document.body.innerHTML =
       '<div data-qubix-drop-parent data-qubix-layout="row" class="qubix-layout-container" style="display:flex;flex-direction:row"><div data-qubix-drop-cell><div data-qubix-node-scope="local"></div></div></div>';
+
     const anchor = document.querySelector<HTMLElement>("[data-qubix-node-scope]")!;
     const gap = createDropGap("Text");
     const cell = anchor.closest<HTMLElement>("[data-qubix-drop-cell]")!;
@@ -73,6 +77,7 @@ describe("insertion preview", () => {
   it("inserts an inside gap into the marked drop parent, including an empty slot", () => {
     document.body.innerHTML =
       '<div data-qubix-node-id="box" data-qubix-node-scope="local"><div data-qubix-drop-parent data-qubix-layout="column"></div></div>';
+
     const anchor = document.body.firstElementChild as HTMLElement;
     const parent = anchor.firstElementChild as HTMLElement;
     const gap = createDropGap("Text");

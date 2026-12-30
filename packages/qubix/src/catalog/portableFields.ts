@@ -27,6 +27,7 @@ export type Field = {
 export function describe(schema: z.core.$ZodType, partial: () => void, depth = 0): Field {
   if (depth > 16) {
     partial();
+
     return { type: "unknown" };
   }
 
@@ -62,6 +63,7 @@ export function describe(schema: z.core.$ZodType, partial: () => void, depth = 0
       return { type: "enum", options: Object.values(def.entries) };
     case "union": {
       const variants = def.options.map(child);
+
       if (
         variants.every((v) => v.type === "enum") &&
         variants.every((v) => !v.nullable && !v.optional)
@@ -71,6 +73,7 @@ export function describe(schema: z.core.$ZodType, partial: () => void, depth = 0
 
       return { type: "union", variants };
     }
+
     case "array":
       return { type: "array", items: child(def.element), ...limits };
     case "object":
@@ -84,6 +87,7 @@ export function describe(schema: z.core.$ZodType, partial: () => void, depth = 0
       return { type: def.type, ...limits };
     default:
       partial();
+
       return { type: "unknown" };
   }
 }
@@ -97,44 +101,60 @@ export function restoreFields(fields: Record<string, Field>) {
 
 function restore(field: Field): z.ZodMiniType {
   let schema: z.ZodMiniType;
+
   switch (field.type) {
     case "string":
     case "array": {
       let base = field.type === "array" ? z.array(restore(field.items)) : z.string();
+
       if (field.min !== undefined) {
         base = base.check(z.minLength(field.min));
       }
+
       if (field.max !== undefined) {
         base = base.check(z.maxLength(field.max));
       }
+
       schema = base;
+
       break;
     }
+
     case "number": {
       let value = z.number();
+
       if (field.min !== undefined) {
         value = value.check(z.gte(field.min));
       }
+
       if (field.max !== undefined) {
         value = value.check(z.lte(field.max));
       }
+
       schema = value;
+
       break;
     }
+
     case "boolean":
       schema = z.boolean();
+
       break;
     case "enum":
       schema = z.literal(field.options as (string | number | boolean | null)[]);
+
       break;
     case "union":
       schema = z.union(field.variants.map(restore));
+
       break;
     case "object":
       schema = restoreFields(field.fields);
+
       break;
     case "unknown":
       schema = z.unknown();
+
       break;
     default:
       throw new Error("Unsupported catalog field");
@@ -143,11 +163,14 @@ function restore(field: Field): z.ZodMiniType {
   if (field.nullable) {
     schema = z.nullable(schema);
   }
+
   if (field.optional) {
     schema = z.optional(schema);
   }
+
   if (field.applyDefault && field.default !== undefined && !field.optional) {
     schema = z._default(schema, field.default);
   }
+
   return schema;
 }

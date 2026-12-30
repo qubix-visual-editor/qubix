@@ -31,6 +31,7 @@ export {
   type DefaultChildrenFactory,
   type CreateQubixNodeFromCatalog,
 } from "../catalog/blockCatalog";
+
 export type { CustomFieldRenderContext, CustomFieldRenderer, FieldPath } from "./customFields";
 
 type BlockEditorMetadata<Node extends QubixNode = QubixNode> = {
@@ -65,6 +66,7 @@ type BlockDefinition<Type extends string, Fields extends FieldDefinitionsMap> = 
 
 function createDefaultLayerIcon(name: string): JSX.Element {
   const mark = name.slice(0, 3).trim().toUpperCase() || "BLK";
+
   return React.createElement("div", { className: catalogStyles.defaultLayerIcon }, mark);
 }
 
@@ -110,6 +112,7 @@ export function withCatalogComponents<Node extends QubixNode>(
       getLayerName: override?.getLayerName ?? existing.getLayerName ?? defaults?.getLayerName,
       fields: override?.fields ? { ...existing.fields, ...override.fields } : existing.fields,
     };
+
     return { ...item, component: components[item.type], editor };
   });
 }
@@ -118,7 +121,9 @@ export function defineBlock<const Type extends string, const Fields extends Fiel
   definition: BlockDefinition<Type, Fields>,
 ): QubixNodeCatalogItem<QubixNode<Type, InferPropsFromFieldDefinitions<Fields>>> {
   type Node = QubixNode<Type, InferPropsFromFieldDefinitions<Fields>>;
+
   const item = defineDataBlock(definition);
+
   return {
     ...item,
     component: definition.component as ComponentsMap<Node>[Type],

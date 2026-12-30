@@ -5,6 +5,7 @@ import * as z from "zod/mini";
 import { createEditorCore } from "../../core";
 
 const hero = (id: string) => ({ id, type: "hero", layout: {}, props: { title: "{{brand}}" } });
+
 function makeEditor() {
   return createEditorCore({
     catalog: [
@@ -18,11 +19,15 @@ function makeEditor() {
 it("groups, edits and ungroups siblings in tree order with one notification per command", () => {
   const editor = makeEditor();
   const notify = vi.fn();
+
   editor.subscribe(notify);
+
   const box = editor.group(["b", "a"]);
+
   if (typeof box !== "string") {
     throw Error(box.error.message);
   }
+
   expect(editor.getConfig().blocks[0].children?.map((b) => b.id)).toEqual(["a", "b"]);
   expect(editor.patchMany(["a", "b"], (b) => ({ props: { title: b.id } }))).toBe(true);
   expect(notify).toHaveBeenCalledTimes(2);
@@ -31,10 +36,13 @@ it("groups, edits and ungroups siblings in tree order with one notification per 
   expect(editor.ungroup(box)).toEqual(["a", "b"]);
   expect(editor.moveMany(["a", "b"], 1)).toBe(true);
   expect(editor.getConfig().blocks.map((b) => b.id)).toEqual(["c", "a", "b"]);
+
   const copies = editor.duplicateMany(["a", "b"]);
+
   if (!Array.isArray(copies)) {
     throw Error(copies.error.message);
   }
+
   expect(copies).toHaveLength(2);
   expect(editor.removeMany(copies)).toBe(true);
   expect(editor.getConfig().blocks).toHaveLength(3);
@@ -43,6 +51,7 @@ it("groups, edits and ungroups siblings in tree order with one notification per 
 it("applies a document and variable changes atomically, including modal references", () => {
   const editor = makeEditor();
   const before = editor.getConfig();
+
   expect(
     editor.batch(() => {
       editor.applyConfig({ ...before, modals: { promo: { blocks: [hero("m")] } } });
@@ -51,7 +60,9 @@ it("applies a document and variable changes atomically, including modal referenc
       editor.toggleVisibility("b", "mobile");
     }),
   ).toBe(true);
+
   const page = editor.getConfig();
+
   expect(page.vars).toEqual({ company: "New" });
   expect(page.blocks[0].layerTitle).toBe("Header");
   expect(page.blocks[1].layout.hidden).toEqual([false, true]);
@@ -59,7 +70,9 @@ it("applies a document and variable changes atomically, including modal referenc
   expect(editor.undo()).toBe(true);
   expect(editor.getConfig()).toEqual(before);
   expect(editor.canUndo()).toBe(false);
+
   const snapshot = editor.getSnapshot();
+
   expect(
     editor.batch(() => {
       editor.removeVariable("brand");
@@ -75,13 +88,17 @@ it("applies a document and variable changes atomically, including modal referenc
 it("pastes, inserts templates and moves layers without browser dependencies", () => {
   const editor = makeEditor();
   const modalId = editor.createModal("Promo");
+
   if (typeof modalId !== "string") {
     throw Error(modalId.error.message);
   }
+
   const id = editor.paste(hero("a"), { modalId });
+
   if (typeof id !== "string") {
     throw Error(id.error.message);
   }
+
   expect(id).not.toBe("a");
   expect(editor.insertTemplate({ blocks: [hero("b")] }, { after: id })).toBe(true);
   expect(editor.getConfig().modals[modalId].blocks).toHaveLength(2);
@@ -113,6 +130,7 @@ it("resolves the modal from the anchor and rejects conflicting positions atomica
   }
 
   const blocks = editor.getConfig().modals[modalId].blocks;
+
   expect(blocks.map((block) => block.id)).toEqual([anchor, inserted.id]);
 
   const before = editor.getSnapshot();
@@ -128,12 +146,19 @@ it("resolves the modal from the anchor and rejects conflicting positions atomica
 it("inserts a section inside a selected container or before a child in one undo step", () => {
   const editor = makeEditor();
   const box = editor.group(["a", "b"]);
+
   if (typeof box !== "string") throw Error(box.error.message);
+
   const section = { blocks: [hero("template")] };
+
   expect(editor.insertTemplate(section, { id: box, side: "inside" })).toBe(true);
+
   const children = () => editor.getConfig().blocks[0].children?.map((node) => node.id);
+
   expect(children()).toEqual(["a", "b", expect.any(String)]);
+
   const previous = children();
+
   expect(editor.insertTemplate(section, { id: "a", side: "before" })).toBe(true);
   expect(children()?.slice(1)).toEqual(previous);
   editor.undo();

@@ -15,7 +15,6 @@ const node = (id: string): QubixNode => ({
   props: {},
   layout: {},
 });
-
 const page = {
   version: "1.0.0",
   blocks: [node("page-block")],

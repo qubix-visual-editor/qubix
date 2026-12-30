@@ -74,6 +74,7 @@ function VariableForm({ initial, vars, onSave, onCancel }: FormProps) {
     <form
       onSubmit={(event) => {
         event.preventDefault();
+
         if (valid) onSave({ ...initial, name: key, value });
       }}
     >

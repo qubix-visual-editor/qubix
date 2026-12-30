@@ -13,7 +13,9 @@ export type RuntimeActionContext = {
 };
 
 export type RuntimeActionHandler = (context: RuntimeActionContext) => void;
+
 type RuntimeActionsMap = Record<string, RuntimeActionHandler>;
+
 export type RuntimeNodeResolver = (nodeId: string) => QubixNode | undefined;
 
 export function handleRuntimeLinkClick({
@@ -47,6 +49,7 @@ export function handleRuntimeLinkClick({
     event.preventDefault();
     event.stopPropagation();
     openModal?.(modalId);
+
     return true;
   }
 

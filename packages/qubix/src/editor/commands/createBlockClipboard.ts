@@ -16,7 +16,6 @@ export function createBlockClipboard(session: Session, selectedBlock: SelectedBl
     setNotice,
   } = session;
   const { block } = selectedBlock;
-
   const copy = async () => {
     if (!block) {
       return;
@@ -28,7 +27,6 @@ export function createBlockClipboard(session: Session, selectedBlock: SelectedBl
       setNotice(t("embedded.failed"));
     }
   };
-
   const paste = (text: string) => {
     const payload = parseClipboardPayload(
       text,
@@ -54,6 +52,7 @@ export function createBlockClipboard(session: Session, selectedBlock: SelectedBl
       }
 
       select(undefined);
+
       return true;
     }
 
@@ -67,6 +66,7 @@ export function createBlockClipboard(session: Session, selectedBlock: SelectedBl
     }
 
     selectBlock(id);
+
     return true;
   };
 

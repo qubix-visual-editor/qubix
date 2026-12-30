@@ -2,6 +2,7 @@ export function loadVideoAspect(url: string, signal?: AbortSignal): Promise<stri
   return new Promise((resolve, reject) => {
     if (signal?.aborted) {
       reject(new DOMException("Aborted", "AbortError"));
+
       return;
     }
 
@@ -15,7 +16,6 @@ export function loadVideoAspect(url: string, signal?: AbortSignal): Promise<stri
       video.load();
       reject(new DOMException("Aborted", "AbortError"));
     };
-
     const cleanup = () => {
       video.onloadedmetadata = null;
       video.onerror = null;
@@ -27,6 +27,7 @@ export function loadVideoAspect(url: string, signal?: AbortSignal): Promise<stri
 
       if (video.videoWidth === 0 || video.videoHeight === 0) {
         reject(new Error("video_zero_dimensions"));
+
         return;
       }
 

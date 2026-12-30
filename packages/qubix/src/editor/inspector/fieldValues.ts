@@ -64,6 +64,7 @@ export function fieldValues(
         }),
     };
   }
+
   return { fields, values, mode, getProp, setProp, bind };
 }
 
@@ -75,6 +76,7 @@ function isResponsive(field?: EditorFieldMetadata) {
 
 export function listDefaults(schema: unknown) {
   const defaults: Values = {};
+
   let hasFields = false;
 
   for (const [key, definition] of Object.entries(getSchemaShape(schema))) {
@@ -84,5 +86,6 @@ export function listDefaults(schema: unknown) {
 
     defaults[key] = field && "defaultValue" in field ? field.defaultValue : undefined;
   }
+
   return hasFields ? () => structuredClone(defaults) : undefined;
 }

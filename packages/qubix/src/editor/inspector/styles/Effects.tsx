@@ -70,11 +70,9 @@ export function GradientEditor({ value, change }: Props) {
   if (!g) return <Custom value={value} change={change} />;
 
   const names = [t("styles.linear"), t("styles.radial")];
-
   const edit = (patch: Partial<Gradient>) => change(gradientCSS({ ...g, ...patch }));
   const update = (index: number, patch: Partial<Stop>) =>
     edit({ stops: g.stops.map((s, i) => (i === index ? { ...s, ...patch } : s)) });
-
   const add = (position: number) =>
     edit({
       stops: [...g.stops, { color: "#ffffff", position }].sort((a, b) => a.position - b.position),

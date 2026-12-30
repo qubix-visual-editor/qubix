@@ -17,7 +17,6 @@ const alignmentToJustify: Record<string, string> = {
   center: "center",
   right: "end",
 };
-
 const flexLayoutClasses: Record<string, string> = {
   column: styles.flexCol,
   "column-reverse": styles.flexColReverse,

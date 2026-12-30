@@ -39,6 +39,7 @@ function validateChildReplacement(page: PageConfig, parent: QubixNode, children:
   }
 
   collectRetainedIds(page.blocks);
+
   for (const modal of Object.values(page.modals)) {
     collectRetainedIds(modal.blocks);
   }
@@ -178,6 +179,7 @@ export function createBlockCommands<Node extends QubixNode>(context: CommandCont
     }
 
     const copy = locate(getConfig(), copies[0]);
+
     return copy ? (copy.block as Node) : failure("invalid", "Cannot duplicate block: " + id);
   }
 
@@ -237,6 +239,7 @@ export function createBlockCommands<Node extends QubixNode>(context: CommandCont
     }
 
     const result = ungroupBlock(getConfig(), id);
+
     return result ? publish(result.config, result.ids) : failure("invalid", "Expected a box block");
   }
 

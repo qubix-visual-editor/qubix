@@ -7,7 +7,6 @@ import type { PageConfig, QubixNode } from "../../../validation";
 
 const LEXKIT_HTML =
   "<p class='lexkit-paragraph'><span style='white-space: pre-wrap;'>Линия&nbsp;Hair Therapy создана по тем же принципам, что и знаменитый уход&nbsp;Clarins&nbsp;за лицом: собственное производство во Франции, натуральные компоненты и доказанная эффективность формул. В коллекцию вошли 5 средств.&nbsp;</span></p>";
-
 const CANONICAL_HTML =
   "<p>Линия&nbsp;Hair Therapy создана по тем же принципам, что и знаменитый уход&nbsp;Clarins&nbsp;за лицом: собственное производство во Франции, натуральные компоненты и доказанная эффективность формул. В коллекцию вошли 5 средств.&nbsp;</p>";
 
@@ -45,7 +44,6 @@ describe("sanitizeRichTextBlock", () => {
       layout: {},
       children: [nested],
     };
-
     const patched = sanitizeRichTextBlock(parent);
 
     expect(patched.children?.[0]?.props).toEqual({
@@ -78,7 +76,6 @@ describe("sanitizeRichTextPage", () => {
         },
       },
     } as PageConfig;
-
     const patched = sanitizeRichTextPage(config);
 
     expect(patched.blocks[0]?.props).toEqual({

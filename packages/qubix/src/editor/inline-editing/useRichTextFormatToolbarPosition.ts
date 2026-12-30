@@ -109,6 +109,7 @@ export function useRichTextFormatToolbarPosition({
         previous = undefined;
         moveAt = undefined;
         commit({ top: 0, left: 0, visible: false, openPanelsUpward: false, animate: false });
+
         return;
       }
 
@@ -126,12 +127,14 @@ export function useRichTextFormatToolbarPosition({
         current.openPanelsUpward === next.openPanelsUpward
       ) {
         moveAt = undefined;
+
         return;
       }
 
       if (!current?.visible || now < scrollUntil || layoutChanged || prefersReducedMotion()) {
         moveAt = undefined;
         commit(next);
+
         return;
       }
 
@@ -139,6 +142,7 @@ export function useRichTextFormatToolbarPosition({
 
       if (moveAt === undefined) {
         commit(next);
+
         return;
       }
 
@@ -147,6 +151,7 @@ export function useRichTextFormatToolbarPosition({
       // Enable the CSS transition one frame before changing coordinates.
       if (!current.animate) {
         commit({ ...current, animate: true });
+
         return;
       }
 

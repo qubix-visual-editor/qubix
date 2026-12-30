@@ -35,6 +35,7 @@ export function useToolbarPopovers(
 
       close(false);
     }
+
     function escape(event: KeyboardEvent) {
       if (event.key !== "Escape" || event.defaultPrevented) return;
 
@@ -42,8 +43,10 @@ export function useToolbarPopovers(
       event.stopPropagation();
       close();
     }
+
     document.addEventListener("pointerdown", outside);
     element.addEventListener("keydown", escape);
+
     return () => {
       document.removeEventListener("pointerdown", outside);
       element.removeEventListener("keydown", escape);
@@ -87,6 +90,7 @@ export function useOptionPopover(activeOptionIndex: number, count: number, isOpe
     }
 
     const option = optionRefs.current[Math.max(activeOptionIndex, 0)];
+
     // Moving focus out of the editor dismisses the phone keyboard.
     if (
       option?.closest("[data-phone-toolbar]") &&
@@ -94,7 +98,9 @@ export function useOptionPopover(activeOptionIndex: number, count: number, isOpe
     ) {
       return;
     }
+
     option?.focus();
   }, [activeOptionIndex, isOpen]);
+
   return { registerOption, focusOption };
 }

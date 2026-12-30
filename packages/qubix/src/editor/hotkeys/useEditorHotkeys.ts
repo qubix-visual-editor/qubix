@@ -29,20 +29,17 @@ export function useEditorHotkeys(
     const owner = createHotkeyOwner(scope);
     const controller = new AbortController();
     const options = { capture: true, signal: controller.signal };
-
     const onKeyDown = (event: KeyboardEvent) => {
       if (!latest.current.session.api.repairing && event.key !== "Escape" && owner.owns(event)) {
         handleEditorKeyDown(event, latest.current);
       }
     };
-
     // Let inputs and menus handle Escape before clearing the canvas selection.
     const onEscape = (event: KeyboardEvent) => {
       if (!latest.current.session.api.repairing && event.key === "Escape" && owner.owns(event)) {
         handleEditorKeyDown(event, latest.current);
       }
     };
-
     const onPaste = (event: ClipboardEvent) => {
       if (!latest.current.session.api.repairing && owner.owns(event)) {
         handleEditorPaste(event, latest.current);
@@ -52,6 +49,7 @@ export function useEditorHotkeys(
     for (const name of ACTIVATE_EVENTS) {
       window.addEventListener(name, owner.activate, options);
     }
+
     document.addEventListener("keydown", onKeyDown, options);
     document.addEventListener("keydown", onEscape, { signal: controller.signal });
     document.addEventListener("paste", onPaste, options);

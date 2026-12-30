@@ -93,6 +93,7 @@ export function UrlField({
       const task = new AbortController();
 
       pending.current = task;
+
       const load = field.accept?.some((entry) => entry.startsWith("video"))
         ? loadVideoAspect
         : loadImageAspect;
@@ -106,6 +107,7 @@ export function UrlField({
         .catch(() => {
           /* The URL remains editable without dimensions. */
         });
+
       return;
     }
 
@@ -127,11 +129,14 @@ export function UrlField({
 
     setUploadError("");
     setUploading(true);
+
     try {
       pending.current?.abort();
+
       const task = new AbortController();
 
       pending.current = task;
+
       const url = await upload(file);
 
       if (!task.signal.aborted) {

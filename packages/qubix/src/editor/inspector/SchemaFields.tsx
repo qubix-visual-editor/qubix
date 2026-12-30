@@ -48,10 +48,12 @@ export function SchemaFields({ schema, values, write, draft, ...context }: Props
       context.renderers && Object.hasOwn(context.renderers, path)
         ? context.renderers[path]
         : undefined;
+
     if (field.type === "custom" && !renderer) return null;
 
     const warning = variableWarning(values[key], context.environment.pageConfig?.vars);
     const inlineOnly = draft && context.block.type === "richText" && key === "content";
+
     if (inlineOnly && !warning) return null;
 
     const showLabel = field.type !== "unwrapObject" && field.type !== "list";

@@ -26,6 +26,7 @@ it("cancels stale list queries on replacement and unmount", async () => {
     key: "picker",
     search: ({ signal }: { signal: AbortSignal }) => {
       signals.push(signal);
+
       return Promise.resolve([signals.length]);
     },
   };

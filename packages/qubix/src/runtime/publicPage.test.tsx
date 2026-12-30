@@ -26,21 +26,17 @@ const catalog = defineCatalog([
 
 it("keeps the public canvas and open modal when the editor becomes available", async () => {
   const loadEditorOptions = vi.fn(async () => ({}));
-
   const qubix = createQubix({
     catalog,
     loadEditorOptions,
     renderModal: ({ isOpen }) => (isOpen ? <input aria-label="Coupon" /> : null),
   });
-
   const config = {
     version: "1.0.0",
     blocks: [qubix.createBlock("promo")],
     modals: { promo: { title: "Coupon", blocks: [] } },
   };
-
   const view = render(<qubix.Page config={config} />);
-
   const canvas = view.container.querySelector("[data-qubix-container]");
 
   expect(canvas).toBeTruthy();

@@ -72,6 +72,7 @@ export function ancestorChain(config: PageConfig, id: string | undefined): Qubix
   if (!location) return [];
 
   const chain: QubixNode[] = [];
+
   let nodes = canvasFor(config, location.modalId).blocks;
 
   for (const index of location.path) {

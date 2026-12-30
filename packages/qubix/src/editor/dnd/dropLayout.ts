@@ -6,7 +6,9 @@ import {
 } from "../../integration/qubixDrop";
 
 export const DROP_PARENT = `[${QUBIX_DROP_PARENT_ATTR}]`;
+
 export const DROP_CELL = `[${QUBIX_DROP_CELL_ATTR}]`;
+
 const NODE = "[data-qubix-node-id][data-qubix-node-scope]";
 const OWNER = "[data-qubix-drop-owner]";
 const ROOT = "[data-qubix-drop-root]";
@@ -125,6 +127,7 @@ export function visibleChildIds(parent: HTMLElement, scope: string) {
 
     if (id) ids.push(id);
   }
+
   return ids;
 }
 

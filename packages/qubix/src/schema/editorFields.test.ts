@@ -201,7 +201,6 @@ describe("field builders", () => {
         label: "Custom",
       },
     });
-
     const metadata = getEditorFieldMetadata(customField.schema as unknown as z.core.$ZodType);
 
     expect(metadata).toMatchObject({
@@ -217,7 +216,6 @@ describe("field builders", () => {
       label: "Aspect ratio",
       visibility: true,
     });
-
     const metadata = getEditorFieldMetadata(customField.schema as unknown as z.core.$ZodType);
 
     expect(metadata).toMatchObject({
@@ -239,7 +237,6 @@ describe("field builders", () => {
       default: [],
       createDefaultItem,
     });
-
     const metadata = getEditorFieldMetadata(listField.schema as unknown as z.core.$ZodType);
 
     expect(metadata).toMatchObject({
@@ -276,7 +273,6 @@ describe("field builders", () => {
         getOptionLabel: (item) => String((item as { name?: string }).name ?? "Product"),
       },
     );
-
     const metadata = getEditorFieldMetadata(schema as unknown as z.core.$ZodType);
 
     expect(metadata).toMatchObject({
@@ -296,7 +292,6 @@ describe("field builders", () => {
       label: "Count",
       inputType: "number",
     });
-
     const metadata = getEditorFieldMetadata(schema as unknown as z.core.$ZodType);
 
     expect(metadata?.type).toBe("input");
@@ -314,7 +309,6 @@ describe("field builders", () => {
       inputType: "number",
       parse: customParse,
     });
-
     const metadata = getEditorFieldMetadata(schema as unknown as z.core.$ZodType);
 
     expect(metadata?.type).toBe("input");
@@ -920,7 +914,6 @@ describe("field builders", () => {
     const brandLogo = field.custom({
       schema: z.optional(z.string()),
     });
-
     const { schema, defaultProps } = createSchemaAndDefaultsFromFields({
       brandLogo,
     });
@@ -935,7 +928,6 @@ describe("field builders", () => {
       schema: deviceTupleSchema(z.string()),
       responsive: true,
     });
-
     const { schema, defaultProps } = createSchemaAndDefaultsFromFields({
       aspect: aspectField,
     });
@@ -980,7 +972,6 @@ describe("field builders", () => {
       price: field.number({ label: "Price", default: 0, responsive: false }),
       alt: field.textarea({ label: "Alt" }),
     });
-
     const partialProduct = {
       id: 1,
       slug: "product",

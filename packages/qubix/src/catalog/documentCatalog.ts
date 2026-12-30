@@ -52,7 +52,6 @@ export function createQubixNodeFactory<Node extends QubixNode = QubixNode>(
     DocumentCatalogItem<Node>
   >;
   const creatingWithCustom = new Set<Node["type"]>();
-
   const createQubixNode = <Type extends Node["type"]>(
     type: Type,
     { props, layout, children }: CreateBlockOptions<Node, Type> = {},
@@ -60,10 +59,12 @@ export function createQubixNodeFactory<Node extends QubixNode = QubixNode>(
     const item = catalogByType[type];
     const defaultProps = (item?.defaultProps as Partial<CatalogNode<Node, Type>["props"]>) ?? {};
     const canUseCustomCreate = item?.createQubixNode && !creatingWithCustom.has(type);
+
     let customBlock: CatalogNode<Node, Type> | undefined;
 
     if (canUseCustomCreate) {
       creatingWithCustom.add(type);
+
       try {
         customBlock = item.createQubixNode?.() as CatalogNode<Node, Type> | undefined;
       } finally {
@@ -73,6 +74,7 @@ export function createQubixNodeFactory<Node extends QubixNode = QubixNode>(
 
     const baseProps =
       (customBlock?.props as Partial<CatalogNode<Node, Type>["props"]> | undefined) ?? {};
+
     let resolvedChildren = children ?? customBlock?.children;
 
     if (resolvedChildren === undefined && item?.defaultChildren) {

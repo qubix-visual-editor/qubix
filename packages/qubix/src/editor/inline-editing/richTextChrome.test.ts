@@ -7,6 +7,7 @@ describe("richTextChrome selectors", () => {
     const host = document.createElement("div");
 
     host.innerHTML = '<div role="listbox"><div role="option">Add to cart</div></div>';
+
     const option = host.querySelector("[role='option']");
     const listbox = host.querySelector("[role='listbox']");
 

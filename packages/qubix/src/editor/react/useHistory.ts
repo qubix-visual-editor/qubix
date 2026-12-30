@@ -38,7 +38,6 @@ export function useHistory(
 
     return { core, bind, finish, connect, attach, applyRemote, richText };
   });
-
   const { core, finish } = session;
   const snapshot = useSyncExternalStore(core.subscribe, core.getSnapshot, core.getSnapshot);
 

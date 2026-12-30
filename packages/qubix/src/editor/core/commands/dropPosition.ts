@@ -44,6 +44,7 @@ function movingLayers(blocks: QubixNode[], item: LayerDragItem) {
 
     return remaining.size === 0;
   });
+
   return remaining.size ? undefined : moving;
 }
 
@@ -61,6 +62,7 @@ function dropIndex(target: Target, siblings: QubixNode[], dest: BlockLocation | 
         return i + 1;
       }
     }
+
     return siblings.length;
   }
 

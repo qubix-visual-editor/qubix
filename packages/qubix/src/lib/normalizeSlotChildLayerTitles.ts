@@ -43,6 +43,7 @@ export function titleChangedSlots(
 
       const prior = old?.children ?? [];
       const children = visit(prior, block.children);
+
       let updated = children === block.children ? block : { ...block, children };
 
       if (
@@ -57,12 +58,14 @@ export function titleChangedSlots(
         result[index] = updated;
       }
     });
+
     return result ?? after;
   }
 
   if (!prefixes.size || previous === next) return next;
 
   const blocks = visit(previous.blocks, next.blocks);
+
   let modals = next.modals;
 
   if (previous.modals !== modals) {

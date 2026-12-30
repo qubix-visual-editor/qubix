@@ -23,6 +23,7 @@ function mountTarget(id: string) {
   target.getClientRects = () => [{ width: 120, height: 40 }] as unknown as DOMRectList;
   target.scrollIntoView = vi.fn();
   document.body.append(target);
+
   return target;
 }
 

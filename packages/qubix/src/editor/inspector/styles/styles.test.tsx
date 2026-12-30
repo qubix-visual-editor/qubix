@@ -25,7 +25,6 @@ const env = {
   mode: "desktop",
   resolvedCatalog: [{ type: "box", schema: createSchemaFromFields({}) }],
 } as unknown as EmbeddedEnvironment;
-
 const block = {
   type: "box",
   id: "box",
@@ -39,7 +38,6 @@ it("respects the allowlist and preserves Mixed until the shared value changes", 
   const panel = (types?: string[]) => (
     <PropertiesPanel environment={env} block={block} onPatch={patch} styleBlockTypes={types} />
   );
-
   const view = render(panel([]));
 
   expect(screen.queryByText(t("styles.styles"))).toBeNull();
@@ -73,8 +71,10 @@ it("opens the fill menu vertically on a phone even in desktop preview", async ()
     addEventListener: vi.fn(),
     removeEventListener: vi.fn(),
   }));
+
   try {
     render(<PropertiesPanel environment={env} block={block} onPatch={() => true} showStyles />);
+
     const user = userEvent.setup();
 
     await user.click(
@@ -82,6 +82,7 @@ it("opens the fill menu vertically on a phone even in desktop preview", async ()
     );
 
     const option = await screen.findByText(t("styles.gradient"));
+
     expect(option.closest("[data-qubix-popover]")).toHaveAttribute("data-placement", "top");
   } finally {
     vi.unstubAllGlobals();

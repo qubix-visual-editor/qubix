@@ -8,13 +8,17 @@ import type { RuntimeActionContext } from "./modalLinkClick";
 import type { QubixDevice } from "./QubixDeviceProvider";
 
 export type QubixActionHandler = (context: RuntimeActionContext) => void;
+
 export type QubixActionsMap = Record<string, QubixActionHandler>;
+
 export type QubixEditorActionConfig = {
   actionNames?: string[];
 };
+
 export type QubixRuntimeActionHandlers = {
   actions?: QubixActionsMap;
 };
+
 export type QubixContextData = Record<string, unknown> &
   QubixEditorActionConfig &
   QubixRuntimeActionHandlers;

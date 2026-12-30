@@ -30,7 +30,6 @@ export function getQubixStyle(styles: DeviceStyles): CSSProperties {
     borderRadius,
     ...rest
   } = styles;
-
   const result: CSSProperties = {};
 
   if (borderWidth != null)

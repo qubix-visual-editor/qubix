@@ -36,6 +36,7 @@ function createLinkInNode(href: string, nodeId: string) {
   const nodeWrapper = document.createElement("div");
 
   nodeWrapper.setAttribute("data-qubix-node-id", nodeId);
+
   const anchor = document.createElement("a");
 
   anchor.href = href;
@@ -50,7 +51,6 @@ describe("handleRuntimeLinkClick", () => {
   it("opens modal for modal:// href in preview mode", () => {
     const openModal = vi.fn();
     const event = createClickEvent(document.createElement("a"));
-
     const handled = handleRuntimeLinkClick({
       event,
       href: "modal://promo",
@@ -70,7 +70,6 @@ describe("handleRuntimeLinkClick", () => {
     const runAction = vi.fn();
     const event = createClickEvent(document.createElement("a"));
     const alertMock = mockAlert();
-
     const handled = handleRuntimeLinkClick({
       event,
       href: "action://openModal",
@@ -90,7 +89,6 @@ describe("handleRuntimeLinkClick", () => {
   it("does nothing when action is missing", () => {
     const event = createClickEvent(document.createElement("a"));
     const alertMock = mockAlert();
-
     const handled = handleRuntimeLinkClick({
       event,
       href: "action://openModal",
@@ -108,7 +106,6 @@ describe("handleRuntimeLinkClick", () => {
 
   it("does nothing for unsupported links", () => {
     const event = createClickEvent(document.createElement("a"));
-
     const handled = handleRuntimeLinkClick({
       event,
       href: "https://example.com",
@@ -127,7 +124,6 @@ describe("handleRuntimeLinkClick", () => {
     const runAction = vi.fn();
     const event = createClickEvent(document.createElement("a"));
     const alertMock = mockAlert();
-
     const handled = handleRuntimeLinkClick({
       event,
       href: "modal://promo",
@@ -148,7 +144,6 @@ describe("handleRuntimeLinkClick", () => {
     const runAction = vi.fn();
     const event = createClickEvent(document.createElement("a"));
     const alertMock = mockAlert();
-
     const handled = handleRuntimeLinkClick({
       event,
       href: "action://openModal",
@@ -171,7 +166,6 @@ describe("captureRuntimeLinkClickFromEvent", () => {
     const anchor = createLink("modal://promo");
     const openModal = vi.fn();
     const event = createClickEvent(anchor);
-
     const handled = captureRuntimeLinkClickFromEvent(event, {
       openModal,
       actions: undefined,
@@ -193,7 +187,6 @@ describe("captureRuntimeLinkClickFromEvent", () => {
 
     const openModal = vi.fn();
     const event = createClickEvent(span);
-
     const handled = captureRuntimeLinkClickFromEvent(event, {
       openModal,
       actions: undefined,
@@ -210,7 +203,6 @@ describe("captureRuntimeLinkClickFromEvent", () => {
     const anchor = createLink("modal://promo");
     const openModal = vi.fn();
     const event = createClickEvent(anchor);
-
     const handled = captureRuntimeLinkClickFromEvent(event, {
       openModal,
       actions: undefined,
@@ -227,7 +219,6 @@ describe("captureRuntimeLinkClickFromEvent", () => {
     const anchor = createLink("https://example.com");
     const openModal = vi.fn();
     const event = createClickEvent(anchor);
-
     const handled = captureRuntimeLinkClickFromEvent(event, {
       openModal,
       actions: undefined,
@@ -247,7 +238,6 @@ describe("captureRuntimeLinkClickFromEvent", () => {
 
     const openModal = vi.fn();
     const event = createClickEvent(button);
-
     const handled = captureRuntimeLinkClickFromEvent(event, {
       openModal,
       actions: undefined,
@@ -265,7 +255,6 @@ describe("captureRuntimeLinkClickFromEvent", () => {
     const runAction = vi.fn();
     const event = createClickEvent(anchor);
     const alertMock = mockAlert();
-
     const handled = captureRuntimeLinkClickFromEvent(event, {
       openModal: undefined,
       actions: { openModal: runAction },
@@ -285,7 +274,6 @@ describe("captureRuntimeLinkClickFromEvent", () => {
     const actionWithContext = (context: unknown) => runAction(context);
     const event = createClickEvent(anchor);
     const alertMock = mockAlert();
-
     const handled = captureRuntimeLinkClickFromEvent(event, {
       openModal: undefined,
       actions: { addToCart: actionWithContext },

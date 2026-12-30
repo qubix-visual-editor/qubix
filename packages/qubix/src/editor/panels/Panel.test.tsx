@@ -18,6 +18,7 @@ function Controls() {
     defaultActive: true,
     collaboration: () => <input data-testid="session" />,
   });
+
   return editor;
 }
 
@@ -27,16 +28,20 @@ async function setup(phone: boolean, ids: string[] = [], onChange = vi.fn()) {
     addEventListener: vi.fn(),
     removeEventListener: vi.fn(),
   }));
+
   const config = validateConfig({
     version: "test",
     blocks: ids.map((id) => ({ id, layerTitle: id, type: "box" as const, layout: {}, props: {} })),
   });
+
   if (!config.success) throw config.error;
+
   render(
     <Provider config={config.data} onChange={onChange}>
       <Controls />
     </Provider>,
   );
+
   return within(await screen.findByRole("navigation"));
 }
 
@@ -48,6 +53,7 @@ it("returns from a nested phone tab and keeps collaboration mounted while collap
   const dock = await setup(true);
   const session = screen.getByTestId("session");
   const more = dock.getByRole("button", { name: "More" });
+
   fireEvent.click(more);
   fireEvent.click(screen.getByRole("button", { name: "Modals" }));
   fireEvent.click(screen.getByRole("button", { name: "Back" }));
@@ -60,13 +66,16 @@ it("returns from a nested phone tab and keeps collaboration mounted while collap
 it("keeps an unfinished JSON draft when the phone sheet unmounts its content", async () => {
   const dock = await setup(true);
   const more = dock.getByRole("button", { name: "More" });
+
   function openJson() {
     fireEvent.click(more);
     fireEvent.click(screen.getByRole("button", { name: "Page JSON" }));
+
     return screen.findByRole("textbox", { name: "Page JSON" });
   }
 
   const draft = '{"blocks": [';
+
   fireEvent.change(await openJson(), { target: { value: draft } });
   fireEvent.click(screen.getByRole("button", { name: "Back" }));
   fireEvent.click(more);
@@ -76,9 +85,12 @@ it("keeps an unfinished JSON draft when the phone sheet unmounts its content", a
 
 it("keeps the Styles tab when reopening the phone sheet", async () => {
   const dock = await setup(true, ["First"]);
+
   fireEvent.click(dock.getByRole("button", { name: "Layers" }));
   fireEvent.click(await screen.findByTitle("First"));
+
   const properties = dock.getByRole("button", { name: "Properties" });
+
   fireEvent.click(properties);
   fireEvent.click(await screen.findByRole("button", { name: "Styles" }));
   fireEvent.click(properties);
@@ -92,8 +104,11 @@ it("keeps the Styles tab when reopening the phone sheet", async () => {
 
 it("keeps desktop tabs available in mobile preview", async () => {
   const tabs = await setup(false);
+
   fireEvent.click(screen.getByTitle("Mobile"));
+
   const json = tabs.getByRole("button", { name: "JSON" });
+
   fireEvent.click(json);
   expect(json.getAttribute("aria-current")).toBe("true");
   expect(tabs.queryByRole("button", { name: "More" })).toBeNull();
@@ -101,10 +116,12 @@ it("keeps desktop tabs available in mobile preview", async () => {
 
 async function setupViewport() {
   const viewport = Object.assign(new EventTarget(), { height: innerHeight, offsetTop: 0 });
+
   vi.stubGlobal("visualViewport", viewport);
   await setup(true);
 
   const panel = screen.getByRole("complementary");
+
   function resize(height: number, offsetTop = 0) {
     viewport.height = height;
     viewport.offsetTop = offsetTop;
@@ -116,6 +133,7 @@ async function setupViewport() {
 
 it("tracks the keyboard before the first panel interaction and as the viewport shifts", async () => {
   const { panel, resize } = await setupViewport();
+
   resize(420);
   expect(panel.hasAttribute("data-keyboard")).toBe(true);
   expect(panel.style.getPropertyValue("--available")).toBe("420px");
@@ -131,6 +149,7 @@ it.each([
   [48, 0],
 ])("ignores a %ipx viewport change from browser controls", async (delta, offset) => {
   const { panel, resize } = await setupViewport();
+
   resize(innerHeight - delta, offset);
   expect(panel.hasAttribute("data-keyboard")).toBe(false);
   expect(panel.style.bottom).toBe("");
@@ -144,6 +163,7 @@ it("reserves only the dock height while Safari moves its bottom controls", async
     .spyOn(panel, "getBoundingClientRect")
     .mockReturnValue(new DOMRect(0, innerHeight - 110, 390, 62));
   const layers = screen.getByRole("button", { name: "Layers" });
+
   fireEvent.click(layers);
   fireEvent.click(layers);
   expect(spacer.style.height).toBe("62px");
@@ -159,9 +179,12 @@ it("reserves only the dock height while Safari moves its bottom controls", async
 
 it("restores the dock when the keyboard closes even if search keeps focus", async () => {
   const { panel, resize } = await setupViewport();
+
   fireEvent.click(screen.getByRole("button", { name: "Add" }));
   fireEvent.click(await screen.findByRole("button", { name: "Search components" }));
+
   const search = screen.getByRole("searchbox");
+
   search.focus();
   resize(420);
   expect(panel.hasAttribute("data-keyboard")).toBe(true);
@@ -174,6 +197,7 @@ it("restores the dock when the keyboard closes even if search keeps focus", asyn
 
 it("opens the phone sheet from the dock and keeps the dock clickable", async () => {
   const dock = await setup(true);
+
   fireEvent.click(dock.getByRole("button", { name: "Properties" }));
 
   expect(document.querySelector("[data-phone-sheet]")).toBeTruthy();
@@ -187,15 +211,20 @@ it("opens the phone sheet from the dock and keeps the dock clickable", async () 
 it("moves selected phone layers together and excludes them from destinations", async () => {
   const change = vi.fn();
   const dock = await setup(true, ["First", "Second", "Third"], change);
+
   fireEvent.click(dock.getByRole("button", { name: "Layers" }));
   fireEvent.click(await screen.findByRole("button", { name: "Select" }));
   fireEvent.click(screen.getByTitle("First"));
   fireEvent.click(screen.getByTitle("Second"));
   fireEvent.click(screen.getByRole("button", { name: "Move to" }));
+
   const user = userEvent.setup();
+
   act(() => screen.getByRole("button", { name: /Destination/ }).focus());
   await user.keyboard("{Enter}");
+
   const destinations = await screen.findByRole("listbox");
+
   expect(destinations.textContent).not.toMatch(/First|Second/);
   expect(destinations.textContent).toContain("Third");
   await user.keyboard("{Escape}");
@@ -209,11 +238,15 @@ it("moves selected phone layers together and excludes them from destinations", a
 
 it("moves only the sheet surface once per frame and cancels a pending drag", async () => {
   const dock = await setup(true);
+
   fireEvent.click(dock.getByRole("button", { name: "Properties" }));
+
   const sheet = document.querySelector<HTMLElement>("[data-phone-sheet]")!;
   const surface = sheet.firstElementChild as HTMLElement;
   const grip = sheet.querySelector("button")!;
+
   grip.setPointerCapture = vi.fn();
+
   const spacer = document.querySelector<HTMLElement>("[data-phone-spacer]")!;
   const height = spacer.style.height;
   const measure = vi
@@ -221,6 +254,7 @@ it("moves only the sheet surface once per frame and cancels a pending drag", asy
     .mockReturnValue(new DOMRect(0, 300, 390, 450));
   const request = vi.fn<(callback: FrameRequestCallback) => number>().mockReturnValue(42);
   const cancel = vi.fn();
+
   vi.stubGlobal("requestAnimationFrame", request);
   vi.stubGlobal("cancelAnimationFrame", cancel);
 
@@ -243,13 +277,18 @@ it("moves only the sheet surface once per frame and cancels a pending drag", asy
 it("keeps the sheet offscreen when the close animation finishes and resets on reopen", async () => {
   const dock = await setup(true);
   const properties = dock.getByRole("button", { name: "Properties" });
+
   fireEvent.click(properties);
+
   const sheet = document.querySelector<HTMLElement>("[data-phone-sheet]")!;
   const surface = sheet.firstElementChild as HTMLElement;
   const grip = sheet.querySelector("button")!;
+
   grip.setPointerCapture = vi.fn();
   vi.spyOn(sheet, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 300, 390, 450));
+
   const animation = { onfinish: vi.fn(), cancel: vi.fn() };
+
   surface.animate = vi.fn().mockReturnValue(animation);
 
   fireEvent.pointerDown(grip, { pointerId: 1, clientY: 310, button: 0 });
@@ -269,6 +308,7 @@ it("keeps the sheet offscreen when the close animation finishes and resets on re
 it("shows editor version and commit on the properties tab", async () => {
   const stamp = `${editorVersion} · ${editorCommit}`;
   const tabs = await setup(false);
+
   expect(screen.queryByText(stamp)).toBeNull();
   fireEvent.click(tabs.getByRole("button", { name: "Properties" }));
   expect(await screen.findByText(stamp)).toBeTruthy();
@@ -278,8 +318,11 @@ it("shows editor version and commit on the properties tab", async () => {
 
 it("keeps More in the same expanded phone sheet as Properties", async () => {
   const dock = await setup(true);
+
   fireEvent.click(dock.getByRole("button", { name: "Properties" }));
+
   const sheet = document.querySelector<HTMLElement>("[data-phone-sheet]")!;
+
   fireEvent.click(sheet.querySelector("button")!, { detail: 0 });
   expect(sheet.hasAttribute("data-expanded")).toBe(true);
   fireEvent.click(dock.getByRole("button", { name: "More" }));

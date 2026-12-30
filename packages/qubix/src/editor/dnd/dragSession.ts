@@ -96,19 +96,23 @@ export function startDragSession(
   onStop: () => void,
 ) {
   const { clientX, clientY, pointerId } = event;
+
   let x = clientX;
   let y = clientY;
   let dragging = false;
   let frame = 0;
+
   const controller = new AbortController();
   const options = { signal: controller.signal, capture: true };
   const gap = createDropGap(label);
+
   let shown: { x: number; y: number; target?: PreviewTarget } | undefined;
 
   const resolve = (element = document.elementFromPoint(x, y)) => {
     const { environment } = getSession();
     const previous = shown?.target;
     const overGap = gap.underPointer(element);
+
     let hit = overGap ?? hitTest(environment, x, y, element);
 
     // Keep a stable slot, but measure a new canvas target without the old gap's displacement.
@@ -133,7 +137,6 @@ export function startDragSession(
 
     if (drop) return { hit, drop };
   };
-
   const paint = () => {
     const { scope } = getSession().environment;
     const element = document.elementFromPoint(x, y);
@@ -148,6 +151,7 @@ export function startDragSession(
     const target = resolve(delta ? undefined : element);
 
     shown = { x, y, target };
+
     const hit = target?.hit;
     const placement = previewPlacement(box, x, y, hit);
 
@@ -160,7 +164,6 @@ export function startDragSession(
 
     frame = delta ? requestAnimationFrame(paint) : 0;
   };
-
   const move = (pointerEvent: PointerEvent) => {
     if (pointerEvent.pointerId !== pointerId) {
       return;
@@ -180,7 +183,6 @@ export function startDragSession(
       frame = requestAnimationFrame(paint);
     }
   };
-
   const stop = () => {
     if (controller.signal.aborted) return;
 
@@ -196,7 +198,6 @@ export function startDragSession(
     setPreview(undefined);
     suppressNextClick();
   };
-
   const up = (pointerEvent: PointerEvent) => {
     if (pointerEvent.pointerId !== pointerId) {
       return;
@@ -204,6 +205,7 @@ export function startDragSession(
 
     x = pointerEvent.clientX;
     y = pointerEvent.clientY;
+
     // Keep a painted destination, including a release directly over its gap.
     const painted = shown?.x === x && shown.y === y;
     const target = dragging && (painted ? shown?.target : resolve());
@@ -215,11 +217,12 @@ export function startDragSession(
     const session = getSession();
     // Recheck the target against the latest document, even after a painted preview.
     const id = session.api.core.drop(item, target.hit.position);
+
     if (typeof id !== "string") return;
+
     if (item.type === "layer") session.selectIds(item.ids, item.id);
     else session.selectBlock(id);
   };
-
   const refresh = () => {
     if (dragging && !frame) {
       frame = requestAnimationFrame(paint);
@@ -243,5 +246,6 @@ export function startDragSession(
     },
     options,
   );
+
   return stop;
 }

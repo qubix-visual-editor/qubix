@@ -9,6 +9,7 @@ import type { QubixNode } from "../validation";
 function block(hidden?: (boolean | null)[]): QubixNode {
   return { id: "test", type: "text", layout: { hidden }, props: {} };
 }
+
 describe("visibility in the embedded editor", () => {
   it("distinguishes shared, desktop and mobile flags", () => {
     expect(hiddenOn(block([true]))).toBe("both");
@@ -31,9 +32,11 @@ describe("visibility in the embedded editor", () => {
     const visible = revealHidden(tree);
 
     expect(visible[1]).toBe(normal);
+
     for (const mode of ["desktop", "mobile"] as const) {
       expect(filterHiddenQubixNodes(visible, mode)[0].children).toHaveLength(1);
     }
+
     expect(filterHiddenQubixNodes(tree, "desktop")).toEqual([normal]);
     expect(filterHiddenQubixNodes(tree, "mobile")[0].children).toEqual([]);
     expect(child.layout.hidden).toEqual([null, true]);

@@ -15,6 +15,7 @@ export function PhoneDestination({
   destination: ReturnType<typeof useDestination>;
 }) {
   const { options, index, select, label } = destination;
+
   return (
     <Select
       data-inspector=""

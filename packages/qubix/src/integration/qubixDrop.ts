@@ -1,5 +1,7 @@
 export const QUBIX_DROP_PARENT_ATTR = "data-qubix-drop-parent";
+
 export const QUBIX_DROP_CELL_ATTR = "data-qubix-drop-cell";
+
 export const QUBIX_LAYOUT_ATTR = "data-qubix-layout";
 
 export type QubixDropLayout = "column" | "row" | "grid";

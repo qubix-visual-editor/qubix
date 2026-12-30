@@ -15,11 +15,14 @@ it("reads and writes the same template in nested list items", () => {
   const props = { groups: [{ items: [{ title: "Plain" }, { title: "Hello {{company}}" }] }] };
   const block = { id: "list", type: "list", layout: {}, props };
   const path = buildListEditableTextPath(["groups", "items"], "title", [0, 1]);
+
   expect(readTextTemplate(block, path)).toBe("Hello {{company}}");
   expect(textPatch(block, path, "Hi {{company}}")).toEqual({
     groups: [{ items: [{ title: "Plain" }, { title: "Hi {{company}}" }] }],
   });
+
   const plainPath = buildListEditableTextPath(["groups", "items"], "title", [0, 0]);
+
   expect(readTextTemplate(block, plainPath)).toBeUndefined();
 });
 
@@ -39,7 +42,6 @@ const catalog = defineCatalog([
     },
   }),
 ]);
-
 const editor = createEditorFromCatalog({ catalog });
 
 function pageOf(blocks: NonNullable<Parameters<typeof editor.validateConfig>[0]["blocks"]>) {
@@ -105,6 +107,7 @@ async function openRichText() {
       const node = document.querySelector<HTMLElement>(".ProseMirror");
 
       expect(node).toBeTruthy();
+
       return node!;
     },
     { timeout: 4000 },
@@ -121,9 +124,12 @@ describe("rich text canvas editing", () => {
         props: { content: "<p>Hello <strong>{{company}}</strong></p>" },
       },
     ]);
+
     render(<Harness initial={{ ...page, vars: { company: "<em>Qubix</em>" } }} />);
     await screen.findByRole("button", { name: /keyboard shortcuts/i });
+
     const label = screen.getByText("<em>Qubix</em>");
+
     expect(label.tagName).toBe("STRONG");
     click(label);
     await waitFor(
@@ -142,6 +148,7 @@ describe("rich text canvas editing", () => {
 
     act(() => {
       prose.focus();
+
       const clipboardData = new DataTransfer();
 
       clipboardData.setData("text/plain", "XYZ");
@@ -172,7 +179,9 @@ describe("rich text canvas editing", () => {
   it("finishes plain text and clears selection on Escape", async () => {
     await openEditor();
     fireEvent.doubleClick(screen.getByText("Other"));
+
     const input = document.querySelector<HTMLElement>("[data-inline-input]")!;
+
     input.innerText = "Updated";
     fireEvent.input(input);
     fireEvent.keyDown(input, { key: "Escape" });
@@ -214,6 +223,7 @@ it("on phones selects first, then edits without opening the sheet", async () => 
     .mockImplementation((query) =>
       query.includes("pointer: coarse") ? ({ matches: true } as MediaQueryList) : media(query),
     );
+
   try {
     const view = render(
       <StrictMode>
@@ -225,8 +235,11 @@ it("on phones selects first, then edits without opening the sheet", async () => 
         />
       </StrictMode>,
     );
+
     await screen.findByRole("button", { name: "Add" });
+
     const panel = document.querySelector("[data-panel]");
+
     expect(panel).toHaveAttribute("data-phone");
     click(screen.getByText("Other"));
     expect(panel).toHaveAttribute("data-collapsed", "true");
@@ -237,11 +250,15 @@ it("on phones selects first, then edits without opening the sheet", async () => 
     expect(document.querySelector(".ProseMirror")).toBeNull();
     await openRichText();
     expect(panel).toHaveAttribute("data-collapsed", "true");
+
     const toolbar = await waitFor(() => {
       const node = document.querySelector("[data-rich-text-format-toolbar]");
+
       expect(node).toBeTruthy();
+
       return node!;
     });
+
     expect(toolbar).toHaveAttribute("data-phone-toolbar");
     expect(toolbar.parentElement).toBe(panel);
     expect(document.querySelector("[data-selected-frame]")).toBeNull();

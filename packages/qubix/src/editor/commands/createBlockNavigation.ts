@@ -6,7 +6,6 @@ import type { Session } from "../api/useSession";
 export function createBlockNavigation(session: Session, selectedBlock: SelectedBlock) {
   const { environment, selected, selectBlock } = session;
   const { block, parent } = selectedBlock;
-
   const selectNeighbor = (delta: 1 | -1) => {
     const id = neighborBlockId(environment.pageConfig, environment.openedModalId, selected, delta);
 
@@ -14,13 +13,11 @@ export function createBlockNavigation(session: Session, selectedBlock: SelectedB
       selectBlock(id);
     }
   };
-
   const selectParent = () => {
     if (parent) {
       selectBlock(parent.id);
     }
   };
-
   const selectFirstChild = () => {
     const id = firstChildId(block);
 

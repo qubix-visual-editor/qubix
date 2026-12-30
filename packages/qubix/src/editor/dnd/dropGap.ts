@@ -41,11 +41,13 @@ export function createDropGap(label: string) {
   function show(hit?: DropHit) {
     if (!hit) {
       clear();
+
       return;
     }
 
     if (matches(hit)) {
       current = hit;
+
       return;
     }
 
@@ -53,6 +55,7 @@ export function createDropGap(label: string) {
 
     if (!point?.parent) {
       clear();
+
       return hit.marker;
     }
 

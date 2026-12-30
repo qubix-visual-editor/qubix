@@ -39,7 +39,6 @@ export function createHotkeyOwner(scope: string) {
 
     if (targetScope !== undefined) lastEditor = active;
   };
-
   const owns = (event: Event) => {
     if (!isDocumentTarget(event.target)) {
       return belongsToEditor(event.target, scope);

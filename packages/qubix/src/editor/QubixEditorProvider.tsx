@@ -42,14 +42,12 @@ export function QubixEditorProvider<Node extends QubixNode>({
   const { scope, device, setEditing: attach, setPreview } = canvas;
   const { mode, openedModalId, openModal, closeModal } = canvas.params;
   const { clearModalSelection, ...selection } = useCanvasSelection();
-
   const setEditing = useCallback(
     (active: boolean) => {
       attach(active ? { reveal: revealPage, clearModalSelection } : undefined);
     },
     [attach, clearModalSelection],
   );
-
   const {
     catalog,
     catalogGroups,
@@ -67,10 +65,8 @@ export function QubixEditorProvider<Node extends QubixNode>({
     supportsHeight,
     validateConfig,
   } = options;
-
   const resolvedCatalog = catalog as EmbeddedEnvironment["resolvedCatalog"];
   const createBlock = options.createBlock as EmbeddedEnvironment["createBlock"];
-
   const catalogState = useMemo(
     () => ({
       catalogGroups: catalogGroups as EmbeddedEnvironment["catalogGroups"],
@@ -95,7 +91,6 @@ export function QubixEditorProvider<Node extends QubixNode>({
       colorPresets,
     ],
   );
-
   const display = useMemo(
     () => ({
       scope,
@@ -109,7 +104,6 @@ export function QubixEditorProvider<Node extends QubixNode>({
     }),
     [scope, mode, device, providerData, actions, className, setEditing, setPreview],
   );
-
   const doc = useMemo(
     () => ({
       pageConfig,

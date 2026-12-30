@@ -14,14 +14,18 @@ export type {
 } from "../runtime/publicCatalogTypes";
 
 export type { QubixNodeCatalogItem, CreateQubixNodeFromCatalog } from "../runtime/blockCatalog";
+
 export type { SlotCatalogMetadata } from "../lib/slotChildTitles";
+
 export type {
   ListSearchAdapter,
   ListSearchAdapterRegistryEntry,
   ListSearchContextOption,
   ListSearchParams,
 } from "../shared/searchAdapters";
+
 export type { CreateEditorFromCatalogResult } from "./createEditorFromCatalog";
+
 export type {
   EditorControlsProps,
   EditorProviderProps,
@@ -31,6 +35,7 @@ export type {
 } from "./types";
 
 export { LIST_SEARCH_REFRESH_CONTEXT, registerListSearchAdapter } from "../shared/searchAdapters";
+
 export { useEditor } from "./useEditor";
 
 export declare function createEditorFromCatalog<

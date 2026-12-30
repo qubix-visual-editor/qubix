@@ -58,6 +58,7 @@ const updateBlockInTreeOnce = (
 
     if (block.id === id) {
       found = true;
+
       const updatedBlock = updater(block);
 
       if (updatedBlock !== block) {
@@ -104,11 +105,13 @@ const updateBlockInTreeOnce = (
 
 export const removeBlockFromTree = (blocks: QubixNode[], id: string): QubixNode[] => {
   let changed = false;
+
   const nextBlocks: QubixNode[] = [];
 
   blocks.forEach((block) => {
     if (block.id === id) {
       changed = true;
+
       return;
     }
 
@@ -124,6 +127,7 @@ export const removeBlockFromTree = (blocks: QubixNode[], id: string): QubixNode[
             ...block,
             children: nextChildren,
           });
+
           return;
         }
       }

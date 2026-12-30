@@ -67,12 +67,14 @@ export type FieldDefinitionsMap = Record<
   string,
   FieldDefinition<unknown, z.core.$ZodType, boolean>
 >;
+
 export type InferFieldValue<TField extends FieldDefinition<unknown, z.core.$ZodType, boolean>> =
   TField extends FieldDefinition<infer TValue, z.core.$ZodType, infer TOptional>
     ? TOptional extends true
       ? TValue | undefined
       : TValue
     : never;
+
 export type InferPropsFromFieldDefinitions<TFields extends FieldDefinitionsMap> = {
   [K in keyof TFields as TFields[K] extends FieldDefinition<unknown, z.core.$ZodType, true>
     ? never
@@ -82,6 +84,7 @@ export type InferPropsFromFieldDefinitions<TFields extends FieldDefinitionsMap> 
     ? K
     : never]?: InferFieldValue<TFields[K]>;
 };
+
 export type InferFieldSchemaShape<TFields extends FieldDefinitionsMap> = {
   [K in keyof TFields]: TFields[K]["schema"];
 };

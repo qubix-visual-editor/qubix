@@ -11,6 +11,7 @@ export function PreviewSwitch() {
     environment: { preview, mode = "desktop", setPreview },
   } = useEditorSession();
   const desired = preview ?? mode;
+
   return (
     <div className={styles.segment}>
       <button
@@ -32,6 +33,7 @@ export function PreviewSwitch() {
     </div>
   );
 }
+
 export function Toolbar() {
   const {
     phone,
@@ -39,7 +41,6 @@ export function Toolbar() {
     api: { undo, redo, canUndo, canRedo, save, isSaving },
     persist,
   } = useEditorSession();
-
   const mod = modifierLabel();
 
   return (

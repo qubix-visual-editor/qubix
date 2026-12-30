@@ -53,6 +53,7 @@ export function PanelContent({
 
   function renderTab() {
     if (phone && (collapsed || helpOpen)) return null;
+
     if (helpOpen) return <ShortcutsHelp onClose={closeHelp} />;
 
     if (tab === "layers") {
@@ -108,6 +109,7 @@ export function PanelContent({
     }
 
     if (tab === "variables") return <tabs.VariablesPanel key={revision} />;
+
     if (tab === "json") return <tabs.JsonPanel draft={tabs.draft} setDraft={tabs.setDraft} />;
 
     return (

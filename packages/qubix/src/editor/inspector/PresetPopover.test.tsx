@@ -7,6 +7,7 @@ import { HeroComboBox } from "./HeroComboBox";
 it("dismisses a preset list on an outside touch without changing the value", async () => {
   const user = userEvent.setup();
   const onChange = vi.fn();
+
   render(
     <>
       <div>Layout</div>
@@ -15,8 +16,11 @@ it("dismisses a preset list on an outside touch without changing the value", asy
   );
 
   const input = screen.getByRole("combobox");
+
   await user.click(input);
+
   const option = await screen.findByRole("option", { name: "64" });
+
   fireEvent.pointerDown(option, { pointerType: "touch" });
   expect(input.getAttribute("aria-expanded")).toBe("true");
   fireEvent.pointerDown(screen.getByText("Layout"), { pointerType: "touch" });

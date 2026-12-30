@@ -67,12 +67,14 @@ it("copies the entire page inside a modal and keeps native input shortcuts", asy
   const original = Object.getOwnPropertyDescriptor(navigator, "clipboard");
 
   Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
+
   try {
     render(<Harness changed={changed} />);
     await input();
     click("Modals");
     fireEvent.click(await screen.findByText("Cart"));
     click("JSON");
+
     const area = await input();
 
     expect(JSON.parse(area.value)).toEqual(initial);
@@ -97,6 +99,7 @@ it("distinguishes syntax errors and reports all catalog paths without committing
   const changed = vi.fn();
 
   render(<Harness changed={changed} />);
+
   const area = await input();
 
   edit(area, "{");
@@ -124,6 +127,7 @@ it("keeps a draft across tabs, commits once and confirms overwriting newer chang
   edit(await input(), JSON.stringify(empty));
   click("Layers");
   click("JSON");
+
   const area = await input();
 
   expect(JSON.parse(area.value)).toEqual(empty);
@@ -136,6 +140,7 @@ it("keeps a draft across tabs, commits once and confirms overwriting newer chang
   expect(JSON.parse(area.value)).toEqual(empty);
   edit(area, JSON.stringify({ ...empty, version: "2.0.0" }));
   fireEvent.click(screen.getByTitle(/^Undo/));
+
   const confirm = vi.fn(() => false);
 
   vi.stubGlobal("confirm", confirm);
@@ -152,6 +157,7 @@ it("leaves the modal canvas when the applied document removes that modal", async
   click("Modals");
   fireEvent.click(await screen.findByText("Cart"));
   click("JSON");
+
   const area = await input();
 
   expect(screen.getByTitle("Modal settings")).toBeTruthy();
@@ -165,6 +171,7 @@ it("leaves the modal canvas when the applied document removes that modal", async
 
 it("shows multiple syntax errors live, including after reopening the tab", async () => {
   render(<Harness changed={vi.fn()} />);
+
   const area = await input();
 
   expect(screen.queryByRole("button", { name: "Validate" })).toBeNull();
@@ -174,6 +181,7 @@ it("shows multiple syntax errors live, including after reopening the tab", async
   expect(screen.getByText("Line 4, column 1")).toBeTruthy();
   click("Layers");
   click("JSON");
+
   const reopened = await input();
 
   expect(screen.getByRole("alert")).toHaveTextContent("Errors found: 2");

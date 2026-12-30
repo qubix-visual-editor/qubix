@@ -30,6 +30,7 @@ export type EditorCoreOptions<Node extends QubixNode = QubixNode> = {
 };
 
 export type Position = { modalId?: string; after?: string };
+
 export type OperationId = string | symbol;
 
 export type EditorCore<Node extends QubixNode = QubixNode> = {

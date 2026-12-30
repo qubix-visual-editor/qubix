@@ -56,7 +56,6 @@ export function updateFrame(
       ? update.attrs
       : undefined
     : currentBlock.attrs;
-
   const updatedBlock = {
     ...currentBlock,
     ...(update.children !== undefined && { children: update.children }),

@@ -14,5 +14,6 @@ export function slotTitles(
   for (const item of catalog) {
     if (item.editor?.slot) titles.set(item.type, item.editor.slot.titlePrefix);
   }
+
   return titles;
 }

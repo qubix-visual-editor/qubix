@@ -43,6 +43,7 @@ export function LayoutFields({
 
       Object.assign(patch, { [key]: next });
     }
+
     onPatch({ layout: patch });
   }
 

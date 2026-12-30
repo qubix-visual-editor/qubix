@@ -30,6 +30,7 @@ export function useReveal(session: Session) {
 
       handledReveal.current = canvasReveal;
       scrollTargetIntoView(target);
+
       return true;
     };
 
@@ -44,6 +45,7 @@ export function useReveal(session: Session) {
     });
 
     observer.observe(document.documentElement, { childList: true, subtree: true });
+
     return () => observer.disconnect();
   }, [canvasReveal, openedModalId, scope]);
 }

@@ -30,6 +30,7 @@ export function PhoneMore({
 }) {
   const { api, helpOpen, collapsed } = useEditorSession();
   const visible = helpOpen && !collapsed;
+
   return (
     <div className={styles.phoneMenu} hidden={!visible && !api.repairing}>
       {visible && !team && !api.repairing && (

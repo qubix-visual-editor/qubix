@@ -8,6 +8,7 @@ import type { QubixNode } from "../../validation";
 
 export function readTextTemplate(block: QubixNode | undefined, path: string) {
   if (!block?.props) return;
+
   const key = parseEditableTextPath(path);
 
   let source: Record<string, unknown> = block.props;
@@ -17,9 +18,11 @@ export function readTextTemplate(block: QubixNode | undefined, path: string) {
       const list = source[name];
 
       if (!Array.isArray(list)) return;
+
       const item = list[key.indices[level]];
 
       if (!item || typeof item !== "object") return;
+
       source = item;
     }
   }
@@ -45,12 +48,14 @@ export const startInlineEdit = (
   session: InlineEditSession,
 ) => {
   session.cleanup?.();
+
   // Keep React in charge of the original text node while the browser owns the caret.
   const input = original.cloneNode(false) as HTMLElement;
 
   input.removeAttribute("id");
 
   const block = locate(session.latest.current.environment.pageConfig, id)?.block;
+
   input.textContent = readTextTemplate(block, path) ?? original.textContent;
 
   input.contentEditable = "plaintext-only";
@@ -72,14 +77,12 @@ export const startInlineEdit = (
 
     core.update(id, props, liveEditGroup());
   };
-
   const onKeyDown = (event: KeyboardEvent) => {
     if (!event.isComposing && event.key === "Enter" && !event.shiftKey) {
       event.preventDefault();
       input.blur();
     }
   };
-
   const finish = () => {
     session.cleanup = undefined;
     input.removeEventListener("blur", finish);

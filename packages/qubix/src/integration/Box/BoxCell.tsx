@@ -16,7 +16,6 @@ export function BoxCell({ layoutAlignment = "left", children, className }: BoxCe
     center: "center",
     right: "flex-end",
   };
-
   const justifyContent = justifyContentMap[layoutAlignment] || "center";
 
   return (

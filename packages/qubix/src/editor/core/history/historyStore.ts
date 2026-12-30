@@ -17,6 +17,7 @@ export type HistoryHost = {
   onChange: (config: PageConfig) => void;
   slotTitles?: ReadonlyMap<string, string>;
 };
+
 type HistoryStacks = {
   past: PageConfig[];
   future: PageConfig[];
@@ -37,8 +38,10 @@ export function createHistoryStore(
   setNotice: (message: string) => void,
 ) {
   let shared: import("../../collaboration").CollaborationBinding | undefined;
+
   const stacks: HistoryStacks = { past: [], future: [] };
   const listeners = new Set<() => void>();
+
   let group: string | symbol | undefined;
   let revision = 0;
   let snapshot: HistorySnapshot = { canUndo: false, canRedo: false, revision: 0 };
@@ -53,7 +56,6 @@ export function createHistoryStore(
     snapshot = next;
     listeners.forEach((listener) => listener());
   };
-
   const finish = () => {
     group = undefined;
     shared?.finish();
@@ -64,6 +66,7 @@ export function createHistoryStore(
 
     if (!result.success) {
       setNotice(validationNotice(result));
+
       return;
     }
 
@@ -88,6 +91,7 @@ export function createHistoryStore(
     const grouped = operationId != null && group === operationId;
 
     if (shared && !shared.commit(pageConfig, next, grouped)) return false;
+
     if (!shared && !grouped) {
       stacks.past = [...stacks.past, pageConfig].slice(-HISTORY_LIMIT);
       stacks.future = [];
@@ -97,15 +101,18 @@ export function createHistoryStore(
     setNotice("");
     onChange(next);
     publish();
+
     return true;
   };
-
   const travel = (direction: "past" | "future") => {
     if (shared) {
       finish();
+
       if (direction === "past") shared.undo();
       else shared.redo();
+
       publish();
+
       return true;
     }
 
@@ -133,6 +140,7 @@ export function createHistoryStore(
     }
 
     publish();
+
     return true;
   };
 
@@ -157,13 +165,17 @@ export function createHistoryStore(
     applyRemote(config: PageConfig) {
       const host = readHost();
       const next = validate(config, host);
+
       if (!shared || !next) return false;
+
       host.onChange(next);
       publish();
+
       return true;
     },
     subscribe(listener: () => void) {
       listeners.add(listener);
+
       return () => {
         listeners.delete(listener);
       };

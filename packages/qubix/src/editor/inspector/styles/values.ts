@@ -2,6 +2,7 @@ import { editDeviceValue } from "../../../document/responsive";
 import { isDeviceTuple, type DeviceStyles, type QubixStyles } from "../../../validation";
 
 export type Key = keyof DeviceStyles;
+
 export type Edit = Partial<Record<Key, string | number | null | undefined>>;
 
 export function stylePatch(
@@ -14,7 +15,6 @@ export function stylePatch(
   for (const [key, value] of Object.entries(changes)) {
     const stored = current[key as Key];
     const tuple = isDeviceTuple<string | number>(stored) ? stored : undefined;
-
     // null explicitly disables the mobile slot. undefined restores inheritance.
     const next =
       mode === "mobile" && value === null
@@ -31,11 +31,13 @@ export function stylePatch(
 
 export function splitLayers(css: string) {
   const layers: string[] = [];
+
   let start = 0,
     depth = 0;
 
   for (let i = 0; i < css.length; i++) {
     if (css[i] === "(") depth++;
+
     if (css[i] === ")") depth--;
 
     if (css[i] === "," && !depth) {
@@ -84,6 +86,7 @@ export function shadowCSS(s: Shadow) {
 export const initialGradient = "linear-gradient(180deg, #00000000 0%, #00000099 100%)";
 
 export type Stop = { color: string; position: number };
+
 export type Gradient = { radial: boolean; angle: number; x: number; y: number; stops: Stop[] };
 
 export function parseGradient(css: string): Gradient | undefined {

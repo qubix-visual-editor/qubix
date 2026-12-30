@@ -35,12 +35,15 @@ describe("withCatalogProps", () => {
     const catalog = withCatalogProps(original, patch);
     const create = createQubixNodeFactory(catalog);
     const block = create("hero");
+
     expect(block.id).toBe("custom");
     expect(block.props).toEqual({ title: false, subtitle: "Custom", variant: "body" });
     expect(create("hero", { props: { subtitle: "Caller" } }).props.subtitle).toBe("Caller");
     expect(createQubixNodeFactory(original)("hero").props.title).toBe("Old");
     expect(catalog[1]).toBe(original[1]);
+
     const schema = createQubixNodeSchemaFromCatalog(catalog);
+
     expect(schema.safeParse(block).success).toBe(true);
     // @ts-expect-error title changed from a string to a boolean
     expect(schema.safeParse(create("hero", { props: { title: "Old" } })).success).toBe(false);
@@ -50,21 +53,30 @@ describe("withCatalogProps", () => {
 
   it("requires a deliberate validator choice for a changed block", () => {
     const original = defineCatalog([{ ...hero, validateSchema: z.object({ title: z.string() }) }]);
+
     expect(() => withCatalogProps(original, patch)).toThrow(/validateSchema.*hero/);
     expect(() =>
       withCatalogProps(original, patch, { validateSchema: { hero: undefined } }),
     ).toThrow(/hero/);
+
     const replacement = z.object({ title: z.boolean() });
+
     expect(
       withCatalogProps(original, patch, { validateSchema: { hero: replacement } })[0]
         .validateSchema,
     ).toBe(replacement);
+
     const catalog = withCatalogProps(original, patch, { validateSchema: { hero: null } });
+
     expect(catalog[0].validateSchema).toBeUndefined();
     expect(withCatalogProps(original, {})[0]).toBe(original[0]);
+
     const core = createEditorCore({ catalog, config: { blocks: [] } });
+
     core.insert("hero", { title: true });
+
     const saved = core.getConfig();
+
     // @ts-expect-error Simulate an invalid external update.
     expect(core.update("custom", { title: "wrong" })).toHaveProperty("error");
     expect(core.getConfig()).toEqual(saved);

@@ -28,6 +28,7 @@ describe("liveEditGroup", () => {
     document.body.append(first, second, checkbox);
 
     first.focus();
+
     const firstGroup = liveEditGroup();
 
     second.focus();

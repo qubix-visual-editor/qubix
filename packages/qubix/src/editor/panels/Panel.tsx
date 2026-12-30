@@ -49,7 +49,6 @@ export function Panel({ commands, options, onClose, drag, editing, overlay }: Pr
   const spacer = usePhoneViewport(phone ? ref : null);
   const tab = drag.dragging ? "layers" : activeTab;
   const isCollapsed = collapsed && !drag.dragging && !(phone && api.repairing);
-
   const message = notice ? (
     <div role="status" className={styles.notice}>
       {notice}
@@ -71,7 +70,6 @@ export function Panel({ commands, options, onClose, drag, editing, overlay }: Pr
       {!phone && message}
     </PanelContent>
   );
-
   const collaboration = options.collaboration?.({
     getMetadata: () => serializeCatalog(environment.resolvedCatalog, environment.templates),
     validateRemote: api.core.validateConfig,

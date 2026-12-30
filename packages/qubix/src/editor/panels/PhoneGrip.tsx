@@ -30,6 +30,7 @@ export function PhoneGrip({ sheetRef }: { sheetRef: RefObject<HTMLElement | null
 
   function cancelFrame() {
     if (frame.current !== null) cancelAnimationFrame(frame.current);
+
     frame.current = null;
   }
 
@@ -46,11 +47,13 @@ export function PhoneGrip({ sheetRef }: { sheetRef: RefObject<HTMLElement | null
 
   function settle(sheet: HTMLElement, snap: SheetSnap, from: number, to: number) {
     const surface = sheet.firstElementChild as HTMLElement;
+
     // When the animation ends, keep the sheet offscreen until React hides it.
     if (snap === "closed") surface.style.transform = translate(to);
 
     const finish = () => {
       animation.current = null;
+
       if (snap === "closed") return collapse(true);
 
       surface.style.removeProperty("transform");
@@ -60,6 +63,7 @@ export function PhoneGrip({ sheetRef }: { sheetRef: RefObject<HTMLElement | null
 
     if (from === to || !surface.animate || matchMedia("(prefers-reduced-motion: reduce)").matches) {
       finish();
+
       return;
     }
 
@@ -74,35 +78,44 @@ export function PhoneGrip({ sheetRef }: { sheetRef: RefObject<HTMLElement | null
   function release(id: number, cancelled: boolean) {
     const state = drag.current;
     const sheet = sheetRef.current;
+
     if (!state || state.id !== id || !sheet) return;
 
     cancelFrame();
     drag.current = null;
+
     if (!sheet.hasAttribute("data-moving")) return;
 
     if (cancelled) {
       settle(sheet, sheet.hasAttribute("data-expanded") ? "expanded" : "half", state.y, 0);
+
       return;
     }
+
     const snap = nearestSnap(state.offsets, state.y, state.velocity);
+
     settle(sheet, snap, state.y, state.offsets[snap]);
   }
 
   function startDrag(event: PointerEvent<HTMLButtonElement>) {
     const sheet = sheetRef.current;
+
     if (!sheet || drag.current || event.button !== 0) return;
 
     event.currentTarget.setPointerCapture(event.pointerId);
+
     const offsets = sheetOffsets(sheet);
     const surface = sheet.firstElementChild as HTMLElement;
     const start = animation.current
       ? surface.getBoundingClientRect().top - sheet.getBoundingClientRect().top
       : 0;
+
     if (animation.current) {
       animation.current.cancel();
       animation.current = null;
       surface.style.setProperty("transform", translate(start));
     }
+
     drag.current = {
       id: event.pointerId,
       surface,
@@ -125,11 +138,14 @@ export function PhoneGrip({ sheetRef }: { sheetRef: RefObject<HTMLElement | null
 
     if (!sheet.hasAttribute("data-moving")) {
       if (Math.abs(y) < 5) return;
+
       sheet.setAttribute("data-moving", "");
     }
+
     const dt = event.timeStamp - state.time;
 
     if (dt > 0) state.velocity = (event.clientY - state.last) / dt;
+
     state.last = event.clientY;
     state.time = event.timeStamp;
     state.y = Math.max(state.offsets.expanded, Math.min(state.offsets.closed, y));
@@ -149,8 +165,11 @@ export function PhoneGrip({ sheetRef }: { sheetRef: RefObject<HTMLElement | null
       aria-label={t("embedded.expand")}
       onClick={(event) => {
         const sheet = sheetRef.current;
+
         if (event.detail !== 0 || !sheet || animation.current) return;
+
         const snap = sheet.hasAttribute("data-expanded") ? "half" : "expanded";
+
         settle(sheet, snap, 0, sheetOffsets(sheet)[snap]);
       }}
       onPointerDown={startDrag}

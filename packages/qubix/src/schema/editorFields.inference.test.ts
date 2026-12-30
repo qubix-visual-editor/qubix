@@ -38,7 +38,6 @@ const _topLevelChecks: [
     TopLevelProps["align"]
   >,
 ] = undefined as never;
-
 // List items: types are inferred via zod itemSchema, not InferFieldValue.
 const textImageItemSchema = createSchemaFromFields({
   name: field.text({ label: "Name", default: "Company" }),
@@ -49,7 +48,6 @@ const textImageItemSchema = createSchemaFromFields({
     responsive: false,
   }),
 });
-
 const textImageCatalog = {
   items: field.list({
     label: "Items",
@@ -66,7 +64,6 @@ const _textImageChecks: [
   // @ts-expect-error list item inference for url + accept is still unknown
   ExpectAssignableTo<string, TextImageItem["image"]>,
 ] = undefined as never;
-
 // Regression: select / boolean / color inside list items must not degrade to unknown.
 const richItemSchema = createSchemaFromFields({
   icon: field.select({
@@ -78,7 +75,6 @@ const richItemSchema = createSchemaFromFields({
   flag: field.boolean({ label: "Flag", default: true, responsive: false }),
   color: field.color({ label: "Color", default: "#000000", responsive: false }),
 });
-
 const richItemCatalog = {
   items: field.list({
     label: "Items",
@@ -95,7 +91,6 @@ const _richItemChecks: [
   ExpectAssignableTo<boolean, RichItem["flag"]>,
   ExpectAssignableTo<string, RichItem["color"]>,
 ] = undefined as never;
-
 // Numeric select options should stay a number in list items (not unknown).
 const numericItemSchema = createSchemaFromFields({
   columns: field.select({
@@ -105,7 +100,6 @@ const numericItemSchema = createSchemaFromFields({
     responsive: false,
   }),
 });
-
 const numericItemCatalog = {
   items: field.list({
     label: "Items",
@@ -120,12 +114,10 @@ const _numericItemChecks: [
   ExpectNotUnknown<NumericItem["columns"]>,
   ExpectAssignableTo<number, NumericItem["columns"]>,
 ] = undefined as never;
-
 // Known gap: field.number still erases schema type in list item inference.
 const numberItemSchema = createSchemaFromFields({
   count: field.number({ label: "Count", default: 3, responsive: false }),
 });
-
 const numberItemCatalog = {
   items: field.list({
     label: "Items",
@@ -138,7 +130,6 @@ type NumberItem = InferPropsFromFieldDefinitions<typeof numberItemCatalog>["item
 
 // @ts-expect-error list item inference for field.number is still unknown
 const _numberItemChecks: ExpectAssignableTo<number, NumberItem["count"]> = undefined as never;
-
 const trackAspectImageCatalog = {
   url: field.url({
     accept: ["image/*"],

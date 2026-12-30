@@ -19,7 +19,6 @@ const node = (id: string, children?: QubixNode[]): QubixNode => ({
   layout: {},
   ...(children ? { children } : {}),
 });
-
 const page = {
   version: "1.0.0",
   blocks: [node("section", [node("tabs", [node("alerts", [node("text")])])])],

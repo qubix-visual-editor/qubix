@@ -30,6 +30,7 @@ describe("embedded drop zones", () => {
 
     document.body.innerHTML =
       '<div data-qubix-node-id="parent" data-qubix-node-scope="mine"><div class="anything" data-qubix-drop-parent data-qubix-layout="row" data-qubix-reverse><div data-qubix-drop-cell><div data-qubix-node-id="child" data-qubix-node-scope="mine"></div></div></div></div>';
+
     const child = document.querySelector<HTMLElement>("[data-qubix-node-id=child]")!;
 
     child.style.visibility = "visible";
@@ -49,6 +50,7 @@ describe("embedded drop zones", () => {
 
     document.body.innerHTML =
       '<div data-qubix-node-id="parent" data-qubix-node-scope="mine"><div data-qubix-drop-parent data-qubix-layout="row"><div data-qubix-drop-cell><div data-qubix-node-id="child" data-qubix-node-scope="mine"></div></div></div></div>';
+
     const child = document.querySelector<HTMLElement>("[data-qubix-node-id=child]")!;
 
     child.style.visibility = "visible";

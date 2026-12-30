@@ -121,7 +121,6 @@ export function createRenderPageFromCatalog<Node extends QubixNode = QubixNode>(
 
   function RenderPageHost({ pageConfig: source, params }: RenderPageHostProps): JSX.Element {
     const pageConfig = useMemo(() => resolveVariables(source), [source]);
-
     const fallbackMode = params?.mode ?? mode;
     const [measuredMode, setMeasuredMode] = useState(fallbackMode);
     const currentMode = measuredMode;
@@ -147,7 +146,6 @@ export function createRenderPageFromCatalog<Node extends QubixNode = QubixNode>(
       [nodeScope, currentMode],
     );
     const rawProviderData = params?.providerData;
-
     const data = useMemo(() => {
       const providerData = rawProviderData ?? {};
 
@@ -158,7 +156,6 @@ export function createRenderPageFromCatalog<Node extends QubixNode = QubixNode>(
           }
         : providerData;
     }, [actions, rawProviderData]);
-
     const nodeById = useMemo(() => {
       const map = new Map<string, Node>();
 
@@ -170,7 +167,6 @@ export function createRenderPageFromCatalog<Node extends QubixNode = QubixNode>(
 
       return map;
     }, [pageConfig.blocks, pageConfig.modals]);
-
     const resolveNodeById = useCallback((nodeId: string) => nodeById.get(nodeId), [nodeById]);
 
     return (
@@ -238,6 +234,7 @@ function RendererContent<Node extends QubixNode = QubixNode>({
   function renderRootBlock(block: Node) {
     return wrapBlock(block, renderNode(block, { mode }), mode, nodeScope, true);
   }
+
   const rootProps = nodeScope
     ? { ...getQubixDropParentProps(), "data-qubix-drop-root": nodeScope }
     : {};

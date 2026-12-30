@@ -24,7 +24,6 @@ it("renders desktop and mobile styles without mounting the editor on all core bl
     richText: RichText,
     image: Image,
   });
-
   const q = createQubix({ catalog });
   const config = {
     version: "1.0.0",
@@ -34,7 +33,6 @@ it("renders desktop and mobile styles without mounting the editor on all core bl
       styles: { borderRadius: [16, 8], opacity: [0.5, null] },
     })),
   };
-
   const { container } = render(<q.Page config={config} mode="desktop" />);
   const roots = () => Array.from(container.querySelectorAll<HTMLElement>("[data-qubix-root]"));
 

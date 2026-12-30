@@ -182,7 +182,6 @@ function buildNumberField(config: FieldNumberConfig) {
     deviceTuple: responsive,
     ...(config.default !== undefined ? { defaultValue: config.default } : {}),
   };
-
   const innerSchema = responsive ? deviceTupleSchema(z.number()) : z.number();
 
   if (config.default === undefined) {
@@ -213,7 +212,6 @@ function buildBooleanField(config: FieldBooleanConfig) {
     deviceTuple: responsive,
     ...(config.default !== undefined ? { defaultValue: config.default } : {}),
   };
-
   const innerSchema = responsive ? deviceTupleSchema(z.boolean()) : z.boolean();
 
   if (config.default === undefined) {
@@ -252,7 +250,6 @@ function buildSelectField<TOption extends SelectOption>(config: FieldSelectConfi
     deviceTuple: responsive,
     ...(config.default !== undefined ? { defaultValue: config.default } : {}),
   };
-
   const innerSchema = responsive ? deviceTupleSchema(optionSchema) : optionSchema;
 
   if (config.default === undefined) {
@@ -283,7 +280,6 @@ function buildColorField(config: FieldColorConfig) {
     deviceTuple: responsive,
     ...(config.default !== undefined ? { defaultValue: config.default } : {}),
   };
-
   const innerSchema = responsive ? deviceTupleSchema(z.string()) : z.string();
 
   if (config.default === undefined) {
@@ -598,7 +594,6 @@ function buildUrlField(config: FieldUrlConfig) {
     deviceTuple: responsive,
     ...(config.default !== undefined ? { defaultValue: config.default } : {}),
   };
-
   const valueSchema = trackAspect ? imageAspectValueSchema : z.string();
   const innerSchema = responsive ? deviceTupleSchema(valueSchema) : valueSchema;
 

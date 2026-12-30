@@ -41,13 +41,17 @@ export function insertTemplate(
 
   if (side === "inside") {
     if (!isBlockSlot(location.block)) return config;
+
     return updateParentSlotsInConfig(config, location.block.id, [
       ...getBlockChildren(location.block),
       ...templateBlocks,
     ]);
   }
+
   const nextBlocks = [...location.siblings];
+
   nextBlocks.splice(location.index + (side === "after" ? 1 : 0), 0, ...templateBlocks);
+
   return location.parent
     ? updateParentSlotsInConfig(config, location.parent.id, nextBlocks)
     : { ...config, blocks: nextBlocks };

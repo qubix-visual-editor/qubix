@@ -4,6 +4,7 @@ import { useCallback, type KeyboardEvent } from "react";
 import { useOptionPopover, type ToolbarPopover } from "./useOptionPopover";
 
 import styles from "../richTextToolbar.module.css";
+
 const GRID_COLUMNS = 5;
 
 function isLightColor(color: string) {
@@ -60,18 +61,15 @@ export function ColorPopover({
   const defaultLabel = t("richText.format.colorDefault");
   const options = [null, ...presets] as const;
   const hasColor = color !== null;
-
   const activeOptionIndex = options.findIndex((preset) =>
     preset === null ? !hasColor : color?.toLowerCase() === preset.toLowerCase(),
   );
-
   const { isOpen, panelId, close, toggle } = popover;
   const { registerOption, focusOption } = useOptionPopover(
     activeOptionIndex,
     options.length,
     isOpen,
   );
-
   const handleSelect = useCallback(
     (preset: string | null) => {
       if (preset === null) {
@@ -84,7 +82,6 @@ export function ColorPopover({
     },
     [close, onSetColor, onUnsetColor],
   );
-
   const handleOptionKeyDown = useCallback(
     (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
       const row = Math.floor(index / GRID_COLUMNS);
@@ -95,18 +92,23 @@ export function ColorPopover({
         case "ArrowRight":
           event.preventDefault();
           focusOption(Math.min(index + 1, lastIndex));
+
           break;
         case "ArrowLeft":
           event.preventDefault();
           focusOption(Math.max(index - 1, 0));
+
           break;
         case "ArrowDown": {
           event.preventDefault();
+
           const next = (row + 1) * GRID_COLUMNS + col;
 
           focusOption(Math.min(next, lastIndex));
+
           break;
         }
+
         case "ArrowUp": {
           event.preventDefault();
 
@@ -115,15 +117,19 @@ export function ColorPopover({
           }
 
           focusOption((row - 1) * GRID_COLUMNS + col);
+
           break;
         }
+
         case "Home":
           event.preventDefault();
           focusOption(0);
+
           break;
         case "End":
           event.preventDefault();
           focusOption(lastIndex);
+
           break;
         default:
           break;

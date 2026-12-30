@@ -46,6 +46,7 @@ export function sanitizeRichTextPage(config: PageConfig): PageConfig {
 
       if (nextBlocks.some((block, index) => block !== modal.blocks[index])) {
         modalsChanged = true;
+
         return [id, { ...modal, blocks: nextBlocks }];
       }
 

@@ -91,7 +91,6 @@ export function createCoreSession<Node extends QubixNode = QubixNode>(
   const closed = failure("disposed", "Editor has been disposed");
   const unchanged = failure("unchanged", "No change available");
   const missing = (id: string) => failure("missing", "Unknown block or modal: " + id);
-
   const getConfig = () => (draft?.config ?? store.getConfig()) as PageConfigWithQubixNodes<Node>;
   const getSnapshot = () => store.getSnapshot() as EditorSnapshot<Node>;
 
@@ -153,6 +152,7 @@ export function createCoreSession<Node extends QubixNode = QubixNode>(
 
     if (draft) {
       draft.config = next;
+
       return true;
     }
 
@@ -203,6 +203,7 @@ export function createCoreSession<Node extends QubixNode = QubixNode>(
     const next = sanitizeRichTextPage(parsed.data);
 
     if (store.isShared()) return commit(next);
+
     store.replace(next);
     host.onChange(next);
 
@@ -252,6 +253,7 @@ export function createCoreSession<Node extends QubixNode = QubixNode>(
   function clearHistory() {
     if (draft) {
       forbidden("clearHistory");
+
       return;
     }
 
@@ -271,6 +273,7 @@ export function createCoreSession<Node extends QubixNode = QubixNode>(
   function dispose() {
     if (draft) {
       forbidden("dispose");
+
       return;
     }
 
@@ -280,6 +283,7 @@ export function createCoreSession<Node extends QubixNode = QubixNode>(
 
   function publish<T>(next: PageConfig, value: T): Result<T> {
     const result = commit(next);
+
     return result === true ? value : result;
   }
 
@@ -310,7 +314,6 @@ export function createCoreSession<Node extends QubixNode = QubixNode>(
     missing,
     withFactory,
   };
-
   const core: EditorCore<Node> = {
     getConfig,
     getSnapshot,

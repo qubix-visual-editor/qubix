@@ -1,10 +1,15 @@
 import "../integration/theme/qubix-blocks.css";
 
 export * from "./blockCatalog";
+
 export { coreQubixNodesCatalog, type CoreQubixNode } from "../integration/coreBlocks";
+
 export * from "./modalLinkHref";
+
 export { createRendererFromCatalog } from "./createRendererFromCatalog";
+
 export { createPageConfigValidatorFromCatalog } from "./validatePageConfigFromCatalog";
+
 export type {
   CreateRendererFromCatalogParams,
   RenderPageFromCatalogParams,
@@ -21,6 +26,7 @@ export type {
   QubixRuntimeActionHandlers,
   RuntimeActionContext,
 } from "./publicCatalogTypes";
+
 export {
   createQubix,
   type CreateQubixOptions,
@@ -29,4 +35,5 @@ export {
   type QubixEditorProps,
   type LazyEditorOptions,
 } from "./createQubix";
+
 export type { CollaborationApi, CollaborationBinding } from "../editor/collaboration";

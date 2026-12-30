@@ -37,6 +37,7 @@ function moved<T>(items: T[], from: number, to: number) {
   const [item] = next.splice(from, 1);
 
   next.splice(to, 0, item);
+
   return next;
 }
 
@@ -274,7 +275,6 @@ function ListSearchPicker({
   onChange: (items: unknown[]) => void;
 }) {
   const { adapter, results, status, search, clear } = useListSearch(field, environment, items);
-
   const [query, setQuery] = useState("");
   const input = useRef<HTMLInputElement>(null);
 

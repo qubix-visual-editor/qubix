@@ -2,8 +2,11 @@ import { isImageAspectValue } from "@/schema";
 import { isDeviceTuple, type QubixLayout, type DeviceTuple, type DeviceLayout } from "@/validation";
 
 export { generateId } from "../shared/ids";
+
 import { getValueForMode } from "../document/deviceValue";
+
 export { getValueForMode };
+
 /**
  * Reads a boolean prop that may be stored as a plain boolean or a device tuple.
  */
@@ -83,10 +86,8 @@ export function resolveImagePropForMode(
   mode: "desktop" | "mobile",
 ): { imageUrl: string; aspectStr: string | undefined } {
   const modeValue = Array.isArray(url) && url.length <= 2 ? getValueForMode(url, mode) : url;
-
   const imageUrl =
     typeof modeValue === "string" ? modeValue : isImageAspectValue(modeValue) ? modeValue.url : "";
-
   const aspectStr = isImageAspectValue(modeValue) ? modeValue.aspect : undefined;
 
   return { imageUrl, aspectStr };

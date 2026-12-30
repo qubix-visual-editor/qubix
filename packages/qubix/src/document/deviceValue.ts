@@ -1,4 +1,5 @@
 import type { DeviceTuple } from "../validation";
+
 /**
  * Returns the value from a device tuple for the given mode.
  * `[]` — unset; `[T | null]` — shared; `[T | null, T | null]` — per-device.

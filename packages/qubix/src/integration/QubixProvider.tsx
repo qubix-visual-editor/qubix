@@ -81,6 +81,7 @@ export function QubixProvider<TData extends QubixContextData = QubixContextData>
     (modalId: string) => {
       if (openModalProp) {
         openModalProp(modalId);
+
         return;
       }
 
@@ -91,12 +92,12 @@ export function QubixProvider<TData extends QubixContextData = QubixContextData>
   const closeModal = useCallback(() => {
     if (closeModalProp) {
       closeModalProp();
+
       return;
     }
 
     setUncontrolledModalId(null);
   }, [closeModalProp]);
-
   const handleClickCapture = useCallback(
     (event: MouseEvent<HTMLDivElement>) => {
       captureRuntimeLinkClickFromEvent(event, {
@@ -140,7 +141,6 @@ export function QubixProvider<TData extends QubixContextData = QubixContextData>
       renderQubixNode,
     ],
   );
-
   const scaled = layout.scale < 1;
   const viewportStyle: CSSProperties = {
     width: "100%",

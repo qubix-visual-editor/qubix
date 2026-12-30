@@ -36,6 +36,7 @@ export function LinkPopover({
 
     toggle();
   }
+
   const {
     selectedModalId,
     selectedActionName,
@@ -48,7 +49,6 @@ export function LinkPopover({
     firstModalId,
     firstActionName,
   } = linkTypeOptions(href, environment.pageConfig.modals ?? {}, environment.actionNames);
-
   const applyHref = useCallback(
     (nextHref: string) => {
       const trimmed = nextHref.trim();
@@ -57,10 +57,12 @@ export function LinkPopover({
         if (isLinkActive) {
           onUnsetLink();
           close(false);
+
           return;
         }
 
         close();
+
         return;
       }
 
@@ -69,7 +71,6 @@ export function LinkPopover({
     },
     [close, isLinkActive, onSetLink, onUnsetLink],
   );
-
   const handleApply = useCallback(
     (event?: FormEvent) => {
       event?.preventDefault();
@@ -81,6 +82,7 @@ export function LinkPopover({
   function selectType(type: "url" | "modal" | "action") {
     if (type === "url") {
       setHref(isModalSelected || isActionSelected ? "" : href);
+
       return;
     }
 
@@ -90,6 +92,7 @@ export function LinkPopover({
       setHref(nextHref);
       onSetLink(nextHref);
       close(false);
+
       return;
     }
 

@@ -13,9 +13,11 @@ import type { QubixDevice } from "@/integration";
 import type { JSX, ReactNode } from "react";
 
 export type UploadFileHandler = (file: File) => Promise<string>;
+
 export type SupportsHeightFn = (type: string) => boolean;
 
 export type { ValidateConfigFn, ValidateConfigInput } from "../catalog/validate";
+
 export type QubixProviderData = Record<string, unknown>;
 
 export type {

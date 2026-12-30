@@ -11,7 +11,6 @@ export function usePersistence(
 ) {
   const [isSaving, setSaving] = useState(false);
   const busy = useRef(false);
-
   const persist = async (kind: "onSaveDraft" | "onPublish") => {
     const callback = environment.persistence?.[kind];
 

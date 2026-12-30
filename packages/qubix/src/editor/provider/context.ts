@@ -69,9 +69,13 @@ type CatalogState = Omit<
   EmbeddedEnvironment,
   keyof DocumentState | keyof DisplayState | keyof SessionState | "children"
 >;
+
 export const DocumentContext = createContext<DocumentState | null>(null);
+
 export const DisplayContext = createContext<DisplayState | null>(null);
+
 export const SessionContext = createContext<SessionState | null>(null);
+
 export const CatalogContext = createContext<CatalogState | null>(null);
 
 export function useEnvironment(): EmbeddedEnvironment {

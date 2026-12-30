@@ -25,13 +25,10 @@ export function useSlotActiveKey(
   const { previewEnabled } = useQubixContext();
   const defaultKey = itemKeys[0] ?? "";
   const [localKey, setLocalKey] = useState(defaultKey);
-
   const shouldSync = Boolean(!previewEnabled && slotBlockId && sync);
-
   const storedKey =
     shouldSync && slotBlockId ? (sync!.getActiveKey(slotBlockId) ?? defaultKey) : localKey;
   const activeKey = resolveSlotActiveKey(storedKey, itemKeys);
-
   const setActiveKey = useCallback(
     (key: string) => {
       if (shouldSync && slotBlockId) {

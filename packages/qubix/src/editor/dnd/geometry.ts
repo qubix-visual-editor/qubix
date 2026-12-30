@@ -272,5 +272,6 @@ export function hitTest(
   if (hit.tree) return { ...result, tree: true };
 
   position.visibleIds = visibleChildIds(hit.destination.parent, env.scope);
+
   return { ...result, tree: false, destination: hit.destination };
 }

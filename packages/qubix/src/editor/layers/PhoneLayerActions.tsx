@@ -18,6 +18,7 @@ type Props = {
   ungroup: () => void;
   move: () => void;
 };
+
 export function PhoneLayerActions({
   node,
   multiple,
@@ -37,6 +38,7 @@ export function PhoneLayerActions({
     : invisible
       ? t("embedded.showDesktop")
       : t("embedded.hideDesktop");
+
   return (
     <>
       <button type="button" aria-label={visibilityLabel} onClick={toggleVisibility}>
@@ -64,6 +66,7 @@ export function MovePicker({ id, ids, close }: { id: string; ids: string[]; clos
   const item = { type: "layer" as const, id, ids };
   const destination = useDestination(item);
   const { target } = destination;
+
   return (
     <div>
       <PhoneDestination destination={destination} />
@@ -72,6 +75,7 @@ export function MovePicker({ id, ids, close }: { id: string; ids: string[]; clos
         disabled={!target}
         onClick={() => {
           const result = api.core.drop(item, target);
+
           if (typeof result === "string") {
             selectIds(ids, id);
             close();

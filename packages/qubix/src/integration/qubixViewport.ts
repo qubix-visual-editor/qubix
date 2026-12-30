@@ -1,4 +1,5 @@
 export const PREVIEW_DEVICE_ATTR = "data-preview-device";
+
 export const PREVIEW_DEVICE_SELECTOR = `[${PREVIEW_DEVICE_ATTR}]`;
 
 export type PreviewDeviceValue = "desktop" | "mobile";

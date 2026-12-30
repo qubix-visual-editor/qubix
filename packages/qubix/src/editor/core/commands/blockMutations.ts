@@ -74,6 +74,7 @@ export function renameBlock(
 
 export function duplicateBlocks(config: PageConfig, ids: string[]) {
   let next = config;
+
   const copies: string[] = [];
 
   for (const id of ids) {
@@ -186,6 +187,7 @@ export function moveSelectedBlocks(config: PageConfig, ids: string[], direction:
   const blocks = canvasFor(config, first.modalId).blocks;
   const ordered = treeOrderIds(blocks, topLevelSelectedIds(blocks, ids));
   const sequence = direction < 0 ? ordered : [...ordered].reverse();
+
   let next = config;
 
   for (const id of sequence) {

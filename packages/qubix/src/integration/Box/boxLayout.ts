@@ -1,6 +1,7 @@
 import { isDeviceTuple, type DeviceTuple } from "@/validation";
 
 export type FlexDirection = "row" | "column";
+
 export type FlexLayoutClass = "row" | "column" | "row-reverse" | "column-reverse";
 
 type FlexPropsRecord = Record<string, unknown>;

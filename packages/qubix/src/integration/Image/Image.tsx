@@ -25,7 +25,6 @@ export function Image({
 }: ImageQubixProps) {
   const device = useDevice();
   const { imageUrl, aspectStr } = resolveImagePropForMode(url, device);
-
   const imageProps = useMemo(
     () => ({
       className: styles.image,
@@ -46,7 +45,6 @@ export function Image({
   const imageFrameStyle = {
     "--image-object-fit": getValueForMode(objectFit, device),
   } as CSSProperties;
-
   const container = getQubixRootProps(layout, { type: "image", styles: blockStyles });
 
   return (

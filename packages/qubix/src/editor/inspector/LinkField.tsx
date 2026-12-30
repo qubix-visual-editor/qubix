@@ -64,11 +64,13 @@ export function LinkField({
   function selectType(type: LinkInputType) {
     if (type === "url") {
       onChange(isModalSelected || isActionSelected ? { href: "", isNewTab: false } : link);
+
       return;
     }
 
     if (type === "modal" && firstModalId) {
       onChange({ href: `modal://${firstModalId}`, isNewTab: false });
+
       return;
     }
 

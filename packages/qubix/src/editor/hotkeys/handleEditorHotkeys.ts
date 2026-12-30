@@ -32,11 +32,13 @@ function handleEscape(event: KeyboardEvent, session: Session) {
   if (session.helpOpen) {
     consume(event);
     session.closeHelp();
+
     return;
   }
 
   if (session.selectedIds.length || session.selected) {
     consume(event);
+
     const focused = document.activeElement;
 
     if (
@@ -107,6 +109,7 @@ function handleSelectionKeys(event: KeyboardEvent, commands: Commands) {
   ) {
     consume(event);
     commands.selectFirstChild();
+
     return true;
   }
 
@@ -120,6 +123,7 @@ function handleCanvasShortcut(event: KeyboardEvent, state: EditorHotkeyState) {
   if (tab) {
     consume(event);
     session.api.openTab(tab);
+
     return;
   }
 
@@ -149,30 +153,35 @@ function handleCanvasShortcut(event: KeyboardEvent, state: EditorHotkeyState) {
   if (isPlainMod(event) && letter === "d" && selected) {
     consume(event);
     commands.duplicate(selected);
+
     return;
   }
 
   if (isPlainMod(event) && letter === "c" && commands.block) {
     consume(event);
     void commands.copy();
+
     return;
   }
 
   if (isPlainMod(event) && matchesBracket(event, "right")) {
     consume(event);
     commands.move(-1);
+
     return;
   }
 
   if (isPlainMod(event) && matchesBracket(event, "left")) {
     consume(event);
     commands.move(1);
+
     return;
   }
 
   if ((event.key === "Delete" || event.key === "Backspace") && selected) {
     consume(event);
     commands.remove(selected);
+
     return;
   }
 
@@ -189,11 +198,13 @@ export function handleEditorKeyDown(event: KeyboardEvent, state: EditorHotkeySta
   if (matchesHelpToggle(event) && !typing) {
     consume(event);
     state.session.toggleHelp();
+
     return;
   }
 
   if (event.key === "Escape") {
     handleEscape(event, state.session);
+
     return;
   }
 

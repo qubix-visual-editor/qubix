@@ -19,6 +19,7 @@ function withCore(session: Session, onChange: () => void) {
     },
     vi.fn(),
   );
+
   return { ...session, api: { ...session.api, core } };
 }
 
@@ -46,6 +47,7 @@ it("keeps the drag when switching from the focused catalog card to the tree", ()
 
   document.body.append(card);
   card.focus();
+
   const start = {
     button: 0,
     pointerId: 1,
@@ -65,6 +67,7 @@ it("keeps the drag when switching from the focused catalog card to the tree", ()
   panel.dataset.qubixEmbeddedUi = "local";
   panel.innerHTML = '<div style="visibility:visible" data-layer-row data-qubix-node-id="b"></div>';
   document.body.append(panel);
+
   const row = panel.firstElementChild!;
 
   vi.spyOn(document, "elementFromPoint").mockReturnValue(row);
@@ -89,6 +92,7 @@ it("cancels the queued frame and ignores pointerup after Escape", () => {
   } as ReactPointerEvent;
 
   act(() => result.current.start(start, { type: "component", componentType: "text" }, "Text"));
+
   const point = { pointerId: 1, clientX: 90, clientY: 90 };
 
   act(() => {
@@ -127,6 +131,7 @@ it.each([true, false])(
           `<div data-qubix-node-id="${id}" data-qubix-node-scope="local"><div id="${id}" data-qubix-drop-parent data-qubix-layout="column"></div></div>`,
       )
       .join("");
+
     const first = document.getElementById("first")!;
     const second = document.getElementById("second")!;
 
@@ -136,12 +141,15 @@ it.each([true, false])(
       // The old gap pushes the second box below the pointer.
       return first.querySelector("[data-drop-gap]") ? document.body : second;
     });
+
     let paint: FrameRequestCallback | undefined;
 
     vi.spyOn(window, "requestAnimationFrame").mockImplementation((cb) => {
       paint = cb;
+
       return 1;
     });
+
     const start = {
       button: 0,
       isPrimary: true,
@@ -206,6 +214,7 @@ it("moves only the overlay within a slot and refreshes the drop when visible chi
     const drag = useDrag(withCore(session, commit));
 
     rendered(drag.dragging);
+
     return (
       <>
         <button
@@ -217,21 +226,26 @@ it("moves only the overlay within a slot and refreshes the drop when visible chi
       </>
     );
   }
+
   document.body.innerHTML = `<div data-qubix-node-id="box" data-qubix-node-scope="local">
     <div data-qubix-drop-parent data-qubix-layout="column">
       <div data-qubix-drop-cell data-qubix-node-scope="local" data-qubix-node-id="a"></div>
       <div data-qubix-drop-cell data-qubix-node-scope="local" data-qubix-node-id="b"></div>
     </div></div>`;
+
   const parent = document.querySelector<HTMLElement>("[data-qubix-drop-parent]")!;
   const point = vi.spyOn(document, "elementFromPoint").mockReturnValue(parent);
   const insert = vi.spyOn(parent, "insertBefore");
   const prepare = vi.spyOn(dropPosition, "prepareDrop");
+
   let frame: FrameRequestCallback;
 
   vi.spyOn(window, "requestAnimationFrame").mockImplementation((cb) => {
     frame = cb;
+
     return 1;
   });
+
   const { getByRole, container } = render(<Editor />);
   const pointer = (type: string, clientX: number) =>
     new PointerEvent(type, { bubbles: true, isPrimary: true, pointerId: 1, clientX, clientY: 100 });
@@ -239,6 +253,7 @@ it("moves only the overlay within a slot and refreshes the drop when visible chi
   act(() => {
     getByRole("button").dispatchEvent(pointer("pointerdown", 0));
   });
+
   const move = (x: number) =>
     act(() => {
       window.dispatchEvent(pointer("pointermove", x));
@@ -284,12 +299,17 @@ it("rejects a phone layer drag released over the canvas", () => {
     selectIds: vi.fn(),
   } as unknown as Session;
   const { result } = renderHook(() => useDrag(withCore(session, commit)));
+
   document.body.innerHTML =
     '<div data-qubix-node-id="b" data-qubix-node-scope="local"><div data-qubix-drop-parent data-qubix-layout="column"></div></div>';
+
   const box = document.querySelector("[data-qubix-drop-parent]")!;
+
   vi.spyOn(document, "elementFromPoint").mockReturnValue(box);
   vi.spyOn(box, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 100, 100));
+
   const point = { pointerId: 1, clientX: 50, clientY: 50 };
+
   act(() => {
     result.current.start(
       { button: 0, pointerId: 1, isPrimary: true, clientX: 0, clientY: 0 } as ReactPointerEvent,

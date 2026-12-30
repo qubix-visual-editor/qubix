@@ -40,6 +40,7 @@ export type PortableCatalog = {
 
 function serializeEntry(item: CatalogItem, sample: QubixNode): Entry {
   let partial = !!item.validateSchema || !!item.schema._zod.def.checks?.length;
+
   const props: Entry["props"] = Object.create(null);
 
   function markPartial() {

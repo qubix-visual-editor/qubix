@@ -15,6 +15,7 @@ export type QubixNodeByType<Node extends QubixNode, Type extends Node["type"]> =
   Node,
   { type: Type }
 >;
+
 type BivariantComponent<Props> = {
   bivarianceHack: (props: Props) => React.ReactNode | React.JSX.Element | null;
 }["bivarianceHack"];
@@ -57,6 +58,7 @@ export function createQubixNodeRegistry<Node extends QubixNode = QubixNode>(
 
     if (!entry) {
       console.warn(`Unknown block type: ${block.type}`);
+
       return null;
     }
 

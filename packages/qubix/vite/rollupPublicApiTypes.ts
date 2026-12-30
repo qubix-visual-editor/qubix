@@ -13,7 +13,6 @@ const standaloneRolledTypeEntries = [
   "runtime/typesEntry.d.ts",
   "editor/typesEntry.d.ts",
 ] as const;
-
 const compositeTypeEntries = {
   "core/index.d.ts": {
     reexports: [],
@@ -43,7 +42,6 @@ const compositeTypeEntries = {
     rollupSource: "editor/typesEntry.d.ts",
   },
 } as const;
-
 const publicTypeEntryFiles = [
   "core/index.d.ts",
   "catalog/index.d.ts",
@@ -53,11 +51,9 @@ const publicTypeEntryFiles = [
   "runtime/index.d.ts",
   "editor.d.ts",
 ] as const;
-
 const stripApiExtractorBanner = (content: string): string => {
   return content.replace(/^\/\*\*[\s\S]*?\*\/\s*/m, "").trim();
 };
-
 const getCompilerOptions = (tsconfigPath: string): Record<string, unknown> => {
   const absoluteTsconfigPath = path.resolve(tsconfigPath);
   const config = ts.readConfigFile(absoluteTsconfigPath, ts.sys.readFile).config as {
@@ -77,7 +73,6 @@ const getCompilerOptions = (tsconfigPath: string): Record<string, unknown> => {
 
   return compilerOptions;
 };
-
 const rollupEntry = (options: {
   packageRoot: string;
   tsconfigPath: string;
@@ -121,7 +116,6 @@ const rollupEntry = (options: {
     configObjectFullPath: path.join(options.packageRoot, "api-extractor.json"),
     packageJsonFullPath: path.join(options.packageRoot, "package.json"),
   });
-
   const result = Extractor.invoke(extractorConfig, {
     localBuild: false,
     showVerboseMessages: false,
@@ -132,7 +126,6 @@ const rollupEntry = (options: {
     throw new Error(`[rollup-public-api-types] Failed to rollup ${options.entryRelativePath}`);
   }
 };
-
 const editorSharedTypeNames = [
   "CatalogTemplate",
   "CreateQubixNodeFromCatalog",
@@ -144,7 +137,6 @@ const editorSharedTypeNames = [
   "ValidateConfigFn",
   "ValidateConfigInput",
 ] as const;
-
 const editorSharedTypeImports = [
   "import type { CreateQubixNodeFromCatalog, QubixNodeCatalogItem } from './runtime/index.js';",
   "import type {",
@@ -157,7 +149,6 @@ const editorSharedTypeImports = [
   "  ValidateConfigInput,",
   "} from './runtime/index.js';",
 ].join("\n");
-
 const findDeclarationEnd = (content: string, start: number): number => {
   let depth = 0;
 
@@ -166,11 +157,13 @@ const findDeclarationEnd = (content: string, start: number): number => {
 
     if (char === "{" || char === "(" || char === "[") {
       depth += 1;
+
       continue;
     }
 
     if (char === "}" || char === ")" || char === "]") {
       depth = Math.max(0, depth - 1);
+
       continue;
     }
 
@@ -181,29 +174,30 @@ const findDeclarationEnd = (content: string, start: number): number => {
 
   throw new Error(`[rollup-public-api-types] Unterminated declaration at ${start}`);
 };
-
 const removeTypeDeclaration = (content: string, name: string, prefix = "export "): string => {
   const markers = [`${prefix}declare type ${name}`, `${prefix}declare interface ${name}`];
 
   for (const marker of markers) {
     const start = content.indexOf(marker);
+
     if (start === -1) {
       continue;
     }
 
     const nextChar = content[start + marker.length];
+
     if (nextChar && ![" ", "<", "="].includes(nextChar)) {
       continue;
     }
 
     const end = findDeclarationEnd(content, start);
     const trailingNewlines = content.slice(end).match(/^\n+/)?.[0].length ?? 0;
+
     return `${content.slice(0, start)}${content.slice(end + trailingNewlines)}`;
   }
 
   throw new Error(`[rollup-public-api-types] Missing type ${name} in rollup`);
 };
-
 const rewriteEditorRolledTypes = (rolledContent: string): string => {
   const withoutSharedExports = editorSharedTypeNames.reduce(
     (content, name) => removeTypeDeclaration(content, name),
@@ -212,7 +206,6 @@ const rewriteEditorRolledTypes = (rolledContent: string): string => {
 
   return `${editorSharedTypeImports}\n\n${withoutSharedExports}`;
 };
-
 const mergeCompositeEntry = (
   typesDir: string,
   targetRelativePath: string,
@@ -222,9 +215,12 @@ const mergeCompositeEntry = (
   const rolledPath = path.join(typesDir, rollupSourceRelativePath);
   const targetPath = path.join(typesDir, targetRelativePath);
   const rolledContent = stripApiExtractorBanner(readFileSync(rolledPath, "utf-8"));
+
   let rewrittenContent = rolledContent;
+
   if (targetRelativePath === "editor.d.ts")
     rewrittenContent = rewriteEditorRolledTypes(rolledContent);
+
   // Generic factory callbacks must reference one declaration across entry points.
   if (targetRelativePath === "runtime/index.d.ts" || targetRelativePath === "core/index.d.ts") {
     const isRuntime = targetRelativePath === "runtime/index.d.ts";
@@ -232,8 +228,10 @@ const mergeCompositeEntry = (
     const body = removeTypeDeclaration(rolledContent, name, isRuntime ? "export " : "");
     const source = "'../catalog/index.js'";
     const reexport = isRuntime ? `export type { ${name} } from ${source};\n` : "";
+
     rewrittenContent = `import type { ${name} } from ${source};\n${reexport}\n${body}`;
   }
+
   const mergedContent =
     reexports.length > 0
       ? `${reexports.join("\n")}\n\n${rewrittenContent}\n`
@@ -241,7 +239,6 @@ const mergeCompositeEntry = (
 
   writeFileSync(targetPath, mergedContent);
 };
-
 const removeEmptyDirs = (dir: string) => {
   if (!existsSync(dir)) {
     return;
@@ -249,6 +246,7 @@ const removeEmptyDirs = (dir: string) => {
 
   for (const entry of readdirSync(dir)) {
     const entryPath = path.join(dir, entry);
+
     if (statSync(entryPath).isDirectory()) {
       removeEmptyDirs(entryPath);
     }
@@ -258,15 +256,15 @@ const removeEmptyDirs = (dir: string) => {
     rmSync(dir, { recursive: true, force: true });
   }
 };
-
 const pruneNonPublicTypeFiles = (typesDir: string) => {
   const keepFiles = new Set(publicTypeEntryFiles.map((entry) => path.join(typesDir, entry)));
-
   const walk = (dir: string) => {
     for (const entry of readdirSync(dir)) {
       const entryPath = path.join(dir, entry);
+
       if (statSync(entryPath).isDirectory()) {
         walk(entryPath);
+
         continue;
       }
 

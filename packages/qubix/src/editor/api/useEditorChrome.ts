@@ -13,17 +13,14 @@ export function useEditorChrome(
   const phone = usePhone();
   const [collapsed, collapse] = useState(phone);
   const [helpOpen, setHelpOpen] = useState(false);
-
   const open = () => {
     collapse(phone);
     change(true);
   };
-
   const close = () => {
     setHelpOpen(false);
     change(false);
   };
-
   const toggle = () => {
     if (active) {
       setHelpOpen(false);
@@ -31,7 +28,6 @@ export function useEditorChrome(
 
     change(!active);
   };
-
   const openTab = (next: EditorTab) => {
     setHelpOpen(false);
     setTab(next);
@@ -41,7 +37,6 @@ export function useEditorChrome(
       change(true);
     }
   };
-
   const toggleHelp = () => {
     collapse(false);
     setHelpOpen((open) => !open);
@@ -50,7 +45,6 @@ export function useEditorChrome(
       change(true);
     }
   };
-
   const closeHelp = () => {
     setHelpOpen(false);
   };

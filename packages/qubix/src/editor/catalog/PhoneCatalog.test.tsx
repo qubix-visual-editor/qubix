@@ -30,17 +30,20 @@ function setup() {
       templates: [template],
     },
   } as unknown as Session;
+
   render(
     <EditorSessionContext.Provider value={session}>
       <PhoneCatalog onTemplate={onTemplate} />
     </EditorSessionContext.Provider>,
   );
+
   return { drop, collapse, selectBlock, onTemplate, template };
 }
 
 it("adds inside the selected container only when tapped", () => {
   const { drop, collapse, selectBlock } = setup();
   const button = screen.getByRole("button", { name: "Text" });
+
   fireEvent.pointerDown(button);
   fireEvent.pointerMove(button, { clientY: 100 });
   expect(drop).not.toHaveBeenCalled();
@@ -57,6 +60,7 @@ it("retains the chosen destination across template browsing and search", async (
   const { onTemplate, template } = setup();
   const user = userEvent.setup();
   const destination = screen.getByRole("button", { name: /Destination/ });
+
   act(() => destination.focus());
   await user.keyboard("{Enter}");
   await user.click(await screen.findByRole("option", { name: /Before/ }));

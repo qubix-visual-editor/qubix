@@ -48,11 +48,14 @@ export function useListReorder(move: (from: number, to: number) => void) {
     if (!root || event.button !== 0 || !event.isPrimary || cancel.current) return;
 
     event.preventDefault();
+
     const handle = event.currentTarget;
     const { pointerId, clientX, clientY } = event;
 
     handle.setPointerCapture(pointerId);
+
     const scroller = scrollContainer(root);
+
     let x = clientX,
       y = clientY;
     let active = false;

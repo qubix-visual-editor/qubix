@@ -36,14 +36,12 @@ export function useSession(
   const selection = useBlockSelection(environment, requestCanvasReveal);
   const history = useHistory(environment, setNotice, environment.suspendHistory);
   const [repairing, setRepairing] = useState(false);
-
   const persistence = usePersistence(
     environment,
     setNotice,
     () => history.core.getSnapshot().config,
     repairing,
   );
-
   const api = {
     repairing,
     setRepairing,

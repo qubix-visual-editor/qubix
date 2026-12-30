@@ -16,6 +16,7 @@ export const linkSchema = z.object({
 });
 
 export const layoutSchema = z.enum(["left", "center", "right"]);
+
 export const textAlignSchema = z.enum(["left", "center", "right", "justify"]);
 
 export const BASE_GAP_VALUES = [

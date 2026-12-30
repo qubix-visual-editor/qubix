@@ -22,7 +22,6 @@ export function AttachedEditor<Node extends QubixNode>({
       ? async (config: PageConfigWithQubixNodes<Node>) => onPublish(config)
       : undefined,
   };
-
   const options = { ...page.options, ...settings, persistence };
 
   return (

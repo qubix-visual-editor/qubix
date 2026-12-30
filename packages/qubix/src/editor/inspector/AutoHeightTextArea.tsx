@@ -5,6 +5,7 @@ import styles from "./inspector.module.css";
 
 function syncTextAreaHeight(element: HTMLTextAreaElement, maxRows?: number) {
   element.style.height = "auto";
+
   const computed = getComputedStyle(element);
   const lineHeight = Number.parseFloat(computed.lineHeight) || 16;
   const padding =
@@ -12,7 +13,6 @@ function syncTextAreaHeight(element: HTMLTextAreaElement, maxRows?: number) {
   const border =
     Number.parseFloat(computed.borderTopWidth) + Number.parseFloat(computed.borderBottomWidth);
   const nextHeight = element.scrollHeight + border;
-
   const maxHeight = maxRows && maxRows > 0 ? lineHeight * maxRows + padding + border : Infinity;
 
   element.style.height = `${Math.min(nextHeight, maxHeight)}px`;

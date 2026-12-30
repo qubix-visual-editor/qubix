@@ -30,12 +30,9 @@ export default function PropertiesPanel({
   onTab?: (styles: boolean) => void;
 }) {
   const [local, set] = useState(false);
-
   const enabled = styleBlockTypes.includes(block.type);
   const active = enabled && (showStyles ?? local);
-
   const [draft, setDraft] = useState<Values>({});
-
   const item = environment.resolvedCatalog.find(({ type }) => type === block.type);
 
   if (!item) {

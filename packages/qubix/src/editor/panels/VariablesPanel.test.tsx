@@ -29,6 +29,7 @@ function Harness() {
     blocks: [hero],
     modals: { promo: { blocks: [{ ...hero, id: "other" }] } },
   });
+
   if (!validated.success) throw validated.error;
 
   const [page, setPage] = useState(validated.data);
@@ -52,7 +53,9 @@ it("creates missing variables, renames across modals with one undo, and deletes"
   fireEvent.change(screen.getByLabelText("Value"), { target: { value: "Updated" } });
   fireEvent.click(screen.getByText("Apply"));
   expect(screen.getByText("Hello Updated Riga")).toBeTruthy();
+
   const page = () => screen.getByTestId("page").textContent;
+
   expect(page()?.match(/\{\{brand\}\}/g)).toHaveLength(2);
   fireEvent.click(screen.getByTitle(/Undo/));
   expect(page()?.match(/\{\{company\}\}/g)).toHaveLength(2);
@@ -68,15 +71,18 @@ it("shows missing keys in layers and inspector and edits the original template",
   fireEvent.click(screen.getByLabelText("Layers"));
   expect(await screen.findByTitle("Undefined variables: city")).toBeTruthy();
   fireEvent.doubleClick(screen.getByText("Hello Qubix {{city}}"));
+
   const input = await waitFor(
     () => {
       const node = document.querySelector<HTMLElement>("[data-inline-input]");
 
       expect(node).toBeTruthy();
+
       return node!;
     },
     { timeout: 4000 },
   );
+
   expect(input.textContent).toBe(hero.props.title);
   expect(
     await screen.findByText("Undefined variables: city", undefined, { timeout: 4000 }),
@@ -94,16 +100,21 @@ afterEach(() => {
 
 function mockHighlights() {
   const highlights = new Map<string, Set<Range>>();
+
   vi.stubGlobal("Highlight", Set);
   vi.stubGlobal("CSS", Object.assign(Object.create(CSS), { highlights }));
+
   return () =>
     [...highlights.values()].flatMap((ranges) => [...ranges].map((range) => range.toString()));
 }
 
 it("highlights only the missing token on the canvas and clears it after creation", async () => {
   const highlighted = mockHighlights();
+
   render(<Harness />);
+
   const action = await screen.findByText("Uses: 2");
+
   await waitFor(() => expect(highlighted()).toEqual(["{{city}}"]));
   fireEvent.click(action);
   fireEvent.change(screen.getByLabelText("Value"), { target: { value: "Oslo" } });
@@ -116,6 +127,7 @@ function Canvas({ scope }: { scope: string }) {
     { version: "1", blocks: [hero], modals: { promo: { blocks: [hero] } } },
     scope,
   );
+
   return <div data-qubix-node-scope={scope}>{"{{city}}"}</div>;
 }
 
@@ -123,9 +135,11 @@ it("tracks late modal content and removes only the closing editor's ranges", asy
   const highlighted = mockHighlights();
   const first = render(<Canvas scope="first" />);
   const second = render(<Canvas scope="second" />);
+
   expect(highlighted()).toEqual(["{{city}}", "{{city}}"]);
 
   const modal = render(<aside data-qubix-node-scope="second">{"{{company}}"}</aside>);
+
   await waitFor(() =>
     expect(highlighted().sort()).toEqual(["{{city}}", "{{city}}", "{{company}}"]),
   );

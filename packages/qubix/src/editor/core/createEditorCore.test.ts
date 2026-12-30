@@ -5,7 +5,9 @@ import * as z from "zod/mini";
 import { createEditorCore } from "../../core";
 
 import type { QubixNode } from "../../validation";
+
 type Hero = QubixNode<"hero", { title: string }>;
+
 const make = () =>
   createEditorCore<Hero>({
     catalog: [
@@ -35,6 +37,7 @@ describe("headless core", () => {
   });
   it("notifies once per change and groups consecutive typing operations", () => {
     expect(typeof window).toBe("undefined");
+
     const editor = make();
     const notify = vi.fn();
     const unsubscribe = editor.subscribe(notify);
@@ -43,6 +46,7 @@ describe("headless core", () => {
     if ("error" in a) throw Error(a.error.message);
 
     expect(a.props.title).toBe("Hello");
+
     const state = editor.getSnapshot();
 
     expect(editor.getSnapshot()).toBe(state);
@@ -62,6 +66,7 @@ describe("headless core", () => {
     const editor = make();
 
     editor.insert("hero");
+
     const state = editor.getSnapshot();
     const id = state.config.blocks[0].id;
 
@@ -83,6 +88,7 @@ describe("headless core", () => {
     if (typeof id !== "string") throw Error(id.error.message);
 
     editor.insert("hero", {}, { modalId: id });
+
     const first = editor.getConfig().modals[id].blocks[0];
 
     editor.duplicate(first.id);
@@ -101,6 +107,7 @@ describe("headless core", () => {
     const editor = make();
 
     for (let i = 0; i < 51; i++) editor.insert("hero");
+
     for (let i = 0; i < 50; i++) editor.undo();
     expect(editor.getConfig().blocks).toHaveLength(1);
     expect(editor.canUndo()).toBe(false);
@@ -126,6 +133,7 @@ describe("headless batch", () => {
     const notify = vi.fn(() => editor.getConfig());
 
     editor.subscribe(notify);
+
     const result = editor.batch(() => {
       const modalId = editor.createModal("Promo");
 
@@ -144,6 +152,7 @@ describe("headless batch", () => {
 
     expect(result).toBe(true);
     expect(check).toHaveBeenCalledTimes(1);
+
     const after = editor.getConfig();
 
     expect(notify).toHaveBeenCalledTimes(1);
@@ -161,11 +170,13 @@ describe("headless batch", () => {
     editor.insert("hero");
     editor.insert("hero");
     editor.undo();
+
     const before = editor.getSnapshot();
     const id = before.config.blocks[0].id;
     const notify = vi.fn();
 
     editor.subscribe(notify);
+
     const missing = editor.batch(() => {
       editor.duplicate(id);
       editor.remove("missing");
@@ -173,6 +184,7 @@ describe("headless batch", () => {
     });
 
     expect(missing).toMatchObject({ error: { code: "missing" } });
+
     const invalid = editor.batch(() => {
       editor.createModal();
       editor.patch(id, { props: { title: 42 } });
@@ -193,9 +205,11 @@ describe("headless batch", () => {
     expect(() =>
       editor.batch(() => {
         editor.insert("hero");
+
         throw Error("cancel");
       }),
     ).toThrow("cancel");
+
     for (const command of [
       editor.undo,
       editor.redo,
@@ -211,11 +225,13 @@ describe("headless batch", () => {
 
       expect(result).toMatchObject({ error: { code: "invalid" } });
     }
+
     // @ts-expect-error Async callbacks are also rejected for JavaScript callers.
     expect(editor.batch(async () => {})).toMatchObject({ error: { code: "invalid" } });
     expect(editor.getSnapshot()).toBe(before);
     expect(editor.insert("hero")).toHaveProperty("id");
     editor.dispose();
+
     const run = vi.fn();
 
     expect(editor.batch(run)).toMatchObject({ error: { code: "disposed" } });
@@ -249,6 +265,7 @@ describe("patch children", () => {
 
     editor.subscribe(notify);
     expect(editor.patch("parent", { children, props: { title: "Changed" } })).toBe(true);
+
     const after = editor.getConfig();
 
     expect(after.blocks[0]).toMatchObject({ children, props: { title: "Changed" } });
@@ -296,10 +313,12 @@ describe("patch children", () => {
 
     editor.remove("sibling");
     editor.undo();
+
     const before = editor.getSnapshot();
     const notify = vi.fn();
 
     editor.subscribe(notify);
+
     const result = editor.batch(() => {
       editor.patch("parent", { children: [{ ...node("new"), children: [] }] });
       editor.patch("new", { children: [node("new")] });

@@ -54,6 +54,7 @@ function ItemValue({ value, onChange }: { value: unknown; onChange: (next: unkno
               onChange={(next) => {
                 if (Array.isArray(value)) {
                   onChange(value.map((item, index) => (index === Number(key) ? next : item)));
+
                   return;
                 }
 

@@ -45,6 +45,7 @@ it("keeps the original React key and makes wrappers opt in", () => {
 
   expect(container.querySelector("[data-qubix-drop-cell]")).toBeNull();
   rerender(view(nodes, true));
+
   const first = container.querySelector("[data-qubix-drop-cell]");
 
   rerender(view([...nodes].reverse(), true));

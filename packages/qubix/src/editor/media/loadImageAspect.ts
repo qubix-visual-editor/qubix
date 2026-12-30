@@ -2,6 +2,7 @@ export function loadImageAspect(url: string, signal?: AbortSignal): Promise<stri
   return new Promise((resolve, reject) => {
     if (signal?.aborted) {
       reject(new DOMException("Aborted", "AbortError"));
+
       return;
     }
 
@@ -14,7 +15,6 @@ export function loadImageAspect(url: string, signal?: AbortSignal): Promise<stri
       img.onerror = null;
       signal?.removeEventListener("abort", onAbort);
     };
-
     const onAbort = () => {
       cleanup();
       img.src = "";
@@ -26,6 +26,7 @@ export function loadImageAspect(url: string, signal?: AbortSignal): Promise<stri
 
       if (img.naturalWidth === 0 || img.naturalHeight === 0) {
         reject(new Error("image_zero_dimensions"));
+
         return;
       }
 

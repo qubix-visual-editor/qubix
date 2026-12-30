@@ -34,10 +34,12 @@ export function useListSearch(
     if (!adapter || !query) return clear();
 
     request.current?.abort();
+
     const controller = new AbortController();
 
     request.current = controller;
     setState({ source: adapter, status: t("embedded.loading") });
+
     try {
       const results = await adapter.search({ query, signal: controller.signal, items });
 

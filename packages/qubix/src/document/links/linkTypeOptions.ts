@@ -17,6 +17,7 @@ export function getModalLinkDisplayValue(modals: ModalTitleMap, modalId: string)
 }
 
 export type LinkInputType = "url" | "modal" | "action";
+
 export function linkTypeOptions(href: string, modals: ModalTitleMap, actions: string[] = []) {
   const selectedModalId = parseModalIdFromHref(href);
   const selectedActionName = parseActionNameFromHref(href);

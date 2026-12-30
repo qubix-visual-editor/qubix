@@ -14,6 +14,7 @@ const projectionMs = 140;
 
 export function nearestSnap(offsets: Record<SheetSnap, number>, y: number, velocity: number) {
   if (offsets.closed - y < closeThresholdPx) return "closed";
+
   const projected = y + velocity * projectionMs;
   const points: SheetSnap[] = ["expanded", "half", "closed"];
 

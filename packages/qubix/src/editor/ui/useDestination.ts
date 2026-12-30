@@ -15,6 +15,7 @@ function destinations(nodes: QubixNode[], modalId?: string) {
   const choices: { target: Target; node?: QubixNode; depth: number }[] = [
     { target: { modalId, side: "inside", tree: true }, depth: 0 },
   ];
+
   function visit(node: QubixNode, depth: number) {
     const add = (side: Target["side"]) =>
       choices.push({ target: { modalId, id: node.id, side, tree: true }, node, depth });

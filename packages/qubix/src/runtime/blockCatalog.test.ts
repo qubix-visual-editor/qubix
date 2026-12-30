@@ -33,6 +33,7 @@ describe("defineCatalog", () => {
       props: { label: "Go" },
       layout: { alignment: ["center"] },
     });
+
     expect(button.editor.getLayerName?.(node)).toBe("GO");
     expect(node.layout).toEqual({ alignment: ["center"] });
     expect(() => defineCatalog([button, button])).toThrow("Duplicate block type");
@@ -94,7 +95,6 @@ describe("defineCatalog", () => {
         },
       }),
     ]);
-
     const createQubixNode = createQubixNodeFactory(catalog);
     const block = createQubixNode("hero", { props: { title: "Custom title" } });
 
@@ -121,7 +121,6 @@ describe("defineCatalog", () => {
         },
       }),
     ]);
-
     const schema = createQubixNodeSchemaFromCatalog(catalog);
     const result = schema.safeParse({
       id: "block-1",
@@ -151,7 +150,6 @@ describe("defineCatalog", () => {
         },
       }),
     ]);
-
     const createQubixNode = createQubixNodeFactory(catalog);
     const block = createQubixNode("carousel");
 
@@ -179,7 +177,6 @@ describe("defineCatalog", () => {
         defaultChildren: (createQubixNode) => [createQubixNode("box"), createQubixNode("box")],
       }),
     ]);
-
     const createQubixNode = createQubixNodeFactory(catalog);
     const block = createQubixNode("carousel");
 
@@ -198,7 +195,6 @@ describe("defineCatalog", () => {
         },
       }),
     ]);
-
     const createQubixNode = createQubixNodeFactory(catalog);
     const block = createQubixNode("hero");
 
@@ -221,7 +217,6 @@ describe("defineCatalog", () => {
         defaultChildren: (createQubixNode) => [createQubixNode("box")],
       }),
     ]);
-
     const createQubixNode = createQubixNodeFactory(catalog);
     const block = createQubixNode("carousel");
 
@@ -246,7 +241,6 @@ describe("defineCatalog", () => {
         defaultChildren: (createQubixNode) => [createQubixNode("box")],
       }),
     ]);
-
     const createQubixNode = createQubixNodeFactory(catalog);
     const customChild = createQubixNode("box", { children: [] });
     const block = createQubixNode("carousel", { children: [customChild] });
@@ -285,7 +279,6 @@ describe("defineCatalog", () => {
         }),
       }),
     ]);
-
     const createQubixNode = createQubixNodeFactory(catalog);
     const block = createQubixNode("carousel");
 
@@ -308,7 +301,6 @@ describe("defineCatalog", () => {
         props: {},
       }),
     ]);
-
     const createQubixNode = createQubixNodeFactory(catalog);
     const carouselItem = catalog.find((item) => item.type === "carousel");
 
@@ -355,7 +347,6 @@ describe("defineCatalog", () => {
         },
       }),
     ]);
-
     const mergedCatalog = mergeQubixNodeCatalogs(firstCatalog, secondCatalog);
 
     expect(mergedCatalog.map((item) => item.type)).toEqual(["hero", "button", "banner"]);
@@ -403,7 +394,6 @@ describe("defineCatalog", () => {
         },
       }),
     ]);
-
     const mergedCatalog = mergeQubixNodeCatalogs(coreCatalog, overrideCatalog);
     const textItem = mergedCatalog.find((item) => item.type === "text");
 
@@ -439,7 +429,6 @@ describe("withCatalogComponents", () => {
         },
       }),
     ]);
-
     const nextCatalog = withCatalogComponents(catalog, {
       hero: replacementComponent,
       button: originalComponent,
@@ -463,7 +452,6 @@ describe("withCatalogComponents", () => {
         },
       }),
     ]);
-
     const customGetLayerName = () => "Custom layer";
     const customLayerIcon = React.createElement("span", { "data-testid": "custom-icon" });
     const nextCatalog = withCatalogComponents(
@@ -476,7 +464,6 @@ describe("withCatalogComponents", () => {
         },
       },
     );
-
     const heroItem = nextCatalog[0];
 
     expect(heroItem?.editor.name).toBe("Hero");

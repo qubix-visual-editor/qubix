@@ -19,6 +19,7 @@ function Tabs() {
     </>
   );
 }
+
 const catalog = defineCatalog([
   defineBlock({
     type: "box",
@@ -54,6 +55,7 @@ describe("Qubix Page", () => {
         <q.Editor />
       </q.Page>,
     );
+
     const input = screen.getByLabelText("Local");
     const child = input.closest("[data-qubix-node-id]")!;
     const root = child.parentElement!;
@@ -77,10 +79,12 @@ describe("Qubix Page", () => {
     fireEvent.click(screen.getByText("Tab 1"));
     expect(loadEditorOptions).not.toHaveBeenCalled();
     fireEvent.click(launcher());
+
     const button = await close();
 
     expect(screen.getByLabelText("Local")).toBe(input);
     expect(root.hasAttribute("data-qubix-drop-cell")).toBe(true);
+
     const scope = root.getAttribute("data-qubix-node-scope");
 
     expect(scope).toBeTruthy();
@@ -123,8 +127,11 @@ describe("Qubix Page", () => {
         <q.Editor defaultActive />
       </q.Page>,
     );
+
     await close();
+
     const canvas = view.container.querySelector<HTMLElement>("[data-qubix-canvas]")!;
+
     expect(canvas.style.display).toBe("block");
     expect(canvas.firstElementChild?.hasAttribute("data-qubix-drop-root")).toBe(true);
   });
@@ -141,6 +148,7 @@ describe("Qubix Page", () => {
           <q.Editor />
         </q.Page>,
       );
+
       const field = screen.getByLabelText("Local");
 
       fireEvent.click(launcher());
@@ -174,6 +182,7 @@ describe("Qubix Page", () => {
         );
       };
     }
+
     const Left = make("First page"),
       Right = make("Second page");
 
@@ -183,6 +192,7 @@ describe("Qubix Page", () => {
         <Right />
       </>,
     );
+
     const buttons = () => screen.getAllByRole("button", { name: /^close$/i });
 
     await waitFor(() => expect(buttons()).toHaveLength(2));

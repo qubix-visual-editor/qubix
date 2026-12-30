@@ -23,12 +23,10 @@ export function usePageCanvas<Node extends QubixNode>(
   const [editing, setEditing] = useState<CanvasEditing>();
   const { openedModalId, openModal, closeModal: dismiss } = useOpenedModal(config);
   const page = useMemo(() => (editing ? editing.reveal(config) : config), [editing, config]);
-
   const closeModal = useCallback(() => {
     dismiss();
     editing?.clearModalSelection(config);
   }, [dismiss, editing, config]);
-
   const device = editing ? (preview ?? mode) : undefined;
 
   return {

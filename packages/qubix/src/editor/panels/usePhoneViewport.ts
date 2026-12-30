@@ -23,7 +23,6 @@ type RevealState = {
 
 // URL-bar show/hide is usually under this; the keyboard is much taller.
 const keyboardInset = 120;
-
 const caretMargin = 12;
 
 function readViewport(): ViewportBox {
@@ -49,20 +48,26 @@ function clearKeyboard(panel: HTMLElement) {
 
 function syncKeyboard(panel: HTMLElement) {
   const box = readViewport();
+
   if (!keyboardOpen(box)) {
     if (!panel.hasAttribute("data-keyboard")) return false;
+
     clearKeyboard(panel);
+
     return true;
   }
 
   const height = `${box.height}px`;
   const bottom = `${box.inset}px`;
+
   if (panel.style.bottom === bottom && panel.style.getPropertyValue("--available") === height) {
     return false;
   }
+
   panel.setAttribute("data-keyboard", "");
   panel.style.setProperty("--available", height);
   panel.style.bottom = bottom;
+
   return true;
 }
 
@@ -77,6 +82,7 @@ function revealSelectedBlock({
   scroll,
 }: RevealState) {
   const sheet = panel.querySelector<HTMLElement>("[data-phone-sheet]");
+
   if (sheet?.hasAttribute("data-moving")) return;
 
   // Safari can update innerHeight and fixed element coordinates in different frames.
@@ -84,11 +90,13 @@ function revealSelectedBlock({
   const { top, height } = (sheet ?? panel).getBoundingClientRect();
   const visible = dockOnly ? height : Math.max(0, innerHeight - top);
   const reserve = visible + (panel.querySelector("[data-phone-toolbar]") ? caretMargin : 0);
+
   if (spacer && spacer.style.height !== `${reserve}px`) spacer.style.height = `${reserve}px`;
 
   if (!scroll || !selected || (!collapsed && (tab !== "edit" || helpOpen))) return;
 
   const target = findTarget(scope, selected);
+
   if (!target) return;
 
   const rect = targetRect(target);
@@ -120,10 +128,12 @@ function keepCaretVisible(panel: HTMLElement) {
   const top = (window.visualViewport?.offsetTop ?? 0) + 8;
   const bottom =
     (panel.querySelector("[data-phone-sheet]") ?? panel).getBoundingClientRect().top - caretMargin;
+
   if (bottom <= top) return;
 
   if (rect.bottom > bottom) {
     window.scrollBy(0, rect.bottom - bottom);
+
     return;
   }
 
@@ -137,7 +147,9 @@ export function usePhoneViewport(panel: PanelRef) {
 
   useLayoutEffect(() => {
     const el = panel?.current;
+
     if (!el) return;
+
     return () => clearKeyboard(el);
   }, [panel]);
 
@@ -179,26 +191,33 @@ export function usePhoneViewport(panel: PanelRef) {
     };
     const onViewport = () => {
       if (syncKeyboard(el)) reveal();
+
       onCaret();
     };
     const onViewportScroll = () => {
       if (el.hasAttribute("data-keyboard")) onViewport();
       else onCaret();
     };
+
     // The spacer changes document height. Write it outside ResizeObserver delivery.
     let pending: number | undefined;
+
     const observer = new ResizeObserver(() => {
       if (pending !== undefined || sheet?.hasAttribute("data-moving")) return;
+
       pending = requestAnimationFrame(() => {
         pending = undefined;
         reveal();
         onCaret();
       });
     });
+
     syncKeyboard(el);
     reveal();
     observer.observe(el);
+
     if (sheet) observer.observe(sheet);
+
     viewport?.addEventListener("resize", onViewport);
     viewport?.addEventListener("scroll", onViewportScroll);
     window.addEventListener("resize", onViewport);
@@ -206,7 +225,9 @@ export function usePhoneViewport(panel: PanelRef) {
 
     return () => {
       observer.disconnect();
+
       if (pending !== undefined) cancelAnimationFrame(pending);
+
       viewport?.removeEventListener("resize", onViewport);
       viewport?.removeEventListener("scroll", onViewportScroll);
       window.removeEventListener("resize", onViewport);

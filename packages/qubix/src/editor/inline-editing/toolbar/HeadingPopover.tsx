@@ -59,18 +59,15 @@ export function HeadingPopover({
 }) {
   const hasCurrentBlockStyle = paragraph || headingLevel !== null;
   const styleLabel = t("richText.heading.label");
-
   const activeOptionIndex = HEADING_OPTIONS.findIndex(({ key }) =>
     key === "paragraph" ? paragraph : headingLevel === key,
   );
-
   const { isOpen, panelId, close, toggle } = popover;
   const { registerOption, focusOption } = useOptionPopover(
     activeOptionIndex,
     HEADING_OPTIONS.length,
     isOpen,
   );
-
   const handleSelect = useCallback(
     (key: HeadingOption["key"]) => {
       if (key === "paragraph") {
@@ -83,25 +80,28 @@ export function HeadingPopover({
     },
     [close, onSetHeading, onSetParagraph],
   );
-
   const handleOptionKeyDown = useCallback(
     (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
       switch (event.key) {
         case "ArrowDown":
           event.preventDefault();
           focusOption(index + 1);
+
           break;
         case "ArrowUp":
           event.preventDefault();
           focusOption(index - 1);
+
           break;
         case "Home":
           event.preventDefault();
           focusOption(0);
+
           break;
         case "End":
           event.preventDefault();
           focusOption(HEADING_OPTIONS.length - 1);
+
           break;
         default:
           break;

@@ -67,7 +67,9 @@ export default function RichTextField({
   });
   const getSelectionClientRect = useCallback(() => {
     const rect = editor && getEditorSelectionClientRect(editor);
+
     if (!rect || !collaboration) return rect;
+
     // Leave space for the remote name above the line without moving the lower edge.
     return new DOMRect(rect.x, rect.y - 22, rect.width, rect.height + 22);
   }, [editor, collaboration]);
@@ -104,17 +106,21 @@ export default function RichTextField({
 
   useEffect(() => {
     if (!editor) return;
+
     // Focus only after StrictMode has finished detaching and reattaching EditorContent.
     const frame = requestAnimationFrame(() => {
       if (editor.isDestroyed) return;
+
       if (!tap) {
         editor.commands.focus("end");
+
         return;
       }
 
       // Resolve the tap after TipTap mounts, even if the page scrolled while loading.
       const rect = mount.getBoundingClientRect();
       const hit = editor.view.posAtCoords({ left: rect.left + tap.x, top: rect.top + tap.y });
+
       editor.commands.focus(hit?.pos ?? "start", { scrollIntoView: false });
     });
 

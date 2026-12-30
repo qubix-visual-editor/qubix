@@ -44,14 +44,12 @@ const shortcuts: ShortcutItem[] = [
   { keys: ["?"], descriptionKey: "shortcuts.desc.showHelp", category: "panelsView" },
   { keys: ["Ctrl", "/"], descriptionKey: "shortcuts.desc.showHelp", category: "panelsView" },
 ];
-
 const categoryNameKeys: Record<ShortcutCategory, MessageKey> = {
   canvas: "shortcuts.category.canvas",
   blocks: "shortcuts.category.blocks",
   navigate: "shortcuts.category.navigate",
   panelsView: "shortcuts.category.panelsView",
 };
-
 const categories: ShortcutCategory[] = ["canvas", "blocks", "navigate", "panelsView"];
 
 function formatKey(key: string, isMac: boolean) {

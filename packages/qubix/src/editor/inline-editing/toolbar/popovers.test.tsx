@@ -40,6 +40,7 @@ it("switches panels without restoring editor focus and dismisses outside", () =>
   const restore = vi.fn();
 
   render(<Toolbar restore={restore} />);
+
   const [heading, link] = screen.getAllByRole("button");
 
   fireEvent.click(heading);
@@ -56,6 +57,7 @@ it("focuses the active heading, moves with arrows and restores focus on Escape",
 
   render(<Toolbar restore={restore} />);
   fireEvent.click(screen.getAllByRole("button")[0]);
+
   const options = screen.getAllByRole("menuitemradio");
 
   expect(options[1]).toHaveFocus();
@@ -71,6 +73,7 @@ it("starts from the active link and trims the submitted URL", () => {
 
   render(<Toolbar save={save} />);
   fireEvent.click(screen.getAllByRole("button")[1]);
+
   const input = screen.getByDisplayValue("/old");
 
   fireEvent.change(input, { target: { value: " /new " } });

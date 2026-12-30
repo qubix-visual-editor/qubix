@@ -31,6 +31,7 @@ it("toggles one editor at a time without replacing the focused row", async () =>
   const user = userEvent.setup();
 
   render(<Stack change={vi.fn()} />);
+
   const first = screen.getByRole("button", { name: "Open React" });
 
   first.focus();
@@ -49,6 +50,7 @@ it("inserts on drop, keeps the expanded row and ignores cancelled drags", () => 
   const { container } = render(<Stack change={change} />);
 
   fireEvent.click(screen.getByText("TypeScript"));
+
   const input = screen.getByDisplayValue("TypeScript");
   const list = container.querySelector<HTMLElement>("[data-reorder-list]")!;
   const grip = list.querySelector<HTMLElement>("[data-list-grip]")!;
@@ -59,6 +61,7 @@ it("inserts on drop, keeps the expanded row and ignores cancelled drags", () => 
   Array.from(list.children).forEach((row, i) =>
     vi.spyOn(row, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 40 * i, 180, 40)),
   );
+
   const hit = vi.spyOn(document, "elementFromPoint").mockReturnValue(list);
   const pointer = { pointerId: 1, isPrimary: true, button: 0, clientX: 10, clientY: 110 };
 
@@ -66,6 +69,7 @@ it("inserts on drop, keeps the expanded row and ignores cancelled drags", () => 
     fireEvent.pointerDown(grip, { ...pointer, clientY: 10 });
     fireEvent.pointerMove(window, pointer);
   }
+
   try {
     start();
     fireEvent.keyDown(window, { key: "Escape" });
@@ -107,9 +111,11 @@ it("ranks title matches, marks existing results and keeps the picker open on add
       onChange={change}
     />,
   );
+
   const input = screen.getByRole("searchbox");
 
   fireEvent.change(input, { target: { value: "React" } });
+
   const exact = await screen.findByTitle("react");
 
   expect(exact).toBeDisabled();
@@ -119,6 +125,7 @@ it("ranks title matches, marks existing results and keeps the picker open on add
     "preact",
     "other",
   ]);
+
   const result = screen.getByTitle("react-dom");
 
   expect(result).toHaveTextContent("1.2.3");

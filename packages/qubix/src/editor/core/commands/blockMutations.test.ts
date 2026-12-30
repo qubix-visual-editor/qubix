@@ -23,7 +23,6 @@ const node = (id: string, extras: Partial<QubixNode> = {}): QubixNode => ({
   layout: extras.layout ?? {},
   ...extras,
 });
-
 const page = {
   version: "1.0.0",
   blocks: [node("a"), node("group", { type: "box", children: [node("child")] }), node("b")],
@@ -34,7 +33,6 @@ const page = {
     },
   },
 } as PageConfig;
-
 const environment = {
   resolvedCatalog: [{ type: "text", editor: { name: "Text" } }],
 };
@@ -61,6 +59,7 @@ describe("block mutations", () => {
       node("before"),
       createBox([node("one"), node("two")]),
     ]);
+
     const result = ungroupBlock(grouped.config, grouped.id);
 
     expect(result?.ids).toEqual(["one", "two"]);

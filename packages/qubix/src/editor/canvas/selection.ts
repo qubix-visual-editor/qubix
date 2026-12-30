@@ -69,6 +69,7 @@ function measureOverlayRoot(root: Element, observed: Element[]) {
   observed.push(container);
 
   const inner = container.getBoundingClientRect();
+
   if (!inner.width || !inner.height || getComputedStyle(container).visibility !== "visible") {
     return new DOMRect();
   }
@@ -167,6 +168,7 @@ function overlayMutation(record: MutationRecord) {
   const element = mutationElement(record);
 
   if (record.attributeName === "data-overlay-for") return true;
+
   if (
     element?.closest("[data-panel], [data-phone-sheet], [data-qubix-popover], [data-phone-spacer]")
   ) {
@@ -187,6 +189,7 @@ function placeOverlay(frame: HTMLElement, rect: DOMRect | null, sharedField: boo
   frame.style.transform = `translate(${rect.x}px,${rect.y}px)`;
   frame.style.width = rect.width + "px";
   frame.style.height = rect.height + "px";
+
   // Reserve a separate row for formatting controls and the name above the caret.
   const formattingSpace = sharedField ? 48 : 0;
   const toolbarSpace = 40 + formattingSpace + (sharedField ? 22 : 0);
@@ -228,6 +231,7 @@ export function useOverlayPositions(scope: string, rootRef: RefObject<HTMLDivEle
     let fullMeasure = true;
     let observed: Element[] = [];
     let targets: Map<string, HTMLElement> | undefined;
+
     const offsets = new Map<EventTarget, { x: number; y: number }>();
     const scrollIdle = 120;
 
@@ -235,12 +239,14 @@ export function useOverlayPositions(scope: string, rootRef: RefObject<HTMLDivEle
 
     const schedule = (onlySelected = false) => {
       if (!onlySelected) fullMeasure = true;
+
       if (!request) request = requestAnimationFrame(measure);
     };
     const syncScroll = (dx: number, dy: number) => {
       // Sticky targets and nested scrollers can move independently of the scroll delta.
       nudgeOverlays(root, dx, dy);
       schedule(true);
+
       if (idle) window.clearTimeout(idle);
 
       idle = window.setTimeout(() => {
@@ -260,6 +266,7 @@ export function useOverlayPositions(scope: string, rootRef: RefObject<HTMLDivEle
     const resize = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(onResize);
     const measure = () => {
       request = 0;
+
       const onlySelected = !fullMeasure;
 
       fullMeasure = false;
@@ -271,9 +278,11 @@ export function useOverlayPositions(scope: string, rootRef: RefObject<HTMLDivEle
 
       if (!frames.length) {
         if (onlySelected) return;
+
         resize?.disconnect();
         observed = [];
         targets = undefined;
+
         return;
       }
 
@@ -283,7 +292,6 @@ export function useOverlayPositions(scope: string, rootRef: RefObject<HTMLDivEle
       const boxes: Element[] = canvas ? [document.body, canvas] : [document.body];
       const positions = frames.map((frame) => {
         const target = nodes.get(frame.dataset.overlayFor!);
-
         const sharedField =
           selected === frame.dataset.overlayFor && !!target?.querySelector("[data-shared-field]");
 
@@ -316,6 +324,7 @@ export function useOverlayPositions(scope: string, rootRef: RefObject<HTMLDivEle
 
       if (relevant.every(richTextMutation)) {
         schedule(true);
+
         return;
       }
 
@@ -348,6 +357,7 @@ export function useOverlayPositions(scope: string, rootRef: RefObject<HTMLDivEle
       syncScroll(next.x - previous.x, next.y - previous.y);
     };
     const viewport = window.visualViewport;
+
     let viewportOffset = { x: viewport?.offsetLeft ?? 0, y: viewport?.offsetTop ?? 0 };
 
     const onViewportScroll = () => {

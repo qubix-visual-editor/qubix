@@ -96,6 +96,7 @@ describe("history store", () => {
     const store = createHistoryStore(() => host, vi.fn());
 
     store.commit({ ...initial, version: "2" });
+
     const validate = host.validateConfig;
 
     host.validateConfig = () =>

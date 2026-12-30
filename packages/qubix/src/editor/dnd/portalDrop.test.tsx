@@ -23,14 +23,17 @@ function Overlay() {
 
   return createPortal(<div {...owner} {...getQubixDropParentProps()} />, document.body);
 }
+
 function Group({ children }: SlotBlockProps) {
   return <Box {...defaultBoxProps} children={Array.isArray(children) ? children : [children]} />;
 }
+
 function Tabs({ children }: SlotBlockProps) {
   const items = useSlotItems(children, { parentBlockType: "tabs" });
 
   return <QubixSlotPanels items={items} activeKey="inner" keepMounted />;
 }
+
 function Carousel({ children }: SlotBlockProps) {
   const slides = useSlotItems(children);
 
@@ -108,6 +111,7 @@ it("resolves the nearest owner across a portal even with identical IDs in anothe
       {runtime.renderPage(pageConfig, { nodeScope: "other" })}
     </>,
   );
+
   const portal = document.querySelector('[data-qubix-drop-scope="mine"]')!;
 
   expect(portal.getAttribute("data-qubix-drop-owner")).toBe("overlay");
@@ -158,6 +162,7 @@ it("targets each slide's own Box without marking the carousel or slide wrappers"
     )!;
 
     pointer.mockReturnValue(parent);
+
     const hit = hitTest({ ...env, pageConfig: carouselPage }, 5, 5);
 
     expect(hit?.position).toMatchObject({ id, side: "inside", visibleIds: [] });

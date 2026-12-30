@@ -36,7 +36,6 @@ export function prepareCatalog<Node extends QubixNode, Data extends Record<strin
     { catalog, renderModal: params.renderModal },
     titles,
   );
-
   const prepared = { ...params, catalog, titles, createBlock, validateConfig };
 
   type Props = Omit<EditorProviderProps<Node, Data>, "children" | "onChange"> & {
@@ -52,9 +51,7 @@ export function prepareCatalog<Node extends QubixNode, Data extends Record<strin
       }),
       [props.providerData],
     );
-
     const options = { ...prepared, ...props, pageConfig: config, providerData: data };
-
     const content = renderPage(canvas.page, {
       ...canvas.params,
       className: props.className,
