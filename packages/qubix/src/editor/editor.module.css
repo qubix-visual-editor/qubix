@@ -13,6 +13,16 @@
   direction: ltr;
 }
 
+/* Give Safari separate viewport anchors for the top overlays and bottom dock. */
+.root[data-phone-ui] {
+  position: absolute;
+  bottom: auto;
+}
+.root[data-phone-ui] > .overlays {
+  position: fixed;
+  inset: 0;
+}
+
 .root *,
 .root *::before,
 .root *::after {

@@ -79,8 +79,10 @@ function revealSelectedBlock({
   const sheet = panel.querySelector<HTMLElement>("[data-phone-sheet]");
   if (sheet?.hasAttribute("data-moving")) return;
 
-  const top = (sheet ?? panel).getBoundingClientRect().top;
-  const visible = Math.max(0, innerHeight - top);
+  // Safari can update innerHeight and fixed element coordinates in different frames.
+  const dockOnly = !sheet && !panel.hasAttribute("data-keyboard");
+  const { top, height } = (sheet ?? panel).getBoundingClientRect();
+  const visible = dockOnly ? height : Math.max(0, innerHeight - top);
   const reserve = visible + (panel.querySelector("[data-phone-toolbar]") ? caretMargin : 0);
   if (spacer && spacer.style.height !== `${reserve}px`) spacer.style.height = `${reserve}px`;
 
@@ -179,6 +181,10 @@ export function usePhoneViewport(panel: PanelRef) {
       if (syncKeyboard(el)) reveal();
       onCaret();
     };
+    const onViewportScroll = () => {
+      if (el.hasAttribute("data-keyboard")) onViewport();
+      else onCaret();
+    };
     // The spacer changes document height. Write it outside ResizeObserver delivery.
     let pending: number | undefined;
     const observer = new ResizeObserver(() => {
@@ -194,7 +200,7 @@ export function usePhoneViewport(panel: PanelRef) {
     observer.observe(el);
     if (sheet) observer.observe(sheet);
     viewport?.addEventListener("resize", onViewport);
-    viewport?.addEventListener("scroll", onViewport);
+    viewport?.addEventListener("scroll", onViewportScroll);
     window.addEventListener("resize", onViewport);
     document.addEventListener("selectionchange", onCaret);
 
@@ -202,7 +208,7 @@ export function usePhoneViewport(panel: PanelRef) {
       observer.disconnect();
       if (pending !== undefined) cancelAnimationFrame(pending);
       viewport?.removeEventListener("resize", onViewport);
-      viewport?.removeEventListener("scroll", onViewport);
+      viewport?.removeEventListener("scroll", onViewportScroll);
       window.removeEventListener("resize", onViewport);
       document.removeEventListener("selectionchange", onCaret);
     };

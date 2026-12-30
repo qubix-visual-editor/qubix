@@ -44,10 +44,11 @@ export default function EmbeddedEditor({ options, onClose }: Props) {
   return createPortal(
     <div
       data-qubix-embedded-ui={session.environment.scope}
+      data-phone-ui={session.phone ? "" : undefined}
       className={styles.root}
       onBlurCapture={session.finish}
     >
-      <div ref={overlays} data-dragging={drag.dragging}>
+      <div ref={overlays} className={styles.overlays} data-dragging={drag.dragging}>
         {options.collaboration && <div ref={setOverlay} />}
         <VisibilityOverlays environment={session.environment} />
 

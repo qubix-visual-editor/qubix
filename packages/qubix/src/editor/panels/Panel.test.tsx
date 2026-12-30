@@ -137,6 +137,26 @@ it.each([
   expect(panel.style.getPropertyValue("--available")).toBe("");
 });
 
+it("reserves only the dock height while Safari moves its bottom controls", async () => {
+  const { panel, resize } = await setupViewport();
+  const spacer = document.querySelector<HTMLElement>("[data-phone-spacer]")!;
+  const measure = vi
+    .spyOn(panel, "getBoundingClientRect")
+    .mockReturnValue(new DOMRect(0, innerHeight - 110, 390, 62));
+  const layers = screen.getByRole("button", { name: "Layers" });
+  fireEvent.click(layers);
+  fireEvent.click(layers);
+  expect(spacer.style.height).toBe("62px");
+
+  measure.mockClear();
+  resize(innerHeight - 48);
+  resize(innerHeight - 24, 24);
+  resize(innerHeight);
+  expect(measure).not.toHaveBeenCalled();
+  expect(spacer.style.height).toBe("62px");
+  expect(panel.style.bottom).toBe("");
+});
+
 it("restores the dock when the keyboard closes even if search keeps focus", async () => {
   const { panel, resize } = await setupViewport();
   fireEvent.click(screen.getByRole("button", { name: "Add" }));
