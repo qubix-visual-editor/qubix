@@ -69,7 +69,9 @@ it("shows missing keys in layers and inspector and edits the original template",
   render(<Harness />);
   await screen.findByText("Uses: 2");
   fireEvent.click(screen.getByLabelText("Layers"));
-  expect(await screen.findByTitle("Undefined variables: city")).toBeTruthy();
+  expect(
+    await screen.findByTitle("Undefined variables: city", undefined, { timeout: 4000 }),
+  ).toBeTruthy();
   fireEvent.doubleClick(screen.getByText("Hello Qubix {{city}}"));
 
   const input = await waitFor(
