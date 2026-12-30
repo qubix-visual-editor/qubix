@@ -21,7 +21,7 @@ Data-only block catalog for Node.js and the browser. Definitions here have no Re
 | `createQubixNodeSchemaFromCatalog(catalog)` | Build Zod discriminated union from catalog |
 | `createCatalogTemplates(catalog, definitions)` | Build `CatalogTemplate[]` for `createQubix({ templates })` |
 | `createPageConfigValidatorFromCatalog({ catalog })` | Validate page JSON against the catalog |
-| `serializeCatalog(catalog, templates?)` | Snapshot names, portable field rules, `ai` notes and section templates as JSON |
+| `serializeCatalog(catalog, templates?)` | Snapshot names, portable field rules, `ai` notes, section templates and the device-tuple contract as JSON |
 | `deserializeCatalog(meta)` | Rebuild a data catalog from a `serializeCatalog` snapshot |
 
 ## Bind components with /runtime

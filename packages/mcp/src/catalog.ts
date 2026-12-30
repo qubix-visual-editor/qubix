@@ -1,4 +1,4 @@
-import type { PortableCatalog } from "../../qubix/src/catalog/portable";
+import { deviceTupleContract, type PortableCatalog } from "../../qubix/src/catalog/portable";
 
 type Entry = PortableCatalog["catalog"][string];
 
@@ -13,8 +13,12 @@ function supports(type: string, entry: Entry) {
   };
 }
 
-export function listComponents({ catalog }: PortableCatalog) {
-  return Object.entries(catalog).map(([type, entry]) => ({
+export function deviceContract(meta: PortableCatalog) {
+  return meta.devices ?? deviceTupleContract;
+}
+
+export function listComponents(meta: PortableCatalog) {
+  return Object.entries(meta.catalog).map(([type, entry]) => ({
     type,
     name: entry.name,
     description: entry.ai?.description || entry.description,
@@ -25,11 +29,11 @@ export function listComponents({ catalog }: PortableCatalog) {
   }));
 }
 
-export function getComponent({ catalog }: PortableCatalog, type: string) {
-  if (!Object.hasOwn(catalog, type)) {
+export function getComponent(meta: PortableCatalog, type: string) {
+  if (!Object.hasOwn(meta.catalog, type)) {
     throw new Error("Unknown component");
   }
 
-  const entry = catalog[type];
-  return { ...entry, type, supports: supports(type, entry) };
+  const entry = meta.catalog[type];
+  return { ...entry, type, supports: supports(type, entry), devices: deviceContract(meta) };
 }

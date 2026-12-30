@@ -19,10 +19,23 @@ type Entry = {
   children?: QubixNode[];
 };
 
+export const deviceTupleContract = {
+  slots: ["desktop", "mobile"],
+  values: {
+    cleared: "[]",
+    shared: "[value]",
+    split: "[desktopValue, mobileValue]",
+  },
+  appliesTo: ["layout", "styles", "responsive props"],
+} as const;
+
+export type DeviceTupleContract = typeof deviceTupleContract;
+
 export type PortableCatalog = {
   version: 1;
   catalog: Record<string, Entry>;
   templates: CatalogTemplate[];
+  devices?: DeviceTupleContract;
 };
 
 function serializeEntry(item: CatalogItem, sample: QubixNode): Entry {
@@ -90,7 +103,12 @@ export function serializeCatalog(
 
   // Keep the room payload JSON-only, omitting undefined fields and callbacks.
   return JSON.parse(
-    JSON.stringify({ version: 1, catalog, templates: templates.filter((t) => t.kind !== "page") }),
+    JSON.stringify({
+      version: 1,
+      catalog,
+      templates: templates.filter((t) => t.kind !== "page"),
+      devices: deviceTupleContract,
+    }),
   );
 }
 

@@ -6,7 +6,7 @@ import { coreQubixNodesCatalog } from "../../qubix/src/integration/coreBlocks";
 import { field } from "../../qubix/src/schema";
 import { encodePage } from "../../realtime-client/src/document/codec";
 import { unpackMetadata, type WireMetadata } from "../../realtime-client/src/document/metadata";
-import { getComponent, listComponents } from "./catalog";
+import { deviceContract, getComponent, listComponents } from "./catalog";
 import { createBatchRunner } from "./commands";
 import { codec, readPage } from "./document";
 
@@ -32,6 +32,7 @@ it("delivers guidance through the room without changing the saved page or valida
   try {
     Y.applyUpdate(doc, encodePage(page, codec, meta));
     const room = unpackMetadata(doc.getMap("__meta").toJSON() as WireMetadata);
+    expect(room.devices?.slots).toEqual(["desktop", "mobile"]);
     const [summary] = listComponents(room);
     expect(summary).toMatchObject({
       description: "Opening section",
@@ -68,6 +69,13 @@ it("derives supported edits from the catalog, including rooms without AI metadat
     accept: ["image/*"],
   });
   expect(getComponent(meta, "image").supports.responsiveProps).toBe(true);
+  expect(getComponent(meta, "image").props.url).toMatchObject({ responsive: true });
+  expect(getComponent(meta, "image").devices.slots).toEqual(["desktop", "mobile"]);
+  expect(deviceContract(meta).values.split).toBe("[desktopValue, mobileValue]");
+  expect(deviceContract(meta).values.shared).toBe("[value]");
+  delete meta.devices;
+  expect(deviceContract(meta).slots).toEqual(["desktop", "mobile"]);
+  expect(getComponent(meta, "image").devices.slots).toEqual(["desktop", "mobile"]);
   delete meta.catalog.text.ai;
   expect(listComponents(meta).find((entry) => entry.type === "text")?.description).toBe(
     "Basic text block",

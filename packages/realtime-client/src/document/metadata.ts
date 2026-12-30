@@ -72,5 +72,10 @@ export function unpackMetadata(meta: WireMetadata): Metadata {
     }),
   }));
 
-  return { version: meta.version, catalog, templates: meta.templates };
+  return {
+    version: meta.version,
+    catalog,
+    templates: meta.templates,
+    ...(meta.devices && { devices: meta.devices }),
+  };
 }
