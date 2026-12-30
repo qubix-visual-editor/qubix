@@ -20,7 +20,6 @@ export function openConnection(
   events: ConnectionEvents,
 ) {
   const controller = new AbortController();
-
   const { signal } = controller;
 
   let seat: string | undefined;

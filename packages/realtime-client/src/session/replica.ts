@@ -18,7 +18,6 @@ export function createReplica(
   onRepair?: (value: Repair | undefined) => void,
 ) {
   const doc = new Y.Doc();
-
   const history = new PropertyHistory(
     [nodes(doc), doc.getMap("page")],
     {

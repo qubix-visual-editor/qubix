@@ -14,7 +14,6 @@ afterEach(() => {
 });
 
 const original = { version: "1", blocks: [], modals: {} };
-
 const draft = { ...original, version: "draft" };
 
 it.each([true, false])("seeds a new room and handles expiry (template: %s)", async (templated) => {
@@ -45,9 +44,7 @@ it.each([true, false])("seeds a new room and handles expiry (template: %s)", asy
     overlay: null,
     selectedIds: [],
   };
-
   const report = vi.fn();
-
   const session = startSession(
     api,
     {

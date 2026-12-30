@@ -5,7 +5,6 @@ import { createVoiceAudio } from "./audio";
 
 it("mutes new tracks and detaches replaced and remaining elements", () => {
   const audio = createVoiceAudio();
-
   const track = {
     attach: () => document.createElement("audio"),
     detach: vi.fn(),

@@ -9,12 +9,10 @@ export function useCollaborationSession(
   user: Profile,
 ) {
   const tokenKey = "qubix.token:" + endpoint;
-
   const [token, setToken] = useState(() => readSetting(tokenKey));
   const [status, setStatus] = useState<Status>();
   const [repair, setRepair] = useState<Repair>();
   const [peers, setPeers] = useState<Peer[]>([]);
-
   const { setPresence } = api;
 
   useLayoutEffect(() => {

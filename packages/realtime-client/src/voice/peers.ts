@@ -10,7 +10,6 @@ export function peerVoice(peer: Peer, voices: Map<string, VoicePeer>) {
 
 export function voicePeers(room: import("livekit-client").Room) {
   const peers = new Map<string, VoicePeer>();
-
   const participants = [room.localParticipant, ...room.remoteParticipants.values()];
 
   for (const participant of participants) {

@@ -21,7 +21,6 @@ export function readParticipants(provider: HocuspocusProvider) {
 
   return Array.from(provider.awareness?.getStates() ?? [], ([clientId, state]) => {
     const report = state.validation;
-
     const matches = report && JSON.stringify(report.revision) === current;
 
     return {

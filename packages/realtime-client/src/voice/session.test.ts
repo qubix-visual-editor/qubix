@@ -9,7 +9,6 @@ afterEach(() => {
 
 it("joins muted, maps speaking state and clears voiceId before disconnect", async () => {
   const listeners = new Map<string, Function[]>();
-
   const local = {
     identity: "local-id",
     isSpeaking: false,
@@ -18,14 +17,12 @@ it("joins muted, maps speaking state and clears voiceId before disconnect", asyn
       local.isMicrophoneEnabled = enabled;
     }),
   };
-
   const remote = {
     identity: "peer-id",
     isSpeaking: true,
     isMicrophoneEnabled: false,
     audioTrackPublications: new Map(),
   };
-
   const room = {
     state: "connected",
     engine: {},
@@ -40,7 +37,6 @@ it("joins muted, maps speaking state and clears voiceId before disconnect", asyn
     disconnect: vi.fn(),
     startAudio: vi.fn(async () => undefined),
   };
-
   const fetch = vi.fn(async () =>
     Response.json({ url: "wss://livekit.example", token: "jwt", identity: "local-id" }),
   );
@@ -48,9 +44,7 @@ it("joins muted, maps speaking state and clears voiceId before disconnect", asyn
   vi.stubGlobal("fetch", fetch);
 
   const setVoiceId = vi.fn();
-
   const changes: unknown[] = [];
-
   const session = await startVoice(
     { endpoint: "/realtime", room: "page", token: "project" },
     setVoiceId,
@@ -116,9 +110,7 @@ it("renews the LiveKit token while the voice session stays active", async () => 
     connect: vi.fn(async () => undefined),
     disconnect: vi.fn(),
   };
-
   const bodies: unknown[] = [];
-
   const fetch = vi.fn(async (_url: string, init?: RequestInit) => {
     bodies.push(init?.body ? JSON.parse(String(init.body)) : undefined);
 
@@ -182,7 +174,6 @@ it("stops voice when token refresh is denied", async () => {
     connect: vi.fn(async () => undefined),
     disconnect: vi.fn(),
   };
-
   const fetch = vi
     .fn()
     .mockResolvedValueOnce(
@@ -193,7 +184,6 @@ it("stops voice when token refresh is denied", async () => {
   vi.stubGlobal("fetch", fetch);
 
   const setVoiceId = vi.fn();
-
   const onStopped = vi.fn();
 
   await startVoice(

@@ -4,7 +4,6 @@ export function download(api: Api) {
   const url = URL.createObjectURL(
     new Blob([JSON.stringify(api.getConfig(), null, 2)], { type: "application/json" }),
   );
-
   const link = document.createElement("a");
 
   link.href = url;

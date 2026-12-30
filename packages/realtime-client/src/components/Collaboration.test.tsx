@@ -26,9 +26,7 @@ it("starts manually, updates presence in place and leaves when the room changes"
   vi.mocked(startSession).mockReturnValue(session);
 
   const host = document.createElement("div");
-
   const root = createRoot(host);
-
   const api: Api = {
     getConfig: vi.fn(),
     applyRemote: vi.fn(),
@@ -39,7 +37,6 @@ it("starts manually, updates presence in place and leaves when the room changes"
     notify: vi.fn(),
     setPresence: vi.fn(),
   };
-
   const initialPage = { version: "1", blocks: [], modals: {} };
 
   async function render(room: string, selectedIds: string[] = []) {
@@ -108,17 +105,15 @@ it("starts manually, updates presence in place and leaves when the room changes"
 it("shows voice controls only after the room is online and the server supports voice", async () => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   vi.useFakeTimers();
+
   let voice = true;
 
   vi.stubGlobal("fetch", async () => Response.json({ ok: true, voice }));
   localStorage.setItem("qubix.token:/realtime", "saved");
 
   const closeEditor = vi.fn();
-
   const stop = vi.fn(async () => undefined);
-
   const setMuted = vi.fn();
-
   const startAudio = vi.fn(async () => undefined);
 
   vi.mocked(startVoice).mockImplementation(async (_options, _setId, events) => {
@@ -136,9 +131,7 @@ it("shows voice controls only after the room is online and the server supports v
   });
 
   const host = document.createElement("div");
-
   const root = createRoot(host);
-
   const api: Api = {
     getConfig: vi.fn(),
     applyRemote: vi.fn(),

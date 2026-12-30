@@ -14,7 +14,6 @@ function flatten(value: RecordData, path: string[] = [], result = new Map<string
     }
 
     const next = [...path, name];
-
     const key = JSON.stringify(next);
 
     if (item && typeof item === "object" && !Array.isArray(item)) {
@@ -46,14 +45,12 @@ export function patch(fields: Fields, data: RecordData) {
 
 export function decode(fields: Fields) {
   const root: RecordData = Object.create(null);
-
   const keys = [...fields.keys()]
     .filter((key) => key.startsWith("["))
     .sort((left, right) => left.length - right.length || compare(left, right));
 
   for (const key of keys) {
     const path: string[] = JSON.parse(key);
-
     const name = path.pop()!;
 
     let target = root;

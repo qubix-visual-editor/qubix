@@ -5,7 +5,6 @@ import type { Api } from "../types";
 import { createReplica } from "./replica";
 
 const codec = { read: () => "", write: () => {} };
-
 const initial = encodePage(
   {
     version: "1",
@@ -19,9 +18,7 @@ function client() {
   let binding!: Parameters<Api["attach"]>[0];
 
   const notify = vi.fn();
-
   const invalid = vi.fn();
-
   const replica = createReplica(
     {
       attach(value) {
@@ -46,7 +43,6 @@ function client() {
 
   function edit(changes: Record<string, string>, grouped = false) {
     const prev = readPage(replica.doc, codec);
-
     const next = structuredClone(prev);
 
     Object.assign(next.blocks[0].props, changes);
@@ -58,7 +54,6 @@ function client() {
 
 function pair() {
   const a = client();
-
   const b = client();
 
   function sync() {
@@ -83,7 +78,6 @@ it.each(["winner", "loser", "both"])(
     sync();
 
     const before = a.props();
-
     const [winner, loser] = before.title === "a" ? [a, b] : [b, a];
 
     if (mode !== "loser") {

@@ -12,7 +12,6 @@ import type { Repair } from "./repair";
 
 it("keeps a readable invalid replica connected for manual or remote repair", () => {
   const codec = { read: () => "", write: () => {} };
-
   const validate = createPageConfigValidatorFromCatalog({
     catalog: [
       defineBlock({
@@ -22,13 +21,9 @@ it("keeps a readable invalid replica connected for manual or remote repair", () 
       }) as DocumentCatalogItem,
     ],
   });
-
   const applyRemote = vi.fn((page) => validate(page).success);
-
   const invalid = vi.fn();
-
   const repairs: (Repair | undefined)[] = [];
-
   const replica = createReplica(
     { applyRemote, validateRemote: validate, notify: vi.fn(), attach: () => () => {} },
     codec,
@@ -36,7 +31,6 @@ it("keeps a readable invalid replica connected for manual or remote repair", () 
     () => {},
     (r) => repairs.push(r),
   );
-
   const page = {
     version: "1",
     modals: {},
@@ -82,7 +76,6 @@ it("keeps a readable invalid replica connected for manual or remote repair", () 
 
 it("repairs layout errors, removes a broken block and accepts page-level JSON", () => {
   const codec = { read: () => "", write: () => {} };
-
   const catalogValidate = createPageConfigValidatorFromCatalog({
     catalog: [
       defineBlock({
@@ -92,7 +85,6 @@ it("repairs layout errors, removes a broken block and accepts page-level JSON", 
       }) as DocumentCatalogItem,
     ],
   });
-
   const validate = ((page) => {
     if (page.version !== "1") {
       return { success: false, error: { issues: [{ path: ["version"], message: "Bad version" }] } };
@@ -100,11 +92,8 @@ it("repairs layout errors, removes a broken block and accepts page-level JSON", 
 
     return catalogValidate(page);
   }) as typeof catalogValidate;
-
   const applyRemote = vi.fn((page) => validate(page).success);
-
   const repairs: (Repair | undefined)[] = [];
-
   const replica = createReplica(
     { applyRemote, validateRemote: validate, notify: vi.fn(), attach: () => () => {} },
     codec,
@@ -112,7 +101,6 @@ it("repairs layout errors, removes a broken block and accepts page-level JSON", 
     () => {},
     (r) => repairs.push(r),
   );
-
   const page = {
     version: "1",
     modals: {},

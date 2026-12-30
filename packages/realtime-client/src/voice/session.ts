@@ -23,11 +23,8 @@ export async function startVoice(
   events.signal?.throwIfAborted();
 
   const room = new livekit.Room();
-
   const audio = createVoiceAudio();
-
   const controller = new AbortController();
-
   const credentials = createCredentials(options, controller.signal);
 
   let identity: string | undefined;
@@ -117,6 +114,7 @@ export async function startVoice(
     publish();
   } catch (error) {
     await stop();
+
     throw error;
   }
 

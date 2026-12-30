@@ -2,12 +2,10 @@ import { useState } from "react";
 import { readSetting, remember } from "./storage";
 
 const colors = ["#7c3aed", "#0f766e", "#c2410c", "#be185d", "#2563eb", "#4d7c0f"];
-
 const icons = ["🦊", "🐼", "🦉", "🐙", "🐳", "🦝", "🐝", "🐸"];
 
 function identity() {
   const [colorIndex, iconIndex] = crypto.getRandomValues(new Uint32Array(2));
-
   const name = readSetting("qubix.guest").slice(0, 40);
 
   return {

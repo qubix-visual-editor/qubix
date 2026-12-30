@@ -22,7 +22,6 @@ export function Frames({
 
   return Array.from(blocks, ([id, participants]) => {
     const first = participants[0];
-
     const speaking = participants.some((peer) => !peer.agent && peerVoice?.(peer)?.isSpeaking);
 
     return (

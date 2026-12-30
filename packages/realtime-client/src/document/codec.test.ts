@@ -18,7 +18,6 @@ function page(...blocks: QubixNode[]): PageConfig {
 
 function merge(initial: PageConfig, left: PageConfig, right: PageConfig) {
   const first = new Y.Doc();
-
   const second = new Y.Doc();
 
   try {
@@ -44,9 +43,7 @@ function merge(initial: PageConfig, left: PageConfig, right: PageConfig) {
 
 it("preserves concurrent property edits when reordering nested blocks", () => {
   const initial = page(block("parent", [block("a"), block("b")]));
-
   const reordered = page(block("parent", [block("b"), block("a")]));
-
   const edited = page(block("parent", [block("a", [], "updated"), block("b")]));
 
   expect(merge(initial, reordered, edited)).toEqual(
@@ -56,9 +53,7 @@ it("preserves concurrent property edits when reordering nested blocks", () => {
 
 it("breaks concurrent parent cycles at the same block on both clients", () => {
   const initial = page(block("a"), block("b"));
-
   const left = page(block("a", [block("b")]));
-
   const right = page(block("b", [block("a")]));
 
   expect(merge(initial, left, right)).toEqual(left);

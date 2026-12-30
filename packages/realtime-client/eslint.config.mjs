@@ -10,10 +10,6 @@ function hookName(expression) {
   return callee.type === "MemberExpression" ? callee.property.name : callee.name;
 }
 
-function hookDeclaration(statement) {
-  return statement.kind === "const" && /^use[A-Z]/.test(hookName(statement.declarations[0].init));
-}
-
 const hookSpacing = {
   meta: { type: "layout", fixable: "whitespace" },
   create(context) {
@@ -35,21 +31,21 @@ const hookSpacing = {
           continue;
         }
 
-        const grouped = hookDeclaration(previous) && hookDeclaration(current);
-
         const range = [previous.range[1], current.range[0]];
 
         const gap = source.text.slice(...range);
 
-        if (gap.trim() || current.loc.start.line - previous.loc.end.line === (grouped ? 1 : 2)) {
+        if (gap.trim() || current.loc.start.line - previous.loc.end.line === (constants ? 1 : 2)) {
           continue;
         }
 
-        const whitespace = (grouped ? "\n" : "\n\n") + " ".repeat(current.loc.start.column);
+        const whitespace = (constants ? "\n" : "\n\n") + " ".repeat(current.loc.start.column);
 
         context.report({
           node: current,
-          message: grouped ? "Group adjacent hooks." : "Separate statements with a blank line.",
+          message: constants
+            ? "Group adjacent constants."
+            : "Separate statements with a blank line.",
           fix: (fixer) => fixer.replaceTextRange(range, whitespace),
         });
       }
@@ -81,9 +77,11 @@ export default [
         {
           blankLine: "always",
           prev: "*",
-          next: ["function", "class", "export", "return", "if", "const", "try", "for"],
+          next: ["function", "class", "export", "return", "if", "const", "try", "for", "while"],
         },
-        { blankLine: "any", prev: "const", next: "const" },
+        { blankLine: "always", prev: "expression", next: "*" },
+        { blankLine: "any", prev: "expression", next: "expression" },
+        { blankLine: "never", prev: "const", next: "const" },
       ],
     },
   },

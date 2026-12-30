@@ -9,7 +9,6 @@ export type Entries = Map<string, { block: QubixNode; position: Position }>;
 // Keep the longest increasing subsequence, so moving one child changes one position.
 function stableIndices(keys: (string | undefined)[]) {
   const tails: number[] = [];
-
   const predecessors: number[] = [];
 
   keys.forEach((key, index) => {
@@ -51,7 +50,6 @@ export function ranks(keys: (string | undefined)[]) {
 
   for (const index of [...stableIndices(keys), keys.length]) {
     const next = keys[index] ?? null;
-
     const gap = index - result.length;
 
     if (gap > 0) {
@@ -88,10 +86,10 @@ function breakCycles(entries: Entries) {
 
       if (path.has(cursor)) {
         const ancestors = [...path];
-
         const cycle = ancestors.slice(ancestors.indexOf(cursor));
 
         entries.get(cycle.sort()[0])!.position.parent = null;
+
         break;
       }
 
@@ -113,9 +111,7 @@ export function assembleTree(page: PageConfig, entries: Entries) {
       compare(left.position.order, right.position.order) || compare(left.block.id, right.block.id),
   )) {
     const parent = position.parent === null ? undefined : entries.get(position.parent);
-
     const siblings = parent?.position.modal === position.modal ? parent.block.children : undefined;
-
     const target =
       siblings ??
       (position.modal !== null ? page.modals[position.modal]?.blocks : undefined) ??

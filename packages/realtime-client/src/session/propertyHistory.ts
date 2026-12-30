@@ -98,7 +98,6 @@ export class PropertyHistory extends Y.UndoManager {
 
   private skipConflict(stack: Step[], direction: "undo" | "redo") {
     const step = stack.at(-1);
-
     const revisions = step && this.steps.get(step);
 
     if (!revisions || !Array.from(revisions).some((revision) => revision.stale)) {

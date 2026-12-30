@@ -9,9 +9,7 @@ export function textCodec(
   dom: Document = document,
 ): TextCodec {
   const schema = getSchema(tools.extensions);
-
   const parser = Parser.fromSchema(schema);
-
   const serializer = DOMSerializer.fromSchema(schema);
 
   return {

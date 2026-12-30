@@ -10,7 +10,6 @@ import {
 } from "./network";
 
 const options = { endpoint: "/realtime", room: "a/b", token: "project-key" };
-
 const signal = new AbortController().signal;
 
 afterEach(() => {
@@ -77,7 +76,6 @@ it("sends the open document after expiry and refuses a concurrent replacement", 
 
 it("does not seed a forbidden or replaced session", async () => {
   const seed = vi.fn();
-
   const fetch = vi
     .fn()
     .mockResolvedValueOnce(new Response(null, { status: 403 }))

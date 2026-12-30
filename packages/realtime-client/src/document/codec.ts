@@ -19,7 +19,6 @@ const readPosition = (fields: Fields) => fields.get("position") as Position;
 
 function updateRichText(fields: Fields, props: RecordData, codec: TextCodec) {
   const { content, ...metadata } = props;
-
   const xml = fields.get("rich") as Y.XmlFragment | undefined;
 
   if (!xml) {
@@ -36,14 +35,12 @@ function updateRichText(fields: Fields, props: RecordData, codec: TextCodec) {
 
 function writeBlocks(doc: Y.Doc, page: PageConfig, codec: TextCodec) {
   const blocksById = nodes(doc);
-
   const seen = new Set<string>();
 
   function visit(list: QubixNode[], parent: string | null, modal: string | null) {
     const order = ranks(
       list.map(({ id }) => {
         const fields = blocksById.get(id);
-
         const position = fields && readPosition(fields);
 
         return position && position.parent === parent && position.modal === modal
@@ -103,7 +100,6 @@ function writeBlocks(doc: Y.Doc, page: PageConfig, codec: TextCodec) {
 export function writePage(doc: Y.Doc, page: PageConfig, codec: TextCodec, origin: unknown = null) {
   doc.transact(() => {
     const { version, blocks, modals, ...meta } = page;
-
     const root = doc.getMap("page");
 
     if (root.get("version") !== version) {
@@ -126,7 +122,6 @@ export function writePage(doc: Y.Doc, page: PageConfig, codec: TextCodec, origin
 
 export function readPage(doc: Y.Doc, codec: TextCodec): PageConfig {
   const root = doc.getMap("page");
-
   const page: PageConfig = {
     modals: {},
     ...decode(root),

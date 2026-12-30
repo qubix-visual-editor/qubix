@@ -23,7 +23,6 @@ export function startSession(
   onRepair?: (value: Repair | undefined) => void,
 ) {
   const controller = new AbortController();
-
   const { signal } = controller;
 
   let replica: ReturnType<typeof createReplica> | undefined;
@@ -94,7 +93,6 @@ export function startSession(
       }
 
       const initial = api.getConfig();
-
       const id = await resolveSession(
         options,
         signal,

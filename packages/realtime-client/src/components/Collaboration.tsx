@@ -33,7 +33,6 @@ export function Collaboration({ endpoint = "/realtime", ...props }: Collaboratio
 
 function Panel(props: PanelProps) {
   const { api } = props;
-
   const { user, editing, setEditing, rename } = useGuest();
   const { repair, status, peers, token, changeToken, join, leave, setVoiceId, voiceSeat } =
     useCollaborationSession(props, user);
@@ -70,16 +69,13 @@ function Panel(props: PanelProps) {
     status === "revoked" ||
     status === "denied" ||
     status === "error";
-
   const call = voice.voice;
-
   const self = call.joined
     ? {
         isSpeaking: call.peers.get(call.identity ?? "")?.isSpeaking ?? false,
         isMuted: call.muted,
       }
     : undefined;
-
   const speakers = peers.filter((peer) => peerVoice(peer, call.peers)?.isSpeaking).map(label);
 
   if (self?.isSpeaking) {
@@ -87,13 +83,9 @@ function Panel(props: PanelProps) {
   }
 
   const speakerNames = speakers.join(", ");
-
   const micOn = call.joined && !call.muted;
-
   const micLabel = t(micOn ? "collaboration.mute" : "collaboration.unmute");
-
   const soundLabel = t(call.deafened ? "collaboration.undeafen" : "collaboration.deafen");
-
   const conflict = status === "changed" || status === "invalid";
 
   return (

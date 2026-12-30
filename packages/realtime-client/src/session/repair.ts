@@ -128,11 +128,8 @@ export function prepareRepair(
   commit: (page: Page) => void,
 ) {
   const errors = describeIssues(page, issues);
-
   const ids = new Set(errors.flatMap((e) => (e.blockId ? [e.blockId] : [])));
-
   const blocks = affected(page, ids).map((block) => structuredClone(block));
-
   const pageLevel = errors.some((error) => !error.blockId);
 
   return {

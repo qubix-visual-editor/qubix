@@ -29,7 +29,6 @@ it("only toggles the microphone after an explicit join", async () => {
   });
 
   const host = document.createElement("div");
-
   const root = createRoot(host);
 
   let voice: ReturnType<typeof useVoice>;

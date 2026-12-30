@@ -17,9 +17,7 @@ function mapProps<A, B>(values: Record<string, A>, fn: (value: A) => B) {
 
 export function packMetadata(meta: Metadata): WireMetadata {
   const counts = new Map<string, number>();
-
   const indices = new Map<string, number>();
-
   const fields: Field[] = [];
 
   for (const entry of Object.values(meta.catalog)) {
