@@ -1,4 +1,8 @@
+import { blockName } from "../core/commands/blockName";
+
 import { BlockToolbar } from "./BlockToolbar";
+
+import overlay from "./overlay.module.css";
 
 import styles from "../editor.module.css";
 
@@ -25,7 +29,11 @@ export function Frame({
 
   return (
     <div className={styles.frame} data-overlay-for={block.id} data-selected-frame="">
-      {!phone && (
+      {phone ? (
+        <div className={`${overlay.toolbar} ${overlay.phoneLabel}`}>
+          <span className={overlay.name}>{blockName(environment, block)}</span>
+        </div>
+      ) : (
         <BlockToolbar
           commands={commands}
           environment={environment}

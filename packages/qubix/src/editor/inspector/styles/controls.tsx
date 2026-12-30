@@ -3,6 +3,7 @@ import { t } from "@qubix-editor/locale";
 import { X } from "lucide-react";
 import { useContext, useState, type ReactNode } from "react";
 
+import { usePhone } from "../../api/usePhone";
 import { ColorField } from "../../ui/ColorField";
 import { HeroSelect } from "../HeroSelect";
 
@@ -52,6 +53,7 @@ export function Popup({
   onOpenChange?: (value: boolean) => void;
 }) {
   const env = useContext(StyleEnvironment);
+  const phone = usePhone();
   const [local, set] = useState(false);
 
   const change = onOpenChange ?? set;
@@ -69,7 +71,7 @@ export function Popup({
         {trigger}
       </Button>
       <Popover.Content
-        placement="left top"
+        placement={phone ? "top" : "left top"}
         data-qubix-popover={env?.scope}
         data-theme="light"
         className={css.pop}

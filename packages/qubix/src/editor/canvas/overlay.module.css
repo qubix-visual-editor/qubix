@@ -45,6 +45,10 @@
   user-select: none;
   white-space: nowrap;
 }
+.toolbar.phoneLabel {
+  pointer-events: none;
+  padding: 5px 8px;
+}
 .toolbar.toolbar button {
   padding: 0 6px;
   height: 27px;

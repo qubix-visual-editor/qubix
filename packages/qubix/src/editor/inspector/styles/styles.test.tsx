@@ -67,6 +67,27 @@ it("respects the allowlist and preserves Mixed until the shared value changes", 
   });
 });
 
+it("opens the fill menu vertically on a phone even in desktop preview", async () => {
+  vi.stubGlobal("matchMedia", (query: string) => ({
+    matches: query.includes("pointer: coarse"),
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+  }));
+  try {
+    render(<PropertiesPanel environment={env} block={block} onPatch={() => true} showStyles />);
+    const user = userEvent.setup();
+
+    await user.click(
+      screen.getByRole("button", { name: t("styles.add") + " · " + t("styles.fill") }),
+    );
+
+    const option = await screen.findByText(t("styles.gradient"));
+    expect(option.closest("[data-qubix-popover]")).toHaveAttribute("data-placement", "top");
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
+
 it("opens a fill picker and creates a gradient", async () => {
   const patch = vi.fn(() => true);
 

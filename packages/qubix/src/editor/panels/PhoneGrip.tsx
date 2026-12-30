@@ -35,6 +35,7 @@ export function PhoneGrip({ sheetRef }: { sheetRef: RefObject<HTMLElement | null
 
   useLayoutEffect(() => {
     const sheet = sheetRef.current;
+
     return () => {
       cancelFrame();
       animation.current?.cancel();
@@ -45,12 +46,16 @@ export function PhoneGrip({ sheetRef }: { sheetRef: RefObject<HTMLElement | null
 
   function settle(sheet: HTMLElement, snap: SheetSnap, from: number, to: number) {
     const surface = sheet.firstElementChild as HTMLElement;
+    // When the animation ends, keep the sheet offscreen until React hides it.
+    if (snap === "closed") surface.style.transform = translate(to);
+
     const finish = () => {
       animation.current = null;
+      if (snap === "closed") return collapse(true);
+
       surface.style.removeProperty("transform");
       sheet.removeAttribute("data-moving");
-      if (snap === "closed") collapse(true);
-      else sheet.toggleAttribute("data-expanded", snap === "expanded");
+      sheet.toggleAttribute("data-expanded", snap === "expanded");
     };
 
     if (from === to || !surface.animate || matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -113,20 +118,24 @@ export function PhoneGrip({ sheetRef }: { sheetRef: RefObject<HTMLElement | null
   function moveDrag(event: PointerEvent<HTMLButtonElement>) {
     const state = drag.current;
     const sheet = sheetRef.current;
+
     if (!state || state.id !== event.pointerId || !sheet) return;
 
     const y = event.clientY - state.start;
+
     if (!sheet.hasAttribute("data-moving")) {
       if (Math.abs(y) < 5) return;
       sheet.setAttribute("data-moving", "");
     }
     const dt = event.timeStamp - state.time;
+
     if (dt > 0) state.velocity = (event.clientY - state.last) / dt;
     state.last = event.clientY;
     state.time = event.timeStamp;
     state.y = Math.max(state.offsets.expanded, Math.min(state.offsets.closed, y));
 
     if (frame.current !== null) return;
+
     frame.current = requestAnimationFrame(() => {
       frame.current = null;
       state.surface.style.setProperty("transform", translate(state.y));

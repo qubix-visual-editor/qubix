@@ -7,6 +7,7 @@ import { useEditorSession } from "../provider/editorSession";
 import { ModalMark } from "../ui/ModalMark";
 
 import { InspectorTab } from "./InspectorTab";
+import { PanelLoader } from "./PanelLoader";
 import { ShortcutsHelp } from "./ShortcutsHelp";
 
 import styles from "./panel.module.css";
@@ -142,7 +143,7 @@ export function PanelContent({
         data-layer-scroll={!helpOpen && tab === "layers" ? "" : undefined}
         key={helpOpen ? "help" : tab}
       >
-        <Suspense fallback={t("embedded.loading")}>{renderTab()}</Suspense>
+        <Suspense fallback={<PanelLoader />}>{renderTab()}</Suspense>
       </div>
       {tab === "edit" && !helpOpen ? (
         <p className={styles.build}>

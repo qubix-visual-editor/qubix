@@ -24,7 +24,10 @@
   height: 17px;
   color: var(--ink);
 }
-.launcher:hover {
+div.launcher {
+  cursor: progress;
+}
+button.launcher:hover {
   background: var(--surface-hover);
 }
 .launcher:focus-visible {

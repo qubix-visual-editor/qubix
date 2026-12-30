@@ -2,6 +2,7 @@ import { t } from "@qubix-editor/locale";
 import { Suspense, useState } from "react";
 
 import { useSession } from "./api/useSession";
+import { PanelLoader } from "./panels/PanelLoader";
 import { EditorSessionContext } from "./provider/editorSession";
 import { useLazyPanel } from "./react/useLazyPanel";
 
@@ -11,7 +12,6 @@ import type { UseEditorOptions } from "./types";
 
 import "./overlayTokens.css";
 import "./editor.module.css";
-import "./panels/panel.module.css";
 import "./panels/phoneControls.module.css";
 import "./inspector/inspector.module.css";
 import "./ui/color.module.css";
@@ -33,8 +33,8 @@ export function useEditor(options: UseEditorOptions = {}) {
   const editor = active ? (
     <Suspense
       fallback={
-        <div className={styles.launcher} data-qubix-launcher="" role="status">
-          {t("embedded.loading")}
+        <div className={styles.launcher} data-qubix-launcher="">
+          <PanelLoader />
         </div>
       }
     >

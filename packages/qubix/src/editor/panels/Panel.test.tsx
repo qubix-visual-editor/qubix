@@ -220,6 +220,32 @@ it("moves only the sheet surface once per frame and cancels a pending drag", asy
   expect(surface.style.transform).toBe("");
 });
 
+it("keeps the sheet offscreen when the close animation finishes and resets on reopen", async () => {
+  const dock = await setup(true);
+  const properties = dock.getByRole("button", { name: "Properties" });
+  fireEvent.click(properties);
+  const sheet = document.querySelector<HTMLElement>("[data-phone-sheet]")!;
+  const surface = sheet.firstElementChild as HTMLElement;
+  const grip = sheet.querySelector("button")!;
+  grip.setPointerCapture = vi.fn();
+  vi.spyOn(sheet, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 300, 390, 450));
+  const animation = { onfinish: vi.fn(), cancel: vi.fn() };
+  surface.animate = vi.fn().mockReturnValue(animation);
+
+  fireEvent.pointerDown(grip, { pointerId: 1, clientY: 310, button: 0 });
+  fireEvent.pointerMove(grip, { pointerId: 1, clientY: 620 });
+  fireEvent.pointerUp(grip, { pointerId: 1, clientY: 620 });
+
+  expect(surface.style.transform).toBe("translate3d(0, 450px, 0)");
+  act(() => {
+    animation.onfinish();
+  });
+  expect(sheet.hidden).toBe(true);
+  fireEvent.click(properties);
+  expect(sheet.hidden).toBe(false);
+  expect(surface.style.transform).toBe("");
+});
+
 it("shows editor version and commit on the properties tab", async () => {
   const stamp = `${editorVersion} · ${editorCommit}`;
   const tabs = await setup(false);

@@ -91,7 +91,6 @@
   flex: none;
   order: 10;
   margin-top: auto;
-  border-top: 1px solid var(--line);
   padding: 6px 6px 7px;
 }
 [data-panel] .dock button {

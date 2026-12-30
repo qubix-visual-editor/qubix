@@ -80,6 +80,36 @@
   padding: 12px;
   scrollbar-width: thin;
 }
+.loader {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+}
+.body > .loader {
+  height: 100%;
+  min-height: min(96px, 15dvh);
+  color: var(--muted);
+}
+.loader::before {
+  content: "";
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--line);
+  border-top-color: var(--ink);
+  border-radius: 50%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .loader::before {
+    animation: spin 750ms linear infinite;
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
 .build {
   flex-shrink: 0;
   margin: 0;
@@ -283,7 +313,11 @@ button.modalContext:hover {
 .panel[data-phone] > nav {
   position: relative;
   z-index: 6;
-  background: var(--surface);
+}
+.panel[data-phone] > :is(nav, [data-phone-toolbar]) {
+  background: var(--surface-muted);
+  border-top: 1px solid color-mix(in srgb, var(--ink) 16%, var(--line));
+  box-shadow: 0 -3px 12px #2d2d2b12;
 }
 .sheetFrame {
   --full-height: calc(var(--available, 100dvh) - 62px - env(safe-area-inset-bottom));
