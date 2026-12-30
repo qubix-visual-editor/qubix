@@ -9,7 +9,7 @@ import mcpVideo from "../../website/src/assets/demos/07-mcp.mp4";
 
 # Edit a page through MCP
 
-An MCP agent can join the same [collaboration room](/guides/collaboration) as your editor. Connect the local MCP server, copy the room link, paste it into the agent chat and ask for a change. The agent reads the page and the block catalog, then applies the edit. The open editor shows the result as it happens.
+An MCP agent can join the same [collaboration room](/guides/collaboration) as your editor. Connect the local MCP server, copy the room link, paste it into the agent chat and ask for a change. On connect, the server sends editing instructions: available tools, the page config shape, and how to write device tuples. The agent reads the page and the block catalog, then applies the edit. The open editor shows the result as it happens.
 
 <video class="collaboration-demo" :src="mcpVideo" controls playsinline muted preload="metadata" aria-label="An agent translating the first block and adding a note on a Qubix page">
   <a :href="mcpVideo">Watch the MCP demo</a>
@@ -112,7 +112,7 @@ This batch inserts a Box, puts Text inside it and sets padding. The local name `
 }
 ```
 
-Use `after` to place a block next to a sibling and `inside` to place it in a container. Device arrays are a shared value or `[desktop, mobile]`. The agent can rebuild the tree by removing and inserting blocks.
+Use `after` to place a block next to a sibling and `inside` to place it in a container. Device arrays are `[]`, a shared `[value]`, or `[desktopValue, mobileValue]`. `list_components`, `get_component` and `get_layout_schema` return this contract as `devices`. The agent can rebuild the tree by removing and inserting blocks.
 
 ## Describe your blocks for the agent
 
@@ -138,9 +138,9 @@ defineBlock({
 
 This example uses `defineBlock` from `@qubix-editor/editor/catalog`. With `@qubix-editor/editor/runtime`, also provide your React `component`. TypeScript checks the keys in `ai.fields` against `props`.
 
-`list_components` returns a short summary and prefers `ai.description` when it is present. `get_component` also returns guidelines, field notes, editor control types and accepted file types for URL fields. Both tools derive `supports.children`, `supports.responsiveProps` and `supports.typeText` from the catalog. Author guidance is informational. It cannot grant extra tools or change validation.
+`list_components` returns a short summary and prefers `ai.description` when it is present. `get_component` also returns guidelines, field notes, editor control types and accepted file types for URL fields. Both tools derive `supports.children`, `supports.responsiveProps` and `supports.typeText` from the catalog. `getMetadata` stores the device-tuple contract with the catalog snapshot: slots are `desktop` then `mobile`. Older rooms without that field still get the same contract from the MCP tools. Author guidance is informational. It cannot grant extra tools or change validation.
 
-People in the room can read these hints. Keep secrets out of the catalog. The editor stores the metadata when the room is created. Save your changes and start a new room to pick up updated descriptions.
+People in the room can read these hints. Keep secrets out of the catalog. The editor stores the metadata when the room is created. Save your changes and start a new room to pick up updated descriptions, including the device-tuple contract.
 
 ## Live typing
 

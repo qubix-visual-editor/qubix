@@ -17,7 +17,7 @@ Local stdio MCP server for an existing Qubix collaboration room. Requires Node.j
 }
 ```
 
-Open the editor, join collaboration and copy the room link. Ask your agent to join that link and inspect the available components. The project token grants access across the project. Keep it out of prompts and links. The server address comes from configuration.
+Open the editor, join collaboration and copy the room link. Ask your agent to join that link and inspect the available components. On connect, the server sends instructions for reading the catalog, the page config and device tuples. The project token grants access across the project. Keep it out of prompts and links. The server address comes from configuration.
 
 Changes are live. Save in the editor before the last participant leaves. No automatic backup or agent undo is available. If validation fails, use `get_validation_errors` and correct the affected block. A room without a connected browser has only portable validation.
 

@@ -1,9 +1,10 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { instructions } from "./instructions";
 import { connect, type Room } from "./session";
 import { registerCatalogTools, registerDocumentTools, registerRoomTools } from "./tools";
 
-const server = new McpServer({ name: "qubix", version: "1.0.0" });
+const server = new McpServer({ name: "qubix", version: "1.0.0" }, { instructions });
 let current: Room | undefined;
 let joining = false;
 
