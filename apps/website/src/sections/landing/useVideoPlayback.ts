@@ -1,93 +1,129 @@
 import { useEffect, useRef, useState } from "react";
 
-import { useInView } from "../../hooks/useInView";
+// Sticky cards still intersect the viewport when another card covers them.
+function visibleHeight(video: HTMLVideoElement) {
+  const rect = video.getBoundingClientRect();
+  const top = Math.max(0, rect.top);
+  const bottom = Math.min(innerHeight, rect.bottom);
+  if (bottom <= top) return 0;
 
-// Sticky cards stay inside the viewport after another card covers them.
-function isExposed(video: HTMLVideoElement) {
-  const { top, bottom, left, width } = video.getBoundingClientRect();
-  const visibleTop = Math.max(0, top);
-  const visibleBottom = Math.min(window.innerHeight, bottom);
-
-  if (visibleBottom <= visibleTop) return false;
-
-  const centerX = left + width / 2;
-  const centerY = (visibleTop + visibleBottom) / 2;
-
-  return document.elementFromPoint(centerX, centerY) === video;
+  const hit = document.elementFromPoint(rect.left + rect.width / 2, (top + bottom) / 2);
+  return hit === video ? bottom - top : 0;
 }
 
-function play(video: HTMLVideoElement) {
-  // Autoplay may be blocked. The native play event drives the button state.
-  void video.play().catch(() => {});
-}
+function createPlayback() {
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  const nearby = new Set<HTMLVideoElement>();
+  const paused = new WeakSet<HTMLVideoElement>();
+  let active: HTMLVideoElement | null = null;
+  let manual: HTMLVideoElement | null = null;
+  let count = 0;
 
-export function useVideoPlayback() {
-  const { ref, isVisible: nearby } = useInView<HTMLVideoElement>({
-    once: false,
-    threshold: 0,
-    rootMargin: "160px",
-  });
-  const [paused, setPaused] = useState(true);
-  const preference = useRef<"auto" | "play" | "pause">("auto");
+  function activate(video: HTMLVideoElement | null) {
+    if (active === video && !video?.paused) return;
+    active?.pause();
+    active = video;
+    // Autoplay may be blocked. Native events drive the button state.
+    void video?.play().catch(() => {});
+  }
 
-  useEffect(() => {
-    const video = ref.current;
-    if (!video || !nearby) return;
+  function sync() {
+    if (document.hidden) return activate(null);
+    if (manual && visibleHeight(manual)) return activate(manual);
+    manual = null;
+    if (motion.matches) return activate(null);
 
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let frame = 0;
+    let next: HTMLVideoElement | null = null;
+    let height = 0;
 
-    const syncPlayback = () => {
-      frame = 0;
-      const automatic = preference.current === "auto" && !reducedMotion.matches;
-      const shouldPlay = preference.current === "play" || automatic;
-
-      if (!shouldPlay || document.hidden || !isExposed(video)) {
-        video.pause();
-      } else if (video.paused) {
-        play(video);
+    for (const video of nearby) {
+      const visible = visibleHeight(video);
+      if (visible > height) {
+        next = video;
+        height = visible;
       }
-    };
-
-    function scheduleUpdate() {
-      if (!frame) frame = requestAnimationFrame(syncPlayback);
     }
 
-    video.preload = "metadata";
-    scheduleUpdate();
+    activate(next && !paused.has(next) ? next : null);
+  }
 
-    reducedMotion.addEventListener("change", scheduleUpdate);
-    document.addEventListener("visibilitychange", scheduleUpdate);
-    window.addEventListener("resize", scheduleUpdate);
-    window.addEventListener("scroll", scheduleUpdate);
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        const video = entry.target as HTMLVideoElement;
+
+        if (entry.isIntersecting) {
+          video.preload = "metadata";
+          nearby.add(video);
+        } else {
+          nearby.delete(video);
+        }
+      }
+
+      sync();
+    },
+    { rootMargin: "160px" },
+  );
+
+  const listeners = new AbortController();
+  const { signal } = listeners;
+  motion.addEventListener("change", sync, { signal });
+  document.addEventListener("visibilitychange", sync, { signal });
+  window.addEventListener("resize", sync, { signal });
+  window.addEventListener("scroll", sync, { signal });
+
+  function observe(video: HTMLVideoElement) {
+    count++;
+    observer.observe(video);
 
     return () => {
-      cancelAnimationFrame(frame);
-      reducedMotion.removeEventListener("change", scheduleUpdate);
-      document.removeEventListener("visibilitychange", scheduleUpdate);
-      window.removeEventListener("resize", scheduleUpdate);
-      window.removeEventListener("scroll", scheduleUpdate);
-      video.pause();
+      observer.unobserve(video);
+      nearby.delete(video);
+
+      if (manual === video) manual = null;
+      if (active === video) activate(null);
+      count--;
+      if (count > 0) return sync();
+
+      observer.disconnect();
+      listeners.abort();
+      playback = null;
     };
-  }, [nearby, ref]);
-
-  function togglePlayback() {
-    const video = ref.current;
-    if (!video) return;
-
-    if (video.paused) {
-      preference.current = "play";
-      play(video);
-    } else {
-      preference.current = "pause";
-      video.pause();
-    }
   }
+
+  function toggle(video: HTMLVideoElement) {
+    if (video.paused) {
+      paused.delete(video);
+      manual = video;
+    } else {
+      paused.add(video);
+      manual = null;
+    }
+
+    activate(manual);
+  }
+
+  return { observe, toggle };
+}
+
+let playback: ReturnType<typeof createPlayback> | null = null;
+
+export function useVideoPlayback() {
+  const ref = useRef<HTMLVideoElement>(null);
+  const [paused, setPaused] = useState(true);
+
+  useEffect(() => {
+    if (!ref.current) return;
+    playback ??= createPlayback();
+    return playback.observe(ref.current);
+  }, []);
 
   return {
     ref,
     paused,
-    togglePlayback,
+    togglePlayback: () => {
+      if (ref.current) playback?.toggle(ref.current);
+    },
     onPlay: () => setPaused(false),
     onPause: () => setPaused(true),
   };
