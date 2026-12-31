@@ -2,6 +2,14 @@
   "name": "@qubix-editor/mcp",
   "version": "1.0.0",
   "license": "Elastic-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/qubix-visual-editor/qubix.git",
+    "directory": "packages/mcp"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "type": "module",
   "bin": {
     "qubix-mcp": "./dist/index.js"

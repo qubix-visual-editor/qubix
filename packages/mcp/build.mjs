@@ -8,6 +8,7 @@ await build({
   entryPoints: ["src/index.ts"],
   outfile: "dist/index.js",
   bundle: true,
+  define: { __QUBIX_MCP_VERSION__: JSON.stringify(pkg.version) },
   format: "esm",
   platform: "node",
   target: "node22",

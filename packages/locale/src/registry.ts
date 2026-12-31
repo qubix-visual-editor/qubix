@@ -1,4 +1,4 @@
-import type { LocaleCode, Messages } from "./types";
+import type { LocaleCode, Messages } from "./types.js";
 
 const locales = new Map<LocaleCode, Messages>();
 

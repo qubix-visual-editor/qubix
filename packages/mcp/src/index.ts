@@ -4,7 +4,9 @@ import { instructions } from "./instructions";
 import { connect, type Room } from "./session";
 import { registerCatalogTools, registerDocumentTools, registerRoomTools } from "./tools";
 
-const server = new McpServer({ name: "qubix", version: "1.0.0" }, { instructions });
+declare const __QUBIX_MCP_VERSION__: string;
+
+const server = new McpServer({ name: "qubix", version: __QUBIX_MCP_VERSION__ }, { instructions });
 
 let current: Room | undefined;
 let joining = false;

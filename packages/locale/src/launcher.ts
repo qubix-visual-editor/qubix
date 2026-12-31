@@ -1,4 +1,4 @@
-import { getMessages } from "./registry";
+import { getMessages } from "./registry.js";
 
 export const launcherMessages = {
   "embedded.retry": "Retry loading editor",

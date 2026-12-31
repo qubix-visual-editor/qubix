@@ -1,4 +1,4 @@
-import type { launcherMessages } from "./launcher";
+import type { launcherMessages } from "./launcher.js";
 
 export const ruLauncherMessages = {
   "embedded.retry": "Повторить загрузку редактора",

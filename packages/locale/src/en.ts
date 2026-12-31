@@ -1,4 +1,4 @@
-import { launcherMessages } from "./launcher";
+import { launcherMessages } from "./launcher.js";
 
 export const en = {
   ...launcherMessages,

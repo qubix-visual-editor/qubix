@@ -1,6 +1,8 @@
 # @qubix-editor/mcp
 
-Local stdio MCP server for an existing Qubix collaboration room. Requires Node.js 22.13 or later. Build with `yarn workspace @qubix-editor/mcp build`. Use the absolute path to the built executable in your MCP client.
+Local stdio MCP server for an existing Qubix collaboration room. Requires Node.js 22.13 or later. After installing the package, use `qubix-mcp` as the command with no arguments if it is on your PATH.
+
+For local development, build with `yarn workspace @qubix-editor/mcp build`. Use the absolute path to the built executable in your MCP client.
 
 ```json
 {

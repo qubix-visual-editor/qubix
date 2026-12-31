@@ -1,6 +1,6 @@
-import { en, type MessageKey } from "./en";
-import { getLocale, getMessages, registerLocale } from "./registry";
-import type { MessageParams } from "./types";
+import { en, type MessageKey } from "./en.js";
+import { getLocale, getMessages, registerLocale } from "./registry.js";
+import type { MessageParams } from "./types.js";
 
 registerLocale("en", en);
 

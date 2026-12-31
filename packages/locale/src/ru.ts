@@ -1,6 +1,6 @@
-import { ruLauncherMessages } from "./ruLauncher";
-import type { MessageKey } from "./en";
-import { registerLocale } from "./registry";
+import { ruLauncherMessages } from "./ruLauncher.js";
+import type { MessageKey } from "./en.js";
+import { registerLocale } from "./registry.js";
 
 export const ru: Record<MessageKey, string> = {
   ...ruLauncherMessages,
