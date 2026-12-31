@@ -59,7 +59,7 @@ export function handleRuntimeLinkClick({
     return false;
   }
 
-  const action = actions?.[actionName];
+  const action = actions && Object.hasOwn(actions, actionName) ? actions[actionName] : undefined;
   const actionContext: RuntimeActionContext = {
     actionName,
     href: (href ?? "").trim(),
