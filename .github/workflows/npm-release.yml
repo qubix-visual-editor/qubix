@@ -42,7 +42,7 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
       - name: Validate release source and run offline release tests
         run: |
-          node --test scripts/npm-release/release.test.mjs
+          node --test scripts/npm-release/*.test.mjs
           node --input-type=module -e 'import {identity} from "./scripts/npm-release/release.mjs"; console.log(identity(process.env))'
           if [[ "$GITHUB_EVENT_NAME" == push ]]; then
             git merge-base --is-ancestor HEAD origin/main
@@ -62,6 +62,11 @@ jobs:
         run: |
           node scripts/npm-release/pack.mjs
           node scripts/npm-release/smoke.mjs
+      - name: Generate release notes from package changes
+        if: github.run_attempt == 1
+        run: |
+          version=$(node -p 'require("./release/manifest.json").version')
+          node scripts/npm-release/notes.mjs "$version" > release/notes.md
       - uses: actions/upload-artifact@v4
         if: github.run_attempt == 1
         with:
@@ -87,6 +92,9 @@ jobs:
             "Verified "+manifest.version+" ("+(publish?"release":"checks only")+")\n\n"+
             Object.keys(manifest.archives).map(key=>"- @qubix-editor/"+key).join("\n")+"\n");
           JS
+
+      - name: Preview GitHub release
+        run: cat release/notes.md >> "$GITHUB_STEP_SUMMARY"
 
   publish:
     needs: verify
@@ -120,3 +128,32 @@ jobs:
           node -e 'const [major,minor,patch]=process.argv[1].split(".").map(Number); require("node:assert")(major>11 || major===11 && (minor>5 || minor===5 && patch>=1))' "$(npm -v)"
           node scripts/npm-release/publish.mjs | tee -a "$GITHUB_STEP_SUMMARY"
         shell: bash
+
+  github-release:
+    needs: publish
+    if: github.event_name == 'push' && needs.publish.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: checked-npm-${{ github.run_id }}
+          path: release
+      - name: Create GitHub release without replacing existing notes
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          tag="$GITHUB_REF_NAME"
+          test -s release/notes.md
+          test "v$(jq -r .version release/manifest.json)" = "$tag"
+          test "$(gh api "repos/$GH_REPO/commits/$tag" --jq .sha)" = "$GITHUB_SHA"
+          if ! gh release view "$tag" > /dev/null 2>&1; then
+            gh release create "$tag" --verify-tag --title "Qubix $tag" --notes-file release/notes.md
+          fi
+          gh release view "$tag" --json isDraft,isPrerelease,tagName,url |
+            jq -er --arg tag "$tag" 'select(.tagName == $tag and (.isDraft or .isPrerelease | not)) | .url' >> "$GITHUB_STEP_SUMMARY"

@@ -13,9 +13,38 @@ workflow tests clean installations, CLI help and MCP initialization without
 a collaboration server. The separate `yarn test:integration` suite needs the
 private server submodule. See [MCP tests](../../packages/mcp/README.md).
 
-Run `node --test scripts/npm-release/release.test.mjs` locally for offline
+Run `node --test scripts/npm-release/*.test.mjs` locally for offline
 policy checks. Version stamping modifies working manifests, so keep it in CI
 or a disposable checkout. A release must satisfy the CLI editor peer range.
+
+## Automatic GitHub release notes
+
+After all four packages are verified on npm, a separate job creates a GitHub
+Release for the existing tag. Manual runs and checks-only tags show a preview
+in the Actions summary. The checked artifact includes the same `notes.md`.
+A retry preserves existing release notes, including manual edits.
+
+The baseline is the highest earlier stable tag reachable from the release
+commit with all four versions present on npm. A skipped tag or a partial
+publication does not hide changes. Without a baseline, the preview covers
+the reachable package history.
+
+Use short, user-facing commit subjects. The generator groups `feat`, `fix`
+and `perf` separately. A `!` or `BREAKING CHANGE:` footer takes priority.
+Other product work goes under Improvements. The changed files determine
+the package labels, so shared changes appear once. Only subjects and links
+are shown. Website, server, documentation, tests, CI and maintenance work
+are excluded from highlights. The comparison link includes every commit.
+
+For example, `feat(editor): Add keyboard navigation to the block picker`
+appears under Features → Editor. Preview the next version from the repo root.
+
+```sh
+node scripts/npm-release/notes.mjs 1.0.3
+```
+
+Pass a second argument such as `v1.0.2` to preview offline from a specific
+tag. The preview reads committed files only. It never writes to GitHub or npm.
 
 ## Before enabling publication
 
