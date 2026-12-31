@@ -4,6 +4,8 @@ Edit `.env` in the extracted kit directory on the Docker host. Run `docker compo
 
 ## Environment variables
 
+The supplied Compose files read the following settings from `.env`. Use positive integers for all numeric limits. Room and connection limits apply to each server process.
+
 | Variable | Default or example | Purpose |
 | --- | --- | --- |
 | `QUBIX_VERSION` | Release version | Image tag without the leading v. The repository template uses latest. Pin a version for deployments. |
@@ -13,15 +15,31 @@ Edit `.env` in the extracted kit directory on the Docker host. Run `docker compo
 | `COLLAB_METRICS_KEY` | Required | Separate secret for Prometheus. Generate each secret with `openssl rand -hex 32`. |
 | `QUBIX_LICENSE_KEY` | Empty | Free when empty. Request a Pro key at [hello@qubix-editor.dev](mailto:hello@qubix-editor.dev) and set it here. |
 | `LOG_LEVEL` | `info` | Use `error` for errors only or `debug` temporarily for troubleshooting. |
-| `MAX_ROOMS_PER_TOKEN` | `5` | Concurrent rooms per project on Pro. Free allows one room across the installation. |
-| `MAX_PARTICIPANTS_PER_ROOM` | `5` | Editor seats in each room. Free caps this at two. |
-| `WS_MAX_CONNECTIONS` | `500` | Total WebSocket connection limit. Use positive integers for limits. |
-| `WS_TRUSTED_PROXY` | Empty | Only trust the address or hostname of a controlled proxy. The Caddy overlay sets this to `caddy`. |
+| `MAX_ROOMS_PER_TOKEN` | `5` | Pro limits concurrent rooms per project. Rotating the project token does not reset the count. Free ignores this setting and allows one room across the installation. |
+| `MAX_PARTICIPANTS_PER_ROOM` | `5` | Editor seats per room, including the host. Pro uses the configured value. Free allows at most two seats. |
+| `WS_MAX_CONNECTIONS` | `500` | Maximum concurrent WebSocket connections across all projects, including pending upgrades. |
+| `WS_TRUSTED_PROXY` | Empty | IP or hostname of the proxy trusted to supply the last client IP in `X-Forwarded-For`. Leave empty for direct connections. The Caddy overlay sets this to `caddy`. |
 | `PROXY_BIND` | `127.0.0.1` | Address on which Caddy publishes ports 80 and 443. |
 | `REALTIME_SITE` | `http://localhost` | Caddy site for the editor API and WebSocket. |
 | `VOICE_SITE` | Unset | Optional second voice hostname. Omit it for a single hostname. |
 | `LIVEKIT_URL` | `ws://localhost` | Browser-visible signaling URL for Pro voice. Use WSS with HTTPS. |
 | `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` | Empty | Separate random values required by the voice overlay. Generate each with `openssl rand -hex 32`. |
+
+### Additional server settings
+
+The supplied Compose files do not forward the following WebSocket settings from `.env`. To override a default, add the setting under `services.realtime.environment` in a Compose override file.
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `WS_MAX_CONNECTIONS_PER_IP` | `30` | Maximum concurrent connections from one client IP. |
+| `WS_NEW_PER_IP_PER_MINUTE` | `60` | Maximum new connections from one IP in any 60-second window, including reconnects. |
+| `WS_AUTH_TIMEOUT_MS` | `5000` | Milliseconds allowed for a connection to authenticate before the server closes it. |
+| `WS_AUTH_QUEUE_BYTES` | `65536` | Maximum total bytes queued per connection while authentication is pending. |
+| `WS_AUTH_QUEUE_MESSAGES` | `10` | Maximum messages in the same queue. Both limits apply. |
+| `WS_MAX_DEMO_CONNECTIONS` | `50` | Maximum concurrent authenticated demo connections within the overall connection limit. |
+| `WS_DEMO_PROJECT_ID` | Empty | Project ID subject to the demo limit. By default, the server matches the project scoped to `website` and `https://qubix-editor.dev`. |
+
+The Pro voice overlay sets `LIVEKIT_API_URL=http://livekit:7880` for server-to-server calls inside Docker. Set `LIVEKIT_URL` in `.env` to the address browsers can reach.
 
 ## Choose one proxy
 
