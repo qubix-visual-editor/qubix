@@ -242,6 +242,7 @@ export function useOverlayPositions(scope: string, rootRef: RefObject<HTMLDivEle
 
       if (!request) request = requestAnimationFrame(measure);
     };
+
     const syncScroll = (dx: number, dy: number) => {
       // Sticky targets and nested scrollers can move independently of the scroll delta.
       nudgeOverlays(root, dx, dy);
@@ -254,6 +255,7 @@ export function useOverlayPositions(scope: string, rootRef: RefObject<HTMLDivEle
         schedule();
       }, scrollIdle);
     };
+
     const finishScroll = () => {
       if (idle) {
         window.clearTimeout(idle);
@@ -262,8 +264,10 @@ export function useOverlayPositions(scope: string, rootRef: RefObject<HTMLDivEle
 
       schedule();
     };
+
     const onResize = () => schedule();
     const resize = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(onResize);
+
     const measure = () => {
       request = 0;
 

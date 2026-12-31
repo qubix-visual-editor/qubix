@@ -19,6 +19,7 @@ export default function PhoneCatalog({ onTemplate }: { onTemplate: Commands["ins
   const [templatesOpen, showTemplates] = useState(false);
   const [search, setSearch] = useState<string>();
   const query = search?.trim().toLocaleLowerCase() ?? "";
+
   const matches = (...parts: (string | undefined)[]) =>
     parts.join(" ").toLocaleLowerCase().includes(query);
   const templates = environment.templates ?? [];

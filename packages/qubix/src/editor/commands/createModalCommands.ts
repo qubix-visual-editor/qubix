@@ -13,6 +13,7 @@ export function createModalCommands(session: Session) {
     api: { core },
   } = session;
   const { pageConfig } = environment;
+
   const openModalCanvas = (modalId: string) => {
     if (!pageConfig.modals?.[modalId]) {
       return;
@@ -22,6 +23,7 @@ export function createModalCommands(session: Session) {
     environment.openModal(modalId);
     session.api.openTab("layers");
   };
+
   const openModalSettings = () => {
     if (!environment.openedModalId) {
       return;
@@ -30,11 +32,13 @@ export function createModalCommands(session: Session) {
     select(undefined);
     session.api.openTab("edit");
   };
+
   const openPageCanvas = () => {
     select(undefined);
     environment.closeModal();
     session.api.openTab("layers");
   };
+
   const addModal = () => {
     const id = core.createModal(t("context.defaultModalTitle"));
 
@@ -46,9 +50,11 @@ export function createModalCommands(session: Session) {
     environment.openModal(id);
     session.api.openTab("edit");
   };
+
   const renameModalTitle = (modalId: string, title: string) => {
     core.renameModal(modalId, title, liveEditGroup());
   };
+
   const removeModal = (modalId: string) => {
     if (!pageConfig.modals?.[modalId]) {
       return;

@@ -191,6 +191,7 @@ describe("overlay scroll sync", () => {
 
     const { unmount } = renderHook(() => useOverlayPositions("page", { current: root }));
     const measure = vi.spyOn(moving, "getBoundingClientRect");
+
     const scroll = async (top: number) => {
       vi.stubGlobal("scrollY", 130 - top);
       measure.mockReturnValue(new DOMRect(20, top, 100, 100));

@@ -35,6 +35,7 @@ const block = {
 
 it("respects the allowlist and preserves Mixed until the shared value changes", async () => {
   const patch = vi.fn(() => true);
+
   const panel = (types?: string[]) => (
     <PropertiesPanel environment={env} block={block} onPatch={patch} styleBlockTypes={types} />
   );

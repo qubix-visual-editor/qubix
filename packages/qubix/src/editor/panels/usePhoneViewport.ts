@@ -186,14 +186,17 @@ export function usePhoneViewport(panel: PanelRef) {
     };
     const viewport = window.visualViewport;
     const sheet = el.querySelector("[data-phone-sheet]");
+
     const onCaret = () => {
       if (!sheet?.hasAttribute("data-moving")) keepCaretVisible(el);
     };
+
     const onViewport = () => {
       if (syncKeyboard(el)) reveal();
 
       onCaret();
     };
+
     const onViewportScroll = () => {
       if (el.hasAttribute("data-keyboard")) onViewport();
       else onCaret();

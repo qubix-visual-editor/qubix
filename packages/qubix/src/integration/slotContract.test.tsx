@@ -14,6 +14,7 @@ it("maps first and preserves block identity across reorder", () => {
     layout: {},
     props: {},
   })) as QubixNode[];
+
   const view = (nodes: QubixNode[]) => (
     <QubixProvider data={{}} renderQubixNode={(node) => <span>{node.id}</span>}>
       <RenderBlockChildren
@@ -36,6 +37,7 @@ it("maps first and preserves block identity across reorder", () => {
 
 it("keeps the original React key and makes wrappers opt in", () => {
   const nodes = [<span key="a">A</span>, <span key="b">B</span>];
+
   const view = (children: React.ReactNode[], dropCells = false) => (
     <QubixProvider data={{}} renderQubixNode={() => null}>
       <RenderBlockChildren children={children} dropCells={dropCells} />

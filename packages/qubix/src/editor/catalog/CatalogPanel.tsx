@@ -24,6 +24,7 @@ export default function CatalogPanel({
   onTemplate: (template: CatalogTemplate<QubixNode>) => void;
 }) {
   const [query, setQuery] = useState("");
+
   const matches = (value: string) =>
     value.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase());
   const groups = (

@@ -1,5 +1,7 @@
 import tseslint from "typescript-eslint";
 
+import { spacingPlugin, spacingRules } from "../../eslint-spacing.mjs";
+
 function hookName(expression) {
   if (expression?.type !== "CallExpression") {
     return;
@@ -21,13 +23,11 @@ const hookSpacing = {
 
         const current = body[index];
 
-        const constants = previous.kind === "const" && current.kind === "const";
-
         const effect = ["useEffect", "useLayoutEffect", "useInsertionEffect"].includes(
           hookName(current.expression),
         );
 
-        if (!constants && !effect) {
+        if (!effect) {
           continue;
         }
 
@@ -35,17 +35,15 @@ const hookSpacing = {
 
         const gap = source.text.slice(...range);
 
-        if (gap.trim() || current.loc.start.line - previous.loc.end.line === (constants ? 1 : 2)) {
+        if (gap.trim() || current.loc.start.line - previous.loc.end.line === 2) {
           continue;
         }
 
-        const whitespace = (constants ? "\n" : "\n\n") + " ".repeat(current.loc.start.column);
+        const whitespace = "\n\n" + " ".repeat(current.loc.start.column);
 
         context.report({
           node: current,
-          message: constants
-            ? "Group adjacent constants."
-            : "Separate statements with a blank line.",
+          message: "Separate statements with a blank line.",
           fix: (fixer) => fixer.replaceTextRange(range, whitespace),
         });
       }
@@ -62,27 +60,13 @@ export default [
       parser: tseslint.parser,
       parserOptions: { tsconfigRootDir: import.meta.dirname },
     },
-    plugins: { local: { rules: { "hook-spacing": hookSpacing } } },
+    plugins: { spacing: spacingPlugin, local: { rules: { "hook-spacing": hookSpacing } } },
     rules: {
       "local/hook-spacing": "error",
       curly: ["error", "all"],
       "one-var": ["error", "never"],
       "lines-between-class-members": ["error", "always", { exceptAfterSingleLine: false }],
-      "padding-line-between-statements": [
-        "error",
-        { blankLine: "always", prev: "import", next: "*" },
-        { blankLine: "any", prev: "import", next: "import" },
-        { blankLine: "always", prev: ["const", "let", "if", "block-like", "export"], next: "*" },
-        { blankLine: "any", prev: "let", next: "let" },
-        {
-          blankLine: "always",
-          prev: "*",
-          next: ["function", "class", "export", "return", "if", "const", "try", "for", "while"],
-        },
-        { blankLine: "always", prev: "expression", next: "*" },
-        { blankLine: "any", prev: "expression", next: "expression" },
-        { blankLine: "never", prev: "const", next: "const" },
-      ],
+      ...spacingRules,
     },
   },
 ];

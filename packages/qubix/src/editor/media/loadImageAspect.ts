@@ -15,6 +15,7 @@ export function loadImageAspect(url: string, signal?: AbortSignal): Promise<stri
       img.onerror = null;
       signal?.removeEventListener("abort", onAbort);
     };
+
     const onAbort = () => {
       cleanup();
       img.src = "";

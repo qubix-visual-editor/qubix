@@ -51,9 +51,11 @@ const publicTypeEntryFiles = [
   "runtime/index.d.ts",
   "editor.d.ts",
 ] as const;
+
 const stripApiExtractorBanner = (content: string): string => {
   return content.replace(/^\/\*\*[\s\S]*?\*\/\s*/m, "").trim();
 };
+
 const getCompilerOptions = (tsconfigPath: string): Record<string, unknown> => {
   const absoluteTsconfigPath = path.resolve(tsconfigPath);
   const config = ts.readConfigFile(absoluteTsconfigPath, ts.sys.readFile).config as {
@@ -73,6 +75,7 @@ const getCompilerOptions = (tsconfigPath: string): Record<string, unknown> => {
 
   return compilerOptions;
 };
+
 const rollupEntry = (options: {
   packageRoot: string;
   tsconfigPath: string;
@@ -149,6 +152,7 @@ const editorSharedTypeImports = [
   "  ValidateConfigInput,",
   "} from './runtime/index.js';",
 ].join("\n");
+
 const findDeclarationEnd = (content: string, start: number): number => {
   let depth = 0;
 
@@ -174,6 +178,7 @@ const findDeclarationEnd = (content: string, start: number): number => {
 
   throw new Error(`[rollup-public-api-types] Unterminated declaration at ${start}`);
 };
+
 const removeTypeDeclaration = (content: string, name: string, prefix = "export "): string => {
   const markers = [`${prefix}declare type ${name}`, `${prefix}declare interface ${name}`];
 
@@ -198,6 +203,7 @@ const removeTypeDeclaration = (content: string, name: string, prefix = "export "
 
   throw new Error(`[rollup-public-api-types] Missing type ${name} in rollup`);
 };
+
 const rewriteEditorRolledTypes = (rolledContent: string): string => {
   const withoutSharedExports = editorSharedTypeNames.reduce(
     (content, name) => removeTypeDeclaration(content, name),
@@ -206,6 +212,7 @@ const rewriteEditorRolledTypes = (rolledContent: string): string => {
 
   return `${editorSharedTypeImports}\n\n${withoutSharedExports}`;
 };
+
 const mergeCompositeEntry = (
   typesDir: string,
   targetRelativePath: string,
@@ -239,6 +246,7 @@ const mergeCompositeEntry = (
 
   writeFileSync(targetPath, mergedContent);
 };
+
 const removeEmptyDirs = (dir: string) => {
   if (!existsSync(dir)) {
     return;
@@ -256,8 +264,10 @@ const removeEmptyDirs = (dir: string) => {
     rmSync(dir, { recursive: true, force: true });
   }
 };
+
 const pruneNonPublicTypeFiles = (typesDir: string) => {
   const keepFiles = new Set(publicTypeEntryFiles.map((entry) => path.join(typesDir, entry)));
+
   const walk = (dir: string) => {
     for (const entry of readdirSync(dir)) {
       const entryPath = path.join(dir, entry);

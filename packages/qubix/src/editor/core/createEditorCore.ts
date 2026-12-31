@@ -69,6 +69,7 @@ export function createCoreSession<Node extends QubixNode = QubixNode>(
   let draft: { config: PageConfig; failure?: EditorFailure } | undefined;
 
   const store = createDocumentStore(initial, notify);
+
   const validateConfig: ValidateConfigFn<Node> = (input) =>
     (host.validateConfig as ValidateConfigFn<Node>)(input);
 
@@ -90,8 +91,11 @@ export function createCoreSession<Node extends QubixNode = QubixNode>(
   const forbidden = (command: string) => failure("invalid", command + " is unavailable in batch");
   const closed = failure("disposed", "Editor has been disposed");
   const unchanged = failure("unchanged", "No change available");
+
   const missing = (id: string) => failure("missing", "Unknown block or modal: " + id);
+
   const getConfig = () => (draft?.config ?? store.getConfig()) as PageConfigWithQubixNodes<Node>;
+
   const getSnapshot = () => store.getSnapshot() as EditorSnapshot<Node>;
 
   function batch(run: () => void | Result, operationId?: OperationId): Result {

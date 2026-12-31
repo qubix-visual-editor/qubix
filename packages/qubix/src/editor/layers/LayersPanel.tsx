@@ -75,6 +75,7 @@ function Row(props: RowProps) {
   const container = !node || isBlockSlot(node);
   const ref = useRef<HTMLDivElement>(null);
   const [renaming, setRenaming] = useState(false);
+
   const beginRename = () => {
     if (!id) return;
 
@@ -91,9 +92,11 @@ function Row(props: RowProps) {
       node &&
       findBlockById(node.children ?? [], selected)
     );
+
   const setOpen = (next: boolean) => {
     setCollapsed(next ? undefined : { selected });
   };
+
   const drag = (e: React.PointerEvent) => {
     if (!node) return;
 

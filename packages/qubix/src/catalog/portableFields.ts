@@ -32,6 +32,7 @@ export function describe(schema: z.core.$ZodType, partial: () => void, depth = 0
   }
 
   const def = schema._zod.def as z.core.$ZodTypes["_zod"]["def"];
+
   const child = (item: z.core.$ZodType) => describe(item, partial, depth + 1);
   const { minimum, maximum, minimumLength, maximumLength } = schema._zod.bag;
   const min = minimum ?? minimumLength;

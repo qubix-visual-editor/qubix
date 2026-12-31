@@ -241,6 +241,7 @@ describe("headless batch", () => {
 
 describe("patch children", () => {
   const node = (id: string): Hero => ({ id, type: "hero", layout: {}, props: { title: id } });
+
   const setup = (slot = false) =>
     createEditorCore<Hero>({
       catalog: [

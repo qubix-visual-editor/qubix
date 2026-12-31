@@ -137,6 +137,7 @@ export function startDragSession(
 
     if (drop) return { hit, drop };
   };
+
   const paint = () => {
     const { scope } = getSession().environment;
     const element = document.elementFromPoint(x, y);
@@ -164,6 +165,7 @@ export function startDragSession(
 
     frame = delta ? requestAnimationFrame(paint) : 0;
   };
+
   const move = (pointerEvent: PointerEvent) => {
     if (pointerEvent.pointerId !== pointerId) {
       return;
@@ -183,6 +185,7 @@ export function startDragSession(
       frame = requestAnimationFrame(paint);
     }
   };
+
   const stop = () => {
     if (controller.signal.aborted) return;
 
@@ -198,6 +201,7 @@ export function startDragSession(
     setPreview(undefined);
     suppressNextClick();
   };
+
   const up = (pointerEvent: PointerEvent) => {
     if (pointerEvent.pointerId !== pointerId) {
       return;
@@ -223,6 +227,7 @@ export function startDragSession(
     if (item.type === "layer") session.selectIds(item.ids, item.id);
     else session.selectBlock(id);
   };
+
   const refresh = () => {
     if (dragging && !frame) {
       frame = requestAnimationFrame(paint);

@@ -54,6 +54,7 @@ it("clears stale results on loading, failure and adapter replacement", async () 
     .mockResolvedValueOnce(["old"])
     .mockRejectedValueOnce(new Error("offline"))
     .mockResolvedValueOnce(["new"]);
+
   const env = () =>
     ({ listSearchAdapters: [{ key: "picker", search }] }) as unknown as EmbeddedEnvironment;
   const { result, rerender } = renderHook(

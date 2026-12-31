@@ -8,6 +8,8 @@ import reactRefresh from "eslint-plugin-react-refresh";
 import tseslint from "typescript-eslint";
 import importPlugin from "eslint-plugin-import";
 
+import { spacingPlugin, spacingRules } from "../../eslint-spacing.mjs";
+
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
@@ -24,6 +26,7 @@ export default tseslint.config(
       },
     },
     plugins: {
+      spacing: spacingPlugin,
       "react-hooks": reactHooks,
       "react-compiler": reactCompiler,
       "react-refresh": reactRefresh,
@@ -92,21 +95,7 @@ export default tseslint.config(
           },
         },
       ],
-      "padding-line-between-statements": [
-        "error",
-        { blankLine: "always", prev: "import", next: "*" },
-        { blankLine: "any", prev: "import", next: "import" },
-        { blankLine: "always", prev: ["const", "let", "if", "block-like", "export"], next: "*" },
-        { blankLine: "any", prev: "let", next: "let" },
-        {
-          blankLine: "always",
-          prev: "*",
-          next: ["function", "class", "export", "return", "if", "const", "try", "for", "while"],
-        },
-        { blankLine: "always", prev: "expression", next: "*" },
-        { blankLine: "any", prev: "expression", next: "expression" },
-        { blankLine: "never", prev: "const", next: "const" },
-      ],
+      ...spacingRules,
     },
   },
   {

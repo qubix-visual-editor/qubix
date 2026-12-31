@@ -19,18 +19,21 @@ export function useDraftCommit({
 }) {
   const [draft, setDraft] = useState<string | null>(null);
   const commitTimeoutRef = useRef<number | null>(null);
+
   const clearScheduledCommit = () => {
     if (commitTimeoutRef.current !== null) {
       window.clearTimeout(commitTimeoutRef.current);
       commitTimeoutRef.current = null;
     }
   };
+
   const commit = () => {
     const nextValue = normalizeValue((draft ?? value).trim());
 
     onChange(nextValue === "" ? undefined : nextValue);
     setDraft(null);
   };
+
   const scheduleCommit = () => {
     clearScheduledCommit();
     commitTimeoutRef.current = window.setTimeout(() => {
@@ -38,6 +41,7 @@ export function useDraftCommit({
       commitTimeoutRef.current = null;
     }, 0);
   };
+
   const handleSelectionChange = (key: Key | null) => {
     clearScheduledCommit();
 
@@ -88,6 +92,7 @@ export function usePresetInput(
 ) {
   const ref = useRef<HTMLDivElement>(null);
   const committed = value ?? "";
+
   const normalize = (text: string) => resolvePresetValue(text, presets);
   const { draft, setDraft, commit, scheduleCommit, handleSelectionChange } = useDraftCommit({
     value: committed,

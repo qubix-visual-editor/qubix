@@ -271,6 +271,7 @@ describe("captureRuntimeLinkClickFromEvent", () => {
   it("passes action context with node id", () => {
     const { nodeWrapper, anchor } = createLinkInNode("action://addToCart", "hero-1");
     const runAction = vi.fn();
+
     const actionWithContext = (context: unknown) => runAction(context);
     const event = createClickEvent(anchor);
     const alertMock = mockAlert();

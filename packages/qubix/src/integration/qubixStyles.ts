@@ -53,6 +53,7 @@ export function getQubixStyle(styles: DeviceStyles): CSSProperties {
 
     const tile = backgroundSize === "tile";
     const size = tile ? `${backgroundTileSize ?? 64}px auto` : (backgroundSize ?? "cover");
+
     const layer = (base: string, value: string) => (background ? `${base}, ${value}` : value);
 
     result.backgroundSize = layer("auto", size);

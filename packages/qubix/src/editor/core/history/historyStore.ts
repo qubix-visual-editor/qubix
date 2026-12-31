@@ -56,6 +56,7 @@ export function createHistoryStore(
     snapshot = next;
     listeners.forEach((listener) => listener());
   };
+
   const finish = () => {
     group = undefined;
     shared?.finish();
@@ -104,6 +105,7 @@ export function createHistoryStore(
 
     return true;
   };
+
   const travel = (direction: "past" | "future") => {
     if (shared) {
       finish();

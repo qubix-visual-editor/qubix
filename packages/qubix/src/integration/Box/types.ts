@@ -14,6 +14,7 @@ import { normalizeBoxProps } from "./boxLayout";
 
 const isFlexLayout = (ctx: { getProp: (key: string, defaultValue?: unknown) => unknown }) =>
   ctx.getProp("layoutType", ["flex"]) !== "grid";
+
 const isGridLayout = (ctx: { getProp: (key: string, defaultValue?: unknown) => unknown }) =>
   ctx.getProp("layoutType", ["flex"]) === "grid";
 

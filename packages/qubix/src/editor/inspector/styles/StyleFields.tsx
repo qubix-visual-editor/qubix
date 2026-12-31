@@ -145,6 +145,7 @@ export function StyleFields({
   const v = getStylesForMode(styles, mode);
   const [menu, setMenu] = useState(false);
   const [active, setActive] = useState<Fill>();
+
   const write = (changes: Edit) => {
     const patch = (current?: QubixStyles) => ({ styles: stylePatch(current, mode, changes) });
 
@@ -153,8 +154,10 @@ export function StyleFields({
       environment.selectedIds?.length > 1 ? (block) => patch(block.styles) : patch(styles),
     );
   };
+
   const clear = (keys: readonly Key[], value: null | undefined) =>
     write(Object.fromEntries(keys.map((k) => [k, value])));
+
   const actions: Actions = (keys, remove = false) => {
     const changed = keys.some((k) =>
       mode === "desktop" ? styles[k]?.[0] != null : styles[k]?.length === 2,
@@ -179,6 +182,7 @@ export function StyleFields({
       </>
     );
   };
+
   const select = (
     key: "backgroundPosition" | "backgroundSize" | "backgroundRepeat" | "borderStyle" | "overflow",
     label: string,
@@ -203,6 +207,7 @@ export function StyleFields({
   };
   const stroke = strokeKeys.some((k) => v[k] != null);
   const shadows = splitLayers(v.boxShadow ?? "");
+
   const changeShadows = (list: string[]) => write({ boxShadow: list.join(", ") || null });
   const available = fillKeys.filter((k) => !v[k]);
 

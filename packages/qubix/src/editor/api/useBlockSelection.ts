@@ -16,6 +16,7 @@ export function useBlockSelection(
 
     return location;
   };
+
   const selectBlock = (id: string, revealCanvas = true) => {
     openContainingModal(id);
     environment.select(id);
@@ -24,6 +25,7 @@ export function useBlockSelection(
       requestCanvasReveal();
     }
   };
+
   const toggleBlock = (id: string, revealCanvas = true) => {
     const location = openContainingModal(id);
 
@@ -45,6 +47,7 @@ export function useBlockSelection(
       requestCanvasReveal();
     }
   };
+
   const selectFromEvent = (
     id: string,
     event?: { metaKey: boolean; ctrlKey: boolean },

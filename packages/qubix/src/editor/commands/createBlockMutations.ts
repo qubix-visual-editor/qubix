@@ -44,9 +44,11 @@ export function createBlockMutations(session: Session, selectedBlock: SelectedBl
       selectBlock(node.id);
     }
   };
+
   const rename = (id: string, value: string) => {
     core.rename(id, value);
   };
+
   const duplicate = (id: string) => {
     const copies = core.duplicateMany(actionBlockIds(pageConfig, selectedIds, id));
 
@@ -54,6 +56,7 @@ export function createBlockMutations(session: Session, selectedBlock: SelectedBl
       selectAndReveal(copies);
     }
   };
+
   const group = () => {
     const id = core.group(selectedIds);
 
@@ -61,6 +64,7 @@ export function createBlockMutations(session: Session, selectedBlock: SelectedBl
       selectBlock(id);
     }
   };
+
   const ungroup = () => {
     if (!selected) {
       return;
@@ -72,6 +76,7 @@ export function createBlockMutations(session: Session, selectedBlock: SelectedBl
       selectAndReveal(ids);
     }
   };
+
   const remove = (id: string) => {
     const ids = actionBlockIds(pageConfig, selectedIds, id);
     const source = locate(pageConfig, id);
@@ -99,6 +104,7 @@ export function createBlockMutations(session: Session, selectedBlock: SelectedBl
 
     select(undefined);
   };
+
   const patch = (changes: SelectionPatch) => {
     const ids = patchTargetIds(pageConfig, selectedIds, selected);
 
@@ -108,6 +114,7 @@ export function createBlockMutations(session: Session, selectedBlock: SelectedBl
 
     return core.patchMany(ids, changes, liveEditGroup()) === true;
   };
+
   const move = (direction: 1 | -1) => {
     const ids = movableSelectedIds(
       pageConfig,
@@ -120,6 +127,7 @@ export function createBlockMutations(session: Session, selectedBlock: SelectedBl
 
     core.moveMany(ids, direction);
   };
+
   const insertCatalogTemplate = (value: CatalogTemplate<QubixNode>, target?: Target) => {
     if (value.kind === "page" && !window.confirm(t("embedded.replace"))) {
       return;
@@ -131,6 +139,7 @@ export function createBlockMutations(session: Session, selectedBlock: SelectedBl
       if (session.phone) session.collapse(true);
     }
   };
+
   const toggleVisibility = () => {
     if (!block) {
       return;

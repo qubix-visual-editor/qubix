@@ -247,6 +247,7 @@ it("moves only the overlay within a slot and refreshes the drop when visible chi
   });
 
   const { getByRole, container } = render(<Editor />);
+
   const pointer = (type: string, clientX: number) =>
     new PointerEvent(type, { bubbles: true, isPrimary: true, pointerId: 1, clientX, clientY: 100 });
 

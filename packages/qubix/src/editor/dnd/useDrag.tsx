@@ -40,6 +40,7 @@ export function useDrag(session: Session) {
   const dragging = useSyncExternalStore(store.subscribe, store.isDragging, store.isDragging);
   const latest = useRef(session);
   const cancel = useRef<() => void>(undefined);
+
   const start: StartDrag = (event, item, label) => {
     if (event.button !== 0 || !event.isPrimary || latest.current.api.repairing) {
       return;

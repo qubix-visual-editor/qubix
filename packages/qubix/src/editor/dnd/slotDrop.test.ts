@@ -12,6 +12,7 @@ const env = {
   resolvedCatalog: [],
   pageConfig: { blocks: [{ id: "tabs", type: "tabs", children: [{ id: "a" }, { id: "b" }] }] },
 } as unknown as EmbeddedEnvironment;
+
 const child = (id: string) =>
   `<div data-qubix-drop-cell><div data-qubix-node-id="${id}" data-qubix-node-scope="mine"></div></div>`;
 

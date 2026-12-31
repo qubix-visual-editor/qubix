@@ -52,6 +52,7 @@ export function createQubixNodeFactory<Node extends QubixNode = QubixNode>(
     DocumentCatalogItem<Node>
   >;
   const creatingWithCustom = new Set<Node["type"]>();
+
   const createQubixNode = <Type extends Node["type"]>(
     type: Type,
     { props, layout, children }: CreateBlockOptions<Node, Type> = {},

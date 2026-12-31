@@ -12,6 +12,7 @@ it("publishes only presence, prunes removed blocks and cancels stale timers", ()
   const setAwarenessField = vi.fn();
   const selection = createSelection({ document, setAwarenessField });
   const blocks = nodes(document);
+
   const selected = () => setAwarenessField.mock.lastCall?.[1].selectedIds;
 
   try {

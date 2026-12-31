@@ -50,6 +50,7 @@
       "outputLogs": "full"
     },
     "test:lint": {
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/eslint-spacing.mjs"],
       "outputLogs": "new-only"
     },
     "test:tsc": {

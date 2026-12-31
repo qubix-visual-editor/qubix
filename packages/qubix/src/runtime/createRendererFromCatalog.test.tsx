@@ -73,6 +73,7 @@ describe("createRendererFromCatalog", () => {
 
   it("keeps an open modal mounted while enabling and disabling drop targets", () => {
     const runtime = createRendererFromCatalog({ catalog, renderModal: ({ content }) => content });
+
     const page = (nodeScope?: string) =>
       runtime.renderPage(
         {

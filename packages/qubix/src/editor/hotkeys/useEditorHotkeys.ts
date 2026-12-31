@@ -29,6 +29,7 @@ export function useEditorHotkeys(
     const owner = createHotkeyOwner(scope);
     const controller = new AbortController();
     const options = { capture: true, signal: controller.signal };
+
     const onKeyDown = (event: KeyboardEvent) => {
       if (!latest.current.session.api.repairing && event.key !== "Escape" && owner.owns(event)) {
         handleEditorKeyDown(event, latest.current);
@@ -40,6 +41,7 @@ export function useEditorHotkeys(
         handleEditorKeyDown(event, latest.current);
       }
     };
+
     const onPaste = (event: ClipboardEvent) => {
       if (!latest.current.session.api.repairing && owner.owns(event)) {
         handleEditorPaste(event, latest.current);

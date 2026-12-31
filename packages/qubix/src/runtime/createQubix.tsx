@@ -100,6 +100,7 @@ export function createQubix<Node extends QubixNode = QubixNode, Data extends Dat
     const active = props.active ?? local;
     const [overlay, setOverlay] = useState(() => ({ View: load(), failed: false }));
     const { View, failed } = overlay;
+
     const change = (next: boolean) => {
       if (props.active === undefined) setLocal(next);
 

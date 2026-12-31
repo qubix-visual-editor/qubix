@@ -77,12 +77,14 @@ export const startInlineEdit = (
 
     core.update(id, props, liveEditGroup());
   };
+
   const onKeyDown = (event: KeyboardEvent) => {
     if (!event.isComposing && event.key === "Enter" && !event.shiftKey) {
       event.preventDefault();
       input.blur();
     }
   };
+
   const finish = () => {
     session.cleanup = undefined;
     input.removeEventListener("blur", finish);

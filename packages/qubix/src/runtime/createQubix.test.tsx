@@ -31,7 +31,9 @@ const catalog = defineCatalog([
   }),
   defineBlock({ type: "tabs", name: "Tabs", component: Tabs, props: {} }),
 ]);
+
 const launcher = () => screen.getByRole("button", { name: "Open editor" });
+
 const close = () => screen.findByRole("button", { name: /^close$/i }, { timeout: 4000 });
 
 describe("Qubix Page", () => {

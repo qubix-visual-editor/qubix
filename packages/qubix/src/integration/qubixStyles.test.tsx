@@ -34,6 +34,7 @@ it("renders desktop and mobile styles without mounting the editor on all core bl
     })),
   };
   const { container } = render(<q.Page config={config} mode="desktop" />);
+
   const roots = () => Array.from(container.querySelectorAll<HTMLElement>("[data-qubix-root]"));
 
   act(() => setContainerWidth(container, 1100));

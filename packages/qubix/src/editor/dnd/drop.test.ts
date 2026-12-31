@@ -17,8 +17,10 @@ const page = {
   blocks: [node("a"), node("b"), node("c", [node("nested")]), node("empty", [])],
   modals: {},
 } as PageConfig;
+
 const layer = (id: string) => ({ type: "layer" as const, id, ids: [id] });
 const component = { type: "component" as const, componentType: "text" };
+
 const ids = (nodes?: QubixNode[]) => nodes?.map((item) => item.id);
 
 describe("embedded layer drops", () => {

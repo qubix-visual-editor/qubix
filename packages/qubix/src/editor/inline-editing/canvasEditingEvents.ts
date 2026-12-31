@@ -12,11 +12,15 @@ const isEditorChrome = (element: Element) =>
       "[data-qubix-embedded-ui], [data-rich-text-format-toolbar], [data-rich-text-link-overlay]",
     ),
   );
+
 const isModalLink = (element: Element) =>
   Boolean(parseModalIdFromHref(element.closest("a")?.getAttribute("href") ?? undefined));
+
 const isCanvasLink = (element: Element) => Boolean(element.closest("a"));
+
 const isCanvasButton = (element: Element) =>
   Boolean(element.closest('button, [role="button"], [role="tab"]'));
+
 const restrictCanvasClick = (event: MouseEvent, target: Element) => {
   if (isCanvasLink(target) || !isCanvasButton(target)) {
     event.preventDefault();

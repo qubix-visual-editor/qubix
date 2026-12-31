@@ -452,6 +452,7 @@ describe("withCatalogComponents", () => {
         },
       }),
     ]);
+
     const customGetLayerName = () => "Custom layer";
     const customLayerIcon = React.createElement("span", { "data-testid": "custom-icon" });
     const nextCatalog = withCatalogComponents(

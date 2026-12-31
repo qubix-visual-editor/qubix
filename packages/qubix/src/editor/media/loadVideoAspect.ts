@@ -16,6 +16,7 @@ export function loadVideoAspect(url: string, signal?: AbortSignal): Promise<stri
       video.load();
       reject(new DOMException("Aborted", "AbortError"));
     };
+
     const cleanup = () => {
       video.onloadedmetadata = null;
       video.onerror = null;

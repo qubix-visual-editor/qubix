@@ -11,6 +11,7 @@ import type { Result } from "../types";
 
 export function createVariableCommands<Node extends QubixNode>(context: CommandContext<Node>) {
   const { getConfig, failure, closed, commit } = context;
+
   const missingVariable = (name: string) => failure("missing", "Unknown variable: " + name);
 
   function saveVariable(variable: VariableDraft): Result {
