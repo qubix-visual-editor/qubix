@@ -37,3 +37,15 @@ export {
 } from "./createQubix";
 
 export type { CollaborationApi, CollaborationBinding } from "../editor/collaboration";
+
+import { Box, Text, Image, RichText } from "../integration";
+import { coreQubixNodesCatalog } from "../integration/coreBlocks";
+
+import { withCatalogComponents } from "./blockCatalog";
+
+export const builtInCatalog = withCatalogComponents(coreQubixNodesCatalog, {
+  box: Box,
+  text: Text,
+  image: Image,
+  richText: RichText,
+});

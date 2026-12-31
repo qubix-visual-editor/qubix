@@ -1,0 +1,70 @@
+{
+  "name": "@qubix-editor/react",
+  "version": "1.0.0",
+  "type": "module",
+  "license": "Elastic-2.0",
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    "./core": {
+      "types": "./dist/core.d.ts",
+      "import": "./dist/core.js",
+      "require": "./dist/core.cjs"
+    },
+    "./catalog": {
+      "types": "./dist/catalog.d.ts",
+      "import": "./dist/catalog.js",
+      "require": "./dist/catalog.cjs"
+    },
+    "./integration": {
+      "types": "./dist/integration.d.ts",
+      "import": "./dist/integration.js",
+      "require": "./dist/integration.cjs"
+    },
+    "./integration/qubix-layout.scss": "./dist/integration/qubix-layout.scss",
+    "./integration/_qubix-layout.scss": "./dist/integration/_qubix-layout.scss",
+    "./integration/qubix-responsive.scss": "./dist/integration/qubix-responsive.scss",
+    "./integration/_qubix-responsive.scss": "./dist/integration/_qubix-responsive.scss",
+    "./runtime": {
+      "types": "./dist/runtime.d.ts",
+      "import": "./dist/runtime.js",
+      "require": "./dist/runtime.cjs"
+    },
+    "./editor": {
+      "types": "./dist/editor.d.ts",
+      "import": "./dist/editor.js",
+      "require": "./dist/editor.cjs"
+    },
+    "./validation": {
+      "types": "./dist/validation.d.ts",
+      "import": "./dist/validation.js",
+      "require": "./dist/validation.cjs"
+    },
+    "./schema": {
+      "types": "./dist/schema.d.ts",
+      "import": "./dist/schema.js",
+      "require": "./dist/schema.cjs"
+    }
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "test:lint": "eslint . && prettier --check package.json eslint.config.mjs build.mjs",
+    "format": "eslint . --fix && prettier --write package.json eslint.config.mjs build.mjs"
+  },
+  "dependencies": {
+    "@qubix-editor/editor": "1.0.0"
+  },
+  "peerDependencies": {
+    "react": ">=18",
+    "react-dom": ">=18",
+    "zod": "^4.1.5"
+  },
+  "devDependencies": {
+    "eslint": "^9.39.1",
+    "prettier": "^3.7.4"
+  }
+}
