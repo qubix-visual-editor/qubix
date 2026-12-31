@@ -151,7 +151,10 @@ function collectNodeTargets(scope: string) {
 }
 
 function embeddedUiEvent(event: Event) {
-  return event.target instanceof Element && !!event.target.closest("[data-qubix-embedded-ui]");
+  return (
+    event.target instanceof Element &&
+    !!event.target.closest("[data-qubix-embedded-ui], [data-qubix-portals], [data-qubix-popover]")
+  );
 }
 
 function mutationElement(record: MutationRecord) {
@@ -170,7 +173,9 @@ function overlayMutation(record: MutationRecord) {
   if (record.attributeName === "data-overlay-for") return true;
 
   if (
-    element?.closest("[data-panel], [data-phone-sheet], [data-qubix-popover], [data-phone-spacer]")
+    element?.closest(
+      "[data-panel], [data-phone-sheet], [data-qubix-portals], [data-qubix-popover], [data-phone-spacer]",
+    )
   ) {
     return false;
   }
@@ -256,7 +261,9 @@ export function useOverlayPositions(scope: string, rootRef: RefObject<HTMLDivEle
       }, scrollIdle);
     };
 
-    const finishScroll = () => {
+    const finishScroll = (event: Event) => {
+      if (embeddedUiEvent(event)) return;
+
       if (idle) {
         window.clearTimeout(idle);
         idle = 0;
