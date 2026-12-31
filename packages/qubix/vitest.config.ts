@@ -13,7 +13,7 @@ export default defineConfig({
     environment: "happy-dom",
     setupFiles: ["./src/test/setup.ts"],
     pool: "threads",
-    singleThread: true,
+    maxWorkers: 3,
     onConsoleLog(log, type) {
       // Suppress happy-dom warnings when loading iframes
       if (
