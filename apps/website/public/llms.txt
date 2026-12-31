@@ -1,0 +1,21 @@
+# Qubix
+
+> Qubix embeds a visual editor in a React page. Developers register components as blocks, writers edit them on the page, and the host application stores and publishes the resulting JSON.
+
+## Explore Qubix
+
+- [Live editor](https://qubix-editor.dev/): choose Start for free to edit the homepage. Closing the demo restores the original page.
+- [Website walkthrough](https://docs.qubix-editor.dev/examples/website-demo): see how the demo registers blocks and manages temporary edits.
+- [Documentation index for agents](https://docs.qubix-editor.dev/llms.txt): find integration guides, API references and deployment instructions.
+
+## Choose a workflow
+
+- [Embed the editor](https://docs.qubix-editor.dev/overview/getting-started): install the React editor and render a page with built-in blocks.
+- [Register components](https://docs.qubix-editor.dev/guides/catalog): define editable fields and map blocks to React components.
+- [Automate page changes](https://docs.qubix-editor.dev/guides/server-automation): generate and validate page JSON in Node.js without a browser.
+- [Edit a live page through MCP](https://docs.qubix-editor.dev/guides/mcp): join an existing collaboration room using a room link. The host app must save changes before the room closes.
+- [Self-host collaboration](https://docs.qubix-editor.dev/self-hosted/setup): deploy the realtime server with Docker Compose.
+
+## Optional
+
+- [Source code](https://github.com/qubix-visual-editor/qubix): editor packages, examples and the website implementation.
