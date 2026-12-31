@@ -1,0 +1,62 @@
+name: Server distribution
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Stable server version without v
+        required: true
+        type: string
+      kit_sha:
+        description: Tested public commit
+        required: true
+        type: string
+      digest:
+        description: Multi-platform GHCR digest
+        type: string
+      notes:
+        description: Server release notes from the verified tag
+        type: string
+      publish:
+        description: Publish verified release
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: server-kit-${{ inputs.version }}
+
+jobs:
+  package:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      RELEASE_VERSION: ${{ inputs.version }}
+      KIT_SHA: ${{ inputs.kit_sha }}
+      IMAGE_DIGEST: ${{ inputs.digest }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.13.0
+      - name: Pin the tested Compose templates
+        run: |
+          [[ "$KIT_SHA" =~ ^[0-9a-f]{40}$ ]]
+          git merge-base --is-ancestor "$KIT_SHA" HEAD
+          git restore --source="$KIT_SHA" --worktree -- apps/self-hosted
+      - name: Validate archive
+        run: |
+          node --test .github/test/server-release.mjs
+          node .github/scripts/server-release.mjs
+      - name: Publish and verify anonymous downloads
+        if: inputs.publish
+        env:
+          RELEASE_NOTES: ${{ inputs.notes }}
+          GH_TOKEN: ${{ github.token }}
+        run: node .github/scripts/server-release.mjs --publish >> "$GITHUB_STEP_SUMMARY"
