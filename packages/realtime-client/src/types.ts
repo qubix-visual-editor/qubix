@@ -20,6 +20,9 @@ export type CollaborationProps = {
   api: Api;
   room: string;
   endpoint?: string;
+  /** Join on mount without reading or persisting a personal project token. */
+  autoJoinToken?: string;
+  autoJoinFailureMessage?: string;
   /** Seed new rooms from this page and stop reconnecting when the previous room expires. */
   initialPage?: ReturnType<Api["getConfig"]>;
 };

@@ -1,3 +1,4 @@
+import { t } from "@qubix-editor/locale";
 import { useLayoutEffect, useRef, useState } from "react";
 import type { Repair } from "../session/repair";
 import { startSession } from "../session/startSession";
@@ -5,11 +6,11 @@ import type { PanelProps, Peer, Profile, Status } from "../types";
 import { readSetting, remember } from "./storage";
 
 export function useCollaborationSession(
-  { api, room, endpoint, initialPage }: PanelProps,
+  { api, room, endpoint, initialPage, autoJoinToken, autoJoinFailureMessage }: PanelProps,
   user: Profile,
 ) {
   const tokenKey = "qubix.token:" + endpoint;
-  const [token, setToken] = useState(() => readSetting(tokenKey));
+  const [token, setToken] = useState(() => autoJoinToken || readSetting(tokenKey));
   const [status, setStatus] = useState<Status>();
   const [repair, setRepair] = useState<Repair>();
   const [peers, setPeers] = useState<Peer[]>([]);
@@ -65,16 +66,32 @@ export function useCollaborationSession(
       { endpoint, room, token: key, initialPage },
       { ...user, selectedIds: api.selectedIds },
       (next) => {
-        if (next === "online") {
+        if (!autoJoinToken && next === "online") {
           remember(tokenKey, key);
         }
 
-        if (next === "revoked") {
+        if (!autoJoinToken && next === "revoked") {
           if (readSetting(tokenKey) === key) {
             remember(tokenKey, "");
           }
 
           setToken("");
+        }
+
+        if (
+          autoJoinToken &&
+          autoJoinFailureMessage &&
+          [
+            "roomFull",
+            "roomLimit",
+            "error",
+            "denied",
+            "revoked",
+            "licenseOffline",
+            "licenseExpired",
+          ].includes(next)
+        ) {
+          api.notify(next === "error" ? autoJoinFailureMessage : t(`collaboration.${next}`));
         }
 
         setStatus(next);
@@ -83,6 +100,27 @@ export function useCollaborationSession(
       setRepair,
     );
   }
+
+  // Only the initial mount should connect. Profile updates and Leave must not rejoin.
+  const [initialJoin] = useState(() => (autoJoinToken ? join : null));
+
+  useLayoutEffect(() => {
+    if (!initialJoin) {
+      return;
+    }
+
+    let cancelled = false;
+
+    queueMicrotask(() => {
+      if (!cancelled) {
+        initialJoin();
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [initialJoin]);
 
   function changeToken(value: string) {
     setStatus(undefined);

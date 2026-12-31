@@ -58,7 +58,7 @@ function Panel(props: PanelProps) {
     leave();
   }
 
-  if (!ready.ok) {
+  if (!ready.ok && !props.autoJoinToken) {
     return null;
   }
 
@@ -94,7 +94,13 @@ function Panel(props: PanelProps) {
     <section className="qx-guests" aria-label={t("collaboration.title")}>
       <style>{css}</style>
       {inactive ? (
-        <TokenForm token={token} onChange={changeToken} onStart={start} />
+        props.autoJoinToken ? (
+          <button type="button" className="qx-leave" onClick={start}>
+            {t("collaboration.join")}
+          </button>
+        ) : (
+          <TokenForm token={token} onChange={changeToken} onStart={start} />
+        )
       ) : (
         <div className="qx-session" data-in-call={call.joined || undefined}>
           <div className="qx-row qx-roster">
@@ -219,7 +225,9 @@ function Panel(props: PanelProps) {
       )}
       {status && status !== "online" && (
         <div role="status" className="qx-message">
-          {t(`collaboration.${status}`)}
+          {status === "error" && props.autoJoinToken && props.autoJoinFailureMessage
+            ? props.autoJoinFailureMessage
+            : t(`collaboration.${status}`)}
           {conflict && (
             <div className="qx-row">
               <button type="button" onClick={() => download(api)}>

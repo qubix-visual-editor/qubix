@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { act } from "react";
+import { act, StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, expect, it, vi } from "vitest";
 import { startSession } from "../session/startSession";
@@ -183,6 +183,62 @@ it("shows voice controls only after the room is online and the server supports v
     expect(host.querySelector('[aria-label="Unmute microphone"]')).toBeNull();
     expect(button("Join voice chat")).toBeTruthy();
     expect(startSession).toHaveBeenCalled();
+  } finally {
+    await act(async () => root.unmount());
+  }
+});
+
+it("joins a public demo once, preserves personal credentials and stays local after leaving", async () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  vi.stubGlobal("fetch", async () => Response.json({ ok: true }));
+  localStorage.setItem("qubix.token:/realtime", "personal");
+
+  const session = { close: vi.fn(), update: vi.fn(), voiceSeat: vi.fn(), setVoiceId: vi.fn() };
+
+  vi.mocked(startSession).mockClear().mockReturnValue(session);
+
+  const api: Api = {
+    getConfig: vi.fn(),
+    applyRemote: vi.fn(),
+    attach: vi.fn(),
+    loadRichText: vi.fn(),
+    selectedIds: [],
+    overlay: null,
+    notify: vi.fn(),
+  };
+  const host = document.createElement("div");
+  const root = createRoot(host);
+
+  try {
+    await act(async () =>
+      root.render(
+        <StrictMode>
+          <Collaboration
+            room="website"
+            api={api}
+            autoJoinToken="demo"
+            autoJoinFailureMessage="Edit locally"
+          />
+        </StrictMode>,
+      ),
+    );
+    expect(startSession).toHaveBeenCalledTimes(1);
+
+    const [, options, , report] = vi.mocked(startSession).mock.calls[0];
+
+    expect(options.token).toBe("demo");
+    await act(async () => report("online"));
+    expect(localStorage.getItem("qubix.token:/realtime")).toBe("personal");
+    await act(async () =>
+      host.querySelector<HTMLButtonElement>(".qx-actions button:last-child")!.click(),
+    );
+    expect(session.close).toHaveBeenCalledOnce();
+    expect(startSession).toHaveBeenCalledTimes(1);
+    expect(host.querySelector("form")).toBeNull();
+    await act(async () => host.querySelector<HTMLButtonElement>(".qx-leave")!.click());
+    await act(async () => vi.mocked(startSession).mock.calls[1][3]("roomFull"));
+    expect(api.notify).toHaveBeenCalledWith("This room is full.");
+    expect(host.textContent).toContain("This room is full.");
   } finally {
     await act(async () => root.unmount());
   }
