@@ -14,7 +14,7 @@
     "build": "vite build",
     "test:tsc": "tsc --noEmit",
     "test:code": "vitest run",
-    "test:lint": "eslint src",
+    "test:lint": "eslint src && prettier --check \"src/**/*.{ts,tsx,css}\" vite.config.ts eslint.config.mjs package.json tsconfig.json",
     "format": "eslint src --fix && prettier --write \"src/**/*.{ts,tsx,css}\" vite.config.ts eslint.config.mjs package.json tsconfig.json"
   },
   "dependencies": {

@@ -17,7 +17,8 @@ export const en = {
   "collaboration.leave": "Leave",
   "collaboration.you": "You",
   "collaboration.revoked": "Project token revoked. You can continue editing locally.",
-  "collaboration.licenseExpired": "Server subscription ended. New connections are temporarily paused.",
+  "collaboration.licenseExpired":
+    "Server subscription ended. New connections are temporarily paused.",
   "collaboration.licenseOffline": "The server could not verify its license. Try again later.",
   "collaboration.roomFull": "This room is full.",
   "collaboration.roomLimit": "This token has reached its room limit.",

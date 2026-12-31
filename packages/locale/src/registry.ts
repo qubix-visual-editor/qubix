@@ -14,6 +14,7 @@ export function setLocale(code: LocaleCode): void {
       `Locale "${code}" is not registered. Import it first (e.g. "@qubix-editor/locale/${code}").`,
     );
   }
+
   currentLocale = code;
 }
 
@@ -31,10 +32,12 @@ export function __resetLocaleRegistry(options?: {
   current?: LocaleCode;
 }): void {
   locales.clear();
+
   if (options?.locales) {
     for (const [code, messages] of options.locales) {
       locales.set(code, messages);
     }
   }
+
   currentLocale = options?.current ?? "en";
 }

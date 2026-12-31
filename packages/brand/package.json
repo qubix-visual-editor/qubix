@@ -13,8 +13,8 @@
     "build": "tsc -p tsconfig.json && node ./scripts/sync-assets.mjs",
     "dev": "tsc -p tsconfig.json --watch",
     "sync-assets": "node ./scripts/sync-assets.mjs",
-    "format": "prettier --write \"src/**/*.{ts,tsx}\" \"scripts/**/*.mjs\"",
-    "test:lint": "echo \"No code tests yet\"",
+    "format": "eslint src scripts --fix && prettier --write src scripts",
+    "test:lint": "eslint src scripts && prettier --check src scripts",
     "test:tsc": "tsc --noEmit -p tsconfig.json",
     "test:code": "echo \"No code tests yet\""
   },
@@ -35,7 +35,9 @@
     "@resvg/resvg-js": "^2.6.2",
     "@types/react": "^19.2.5",
     "react": "^19.2.0",
-    "typescript": "~5.9.3"
+    "typescript": "~5.9.3",
+    "eslint": "^9.39.1",
+    "prettier": "^3.7.4"
   },
   "engines": {
     "node": ">=18"

@@ -21,8 +21,8 @@
     "dev": "vite build --mode lib --watch",
     "build": "vite build --mode lib",
     "analyze": "ANALYZE=true vite build --mode lib",
-    "format": "prettier --write \"src/**/*.{ts,tsx,js,jsx,json,scss,css}\"",
-    "test:lint": "eslint .",
+    "format": "eslint . --fix && prettier --write \"src/**/*.{ts,tsx,js,jsx,json,scss,css}\"",
+    "test:lint": "eslint . && prettier --check \"src/**/*.{ts,tsx,js,jsx,json,scss,css}\"",
     "test:tsc": "tsc --noEmit --project tsconfig.app.json",
     "test:package": "node checks/server-imports.mjs && tsc -p checks && tsc -p checks/tsconfig.react.json",
     "test:code": "vitest run"
