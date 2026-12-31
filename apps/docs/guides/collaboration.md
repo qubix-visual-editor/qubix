@@ -11,6 +11,8 @@ With [`@qubix-editor/realtime-client`](/api/realtime-client), two people can edi
   <a :href="collaborationVideo">Watch the collaboration demo</a>
 </video>
 
+Want to run the server yourself? [Set up Docker Compose](/self-hosted/setup), [choose an endpoint](/self-hosted/configuration) and [issue a project token](/self-hosted/admin-api). Free supports two people in one room.
+
 ## Connect your editor
 
 After the [quick start](/overview/getting-started), add the [realtime client package](/api/realtime-client#add-the-package) and import its React component.

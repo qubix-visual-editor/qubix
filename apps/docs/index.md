@@ -8,7 +8,7 @@ Qubix is an embeddable visual editor for a React page. Writers change live compo
 
 <div class="intro-actions">
 
-[Quick start →](/overview/getting-started) [Explore the API](/api/runtime) [Edit through MCP](/guides/mcp)
+[Quick start →](/overview/getting-started) [Explore the API](/api/runtime) [Edit through MCP](/guides/mcp) [Self-host collaboration](/self-hosted/setup)
 
 </div>
 

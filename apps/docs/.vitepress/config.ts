@@ -55,6 +55,15 @@ const unifiedSidebar = [
     ],
   },
   {
+    text: "Self-hosted server",
+    collapsed: false,
+    items: [
+      { text: "Install and connect", link: "/self-hosted/setup" },
+      { text: "Configuration", link: "/self-hosted/configuration" },
+      { text: "Admin API", link: "/self-hosted/admin-api" },
+    ],
+  },
+  {
     text: "Runtimes",
     collapsed: true,
     items: [
@@ -167,6 +176,7 @@ export default withMermaid(
           link: "/",
           activeMatch: "^/$|/overview/|/installation/|/guides/|/cli/",
         },
+        { text: "Self-hosted", link: "/self-hosted/setup", activeMatch: "/self-hosted/" },
         { text: "MCP", link: "/guides/mcp", activeMatch: "/guides/mcp" },
         { text: "API", link: "/api/editor", activeMatch: "/api/" },
         { text: "Examples", link: "/examples/sandbox", activeMatch: "/examples/" },

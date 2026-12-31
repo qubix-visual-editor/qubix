@@ -2,7 +2,7 @@
 
 **A visual editor for React with real-time collaboration.** Turn your React components into editable blocks. Writers can drag sections into place and edit the same paragraph together. Your app controls access, saves the page as JSON and renders the published version.
 
-[Try the editor](https://qubix-editor.dev/) · [Quick start](https://docs.qubix-editor.dev/overview/getting-started.html) · [Watch collaboration](https://qubix-editor.dev/#collaboration) · [Edit through MCP](https://docs.qubix-editor.dev/guides/mcp.html) · [API reference](https://docs.qubix-editor.dev/api/runtime.html) · [npm](https://www.npmjs.com/package/@qubix-editor/editor)
+[Try the editor](https://qubix-editor.dev/) · [Quick start](https://docs.qubix-editor.dev/overview/getting-started.html) · [Watch collaboration](https://qubix-editor.dev/#collaboration) · [Edit through MCP](https://docs.qubix-editor.dev/guides/mcp.html) · [Self-host the server](./apps/self-hosted/README.md) · [API reference](https://docs.qubix-editor.dev/api/runtime.html) · [npm](https://www.npmjs.com/package/@qubix-editor/editor)
 
 ![Planet Qubix — an astronaut watches blocks orbit a cubic planet](./packages/brand/assets/planet-qubix.svg)
 
@@ -54,6 +54,16 @@ function HomePage({ canEdit }: { canEdit: boolean }) {
 The editor supplies `api`. Everyone in the same project and room sees the shared edits. The client connects to `/realtime` on your site by default. Pass `endpoint` for a separate server. Check write permissions on your server and keep saving and publishing in your app.
 
 [Client props and lazy loading](./apps/docs/api/realtime-client.md) · [React integration](./apps/docs/guides/editor-runtime.md) · [Custom blocks](./apps/docs/guides/catalog.md)
+
+## Self-host collaboration
+
+Run the collaboration server alongside your React app with Docker Compose on Linux AMD64 or ARM64. Free supports one room with two people. A Pro key enables configurable limits and optional LiveKit voice. Your app keeps responsibility for saving documents.
+
+1. Download the server ZIP and `SHA256SUMS` from the same [Qubix Server release](https://github.com/qubix-visual-editor/qubix/releases). If no server release is listed yet, the public image is not available yet.
+2. Follow the [setup guide](./apps/self-hosted/README.md) to create a private `.env` and start the server on `127.0.0.1:1234`.
+3. Issue a project token for your editor’s origin. Enter that token in the editor. Keep the admin and metrics keys on the server.
+
+[Deployment options](./apps/self-hosted/configuration.md) · [Admin API](./apps/self-hosted/admin-api.md) · [Self-hosted docs](https://docs.qubix-editor.dev/self-hosted/setup.html)
 
 ## Try collaboration in two tabs
 

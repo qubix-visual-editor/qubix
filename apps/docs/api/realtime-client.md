@@ -9,6 +9,8 @@ The package exports the React component `Collaboration` and the TypeScript type 
 
 [Watch the demo and try the sandbox](/guides/collaboration) if you want to test the connection before integrating it.
 
+For your own server, follow the [self-hosted setup guide](/self-hosted/setup).
+
 ## Add the package
 
 The client is a private Yarn workspace in the [Qubix repository](https://github.com/qubix-visual-editor/qubix/tree/HEAD/packages/realtime-client). The sandbox already depends on it. For another app in the same repository, add this entry to its `package.json` alongside the [editor dependencies](/installation/packages).

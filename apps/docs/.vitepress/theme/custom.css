@@ -211,6 +211,15 @@
     background: var(--qubix-surface);
   }
 }
+@media (min-width: 768px) and (max-width: 899px) {
+  .nav-title-divider,
+  .nav-title-subtitle {
+    display: none;
+  }
+  .VPNavBar .VPNavBarMenuLink {
+    padding-inline: 6px;
+  }
+}
 @media (max-width: 767px) {
   :root {
     --vp-nav-height: 60px;

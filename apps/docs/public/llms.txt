@@ -6,7 +6,9 @@ Base URL: https://docs.qubix-editor.dev/
 
 Qubix is an embeddable editor, not a hosted CMS. Your app owns permissions, persistence and publishing.
 
-Three capabilities:
+Self-host collaboration with Docker Compose. See [Setup](https://docs.qubix-editor.dev/self-hosted/setup.html), [Configuration](https://docs.qubix-editor.dev/self-hosted/configuration.html) and [Admin API](https://docs.qubix-editor.dev/self-hosted/admin-api.html).
+
+Capabilities
 
 1. **Embed the editor.** `createQubix` from `@qubix-editor/editor/runtime` returns `Page` and `Editor`. Setup details: Quick start and Editor runtime.
 2. **Automate the catalog without React.** Keep block definitions in `@qubix-editor/editor/catalog`. Run `createEditorCore` from `@qubix-editor/editor/core` in Node.js to insert, update, validate and generate pages. No React, DOM or editor CSS.
