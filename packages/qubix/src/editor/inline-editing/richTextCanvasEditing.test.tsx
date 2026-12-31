@@ -115,6 +115,21 @@ async function openRichText() {
 }
 
 describe("rich text canvas editing", () => {
+  it("keeps the desktop panel collapsed across block clicks until manually expanded", async () => {
+    await openEditor();
+
+    const panel = document.querySelector("[data-panel]");
+
+    click(screen.getByTitle("Collapse"));
+    click(screen.getByText("Other"));
+    expect(panel).toHaveAttribute("data-collapsed", "true");
+    await openRichText();
+    expect(panel).toHaveAttribute("data-collapsed", "true");
+    click(screen.getByTitle("Expand"));
+    expect(panel).toHaveAttribute("data-collapsed", "false");
+    expect(screen.getByTitle("Properties")).toHaveAttribute("aria-current", "true");
+  });
+
   it("renders variables as text and opens the original rich text template", async () => {
     const page = pageOf([
       {

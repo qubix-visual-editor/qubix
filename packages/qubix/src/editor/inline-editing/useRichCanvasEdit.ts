@@ -23,7 +23,7 @@ export function useRichCanvasEdit(session: Session, latest: RefObject<Session>) 
     (session.api.repairing ||
       richNodeId == null ||
       selected !== richNodeId ||
-      (session.phone ? !collapsed : tab !== "edit" || collapsed) ||
+      (session.phone ? !collapsed : tab !== "edit") ||
       revision !== openedRevision)
   ) {
     setRich(undefined);

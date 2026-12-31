@@ -68,6 +68,7 @@ export function useSession(
     api,
     phone: chrome.phone,
     tab: chrome.tab,
+    selectTab: chrome.selectTab,
     collapsed: chrome.collapsed,
     collapse: chrome.collapse,
     helpOpen: chrome.helpOpen,

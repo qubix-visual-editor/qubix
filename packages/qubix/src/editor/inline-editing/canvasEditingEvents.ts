@@ -71,7 +71,7 @@ export const pickBlock = (event: MouseEvent, session: InlineEditSession) => {
     }
   } else {
     current.selectFromEvent(id, event, false);
-    current.api.openTab("edit");
+    current.selectTab("edit");
   }
 
   if (event.metaKey || event.ctrlKey) {

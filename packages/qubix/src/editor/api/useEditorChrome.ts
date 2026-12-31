@@ -28,9 +28,12 @@ export function useEditorChrome(
 
     change(!active);
   };
-  const openTab = (next: EditorTab) => {
+  const selectTab = (next: EditorTab) => {
     setHelpOpen(false);
     setTab(next);
+  };
+  const openTab = (next: EditorTab) => {
+    selectTab(next);
     collapse(false);
 
     if (!active) {
@@ -58,6 +61,7 @@ export function useEditorChrome(
     open,
     close,
     toggle,
+    selectTab,
     openTab,
     toggleHelp,
     closeHelp,
