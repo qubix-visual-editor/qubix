@@ -4,6 +4,8 @@ Run the collaboration service alongside your existing React app. Docker Compose 
 
 **Free** gives two people one shared room across the installation, without voice. **Pro** adds configurable room and participant limits and optional LiveKit voice. You can try Free on one machine without a domain or license key.
 
+To request a Pro key or ask about plans, email [hello@qubix-editor.dev](mailto:hello@qubix-editor.dev).
+
 [Configuration and deployment](./configuration.md) · [Admin API](./admin-api.md) · [React client](https://docs.qubix-editor.dev/api/realtime-client.html)
 
 ## 1. Get the server kit

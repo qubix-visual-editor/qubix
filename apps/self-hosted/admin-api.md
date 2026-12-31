@@ -88,7 +88,7 @@ Without a key the response is `{"mode":"free","admission":"free"}`. When availab
 | `mode` | `free`, `pro`, `expired`, `revoked`, `bound` to another installation, `duplicate` active process or `unavailable` without usable verification |
 | `admission` | `free` or `pro` accepts connections within plan limits. `draining` preserves current sessions until everyone leaves. `unavailable` pauses new connections until verification succeeds. |
 
-A successful health check alone does not confirm Pro access. This endpoint is read-only. Contact the subscription operator for renewal or transfer.
+A successful health check alone does not confirm Pro access. This endpoint is read-only. Email [hello@qubix-editor.dev](mailto:hello@qubix-editor.dev) to renew or transfer your Pro subscription.
 
 ## Check or change voice
 

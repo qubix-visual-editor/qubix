@@ -11,7 +11,7 @@ Edit `.env` in the extracted kit directory on the Docker host. Run `docker compo
 | `PORT` | `1234` | Host port. Update local API calls and Nginx upstreams if changed. The container listens on 1234. |
 | `COLLAB_ADMIN_KEY` | Required | Secret for managing projects, voice and license status. |
 | `COLLAB_METRICS_KEY` | Required | Separate secret for Prometheus. Generate each secret with `openssl rand -hex 32`. |
-| `QUBIX_LICENSE_KEY` | Empty | Free when empty. Use the subscription key supplied by the operator to activate Pro. |
+| `QUBIX_LICENSE_KEY` | Empty | Free when empty. Request a Pro key at [hello@qubix-editor.dev](mailto:hello@qubix-editor.dev) and set it here. |
 | `LOG_LEVEL` | `info` | Use `error` for errors only or `debug` temporarily for troubleshooting. |
 | `MAX_ROOMS_PER_TOKEN` | `5` | Concurrent rooms per project on Pro. Free allows one room across the installation. |
 | `MAX_PARTICIPANTS_PER_ROOM` | `5` | Editor seats in each room. Free caps this at two. |
@@ -66,7 +66,7 @@ Set `QUBIX_LICENSE_KEY`, apply the environment and check license status through 
 
 A signed approval survives restarts for up to 72 hours after the last successful check, capped by subscription expiry. After that offline window, new connections wait for verification. Expiry or confirmed revocation blocks new joins while existing sessions finish. Free applies when the last editor leaves. Renewals apply at the next successful check.
 
-Use one running instance per key. A crash can leave a lease active for three hours after the last successful check. Contact the operator to transfer the license. Keep the original data volume during updates.
+Use one running instance per key. A crash can leave a lease active for three hours after the last successful check. Email [hello@qubix-editor.dev](mailto:hello@qubix-editor.dev) to transfer the license. Keep the original data volume during updates.
 
 For voice with Caddy, enter the LiveKit key and secret and set the following values.
 

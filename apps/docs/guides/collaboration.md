@@ -11,6 +11,8 @@ With [`@qubix-editor/realtime-client`](/api/realtime-client), two people can edi
   <a :href="collaborationVideo">Watch the collaboration demo</a>
 </video>
 
+**Personal** includes one room on the Qubix server with voice chat for up to five people, including the subscriber. Guests do not need their own subscriptions. Email [hello@qubix-editor.dev](mailto:hello@qubix-editor.dev) to request access or ask a question.
+
 Want to run the server yourself? [Set up Docker Compose](/self-hosted/setup), [choose an endpoint](/self-hosted/configuration) and [issue a project token](/self-hosted/admin-api). Free supports two people in one room.
 
 ## Connect your editor
