@@ -1,0 +1,63 @@
+{
+  "name": "@qubix-editor/core",
+  "version": "1.0.0",
+  "type": "module",
+  "license": "Elastic-2.0",
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/core/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./catalog": {
+      "types": "./dist/catalog/index.d.ts",
+      "import": "./dist/catalog.js",
+      "require": "./dist/catalog.cjs"
+    },
+    "./validation": {
+      "types": "./dist/validation/index.d.ts",
+      "import": "./dist/validation.js",
+      "require": "./dist/validation.cjs"
+    },
+    "./schema": {
+      "types": "./dist/schema/index.d.ts",
+      "import": "./dist/schema.js",
+      "require": "./dist/schema.cjs"
+    },
+    "./integration": {
+      "types": "./dist/native/index.d.ts",
+      "import": "./dist/integration.js",
+      "require": "./dist/integration.cjs"
+    },
+    "./adapter": "./dist/adapter.js",
+    "./styles.css": {
+      "types": "./dist/styles.d.ts",
+      "default": "./dist/styles.css"
+    }
+  },
+  "scripts": {
+    "build": "(cd ../qubix && yarn vite build --config vite.core.ts) && tsc -p tsconfig.json && sass --no-source-map src/styles.scss dist/styles.css && cp src/styles.d.ts dist/styles.d.ts",
+    "test:lint": "eslint . && prettier --check package.json eslint.config.mjs src tsconfig.json",
+    "format": "eslint . --fix && prettier --write package.json eslint.config.mjs src tsconfig.json"
+  },
+  "dependencies": {
+    "@qubix-editor/locale": "*",
+    "csstype": "^3.2.3"
+  },
+  "peerDependencies": {
+    "zod": "^4.1.5"
+  },
+  "devDependencies": {
+    "@qubix-editor/editor": "1.0.0",
+    "typescript": "~5.9.3",
+    "sass": "^1.83.0",
+    "eslint": "^9.39.1",
+    "prettier": "^3.7.4"
+  }
+}
