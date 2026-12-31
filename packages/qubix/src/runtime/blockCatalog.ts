@@ -57,6 +57,7 @@ type BlockDefinition<Type extends string, Fields extends FieldDefinitionsMap> = 
   layerIcon?: JSX.Element;
   component: (
     props: InferPropsFromFieldDefinitions<Fields> & {
+      rootProps: import("../integration/qubixSurface").QubixRootProps;
       layout: DeviceLayout;
       styles?: DeviceStyles;
     },

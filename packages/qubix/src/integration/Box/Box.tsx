@@ -16,6 +16,7 @@ import { BoxFlexLayout, BoxGridLayout } from "./boxLayoutContainers";
 import { type BoxProps } from "./types";
 
 type BoxQubixProps = BoxProps & {
+  rootProps?: ReturnType<typeof getQubixRootProps>;
   layout?: DeviceLayout;
   styles?: DeviceStyles;
   children?: React.ReactNode[] | QubixNode[];
@@ -44,13 +45,14 @@ export const Box = forwardRef<HTMLDivElement, BoxComponentProps>(function Box(
     className,
     onClick,
     style,
+    rootProps: suppliedRoot,
     ...divProps
   },
   ref,
 ) {
   const device = useDevice();
   const layoutTypeVal = getValueForMode(layoutType, device);
-  const rootProps = getQubixRootProps(layout, { type: "box", styles: blockStyles });
+  const rootProps = suppliedRoot ?? getQubixRootProps(layout, { type: "box", styles: blockStyles });
   const rootDivProps = {
     ref,
     ...rootProps,

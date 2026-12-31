@@ -32,7 +32,7 @@ export const catalog = defineCatalog([
   }),
 ]);`;
 const tabsSource = `import {
-  getQubixRootProps,
+  type QubixRootProps,
   QubixSlotPanels,
   useSlotItems,
   useSlotActiveKey,
@@ -42,11 +42,11 @@ import { useMemo } from "react";
 
 import { type TabsProps } from "./types";
 
-type TabsComponentProps = Partial<TabsProps> & SlotBlockProps;
+type TabsComponentProps = Partial<TabsProps> & SlotBlockProps & { rootProps: QubixRootProps };
 
 export function Tabs({
   ariaLabel = "Tabs",
-  layout,
+  rootProps,
   children,
   panelTitles,
   editorSlotBlockId,
@@ -63,7 +63,7 @@ export function Tabs({
   const [activeKey, setActiveKey] = useSlotActiveKey(editorSlotBlockId, itemKeys);
 
   return (
-    <div {...getQubixRootProps(layout, { type: "tabs" })} {...divProps}>
+    <div {...rootProps} {...divProps}>
       <div role="tablist" aria-label={ariaLabel}>
         {items.map((item) => (
           <button

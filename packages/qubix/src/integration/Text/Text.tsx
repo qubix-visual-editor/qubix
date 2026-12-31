@@ -16,6 +16,7 @@ type TextVariantProp = readonly [string] | readonly [string, string];
 
 type TextQubixProps = TextProps & {
   variant?: TextVariantProp;
+  rootProps?: ReturnType<typeof getQubixRootProps>;
   layout?: DeviceLayout;
   styles?: DeviceStyles;
 };
@@ -24,14 +25,26 @@ export type TextComponentProps = TextQubixProps &
   Omit<ComponentPropsWithoutRef<"div">, keyof TextQubixProps>;
 
 export const Text = forwardRef<HTMLDivElement, TextComponentProps>(function Text(
-  { text, color, textAlign, variant, layout, styles: blockStyles, className, style, ...divProps },
+  {
+    text,
+    color,
+    textAlign,
+    variant,
+    layout,
+    styles: blockStyles,
+    className,
+    style,
+    rootProps: suppliedRoot,
+    ...divProps
+  },
   ref,
 ) {
   const device = useDevice();
   const colorValue = color ? getValueForMode(color, device) : undefined;
   const resolvedVariant = variant ? getValueForMode(variant, device) : undefined;
   const resolvedTextAlign = resolveTypographyTextAlign({ textAlign }, layout, device);
-  const rootProps = getQubixRootProps(layout, { type: "text", styles: blockStyles });
+  const rootProps =
+    suppliedRoot ?? getQubixRootProps(layout, { type: "text", styles: blockStyles });
 
   return (
     <div

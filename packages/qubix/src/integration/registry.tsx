@@ -3,6 +3,7 @@ import * as React from "react";
 import { type QubixNode, type DeviceStyles, type DeviceLayout } from "@/validation";
 
 import { getStylesForMode } from "./qubixStyles";
+import { getQubixRootProps, type QubixRootProps } from "./qubixSurface";
 import { type BlockRegistry, type BlockRegistryEntry, type RenderOptions } from "./types";
 import { getLayoutForMode } from "./utils";
 
@@ -22,7 +23,11 @@ type BivariantComponent<Props> = {
 
 export type ComponentsMap<Node extends QubixNode = QubixNode> = {
   [Type in Node["type"]]: BivariantComponent<
-    QubixNodeByType<Node, Type>["props"] & { layout: DeviceLayout; styles?: DeviceStyles }
+    QubixNodeByType<Node, Type>["props"] & {
+      rootProps: QubixRootProps;
+      layout: DeviceLayout;
+      styles?: DeviceStyles;
+    }
   >;
 };
 
@@ -39,13 +44,15 @@ export function createQubixNodeRegistry<Node extends QubixNode = QubixNode>(
       render: (block: Node, options: RenderOptions) => {
         const mode = options.mode || "desktop";
         const layout = getLayoutForMode(block.layout, mode);
+        const styles = block.styles && getStylesForMode(block.styles, mode);
         const Component = components[key] as React.ComponentType<Record<string, unknown>>;
 
         return (
           <Component
+            rootProps={getQubixRootProps(layout, { type: block.type, styles })}
             {...(block.props as Record<string, unknown>)}
             layout={layout}
-            {...(block.styles && { styles: getStylesForMode(block.styles, mode) })}
+            {...(styles && { styles })}
             children={block.children}
           />
         );

@@ -84,7 +84,7 @@ export {
 
 export { generateId, getLayoutForMode, getValueForMode, resolveImagePropForMode } from "./utils";
 
-export { getQubixRootProps } from "./qubixSurface";
+export { getQubixRootProps, type QubixRootProps } from "./qubixSurface";
 
 export {
   getQubixDropParentProps,

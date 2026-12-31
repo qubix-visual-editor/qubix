@@ -9,6 +9,8 @@ type GetQubixRootPropsOptions = {
   type?: string;
 };
 
+export type QubixRootProps = ReturnType<typeof getQubixRootProps>;
+
 export function getQubixRootProps(
   layout?: DeviceLayout,
   options: GetQubixRootPropsOptions = {},

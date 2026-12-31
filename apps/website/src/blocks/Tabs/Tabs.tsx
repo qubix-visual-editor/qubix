@@ -3,6 +3,7 @@ import {
   QubixSlotPanels,
   useSlotItems,
   useSlotActiveKey,
+  type QubixRootProps,
   type SlotBlockProps,
 } from "@qubix-editor/editor/integration";
 import type { ComponentPropsWithoutRef } from "react";
@@ -10,7 +11,7 @@ import { useMemo } from "react";
 
 import { type TabsProps } from "./types";
 
-type TabsQubixProps = TabsProps & SlotBlockProps;
+type TabsQubixProps = TabsProps & SlotBlockProps & { rootProps?: QubixRootProps };
 
 export type TabsComponentProps = TabsQubixProps &
   Omit<ComponentPropsWithoutRef<"div">, keyof TabsQubixProps>;
@@ -18,6 +19,7 @@ export type TabsComponentProps = TabsQubixProps &
 export function Tabs({
   ariaLabel = "Tabs",
   layout,
+  rootProps = getQubixRootProps(layout, { type: "tabs" }),
   children,
   panelTitles,
   editorSlotBlockId,
@@ -30,7 +32,6 @@ export function Tabs({
   });
   const itemKeys = useMemo(() => items.map((item) => item.key), [items]);
   const [activeKey, setActiveKey] = useSlotActiveKey(editorSlotBlockId, itemKeys);
-  const rootProps = getQubixRootProps(layout, { type: "tabs" });
 
   return (
     <div {...rootProps} {...divProps} className={className}>
