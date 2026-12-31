@@ -57,6 +57,24 @@
   font-size: clamp(16px, 1.35cqw, 19px);
 }
 
+.feature-copy .self-host-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 20px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.self-host-link svg {
+  flex-shrink: 0;
+}
+
+.self-host-link:hover {
+  text-decoration-thickness: 2px;
+}
+
 .landing-feature .demo-film {
   box-shadow: 0 16px 38px #2d2d2b1a;
 }

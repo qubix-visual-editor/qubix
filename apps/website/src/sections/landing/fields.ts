@@ -44,6 +44,7 @@ export const introFields = {
     getOptionLabel: optionLabel,
     default: [
       { label: "Features", href: { href: "#/features" } },
+      { label: "Self-hosted", href: { href: LINKS.selfHosted } },
       { label: "Docs", href: { href: LINKS.docs } },
       { label: "GitHub", href: { href: LINKS.github } },
     ],

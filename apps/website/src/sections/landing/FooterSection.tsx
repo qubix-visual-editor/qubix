@@ -34,6 +34,7 @@ export function FooterSection({ message, links, layout, className }: FooterProps
           <nav aria-label="Developers">
             <strong>Developers</strong>
             <a href="#/architecture">Architecture</a>
+            <a href={LINKS.selfHosted}>Self-hosted server</a>
             <a href={LINKS.docs + "/overview/getting-started.html"}>Getting started</a>
             <a href={LINKS.docs + "/installation/vite-react-setup.html"}>React setup</a>
             <a href={LINKS.docs + "/guides/catalog.html"}>Custom blocks</a>

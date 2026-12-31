@@ -133,7 +133,7 @@
     34px 0 #b0b0ac;
 }
 
-@container qubix (max-width: 900px) {
+@container qubix (max-width: 1040px) {
   .landing-nav {
     min-height: 72px;
     gap: 14px;

@@ -47,7 +47,7 @@ export const features = {
     icon: Users,
     heading: "Write together, live",
     description:
-      "With collaboration enabled, teammates can work in the same paragraph. See who’s typing and watch their changes appear as you write.",
+      "See your teammate’s cursor and edits as you write in the same paragraph. Run the server on your own infrastructure with one free room for two people.",
   },
   "Voice chat": {
     anchor: "voice-chat",
