@@ -64,6 +64,8 @@ function Panel(props: PanelProps) {
 
   const inactive =
     !status ||
+    status === "licenseExpired" ||
+    status === "licenseOffline" ||
     status === "roomFull" ||
     status === "roomLimit" ||
     status === "revoked" ||

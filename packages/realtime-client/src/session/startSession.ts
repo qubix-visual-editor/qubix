@@ -2,6 +2,7 @@ import { t } from "@qubix-editor/locale";
 import * as Y from "yjs";
 import {
   AccessDenied,
+  LicenseLimit,
   RoomLimit,
   SessionChanged,
   resolveSession,
@@ -116,7 +117,17 @@ export function startSession(
       replica ??= createReplica(api, codec, () => stop("invalid"), checkSelection, onRepair);
 
       connection = openConnection(options, id, replica.doc, self, {
-        onRejected: (reason) => (reason === "room-full" ? stop("roomFull") : handleRejection(id)),
+        onRejected: (reason) => {
+          if (reason === "draining") {
+            return stop("licenseExpired");
+          }
+
+          if (reason === "unavailable") {
+            return stop("licenseOffline");
+          }
+
+          return reason === "room-full" ? stop("roomFull") : handleRejection(id);
+        },
         onRevoked: () => stop("revoked"),
         onOffline: offline,
         onPeers: peers,
@@ -138,6 +149,10 @@ export function startSession(
     } catch (error) {
       if (signal.aborted) {
         return;
+      }
+
+      if (error instanceof LicenseLimit) {
+        return stop(error.unavailable ? "licenseOffline" : "licenseExpired");
       }
 
       if (error instanceof RoomLimit) {

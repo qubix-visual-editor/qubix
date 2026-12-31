@@ -155,7 +155,7 @@ it("renews the LiveKit token while the voice session stays active", async () => 
   await session.stop();
 });
 
-it("stops voice when token refresh is denied", async () => {
+it("preserves an active call on a license pause and stops on project denial", async () => {
   vi.useFakeTimers();
 
   const room = {
@@ -179,6 +179,7 @@ it("stops voice when token refresh is denied", async () => {
     .mockResolvedValueOnce(
       Response.json({ url: "wss://livekit.example", token: "jwt", identity: "local-id" }),
     )
+    .mockResolvedValueOnce(Response.json({ error: "draining" }, { status: 402 }))
     .mockResolvedValueOnce(new Response(null, { status: 403 }));
 
   vi.stubGlobal("fetch", fetch);
@@ -214,6 +215,9 @@ it("stops voice when token refresh is denied", async () => {
   );
 
   await vi.advanceTimersByTimeAsync(8 * 60 * 1000);
+  expect(room.disconnect).not.toHaveBeenCalled();
+  await vi.advanceTimersByTimeAsync(8 * 60 * 1000);
+  expect(JSON.parse(fetch.mock.calls[2][1].body).token).toBeUndefined();
   expect(onStopped).toHaveBeenCalled();
   expect(setVoiceId).toHaveBeenLastCalledWith(undefined);
   expect(room.disconnect).toHaveBeenCalled();

@@ -19,6 +19,8 @@ export const ru: Record<MessageKey, string> = {
   "collaboration.leave": "Выйти",
   "collaboration.you": "Вы",
   "collaboration.revoked": "Токен проекта отозван. Можно продолжить работу локально.",
+  "collaboration.licenseExpired": "Подписка сервера завершилась. Новые подключения временно закрыты.",
+  "collaboration.licenseOffline": "Сервер не смог подтвердить лицензию. Попробуйте позже.",
   "collaboration.roomFull": "В комнате нет свободных мест.",
   "collaboration.roomLimit": "Достигнут лимит комнат для этого токена.",
   "collaboration.denied": "Доступ запрещён. Проверьте токен и адрес сайта.",

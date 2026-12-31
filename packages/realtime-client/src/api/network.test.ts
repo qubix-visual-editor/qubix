@@ -2,6 +2,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import {
   requestVoice,
   RoomLimit,
+  LicenseLimit,
   AccessDenied,
   endpointBase,
   available,
@@ -121,4 +122,13 @@ it("uses the current private seat for both voice requests and renewals", async (
     { seat: "seat-key" },
     { seat: "seat-key", token: "jwt" },
   ]);
+});
+
+it.each(["draining", "unavailable"])("distinguishes %s from a bad project token", async (error) => {
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ error }, { status: 402 })));
+
+  const result = resolveSession(options, signal, vi.fn(), "old");
+
+  await expect(result).rejects.toBeInstanceOf(LicenseLimit);
+  await expect(result).rejects.toMatchObject({ unavailable: error === "unavailable" });
 });

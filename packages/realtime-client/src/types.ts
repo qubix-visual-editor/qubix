@@ -10,6 +10,8 @@ export type Status =
   | "invalid"
   | "error"
   | "revoked"
+  | "licenseExpired"
+  | "licenseOffline"
   | "roomLimit"
   | "roomFull"
   | "denied";

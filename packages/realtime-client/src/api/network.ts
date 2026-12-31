@@ -7,6 +7,15 @@ export type ConnectionOptions = {
 
 export class AccessDenied extends Error {}
 
+export class LicenseLimit extends Error {
+  readonly unavailable: boolean;
+
+  constructor(unavailable: boolean) {
+    super("License restriction");
+    this.unavailable = unavailable;
+  }
+}
+
 export class RoomLimit extends Error {}
 
 export class SessionChanged extends Error {}
@@ -62,6 +71,10 @@ export async function requestVoice(
     throw new AccessDenied();
   }
 
+  if (response.status === 402) {
+    throw new LicenseLimit((await response.json()).error === "unavailable");
+  }
+
   if (!response.ok) {
     throw new Error("Voice request failed");
   }
@@ -112,6 +125,12 @@ export async function resolveSession(
 
     if (response.status === 401 || response.status === 403) {
       throw new AccessDenied();
+    }
+
+    if (response.status === 402) {
+      const body = await response.json();
+
+      throw new LicenseLimit(body.error === "unavailable");
     }
 
     if (response.status === 429) {

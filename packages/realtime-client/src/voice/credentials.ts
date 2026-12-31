@@ -1,4 +1,4 @@
-import { requestVoice, type ConnectionOptions } from "../api/network";
+import { LicenseLimit, requestVoice, type ConnectionOptions } from "../api/network";
 
 // Recheck project access before the server's 12-minute token expires.
 // LiveKit manages its own reconnect token through the signaling connection.
@@ -14,6 +14,14 @@ export function createCredentials(options: ConnectionOptions, signal: AbortSigna
         token = issued.token;
 
         return issued;
+      })
+      .catch((error) => {
+        if (error instanceof LicenseLimit) {
+          // A paused subscription can outlast the JWT. Revalidate the live seat on recovery.
+          token = undefined;
+        }
+
+        throw error;
       })
       .finally(() => {
         pending = undefined;

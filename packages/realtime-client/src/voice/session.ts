@@ -1,4 +1,4 @@
-import type { ConnectionOptions } from "../api/network";
+import { LicenseLimit, type ConnectionOptions } from "../api/network";
 import { createVoiceAudio } from "./audio";
 import { createCredentials, refreshMs } from "./credentials";
 import { voicePeers } from "./peers";
@@ -55,7 +55,12 @@ export async function startVoice(
   async function renew() {
     try {
       await credentials();
-    } catch {
+    } catch (error) {
+      // A license pause blocks new joins. Keep this established call alive.
+      if (error instanceof LicenseLimit && room.state === livekit.ConnectionState.Connected) {
+        return;
+      }
+
       await stop();
     }
   }
