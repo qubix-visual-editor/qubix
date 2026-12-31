@@ -225,6 +225,8 @@ it("moves selected phone layers together and excludes them from destinations", a
 
   const destinations = await screen.findByRole("listbox");
 
+  expect(destinations.closest("[data-qubix-portals]")).not.toBeNull();
+
   expect(destinations.textContent).not.toMatch(/First|Second/);
   expect(destinations.textContent).toContain("Third");
   await user.keyboard("{Escape}");

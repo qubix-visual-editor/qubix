@@ -1,8 +1,14 @@
 import { useLayoutEffect } from "react";
 
-const markers = ["canvas", "drop-root", "drop-scope", "node-scope", "embedded-ui", "popover"].map(
-  (name) => "data-qubix-" + name,
-);
+const markers = [
+  "canvas",
+  "drop-root",
+  "drop-scope",
+  "node-scope",
+  "embedded-ui",
+  "portals",
+  "popover",
+].map((name) => "data-qubix-" + name);
 const launcher = "data-qubix-launcher";
 const selector = [...markers, launcher].map((name) => "[" + name + "]").join(",");
 
@@ -144,7 +150,9 @@ function mountBackdrop() {
       blocked.add(node);
     }
 
-    regions = [...roots].filter((node) => !node.hasAttribute("data-qubix-embedded-ui"));
+    regions = [...roots].filter(
+      (node) => !node.matches("[data-qubix-embedded-ui], [data-qubix-portals]"),
+    );
     resize?.disconnect();
 
     for (const node of regions) resize?.observe(node);
@@ -164,17 +172,36 @@ function mountBackdrop() {
 
   for (const name of events) window.addEventListener(name, blockOutside, true);
 
+  function onScroll(event: Event) {
+    if (
+      event.target instanceof Element &&
+      event.target.closest("[data-qubix-portals], [data-qubix-popover]")
+    )
+      return;
+
+    schedule();
+  }
+
   const observer = new MutationObserver((records) => {
-    const changed = records.some(({ target, type }) => {
-      if (!(target instanceof Element)) return false;
+    let needsMeasure = false;
 
-      if (type === "attributes") return true;
+    for (const { target, type, attributeName } of records) {
+      if (!(target instanceof Element)) continue;
 
-      return commonAncestors.has(target) || !target.closest(selector);
-    });
+      // The portal host stays interactive and its contents paint above the backdrop.
+      if (attributeName !== "data-qubix-portals" && target.closest("[data-qubix-portals]"))
+        continue;
 
-    if (changed) sync();
-    else schedule();
+      if (type === "attributes" || commonAncestors.has(target) || !target.closest(selector)) {
+        sync();
+
+        return;
+      }
+
+      needsMeasure = true;
+    }
+
+    if (needsMeasure) schedule();
   });
 
   observer.observe(document.body, {
@@ -182,7 +209,7 @@ function mountBackdrop() {
     childList: true,
     attributeFilter: [...markers, launcher],
   });
-  window.addEventListener("scroll", schedule, true);
+  window.addEventListener("scroll", onScroll, true);
   window.addEventListener("resize", schedule);
 
   return {
@@ -192,7 +219,7 @@ function mountBackdrop() {
 
       for (const name of events) window.removeEventListener(name, blockOutside, true);
       resize?.disconnect();
-      window.removeEventListener("scroll", schedule, true);
+      window.removeEventListener("scroll", onScroll, true);
       window.removeEventListener("resize", schedule);
       cancelAnimationFrame(frame);
 

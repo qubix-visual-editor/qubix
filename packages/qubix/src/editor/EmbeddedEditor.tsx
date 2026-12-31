@@ -1,4 +1,5 @@
 import { Suspense, useRef, useState } from "react";
+import { UNSAFE_PortalProvider as PortalProvider } from "react-aria";
 import { createPortal } from "react-dom";
 
 import { Frame } from "./canvas/Frame";
@@ -33,6 +34,7 @@ export default function EmbeddedEditor({ options, onClose }: Props) {
   const drag = useDrag(session);
   const repairing = session.api.repairing;
   const [overlay, setOverlay] = useState<HTMLDivElement | null>(null);
+  const portals = useRef<HTMLDivElement>(null);
   const overlays = useRef<HTMLDivElement>(null);
 
   useEditorHotkeys(session, commands, drag);
@@ -42,7 +44,7 @@ export default function EmbeddedEditor({ options, onClose }: Props) {
 
   if (typeof document === "undefined") return null;
 
-  return createPortal(
+  const editor = (
     <div
       data-qubix-embedded-ui={session.environment.scope}
       data-phone-ui={session.phone ? "" : undefined}
@@ -95,7 +97,19 @@ export default function EmbeddedEditor({ options, onClose }: Props) {
       ) : null}
 
       {!repairing && drag.overlay}
-    </div>,
+    </div>
+  );
+
+  // Keep the entire overlay (including focus guards) outside the positioned editor root.
+  return createPortal(
+    <PortalProvider getContainer={() => portals.current}>
+      <div
+        ref={portals}
+        data-qubix-portals={session.environment.scope}
+        style={{ display: "contents" }}
+      />
+      {editor}
+    </PortalProvider>,
     document.body,
   );
 }
