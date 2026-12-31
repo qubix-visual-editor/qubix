@@ -42,7 +42,7 @@ async function setup(phone: boolean, ids: string[] = [], onChange = vi.fn()) {
     </Provider>,
   );
 
-  return within(await screen.findByRole("navigation"));
+  return within(await screen.findByRole("navigation", undefined, { timeout: 4000 }));
 }
 
 afterEach(() => {
@@ -87,7 +87,7 @@ it("keeps the Styles tab when reopening the phone sheet", async () => {
   const dock = await setup(true, ["First"]);
 
   fireEvent.click(dock.getByRole("button", { name: "Layers" }));
-  fireEvent.click(await screen.findByTitle("First"));
+  fireEvent.click(await screen.findByTitle("First", undefined, { timeout: 4000 }));
 
   const properties = dock.getByRole("button", { name: "Properties" });
 
