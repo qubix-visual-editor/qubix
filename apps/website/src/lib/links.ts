@@ -1,3 +1,5 @@
+export const CONTACT_EMAIL = "hello@qubix-editor.dev";
+
 export const LINKS = {
   site: "https://qubix-editor.dev",
   demo: "https://qubix-editor.dev/",

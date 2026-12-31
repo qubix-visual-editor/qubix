@@ -2,7 +2,7 @@ import { buildListEditableTextPath, getQubixRootProps } from "@qubix-editor/edit
 import { clsx } from "clsx";
 import { ArrowUp } from "lucide-react";
 
-import { LINKS } from "../../lib/links";
+import { CONTACT_EMAIL, LINKS } from "../../lib/links";
 
 import { featureNames, features } from "./features";
 import type { FooterProps } from "./fields";
@@ -68,6 +68,7 @@ export function FooterSection({ message, links, layout, className }: FooterProps
           <span>Copyright © {year} Qubix</span>
           <a href={LINKS.github + "/blob/main/LICENSE"}>License</a>
           <a href={LINKS.github + "/issues"}>Report an issue</a>
+          <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
           <a href="#/home" className="back-top">
             Back to top <ArrowUp size={15} />
           </a>

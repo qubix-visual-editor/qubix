@@ -44,6 +44,7 @@ export const introFields = {
     getOptionLabel: optionLabel,
     default: [
       { label: "Features", href: { href: "#/features" } },
+      { label: "Pricing", href: { href: "#/pricing" } },
       { label: "Self-hosted", href: { href: LINKS.selfHosted } },
       { label: "Docs", href: { href: LINKS.docs } },
       { label: "GitHub", href: { href: LINKS.github } },
@@ -96,6 +97,16 @@ export const architectureFields = {
       "Qubix Core runs the same editing commands in Node.js, without React or a browser. It validates changes and handles undo and redo.",
   }),
 };
+
+export const pricingFields = {
+  heading: text("Heading", "Pricing"),
+  description: text(
+    "Description",
+    "Run real-time collaboration on your own server or let Qubix host it for you.",
+  ),
+};
+
+export type PricingProps = Section & InferPropsFromFieldDefinitions<typeof pricingFields>;
 
 export const invitationFields = {
   heading: text("Heading", "Take this page for a spin"),

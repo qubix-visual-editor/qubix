@@ -43,3 +43,19 @@ it("copies the exact displayed token and acknowledges the click", async () => {
   expect(write).toHaveBeenCalledWith("demo-project-token");
   expect(await screen.findByText("Copied")).toBeTruthy();
 });
+
+it("links Free to setup and opens separate subscription requests for Pro and Personal", () => {
+  const block = qubix.createBlock("landingPricing");
+  render(<qubix.Page config={{ version: "1.0.0", blocks: [block], modals: {} }} />);
+  const href = (name: string) => screen.getByRole("link", { name }).getAttribute("href");
+
+  expect(href("Get started with Free")).toBe(
+    "https://docs.qubix-editor.dev/self-hosted/setup.html",
+  );
+  for (const plan of ["Pro", "Personal"]) {
+    expect(href(`Contact us about ${plan}`)).toBe(
+      `mailto:hello@qubix-editor.dev?subject=Qubix%20${plan}%20subscription`,
+    );
+  }
+  expect(href("hello@qubix-editor.dev")).toBe("mailto:hello@qubix-editor.dev");
+});

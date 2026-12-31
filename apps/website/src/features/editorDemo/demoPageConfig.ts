@@ -23,6 +23,7 @@ export const websiteDemoPageConfig: WebsitePage = {
     { ...qubix.createBlock("landingIntro"), id: "home" },
     ...featureNames.map(createFeatureBlock),
     { ...qubix.createBlock("landingArchitecture"), id: "architecture" },
+    { ...qubix.createBlock("landingPricing"), id: "pricing" },
     { ...qubix.createBlock("landingInvitation"), id: "try" },
     { ...qubix.createBlock("docFooterSection"), id: "footer" },
   ],

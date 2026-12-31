@@ -8,10 +8,12 @@ import {
   footerFields,
   introFields,
   invitationFields,
+  pricingFields,
 } from "../../sections/landing/fields";
 import { FooterSection } from "../../sections/landing/FooterSection";
 import { IntroSection } from "../../sections/landing/IntroSection";
 import { InvitationSection } from "../../sections/landing/InvitationSection";
+import { PricingSection } from "../../sections/landing/PricingSection";
 
 import { createSectionQubixNodeDefaults } from "./utils/sectionDefaults";
 
@@ -44,6 +46,16 @@ export const landingCatalog = defineCatalog([
     getLayerName: (block) => String(block.props.heading || "Architecture"),
     component: ArchitectureSection,
     props: architectureFields,
+    createQubixNode: createSectionQubixNodeDefaults,
+  }),
+  defineBlock({
+    type: "landingPricing",
+    name: "Pricing",
+    description: "Compare self-hosted and hosted collaboration plans",
+    layerIcon: <span aria-hidden>◈</span>,
+    getLayerName: (block) => String(block.props.heading || "Pricing"),
+    component: PricingSection,
+    props: pricingFields,
     createQubixNode: createSectionQubixNodeDefaults,
   }),
   defineBlock({
