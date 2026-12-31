@@ -59,7 +59,7 @@ The editor supplies `api`. Everyone in the same project and room sees the shared
 
 Run the collaboration server alongside your React app with Docker Compose on Linux AMD64 or ARM64. Free supports one room with two people. A Pro key enables configurable limits and optional LiveKit voice. Your app keeps responsibility for saving documents.
 
-1. Download the server ZIP and `SHA256SUMS` from the same [Qubix Server release](https://github.com/qubix-visual-editor/qubix/releases). If no server release is listed yet, the public image is not available yet.
+1. Download the server ZIP and `SHA256SUMS` from the same [Qubix Server release](https://github.com/qubix-visual-editor/qubix/releases). The ZIP includes the configuration. Docker Compose downloads the [prebuilt server image](https://github.com/orgs/qubix-visual-editor/packages/container/package/qubix-server) automatically.
 2. Follow the [setup guide](./apps/self-hosted/README.md) to create a private `.env` and start the server on `127.0.0.1:1234`.
 3. Issue a project token for your editor’s origin. Enter that token in the editor. Keep the admin and metrics keys on the server.
 

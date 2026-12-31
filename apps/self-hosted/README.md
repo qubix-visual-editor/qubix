@@ -8,20 +8,33 @@ Run the collaboration service alongside your existing React app. Docker Compose 
 
 ## 1. Get the server kit
 
-Use a Linux AMD64 or ARM64 host, or Docker Desktop or OrbStack running Linux containers. You need Docker Compose v2, OpenSSL, curl and unzip.
+The [public Docker image](https://github.com/orgs/qubix-visual-editor/packages/container/package/qubix-server) contains the ready-to-run server. The [release ZIP](https://github.com/qubix-visual-editor/qubix/releases) contains the Compose files, settings and proxy examples. You can install without a GitHub account, a repository checkout or a local build.
 
-On the [releases page](https://github.com/qubix-visual-editor/qubix/releases), find **Qubix Server** with a tag like `server-vX.Y.Z`. Download `qubix-server-X.Y.Z.zip` and `SHA256SUMS` from that release into an empty directory. The source code archives are for the editor. If there is no server release yet, the public Docker image is not available yet.
+Choose where to run Docker Compose v2 with Linux AMD64 or ARM64 containers.
 
-From that directory, verify the ZIP before extracting it. On macOS use `shasum -a 256 -c SHA256SUMS` in place of `sha256sum -c SHA256SUMS`.
+- **On your computer**, open a terminal with Docker running. Docker Desktop and OrbStack both work. You can test with a local editor without setting up a proxy.
+- **On a VPS**, connect with SSH (for example, `ssh deploy@your-server`). Run steps 1–4 in that session. Your existing frontend can stay where it is. In step 3, choose how browsers will reach the server.
+
+Already extracted the ZIP? Start at step 2. Otherwise, run this in an empty directory with curl, unzip and OpenSSL installed. The example uses [v1.0.0](https://github.com/qubix-visual-editor/qubix/releases/tag/server-v1.0.0). For another release, change `version` to its number without the leading `v`.
 
 ```sh
-sha256sum -c SHA256SUMS && unzip 'qubix-server-*.zip' -d qubix-server
-cd qubix-server
+(
+  version=1.0.0
+  base="https://github.com/qubix-visual-editor/qubix/releases/download/server-v$version"
+  curl -fsSLO "$base/qubix-server-$version.zip" || exit 1
+  curl -fsSLO "$base/SHA256SUMS" || exit 1
+  if command -v sha256sum >/dev/null; then
+    sha256sum -c SHA256SUMS
+  else
+    shasum -a 256 -c SHA256SUMS
+  fi || exit 1
+  unzip "qubix-server-$version.zip" -d qubix-server
+) && cd qubix-server
 ```
 
-Already inside the extracted kit? Start at step 2.
+## 2. Start the server on the Docker host
 
-## 2. Start on localhost
+[compose.yaml](https://github.com/qubix-visual-editor/qubix/blob/main/apps/self-hosted/compose.yaml) reads `QUBIX_VERSION` from `.env`. For version 1.0.0, Compose downloads `ghcr.io/qubix-visual-editor/qubix-server:1.0.0` automatically. To download just the image, run `docker pull ghcr.io/qubix-visual-editor/qubix-server:1.0.0`. Skip this command when using Compose.
 
 Run these commands on the Docker host. The first block creates a private `.env` with separate admin and metrics keys. It preserves the release version. Skip that block if you already have a configured `.env`.
 
@@ -36,9 +49,12 @@ Run these commands on the Docker host. The first block creates a private `.env` 
       -e "s/^COLLAB_METRICS_KEY=$/COLLAB_METRICS_KEY=$metrics/" \
       .env.example > .env
 )
+docker compose config --images
 docker compose up -d --wait
 curl -i http://127.0.0.1:1234/realtime/health
 ```
+
+The first Compose command prints the image name. The second starts the service. The health URL checks the API on the Docker host. Open your own editor in the browser in step 5.
 
 Expect HTTP 200, an `X-Qubix-Version` header and `{"ok":true,"voice":false}`. For startup errors run `docker compose ps` and `docker compose logs --tail 100 realtime`.
 
@@ -49,10 +65,19 @@ The **origin** is the address in the browser where the editor runs. The **endpoi
 | Where the editor runs | Origin to authorize | Client endpoint |
 | --- | --- | --- |
 | Local sandbox on the Docker host | `http://localhost:5174` | `http://127.0.0.1:1234/realtime` |
-| Existing site with Nginx | `https://company.com` | `/qubix/realtime` |
-| Existing site with a separate Caddy hostname | `https://company.com` | `https://collab.company.com/realtime` |
+| [Nginx on your existing site](./configuration.md#existing-site-with-nginx) | `https://company.com` | `/qubix/realtime` |
+| [Caddy on a separate hostname](./configuration.md#bundled-caddy) | `https://company.com` | `https://collab.company.com/realtime` |
 
-For a remote installation, [configure the proxy](./configuration.md) before connecting. Leave port 1234 on loopback. The supplied proxies keep admin requests local.
+**Local test** — Use the first row and continue to step 4. Replace `http://localhost:5174` if your editor runs on a different origin.
+
+### Proxy files included in the ZIP
+
+On a VPS, keep port 1234 bound to `127.0.0.1` and choose one proxy. The ZIP includes both configurations next to `compose.yaml`. Both block remote access to the admin API.
+
+- **Nginx** — Include [`nginx.conf.example`](https://github.com/qubix-visual-editor/qubix/blob/main/apps/self-hosted/nginx.conf.example) inside your existing HTTPS `server` block to serve `/qubix/realtime`.
+- **Caddy** — Use [`Caddyfile`](https://github.com/qubix-visual-editor/qubix/blob/main/apps/self-hosted/Caddyfile) with [`compose.caddy.yaml`](https://github.com/qubix-visual-editor/qubix/blob/main/apps/self-hosted/compose.caddy.yaml) to serve `/realtime` on a separate hostname.
+
+From your computer, check the public endpoint with `/health` appended, for example `https://company.com/qubix/realtime/health`. Expect HTTP 200. Run the next step on the VPS.
 
 ## 4. Issue a project token
 
