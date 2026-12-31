@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUpRight, Orbit as Logo } from "lucide-react";
+import { ArrowDown } from "lucide-react";
 import { getQubixRootProps } from "@qubix-editor/editor/integration";
 import type { DeviceLayout } from "@qubix-editor/editor/schema";
 import { Flights } from "./Flights";
@@ -34,18 +34,6 @@ export function Orbit(
   return (
     <div {...root("orbitHero", props)}>
       <div className="orbit-cover">
-        <header>
-          <strong>
-            <Logo size={36} strokeWidth={2.2} />
-            Орбита
-          </strong>
-          <nav>
-            <a href="#flights">Расписание</a>
-            <a href="#quiz">
-              Куда лететь? <ArrowUpRight size={17} />
-            </a>
-          </nav>
-        </header>
         <div className="orbit-grid">
           <div>
             <small>

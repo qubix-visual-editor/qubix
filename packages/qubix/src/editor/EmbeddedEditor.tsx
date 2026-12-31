@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 
 import { Frame } from "./canvas/Frame";
 import { useOverlayPositions } from "./canvas/selection";
+import { useEditorBackdrop } from "./canvas/useEditorBackdrop";
 import { useReveal } from "./canvas/useReveal";
 import { VisibilityOverlays } from "./canvas/VisibilityOverlays";
 import { createCommands } from "./commands/createCommands";
@@ -35,6 +36,7 @@ export default function EmbeddedEditor({ options, onClose }: Props) {
   const overlays = useRef<HTMLDivElement>(null);
 
   useEditorHotkeys(session, commands, drag);
+  useEditorBackdrop(session.environment.scope);
   useOverlayPositions(session.environment.scope, overlays);
   useReveal(session);
 

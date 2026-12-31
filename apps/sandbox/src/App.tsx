@@ -1,3 +1,4 @@
+import { ArrowUp, ArrowUpRight, Orbit as Logo } from "lucide-react";
 import { lazy, Suspense } from "react";
 import { registerLocale, ruLauncherMessages, setLocale } from "@qubix-editor/locale";
 import { createQubix } from "@qubix-editor/editor/runtime";
@@ -41,22 +42,46 @@ export default function App() {
   }
 
   return (
-    <DemoPage
-      collaboration={
-        Collaboration
-          ? (api) => (
-              <Suspense fallback={null}>
-                <Collaboration api={api} room={ROOM} endpoint={endpoint} />
-              </Suspense>
-            )
-          : undefined
-      }
-      canEdit={!new URLSearchParams(window.location.search).has("preview")}
-      initial={initial.data}
-      storage={storage}
-      qubix={runtime}
-      className="sandbox-page"
-      providerData={{ products: {} }}
-    />
+    <>
+      <div className="orbit-cover" id="orbit-top">
+        <header>
+          <strong>
+            <Logo size={36} strokeWidth={2.2} />
+            Орбита
+          </strong>
+          <nav>
+            <a href="#flights">Расписание</a>
+            <a href="#quiz">
+              Куда лететь? <ArrowUpRight size={17} />
+            </a>
+          </nav>
+        </header>
+      </div>
+      <DemoPage
+        collaboration={
+          Collaboration
+            ? (api) => (
+                <Suspense fallback={null}>
+                  <Collaboration api={api} room={ROOM} endpoint={endpoint} />
+                </Suspense>
+              )
+            : undefined
+        }
+        canEdit={!new URLSearchParams(window.location.search).has("preview")}
+        initial={initial.data}
+        storage={storage}
+        qubix={runtime}
+        className="sandbox-page"
+        providerData={{ products: {} }}
+      />
+      <footer className="orbit-footer">
+        <span>
+          <Logo aria-hidden="true" size={24} /> Орбита
+        </span>
+        <a href="#orbit-top">
+          Наверх <ArrowUp aria-hidden="true" size={18} />
+        </a>
+      </footer>
+    </>
   );
 }
