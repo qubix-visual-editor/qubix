@@ -2,7 +2,11 @@ import { useRef } from "react";
 
 import { websiteDemoPageConfig, type WebsitePage } from "../features/editorDemo/demoPageConfig";
 import { EditorTour } from "../features/editorDemo/EditorTour";
-import { LaunchDemoContext, useDemoSession } from "../features/editorDemo/useDemoSession";
+import {
+  LaunchDemoContext,
+  SharedDemoContext,
+  useDemoSession,
+} from "../features/editorDemo/useDemoSession";
 import { createWebsiteCollaboration } from "../features/editorDemo/WebsiteCollaboration";
 import { qubix } from "../features/editorDemo/websiteRuntime";
 
@@ -31,27 +35,35 @@ function EditableLanding({ original }: { original: WebsitePage }) {
 
   return (
     <LaunchDemoContext.Provider value={demo.launch}>
-      <div ref={container} className="landing" data-stage={demo.stage}>
-        <qubix.Page
-          config={demo.page}
-          actions={{ launchDemo: demo.launch }}
-          onChange={demo.updateDraft}
-        >
-          {demo.stage !== "idle" && (
-            // Qubix retains undo history across closes. Remount to isolate each demo.
-            <qubix.Editor
-              key={demo.editing ? "session" : "launcher"}
-              active={demo.editing}
-              onActiveChange={demo.changeEditorState}
-              uploadFile={demo.uploadFile}
-              draggable
-              collaboration={websiteCollaboration}
-            />
-          )}
-        </qubix.Page>
+      <SharedDemoContext.Provider
+        value={
+          websiteCollaboration && !demo.editing && demo.stage !== "tour" ? demo.launchShared : null
+        }
+      >
+        <div ref={container} className="landing" data-stage={demo.stage}>
+          <qubix.Page
+            config={demo.page}
+            actions={{ launchDemo: demo.launch }}
+            onChange={demo.updateDraft}
+          >
+            {demo.stage !== "idle" && (
+              // Qubix retains undo history across closes. Remount to isolate each demo.
+              <qubix.Editor
+                key={demo.editing ? "session" : "launcher"}
+                active={demo.editing}
+                onActiveChange={demo.changeEditorState}
+                uploadFile={demo.uploadFile}
+                draggable
+                collaboration={demo.shared ? websiteCollaboration : undefined}
+              />
+            )}
+          </qubix.Page>
 
-        {demo.stage === "tour" && <EditorTour container={container} onDismiss={demo.dismissTour} />}
-      </div>
+          {demo.stage === "tour" && (
+            <EditorTour container={container} onDismiss={demo.dismissTour} />
+          )}
+        </div>
+      </SharedDemoContext.Provider>
     </LaunchDemoContext.Provider>
   );
 }

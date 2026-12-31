@@ -4,7 +4,11 @@ import type { WebsitePage } from "./demoPageConfig";
 
 export const LaunchDemoContext = createContext<(() => void) | null>(null);
 
-type DemoSession = { stage: "idle" | "tour" | "ready" } | { stage: "editing"; draft: WebsitePage };
+export const SharedDemoContext = createContext<(() => void) | null>(null);
+
+type DemoSession =
+  | { stage: "idle" | "tour" | "ready" }
+  | { stage: "editing"; draft: WebsitePage; shared?: boolean };
 
 function useTemporaryUploads(editing: boolean) {
   const files = useRef(new Set<string>());
@@ -41,16 +45,28 @@ export function useDemoSession(original: WebsitePage) {
     });
   }, [original]);
 
+  const launchShared = useCallback(() => {
+    setSession((current) =>
+      current.stage === "editing" ? current : { stage: "editing", draft: original, shared: true },
+    );
+  }, [original]);
+
   const dismissTour = useCallback(() => {
     setSession((current) => (current.stage === "tour" ? { stage: "ready" } : current));
   }, []);
 
   function changeEditorState(active: boolean) {
-    setSession(active ? { stage: "editing", draft: original } : { stage: "ready" });
+    setSession((current) =>
+      active
+        ? current.stage === "editing"
+          ? current
+          : { stage: "editing", draft: original }
+        : { stage: "ready" },
+    );
   }
 
   function updateDraft(draft: WebsitePage) {
-    setSession((current) => (current.stage === "editing" ? { stage: "editing", draft } : current));
+    setSession((current) => (current.stage === "editing" ? { ...current, draft } : current));
   }
 
   return {
@@ -58,6 +74,8 @@ export function useDemoSession(original: WebsitePage) {
     page: editing ? session.draft : original,
     editing,
     launch,
+    launchShared,
+    shared: editing && session.shared,
     dismissTour,
     changeEditorState,
     updateDraft,

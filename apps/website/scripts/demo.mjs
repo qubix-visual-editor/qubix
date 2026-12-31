@@ -13,7 +13,10 @@ try {
   const response = await fetch(realtime.httpURL + "/realtime/admin/projects", {
     method: "POST",
     headers: { authorization: "Bearer " + adminKey, "content-type": "application/json" },
-    body: JSON.stringify({ origins: [`http://${host}:${port}`], room: "website" }),
+    body: JSON.stringify({
+      origins: [`http://${host}:${port}`, `http://localhost:${port}`],
+      room: "website",
+    }),
   });
   if (!response.ok) throw new Error(`Cannot issue demo token (HTTP ${response.status})`);
   const { token } = await response.json();

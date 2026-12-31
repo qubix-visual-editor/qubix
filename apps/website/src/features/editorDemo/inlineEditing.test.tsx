@@ -63,7 +63,7 @@ it("keeps header buttons in menu order and independent from the intro buttons", 
   expect(links[2].querySelector("span")?.dataset.editableText).toBe(
     buildListEditableTextPath("headerButtons", "label", 1),
   );
-  expect(container.querySelector(".intro-copy a")).toBeNull();
+  expect(container.querySelector(".intro-copy .landing-actions a")).toBeNull();
   fireEvent.keyDown(toggle, { key: "Escape" });
   expect(toggle.getAttribute("aria-expanded")).toBe("false");
 });

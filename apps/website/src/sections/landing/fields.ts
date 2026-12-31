@@ -19,7 +19,7 @@ const linkItemSchema = createSchemaFromFields({
 });
 
 const demoButton = {
-  label: "Start for free",
+  label: "Try the editor",
   href: { href: "action://launchDemo" },
   style: "primary",
 } as const;
@@ -44,7 +44,7 @@ export const introFields = {
     getOptionLabel: optionLabel,
     default: [
       { label: "Features", href: { href: "#/features" } },
-      { label: "Pricing", href: { href: "#/pricing" } },
+      { label: "Plans", href: { href: "#/pricing" } },
       { label: "Self-hosted", href: { href: LINKS.selfHosted } },
       { label: "Docs", href: { href: LINKS.docs } },
       { label: "GitHub", href: { href: LINKS.github } },
@@ -67,7 +67,7 @@ export const introFields = {
   description: field.textarea({
     label: "Description",
     default:
-      "Give your team the freedom to edit text, move blocks and style pages right on your website, using the React components you already have. With collaboration on, an agent can join the same room and edit the page from chat.",
+      "Edit text, move blocks and style pages with your own React components. The free editor works out of the box without a token, license key or collaboration server.",
   }),
 };
 
@@ -99,10 +99,10 @@ export const architectureFields = {
 };
 
 export const pricingFields = {
-  heading: text("Heading", "Pricing"),
+  heading: text("Heading", "Choose how to collaborate"),
   description: text(
     "Description",
-    "Run real-time collaboration on your own server or let Qubix host it for you.",
+    "The editor is free on every plan. For live collaboration, run your own server or let Qubix host your room.",
   ),
 };
 

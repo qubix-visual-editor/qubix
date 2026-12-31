@@ -1,7 +1,10 @@
 // @vitest-environment happy-dom
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
-import { DemoToken } from "../../sections/landing/DemoToken";
+import { SharedDemoContext, useDemoSession } from "./useDemoSession";
+import { websiteDemoPageConfig } from "./demoPageConfig";
+import { renderHook, act } from "@testing-library/react";
+import { version } from "../../../../../packages/qubix/package.json";
 import { qubix } from "./websiteRuntime";
 
 afterEach(() => {
@@ -32,16 +35,31 @@ it("opens a Qubix modal from a landing button and closes it with Escape or the c
   expect(screen.queryByRole("dialog")).toBeNull();
 });
 
-it("copies the exact displayed token and acknowledges the click", async () => {
-  const write = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
-  render(<DemoToken token="demo-project-token" />);
-  expect(screen.getByText("Join live collaboration")).toBeTruthy();
-  expect(screen.getByText("Copy the token")).toBeTruthy();
-  expect(screen.getByText("Open the editor")).toBeTruthy();
-  expect(screen.getByText("Paste it and Join")).toBeTruthy();
-  fireEvent.click(screen.getByText("demo-project-token"));
-  expect(write).toHaveBeenCalledWith("demo-project-token");
-  expect(await screen.findByText("Copied")).toBeTruthy();
+it("offers one-click shared editing only when configured and shows the installed version", () => {
+  const launch = vi.fn();
+  const page = <qubix.Page config={websiteDemoPageConfig} />;
+  const view = render(page);
+  expect(screen.queryByText("Edit together")).toBeNull();
+  expect(screen.getByText("v" + version).getAttribute("href")).toContain(
+    "npmjs.com/package/@qubix-editor/editor",
+  );
+  view.rerender(<SharedDemoContext.Provider value={launch}>{page}</SharedDemoContext.Provider>);
+  fireEvent.click(screen.getByText("Edit together"));
+  expect(launch).toHaveBeenCalledOnce();
+});
+
+it("bypasses the tour only for shared editing and resets on close", () => {
+  const { result } = renderHook(() => useDemoSession(websiteDemoPageConfig));
+  act(() => result.current.launch());
+  expect(result.current.stage).toBe("tour");
+  act(() => result.current.dismissTour());
+  act(() => result.current.launchShared());
+  act(() => result.current.updateDraft(websiteDemoPageConfig));
+  expect(result.current.shared).toBe(true);
+  act(() => result.current.changeEditorState(false));
+  act(() => result.current.launch());
+  expect(result.current.editing).toBe(true);
+  expect(result.current.shared).toBeFalsy();
 });
 
 it("links Free to setup and opens separate subscription requests for Pro and Personal", () => {

@@ -18,6 +18,8 @@ In a React 18+ application, install the editor and Zod.
 npm install @qubix-editor/editor zod
 ```
 
+The standalone editor works without a project token, license key or collaboration server.
+
 For shared editing, add [`@qubix-editor/realtime-client`](./packages/realtime-client) to your app in this monorepo. The client is a private Yarn workspace. The [sandbox](#try-collaboration-in-two-tabs) already includes it. For standalone editing, omit the client import and the `collaboration` prop.
 
 ### Enable visual editing and collaboration
@@ -66,6 +68,10 @@ Run the collaboration server alongside your React app with Docker Compose on Lin
 [Deployment options](./apps/self-hosted/configuration.md) · [Admin API](./apps/self-hosted/admin-api.md) · [Self-hosted docs](https://docs.qubix-editor.dev/self-hosted/setup.html)
 
 ## Try collaboration in two tabs
+
+Open the [Qubix demo](https://qubix-editor.dev/) in two tabs and select **Edit together** in each. The site supplies the demo token automatically. Everyone in the public room can see your edits, so use sample content.
+
+### Run the sandbox with your own project
 
 Use Node.js 22.13+ and Yarn Classic. For a hosted server, you need a project token and an allowed origin such as `http://localhost:5174`.
 

@@ -229,123 +229,45 @@
   }
 }
 
-.demo-token-onboarding {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 14px;
-  width: min(540px, 100%);
-  margin: 22px auto 0;
-  padding: 18px 20px 16px;
-  border: 1px solid #2d2d2b2e;
-  border-radius: 16px;
-  background: transparent;
-}
-
-.demo-token-title {
-  display: block;
-  margin: 0;
-  font-size: 15px;
-  font-weight: 650;
-  letter-spacing: -0.02em;
+.landing-actions .shared-demo {
+  order: 1;
   color: var(--ink);
-}
-
-.demo-token-steps {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px 0;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  color: #565654;
-  font-size: 13px;
-  font-weight: 550;
-  letter-spacing: -0.01em;
-}
-
-.demo-token-steps li {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.demo-token-steps li:not(:last-child)::after {
-  content: "→";
-  margin: 0 12px 0 10px;
-  color: #b0b0ac;
-}
-
-.demo-token-steps span {
-  display: grid;
-  place-items: center;
-  width: 20px;
-  height: 20px;
+  background: white;
   border: 1px solid currentColor;
-  border-radius: 50%;
-  font-size: 11px;
-  font-weight: 650;
-  line-height: 1;
+  cursor: pointer;
 }
 
-.demo-token {
-  display: inline-flex;
+.intro-copy .landing-actions a:not(.start-demo) {
+  order: 2;
+}
+
+.landing-actions .shared-demo:hover {
+  background: #f0edff;
+}
+
+.editor-install {
+  display: flex;
   align-items: center;
-  max-width: 100%;
-  gap: 10px;
-  margin: 0;
-  padding: 9px 12px;
-  border: 1px dashed #2d2d2b40;
-  border-radius: 10px;
-  color: #3f3f3d;
-  background: transparent;
-  transition:
-    border-color 160ms,
-    color 160ms;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 20px;
+  font-size: clamp(12px, 2cqw, 14px);
 }
 
-.demo-token code {
-  min-width: 0;
-  overflow-wrap: anywhere;
-  font:
-    500 clamp(10px, 2.8cqw, 12px) / 1.4 "JetBrains Mono Variable",
-    monospace;
-  user-select: none;
-}
-
-.demo-token[data-status="manual"] code {
+.editor-install code {
   user-select: all;
+  overflow-wrap: anywhere;
 }
 
-.demo-token svg {
-  flex: none;
+.editor-install a {
+  padding: 3px 9px;
+  border-radius: 999px;
+  color: #5132a3;
+  background: #eee9ff;
+  font-weight: 650;
 }
 
-.demo-token:hover,
-.demo-token:focus-visible {
-  border-color: #2d2d2b;
-  color: var(--ink);
-}
-
-.demo-token[data-status="copied"] {
-  border-color: #72b09c;
-  color: #207452;
-}
-
-@container qubix (max-width: 650px) {
-  .demo-token-onboarding {
-    padding: 16px 14px 14px;
-  }
-
-  .demo-token-steps {
-    flex-direction: column;
-    align-items: flex-start;
-    align-self: center;
-    padding-inline: 8px;
-  }
-
-  .demo-token-steps li:not(:last-child)::after {
-    content: none;
-  }
+.editor-install a:hover {
+  text-decoration: underline;
 }

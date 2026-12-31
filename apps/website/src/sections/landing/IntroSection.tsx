@@ -4,13 +4,14 @@ import { MousePointer2 } from "lucide-react";
 
 import inlineEditingVideo from "../../assets/demos/01-inline-editing.mp4";
 
-import { DemoToken } from "./DemoToken";
+import { useContext } from "react";
+import { version } from "../../../../../packages/qubix/package.json";
+import { INSTALL_COMMAND, LINKS } from "../../lib/links";
+import { SharedDemoContext } from "../../features/editorDemo/useDemoSession";
 import { DemoVideo } from "./DemoVideo";
 import type { IntroProps } from "./fields";
 import { IntroLinks } from "./LandingActions";
 import { Navigation } from "./Navigation";
-
-const demoToken = import.meta.env.VITE_DEMO_TOKEN?.trim();
 
 export function IntroSection({
   menu,
@@ -22,6 +23,7 @@ export function IntroSection({
   layout,
   className,
 }: IntroProps) {
+  const shared = useContext(SharedDemoContext);
   return (
     <section
       {...getQubixRootProps(layout, { type: "landingIntro" })}
@@ -46,8 +48,18 @@ export function IntroSection({
         <p data-editable-text="description">{description}</p>
         <div className="landing-actions">
           <IntroLinks field="buttons" items={buttons} />
+          {shared && (
+            <button className="start-demo shared-demo" type="button" onClick={shared}>
+              Edit together
+            </button>
+          )}
         </div>
-        {demoToken && <DemoToken token={demoToken} />}
+        <div className="editor-install">
+          <code>{INSTALL_COMMAND}</code>
+          <a href={LINKS.npm} title="Editor version used on this site">
+            v{version}
+          </a>
+        </div>
       </div>
 
       <div className="hero-window">
