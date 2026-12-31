@@ -1,0 +1,28 @@
+services:
+  realtime:
+    image: ghcr.io/qubix-visual-editor/qubix-server:${QUBIX_VERSION:?Select a release}
+    restart: unless-stopped
+    environment:
+      HOST: 0.0.0.0
+      PORT: "1234"
+      COLLAB_DB: /data/collaboration.sqlite
+      COLLAB_ADMIN_KEY: ${COLLAB_ADMIN_KEY:?Set an admin key}
+      COLLAB_METRICS_KEY: ${COLLAB_METRICS_KEY:?Set a separate metrics key}
+      QUBIX_LICENSE_KEY: ${QUBIX_LICENSE_KEY:-}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      MAX_ROOMS_PER_TOKEN: ${MAX_ROOMS_PER_TOKEN:-5}
+      MAX_PARTICIPANTS_PER_ROOM: ${MAX_PARTICIPANTS_PER_ROOM:-5}
+      WS_MAX_CONNECTIONS: ${WS_MAX_CONNECTIONS:-500}
+      WS_TRUSTED_PROXY: ${WS_TRUSTED_PROXY:-}
+    volumes:
+      - realtime_data:/data
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${PORT:-1234}:1234"
+    healthcheck:
+      test: ["CMD", "/app/qubix-server", "healthcheck"]
+      interval: 15s
+      timeout: 5s
+      start_period: 5s
+      retries: 3
+volumes:
+  realtime_data:

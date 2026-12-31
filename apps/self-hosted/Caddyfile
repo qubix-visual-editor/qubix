@@ -1,0 +1,43 @@
+(voice) {
+  @signal {
+    method GET
+    path /rtc /rtc/v1 /rtc/validate /rtc/v1/validate
+  }
+  handle @signal {
+    forward_auth realtime:1234 {
+      uri /realtime/voice/access
+      header_up -Upgrade
+      header_up -Connection
+      header_up -Authorization
+      header_up X-Qubix-URI {http.request.orig_uri}
+    }
+    reverse_proxy livekit:7880 {
+      header_up -Authorization
+    }
+  }
+}
+
+{$REALTIME_SITE} {
+  # Only browser endpoints are public. Keep admin and voice authorization internal.
+  @editor path /realtime /realtime/health /realtime/session /realtime/voice
+  handle @editor {
+    @sameOrigin {
+      method GET
+      header Sec-Fetch-Site same-origin
+      not header Origin *
+    }
+    request_header @sameOrigin Origin {scheme}://{hostport}
+    reverse_proxy realtime:1234
+  }
+  import voice
+  handle {
+    respond 403
+  }
+}
+
+{$VOICE_SITE} {
+  import voice
+  handle {
+    respond 403
+  }
+}

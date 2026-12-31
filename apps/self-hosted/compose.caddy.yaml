@@ -1,0 +1,20 @@
+services:
+  realtime:
+    environment:
+      WS_TRUSTED_PROXY: caddy
+  caddy:
+    image: caddy:2.10-alpine
+    restart: unless-stopped
+    environment:
+      REALTIME_SITE: ${REALTIME_SITE:-http://localhost}
+      VOICE_SITE: ${VOICE_SITE:-http://localhost:8081}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    ports:
+      - "${PROXY_BIND:-127.0.0.1}:80:80"
+      - "${PROXY_BIND:-127.0.0.1}:443:443"
+volumes:
+  caddy_data:
+  caddy_config:
