@@ -1,0 +1,49 @@
+# Qubix npm releases
+
+[The release workflow](../../.github/workflows/npm-release.yml) handles only
+`@qubix-editor/{locale,editor,cli,mcp}`. It is independent of the website and
+server workflows. Keep `NPM_PUBLISH_ENABLED` unset or false for verification.
+
+## Verify without publishing
+
+Run **Actions → npm release → Run workflow** on main. Supply a stable version
+such as `1.2.3`. Manual runs never publish, even with publishing enabled.
+Inspect the four tarballs and manifest in the checked-npm artifact. The
+workflow tests clean installations, CLI help and MCP initialization without
+a collaboration server. The separate `yarn test:integration` suite needs the
+private server submodule. See [MCP tests](../../packages/mcp/README.md).
+
+Run `node --test scripts/npm-release/release.test.mjs` locally for offline
+policy checks. Version stamping modifies working manifests, so keep it in CI
+or a disposable checkout. A release must satisfy the CLI editor peer range.
+
+## Before enabling publication
+
+1. Restrict creation of stable release tags to maintainers and prevent
+   updates and deletions. Review the workflow on main.
+2. Check ownership and public visibility of all four npm names. A registry
+   404 blocks the whole release. A new name without package settings needs
+   a separately authorized first publication before this workflow can resume.
+3. Configure [npm trusted publishing](https://docs.npmjs.com/trusted-publishers/)
+   for each package with the GitHub owner, repository and exact workflow
+   filename `npm-release.yml`. Use direct publish permissions. Configure close
+   to release, within npm's first-publish window. No npm token is needed.
+4. Only when ready, set the GitHub Actions repository variable
+   `NPM_PUBLISH_ENABLED` to exactly `true`. A **new** stable `vX.Y.Z` tag
+   on a commit reachable from main now authorizes publication after checks.
+   Remove the variable to disable future releases. Cancel an in-flight job
+   separately if needed.
+
+## Recovery
+
+Publishing is sequential. A failure can leave some packages visible.
+Use **Re-run failed jobs** on the original run after resolving the cause.
+A full rerun also reuses the same checked archives. Their manifest binds
+the version, tag, commit, run ID and original release mode. The workflow
+checks every SHA-512 and npm latest before writing, skips exact matches and
+stops on conflicts. A checks-only run cannot be promoted by retrying.
+
+If the checked artifact was never saved or expired (30-day retention),
+start a fresh manual check. For a partial publication, reconcile the npm
+versions first and prepare a new version if the original archives cannot
+be recovered. Never move a tag or overwrite published versions.

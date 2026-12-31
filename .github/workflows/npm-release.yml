@@ -1,0 +1,122 @@
+name: npm release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Test version (verification only)
+        default: '1.2.3'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: qubix-npm-releases
+  cancel-in-progress: false
+
+env:
+  CREATED: ${{ github.event.created }}
+  DELETED: ${{ github.event.deleted }}
+  INPUT_VERSION: ${{ inputs.version }}
+  NPM_PUBLISH_ENABLED: ${{ vars.NPM_PUBLISH_ENABLED }}
+  NODE_VERSION: '24.14.0'
+
+jobs:
+  verify:
+    if: github.event_name == 'workflow_dispatch' || (github.event.created && !github.event.deleted)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    outputs:
+      publish: ${{ steps.gate.outputs.publish }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Validate release source and run offline release tests
+        run: |
+          node --test scripts/npm-release/release.test.mjs
+          node --input-type=module -e 'import {identity} from "./scripts/npm-release/release.mjs"; console.log(identity(process.env))'
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            git merge-base --is-ancestor HEAD origin/main
+          fi
+      - name: Install, stamp versions and build
+        if: github.run_attempt == 1
+        run: |
+          corepack enable
+          test "$(yarn --version)" = 1.22.22
+          yarn install --frozen-lockfile
+          node --input-type=module -e 'import {identity,prepare} from "./scripts/npm-release/release.mjs"; prepare(identity(process.env).version)'
+          yarn turbo run build --force --filter=@qubix-editor/{locale,editor,cli,mcp}
+          yarn turbo run test:lint test:tsc test:code --filter=@qubix-editor/{locale,editor,cli,mcp}
+          yarn workspace @qubix-editor/editor test:package
+      - name: Pack and test clean installs
+        if: github.run_attempt == 1
+        run: |
+          node scripts/npm-release/pack.mjs
+          node scripts/npm-release/smoke.mjs
+      - uses: actions/upload-artifact@v4
+        if: github.run_attempt == 1
+        with:
+          name: checked-npm-${{ github.run_id }}
+          path: release/
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/download-artifact@v4
+        if: github.run_attempt != 1
+        with:
+          name: checked-npm-${{ github.run_id }}
+          path: release
+      - name: Check original release mode
+        id: gate
+        run: |
+          node --input-type=module <<'JS'
+          import { appendFileSync } from "node:fs";
+          import { read,verifyRun } from "./scripts/npm-release/release.mjs";
+          const manifest=read("release/manifest.json");
+          const publish=verifyRun(manifest,process.env);
+          appendFileSync(process.env.GITHUB_OUTPUT,"publish="+publish+"\n");
+          appendFileSync(process.env.GITHUB_STEP_SUMMARY,
+            "Verified "+manifest.version+" ("+(publish?"release":"checks only")+")\n\n"+
+            Object.keys(manifest.archives).map(key=>"- @qubix-editor/"+key).join("\n")+"\n");
+          JS
+
+  publish:
+    needs: verify
+    if: github.event_name == 'push' && vars.NPM_PUBLISH_ENABLED == 'true' && needs.verify.outputs.publish == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+          sparse-checkout: scripts/npm-release
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: checked-npm-${{ github.run_id }}
+          path: release
+      - name: Check that the release tag still points to this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git merge-base --is-ancestor HEAD origin/main
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_REF_NAME" --jq .sha)" = "$(git rev-parse HEAD)"
+      - name: Publish only missing versions from checked archives
+        run: |
+          node -e 'const [major,minor,patch]=process.argv[1].split(".").map(Number); require("node:assert")(major>11 || major===11 && (minor>5 || minor===5 && patch>=1))' "$(npm -v)"
+          node scripts/npm-release/publish.mjs | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash
