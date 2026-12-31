@@ -82,7 +82,10 @@ test("npm receives explicit local tarball paths, never GitHub shorthand", async 
       services.send(file);
     },
   });
-  assert.deepEqual(files, keys.map((key) => `./release/qubix-editor-${key}-1.2.3.tgz`));
+  assert.deepEqual(
+    files,
+    keys.map((key) => `./release/qubix-editor-${key}-1.2.3.tgz`),
+  );
 });
 test("resume after editor and skip a completed release", async () => {
   const { services, calls } = fixture();
@@ -129,12 +132,39 @@ test("preflight blocks every upload on registry or archive errors", async () => 
     assert.deepEqual(calls, []);
   }
 });
-test("an unconfirmed upload stops the queue", async () => {
+test("a package visible on the final poll is not uploaded twice", async () => {
+  const { services, calls } = fixture();
+  let elapsed = 0;
+  await publishAll(manifest, env, {
+    ...services,
+    lookup(name) {
+      if (name === nameOf("locale") && elapsed < 120_000) {
+        return { name, versions: {}, "dist-tags": { latest: "1.0.0" } };
+      }
+      return services.lookup(name);
+    },
+    wait(ms) {
+      elapsed += ms;
+    },
+  });
+  assert.equal(elapsed, 120_000);
+  assert.deepEqual(calls, keys);
+});
+
+test("an unconfirmed upload stops the queue after two minutes", async () => {
   const { services } = fixture();
   let attempts = 0;
+  let elapsed = 0;
   await assert.rejects(
-    publishAll(manifest, env, { ...services, send: () => attempts++ }),
+    publishAll(manifest, env, {
+      ...services,
+      send: () => attempts++,
+      wait(ms) {
+        elapsed += ms;
+      },
+    }),
     /missing after upload/,
   );
   assert.equal(attempts, 1);
+  assert.equal(elapsed, 120_000);
 });

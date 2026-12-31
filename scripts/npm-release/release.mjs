@@ -84,9 +84,11 @@ export async function publishAll(manifest, env, { digest, lookup, send, wait }) 
   }
   for (const { name, file, matches } of pending) {
     await send(file);
-    for (let i = 0; !(await matches()); i++) {
-      assert(i < 5, name + " missing after upload");
-      await wait(2000 * (i + 1));
+    const pollIntervalMs = 10_000;
+    const maxWaitMs = 120_000;
+    for (let waited = 0; !(await matches()); waited += pollIntervalMs) {
+      assert(waited < maxWaitMs, name + " missing after upload");
+      await wait(pollIntervalMs);
     }
     console.log(name, version, "published and verified");
   }
