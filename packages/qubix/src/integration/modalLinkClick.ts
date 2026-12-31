@@ -1,7 +1,6 @@
 import { parseActionNameFromHref, parseModalIdFromHref } from "./modalLinkHref";
 
 import type { QubixNode } from "@/validation";
-import type { MouseEvent } from "react";
 
 export type RuntimeActionContext = {
   actionName: string;
@@ -29,7 +28,7 @@ export function handleRuntimeLinkClick({
   actions,
   previewEnabled,
 }: {
-  event: Pick<MouseEvent<HTMLElement>, "preventDefault" | "stopPropagation">;
+  event: Pick<MouseEvent, "preventDefault" | "stopPropagation">;
   href: string | undefined;
   target?: Element;
   anchor?: HTMLAnchorElement;
@@ -93,7 +92,7 @@ export function handleRuntimeLinkClick({
 }
 
 export function captureRuntimeLinkClickFromEvent(
-  event: Pick<MouseEvent<HTMLElement>, "target" | "preventDefault" | "stopPropagation">,
+  event: Pick<MouseEvent, "target" | "preventDefault" | "stopPropagation">,
   {
     openModal,
     actions,

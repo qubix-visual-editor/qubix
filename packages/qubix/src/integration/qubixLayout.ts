@@ -1,7 +1,7 @@
 import type { DeviceLayout } from "@/validation";
-import type { CSSProperties } from "react";
+import type { Properties as CSSProperties } from "csstype";
 
-export type QubixLayoutStyle = CSSProperties & {
+export type QubixLayoutStyle = CSSProperties<string | number> & {
   "--qubix-max-width"?: string;
   "--qubix-height"?: string;
   "--qubix-padding-top"?: string;
