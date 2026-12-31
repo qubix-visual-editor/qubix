@@ -50,18 +50,15 @@ const hero = defineBlock({
 });
 
 export const catalog = defineCatalog([hero]);`;
-
 const setup = `import { createQubix } from "@qubix-editor/editor/runtime";
 import { catalog } from "./catalog";
 
 const qubix = createQubix({ catalog });`;
-
 const editablePage = `<qubix.Page config={page} onChange={update}>
   {canEdit && (
     <qubix.Editor onSave={save} onPublish={publish} />
   )}
 </qubix.Page>`;
-
 const publishedPage = `<qubix.Page config={page} />`;
 
 export const workflowShowcaseSectionCatalogProps = {
@@ -158,7 +155,9 @@ function WorkflowPanel({ step }: { step: WorkflowStepId }) {
 
 function resolveStepId(step: string, index: number): WorkflowStepId {
   if (step === "01" || step === "02" || step === "03") return step;
+
   const fallback = stepsDefaults[index]?.step ?? "01";
+
   return fallback;
 }
 
@@ -173,7 +172,6 @@ export function WorkflowShowcaseSection({
   const { ref, isVisible } = useInView<HTMLElement>();
   const rootProps = getQubixRootProps(layout, { type: "docWorkflowShowcaseSection" });
   const [activeIndex, setActiveIndex] = useState(0);
-
   const safeIndex = Math.min(activeIndex, Math.max(steps.length - 1, 0));
   const activeStep = steps[safeIndex] ?? stepsDefaults[0];
   const activeStepId = resolveStepId(activeStep.step, safeIndex);
@@ -194,6 +192,7 @@ export function WorkflowShowcaseSection({
             <ul className="check-list" role="tablist" aria-label="Workflow steps">
               {steps.map((item, index) => {
                 const isActive = index === safeIndex;
+
                 return (
                   <li key={`${item.step}-${index}`}>
                     <Check aria-hidden />

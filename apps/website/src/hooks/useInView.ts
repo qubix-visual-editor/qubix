@@ -16,12 +16,14 @@ export function useInView<T extends HTMLElement>({
 
   useEffect(() => {
     const element = ref.current;
+
     if (!element || !window.IntersectionObserver) return;
 
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry?.isIntersecting) {
           setIsVisible(true);
+
           if (once) observer.disconnect();
         } else if (!once) {
           setIsVisible(false);
@@ -31,6 +33,7 @@ export function useInView<T extends HTMLElement>({
     );
 
     observer.observe(element);
+
     return () => observer.disconnect();
   }, [once, rootMargin, threshold]);
 

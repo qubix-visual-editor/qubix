@@ -42,7 +42,9 @@ type NpmPackageMetadataResponse = {
 
 export function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
+
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
@@ -58,6 +60,7 @@ async function fetchPackageSize(
   if (!response.ok) return undefined;
 
   const data = (await response.json()) as NpmVersionResponse;
+
   return data.dist?.unpackedSize;
 }
 
@@ -70,6 +73,7 @@ async function fetchPackageByName(name: string, signal: AbortSignal): Promise<Np
 
   const data = (await response.json()) as NpmPackageMetadataResponse;
   const version = data["dist-tags"]?.latest ?? "0.0.0";
+
   let unpackedSize: number | undefined;
 
   try {
@@ -146,6 +150,7 @@ export const npmSearchAdapter: ListSearchAdapter<NpmPackageItem, NpmSearchResult
   getResultSubtitle: (result) => {
     const size =
       result.unpackedSize !== undefined ? formatBytes(result.unpackedSize) : "Size unknown";
+
     return `${result.version} · ${size}`;
   },
   getListItemId: (item) => item.name,

@@ -24,6 +24,7 @@ export function IntroSection({
   className,
 }: IntroProps) {
   const shared = useContext(SharedDemoContext);
+
   return (
     <section
       {...getQubixRootProps(layout, { type: "landingIntro" })}

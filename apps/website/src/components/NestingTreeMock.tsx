@@ -87,7 +87,6 @@ function buildTree(activeTab: CompositionTabId): TreeNode[] {
 
 export function NestingTreeMock({ activeTab = "overview", bare = false }: NestingTreeMockProps) {
   const tree = buildTree(activeTab);
-
   const body = (
     <>
       <div className="border-b border-site-line bg-site-surface-muted px-4 py-3">

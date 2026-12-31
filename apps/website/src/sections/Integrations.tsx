@@ -66,7 +66,6 @@ const defaultPackages = [
     description: "Native-ESM powered web dev build tool.",
   },
 ] as const;
-
 const optionsCode = `{
   catalog,
   loadEditorOptions: async () => {
@@ -81,7 +80,6 @@ import { catalog } from "./catalog";
 const qubix = createQubix(${optionsCode});
 
 ${pickerExample}`;
-
 const npmSearchAdapterCopyText = `import type { ListSearchAdapter } from "@qubix-editor/editor/editor";
 
 const NPM_SEARCH_URL = "https://registry.npmjs.org/-/v1/search";
@@ -134,7 +132,6 @@ export const npmSearchAdapter: ListSearchAdapter<NpmPackageItem, NpmSearchResult
     }\`,
   getListItemId: (item) => item.name,
 };`;
-
 const INTEGRATIONS_TABS = [
   { id: "editor", label: "LandingPage.tsx" },
   { id: "adapter", label: "npmSearchAdapter.ts" },
@@ -322,6 +319,7 @@ export function IntegrationsSection({
               >
                 {INTEGRATIONS_TABS.map((tab) => {
                   const isActive = activeTab === tab.id;
+
                   return (
                     <button
                       key={tab.id}

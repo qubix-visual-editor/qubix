@@ -8,6 +8,7 @@ import { ShadcnSheetBlock } from "./overlays/Sheet";
 import { ShadcnTabsBlock } from "./display/Tabs";
 
 afterEach(cleanup);
+
 function show(content: React.ReactNode) {
   return render(
     <QubixProvider data={{}} renderQubixNode={() => null}>
@@ -15,6 +16,7 @@ function show(content: React.ReactNode) {
     </QubixProvider>,
   );
 }
+
 const children = [<span key="a">First</span>, <span key="b">Second</span>];
 const panels = ["First", "Second"].map((name) => (
   <Box key={name} {...defaultBoxProps} children={[<span key="text">{name}</span>]} />
@@ -22,6 +24,7 @@ const panels = ["First", "Second"].map((name) => (
 
 function expectBoxContent(name: string) {
   const box = screen.getByText(name).closest("[data-qubix-drop-parent]");
+
   expect(box).toBeTruthy();
   expect(
     box?.parentElement?.closest("[data-qubix-drop-parent], [data-qubix-drop-cell]"),
@@ -58,6 +61,7 @@ it("keeps one placeholder per empty collection", () => {
       <ShadcnAccordionBlock type="multiple" />
     </>,
   );
+
   expect(container.querySelectorAll(".qubix-slot-empty[data-qubix-drop-parent]")).toHaveLength(2);
 });
 
@@ -67,6 +71,7 @@ const props = {
   description: "Description",
   openByDefault: true,
 };
+
 it.each([
   [
     "Dialog",
@@ -83,6 +88,7 @@ it.each([
 ] as const)("marks %s portal content", (_, content) => {
   const { container } = show(content);
   const child = screen.getByText("First");
+
   expect(container.contains(child)).toBe(false);
   expect(child.closest("[data-qubix-drop-parent] > [data-qubix-drop-cell]")).toBeTruthy();
 });

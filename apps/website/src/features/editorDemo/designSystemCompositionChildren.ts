@@ -28,7 +28,6 @@ export function createDesignSystemCompositionChildren(
     }),
     "Profile",
   );
-
   const preferencesTab = withLayerTitle(
     create("box", {
       props: { gap: ["8"] },
@@ -49,7 +48,6 @@ export function createDesignSystemCompositionChildren(
     }),
     "Preferences",
   );
-
   const alertsTab = withLayerTitle(
     create("box", {
       props: { gap: ["8"] },
@@ -76,7 +74,6 @@ export function createDesignSystemCompositionChildren(
     }),
     "Alerts",
   );
-
   const settingsCard = withLayerTitle(
     create("shadcnCard", {
       props: {
@@ -87,7 +84,6 @@ export function createDesignSystemCompositionChildren(
     }),
     "Settings card",
   );
-
   const faqAccordion = withLayerTitle(
     create("shadcnAccordion", {
       props: { type: "single" },

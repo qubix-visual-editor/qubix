@@ -26,7 +26,9 @@ function useTemporaryUploads(editing: boolean) {
 
   return useCallback(async (file: File) => {
     const url = URL.createObjectURL(file);
+
     files.current.add(url);
+
     return url;
   }, []);
 }
@@ -35,22 +37,20 @@ export function useDemoSession(original: WebsitePage) {
   const [session, setSession] = useState<DemoSession>({ stage: "idle" });
   const editing = session.stage === "editing";
   const uploadFile = useTemporaryUploads(editing);
-
   const launch = useCallback(() => {
     setSession((current) => {
       if (current.stage === "idle") return { stage: "tour" };
+
       if (current.stage === "ready") return { stage: "editing", draft: original };
 
       return current;
     });
   }, [original]);
-
   const launchShared = useCallback(() => {
     setSession((current) =>
       current.stage === "editing" ? current : { stage: "editing", draft: original, shared: true },
     );
   }, [original]);
-
   const dismissTour = useCallback(() => {
     setSession((current) => (current.stage === "tour" ? { stage: "ready" } : current));
   }, []);

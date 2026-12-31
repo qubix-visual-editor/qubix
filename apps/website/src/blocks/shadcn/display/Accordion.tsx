@@ -46,13 +46,13 @@ export function ShadcnAccordionBlock({
     titleOverrides: panelTitles,
   });
   const defaultValue = items[0]?.key;
-
   const sections = items.map((item) => (
     <AccordionItem key={item.key} value={item.key}>
       <AccordionTrigger>{item.title}</AccordionTrigger>
       <AccordionContent className="min-h-8">{item.content}</AccordionContent>
     </AccordionItem>
   ));
+
   return (
     <ShadcnBlockShell layout={layout} type="shadcnAccordion" className={className}>
       {!sections.length ? (

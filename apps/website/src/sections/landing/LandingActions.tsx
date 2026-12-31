@@ -11,11 +11,15 @@ type IntroList = "menu" | "headerButtons" | "buttons";
 
 export function IntroLinks({ field, items }: { field: IntroList; items: IntroProps[IntroList] }) {
   const launch = useContext(LaunchDemoContext);
+
   return items.map((item, index) => {
     const { href, isNewTab } = item.href;
+
     if (href === "action://launchDemo" && !launch) return null;
+
     const primary = "style" in item && item.style === "primary";
     const external = /^https?:/.test(href);
+
     return (
       <a
         key={index}

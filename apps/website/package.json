@@ -11,10 +11,10 @@
     "build": "node ./scripts/ensureEditorBuilt.mjs && vite build && node ./scripts/prerender.mjs",
     "build:standalone": "node ./scripts/ensureEditorBuilt.mjs && vite build --config vite.standalone.config.ts",
     "preview": "vite preview",
-    "test:lint": "eslint .",
+    "test:lint": "eslint . && prettier --check \"src/**/*.{ts,tsx,js,jsx,json,css}\"",
     "test:tsc": "tsc --noEmit --project tsconfig.app.json",
     "test:code": "vitest run",
-    "format": "prettier --write \"src/**/*.{ts,tsx,js,jsx,json,css}\""
+    "format": "eslint . --fix && prettier --write \"src/**/*.{ts,tsx,js,jsx,json,css}\""
   },
   "dependencies": {
     "@fontsource-variable/jetbrains-mono": "^5.3.1",

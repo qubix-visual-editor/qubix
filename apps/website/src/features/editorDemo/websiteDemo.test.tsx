@@ -22,10 +22,15 @@ it("opens a Qubix modal from a landing button and closes it with Escape or the c
     blocks: [block],
     modals: { help: { title: "Help", width: 400 as const, blocks: [help] } },
   };
+
   render(<qubix.Page config={config} />);
+
   const open = screen.getByText("Show help");
+
   fireEvent.click(open);
+
   const dialog = screen.getByRole("dialog", { name: "Help" });
+
   expect(dialog.style.width).toBe("400px");
   expect(dialog.textContent).toContain("Welcome inside");
   fireEvent.keyDown(window, { key: "Escape" });
@@ -39,6 +44,7 @@ it("offers one-click shared editing only when configured and shows the installed
   const launch = vi.fn();
   const page = <qubix.Page config={websiteDemoPageConfig} />;
   const view = render(page);
+
   expect(screen.queryByText("Edit together")).toBeNull();
   expect(screen.getByText("v" + version).getAttribute("href")).toContain(
     "npmjs.com/package/@qubix-editor/editor",
@@ -50,6 +56,7 @@ it("offers one-click shared editing only when configured and shows the installed
 
 it("bypasses the tour only for shared editing and resets on close", () => {
   const { result } = renderHook(() => useDemoSession(websiteDemoPageConfig));
+
   act(() => result.current.launch());
   expect(result.current.stage).toBe("tour");
   act(() => result.current.dismissTour());
@@ -64,16 +71,20 @@ it("bypasses the tour only for shared editing and resets on close", () => {
 
 it("links Free to setup and opens separate subscription requests for Pro and Personal", () => {
   const block = qubix.createBlock("landingPricing");
+
   render(<qubix.Page config={{ version: "1.0.0", blocks: [block], modals: {} }} />);
+
   const href = (name: string) => screen.getByRole("link", { name }).getAttribute("href");
 
   expect(href("Get started with Free")).toBe(
     "https://docs.qubix-editor.dev/self-hosted/setup.html",
   );
+
   for (const plan of ["Pro", "Personal"]) {
     expect(href(`Contact us about ${plan}`)).toBe(
       `mailto:hello@qubix-editor.dev?subject=Qubix%20${plan}%20subscription`,
     );
   }
+
   expect(href("hello@qubix-editor.dev")).toBe("mailto:hello@qubix-editor.dev");
 });

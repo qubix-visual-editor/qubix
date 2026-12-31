@@ -1,6 +1,9 @@
 export { shadcnActionsFormsCatalog } from "./actions-forms/catalog";
+
 export { shadcnDisplayCatalog } from "./display/catalog";
+
 export { shadcnOverlaysCatalog } from "./overlays/catalog";
+
 export type { ShadcnDemoQubixNode } from "./types";
 
 import { shadcnActionsFormsCatalog } from "./actions-forms/catalog";

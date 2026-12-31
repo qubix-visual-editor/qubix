@@ -7,8 +7,11 @@ import { basicDefinitions } from "./textCatalogOverride";
 import type { CustomQubixNode } from "./types";
 
 type BasicNode = InferCatalogBlock<typeof basicDefinitions>;
+
 export type AppTextProps = Extract<BasicNode, { type: "text" }>["props"];
+
 export type AppRichTextProps = Extract<BasicNode, { type: "richText" }>["props"];
+
 export type AppQubixNode = BasicNode | CustomQubixNode;
 
 const basicCatalog = withCatalogComponents(basicDefinitions, {

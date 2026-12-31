@@ -13,6 +13,7 @@ it("keeps inactive panels mounted and provides an empty drop target after the la
   const { container, rerender } = render(
     view([<span key="a">First</span>, <span key="b">Second</span>]),
   );
+
   fireEvent.click(screen.getAllByRole("tab")[1]);
   expect(screen.getByText("First").closest("[hidden]")).toBeTruthy();
   expect(screen.getByRole("tabpanel").textContent).toBe("Second");

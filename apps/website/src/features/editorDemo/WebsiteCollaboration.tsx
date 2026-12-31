@@ -4,10 +4,8 @@ import type { QubixEditorProps } from "@qubix-editor/editor/runtime";
 import type { WebsitePage } from "./demoPageConfig";
 
 const HOSTED_COLLAB = "https://realtime.qubix-editor.dev";
-
 const endpoint =
   import.meta.env.VITE_COLLAB_ENDPOINT?.trim() || (import.meta.env.PROD ? HOSTED_COLLAB : "");
-
 const demoToken = import.meta.env.VITE_DEMO_TOKEN?.trim();
 const Collaboration =
   endpoint && demoToken

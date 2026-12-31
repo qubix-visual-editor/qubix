@@ -68,4 +68,5 @@ export const features = {
 } as const;
 
 export type FeatureName = keyof typeof features;
+
 export const featureNames = Object.keys(features) as FeatureName[];

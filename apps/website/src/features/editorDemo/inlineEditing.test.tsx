@@ -19,21 +19,30 @@ it.each([
   ["docIntegrationsSection", "packages", "version"],
 ] as const)("preserves the editable element when %s %s.%s changes", (type, list, field) => {
   const block = qubix.createBlock(type);
+
   const page = (text: string) => {
     const updated = structuredClone(block);
     const items = Reflect.get(updated.props, list);
+
     if (!Array.isArray(items)) throw new Error(`Missing list: ${list}`);
+
     items[1][field] = text;
+
     const config = { version: "1.0.0", blocks: [updated], modals: {} };
+
     return <qubix.Page config={config} mode="desktop" />;
   };
   const { baseElement, rerender } = render(page("A"));
+
   if (type === "shadcnDropdownMenu") {
     fireEvent.pointerDown(screen.getByRole("button"), { button: 0 });
   }
+
   const path = buildListEditableTextPath(list, field, 1);
+
   const target = () => baseElement.querySelector(`[data-editable-text="${path}"]`);
   const original = target();
+
   expect(original?.textContent).toBe("A");
   rerender(page("AB"));
   expect(target()).toBe(original);
@@ -54,9 +63,12 @@ it("keeps header buttons in menu order and independent from the intro buttons", 
   const config = { version: "1.0.0", blocks: [block], modals: {} };
   const { container } = render(<qubix.Page config={config} />);
   const toggle = screen.getByRole("button", { name: "Menu" });
+
   fireEvent.click(toggle);
   expect(toggle.getAttribute("aria-expanded")).toBe("true");
+
   const links = screen.getByRole("navigation").querySelectorAll("a");
+
   expect(Array.from(links, (link) => link.textContent)).toEqual(["Overview", "Support", "Learn"]);
   expect(links[1].getAttribute("href")).toBe("modal://help");
   expect(links[2].target).toBe("_blank");

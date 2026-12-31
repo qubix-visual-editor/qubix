@@ -57,7 +57,6 @@ const showcaseDefaults = [
     description: "History is there, and Cmd+Z does what you expect.",
   },
 ] as const;
-
 const showcaseItemSchema = createSchemaFromFields({
   icon: field.select({
     label: "Icon",

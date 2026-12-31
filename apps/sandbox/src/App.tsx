@@ -27,9 +27,7 @@ const runtime = createQubix<AppQubixNode>({
   loadEditorOptions: () => import("./editorOptions").then((module) => module.options),
   renderModal: (params) => <SandboxModalHost {...params} />,
 });
-
 const initial = runtime.validateConfig(demoPageConfig);
-
 const storage = pageStorage<typeof demoPageConfig>(
   "qubix-sandbox-draft-v2-orbita" + (Collaboration ? ":" + ROOM : ""),
   "qubix-sandbox-published-v2-orbita" + (Collaboration ? ":" + ROOM : ""),

@@ -61,6 +61,7 @@ export function Flights({ title }: { title: string }) {
           .map((route) => {
             const expanded = open === route.code;
             const panelId = id + route.code;
+
             return (
               <div className="of-row" key={route.code}>
                 <button

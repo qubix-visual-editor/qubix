@@ -31,7 +31,6 @@ export const catalog = defineCatalog([
     ],
   }),
 ]);`;
-
 const tabsSource = `import {
   getQubixRootProps,
   QubixSlotPanels,
@@ -93,7 +92,6 @@ export function Tabs({
     </div>
   );
 }`;
-
 const COMPOSITION_CODE_TABS = [
   { id: "catalog", label: "catalog.tsx" },
   { id: "tabs", label: "Tabs.tsx" },
@@ -129,12 +127,16 @@ const codeTokens = /(\/\/[^\n]*|"[^"\n]*"|\b(?:import|export|from|const|function
 function CompositionCodePanel({ tab }: { tab: CompositionCodeTabId }) {
   const catalog = tab === "catalog";
   const source = catalog ? catalogSource : tabsSource;
+
   return (
     <CodeBlock filename={catalog ? "catalog.tsx" : "Tabs.tsx"} size="showcase">
       {source.split(codeTokens).map((token, index) => {
         if (index % 2 === 0) return token;
+
         if (token.startsWith("//")) return <Cm key={index}>{token}</Cm>;
+
         if (token.startsWith('"')) return <Str key={index}>{token}</Str>;
+
         return <Kw key={index}>{token}</Kw>;
       })}
     </CodeBlock>
@@ -194,6 +196,7 @@ export function CompositionShowcaseSection({
             >
               {COMPOSITION_CODE_TABS.map((tab) => {
                 const isActive = activeCodeTab === tab.id;
+
                 return (
                   <button
                     key={tab.id}

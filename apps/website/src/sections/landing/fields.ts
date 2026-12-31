@@ -12,18 +12,15 @@ import { featureNames, features } from "./features";
 type Section = { layout?: DeviceLayout; className?: string };
 
 const text = (label: string, value: string) => field.text({ label, default: value });
-
 const linkItemSchema = createSchemaFromFields({
   label: field.text({ label: "Link label", default: "Docs" }),
   href: field.link({ label: "Link URL", default: { href: LINKS.docs } }),
 });
-
 const demoButton = {
   label: "Try the editor",
   href: { href: "action://launchDemo" },
   style: "primary",
 } as const;
-
 const buttonItemSchema = createSchemaFromFields({
   label: text("Button label", "Button"),
   href: field.link({ label: "Action", default: { href: LINKS.docs } }),
@@ -137,7 +134,11 @@ export const footerFields = {
 } as const;
 
 export type IntroProps = Section & InferPropsFromFieldDefinitions<typeof introFields>;
+
 export type FeatureProps = Section & InferPropsFromFieldDefinitions<typeof featureFields>;
+
 export type ArchitectureProps = Section & InferPropsFromFieldDefinitions<typeof architectureFields>;
+
 export type InvitationProps = Section & InferPropsFromFieldDefinitions<typeof invitationFields>;
+
 export type FooterProps = Section & InferPropsFromFieldDefinitions<typeof footerFields>;

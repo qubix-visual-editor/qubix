@@ -37,9 +37,9 @@ export function CodeBlock({
   const styles = sizeStyles[size];
   const preRef = useRef<HTMLPreElement>(null);
   const [copied, setCopied] = useState(false);
-
   const handleCopy = useCallback(async () => {
     const text = copyText ?? preRef.current?.textContent ?? "";
+
     if (!text) return;
 
     await navigator.clipboard.writeText(text);

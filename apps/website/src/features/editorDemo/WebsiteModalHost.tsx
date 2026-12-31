@@ -16,8 +16,11 @@ export function WebsiteModalHost({
 
   useEffect(() => {
     if (!isOpen) return;
+
     const previous = document.activeElement;
+
     closeButton.current?.focus({ preventScroll: true });
+
     return () => {
       if (previous instanceof HTMLElement) previous.focus({ preventScroll: true });
     };
@@ -25,14 +28,18 @@ export function WebsiteModalHost({
 
   useEffect(() => {
     if (!isOpen) return;
+
     function escape(event: KeyboardEvent) {
       if (event.key === "Escape" && !event.defaultPrevented) onClose();
     }
+
     window.addEventListener("keydown", escape);
+
     return () => window.removeEventListener("keydown", escape);
   }, [isOpen, onClose]);
 
   if (!isOpen || !modalId) return null;
+
   const modal = modals[modalId];
 
   return (

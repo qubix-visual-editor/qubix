@@ -34,7 +34,6 @@ const featureIconMap = {
   Settings,
   Boxes,
 } as const;
-
 const featureIconOptions = [
   "Split",
   "ShieldCheck",
@@ -49,9 +48,7 @@ const featureIconOptions = [
 export type FeatureIconName = (typeof featureIconOptions)[number];
 
 const cardLayoutOptions = ["default", "heroLarge", "mdColSpan2"] as const;
-
 const featureVariantOptions = ["outline", "accent", "light"] as const;
-
 const featureItemSchema = createSchemaFromFields({
   icon: field.select({
     label: "Icon",

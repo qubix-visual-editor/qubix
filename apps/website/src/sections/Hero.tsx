@@ -30,14 +30,12 @@ const NAV_LINKS = [
   { href: "#workflow", label: "Workflow" },
   { href: "#integrations", label: "Developers" },
 ] as const;
-
 const logoStackDefaults = [
   "React",
   "TypeScript",
   "Validated JSON",
   "Runtime without editor UI",
 ] as const;
-
 const stackItemSchema = createSchemaFromFields({
   name: field.text({ label: "Logo name", default: "React" }),
 });
@@ -89,8 +87,10 @@ function SiteHeader() {
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
+
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
+
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
@@ -226,7 +226,6 @@ export function HeroSection({
   onClick,
 }: HeroSectionComponentProps) {
   const rootProps = getQubixRootProps(layout, { type: "docHeroSection" });
-
   const eyebrowUrl = eyebrowHref?.href ?? "#";
   const primaryUrl = primaryButtonHref?.href ?? "#";
   const secondaryUrl = secondaryButtonHref?.href ?? "#";

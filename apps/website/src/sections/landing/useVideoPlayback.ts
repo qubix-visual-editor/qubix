@@ -5,9 +5,11 @@ function visibleHeight(video: HTMLVideoElement) {
   const rect = video.getBoundingClientRect();
   const top = Math.max(0, rect.top);
   const bottom = Math.min(innerHeight, rect.bottom);
+
   if (bottom <= top) return 0;
 
   const hit = document.elementFromPoint(rect.left + rect.width / 2, (top + bottom) / 2);
+
   return hit === video ? bottom - top : 0;
 }
 
@@ -15,12 +17,14 @@ function createPlayback() {
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   const nearby = new Set<HTMLVideoElement>();
   const paused = new WeakSet<HTMLVideoElement>();
+
   let active: HTMLVideoElement | null = null;
   let manual: HTMLVideoElement | null = null;
   let count = 0;
 
   function activate(video: HTMLVideoElement | null) {
     if (active === video && !video?.paused) return;
+
     active?.pause();
     active = video;
     // Autoplay may be blocked. Native events drive the button state.
@@ -29,8 +33,11 @@ function createPlayback() {
 
   function sync() {
     if (document.hidden) return activate(null);
+
     if (manual && visibleHeight(manual)) return activate(manual);
+
     manual = null;
+
     if (motion.matches) return activate(null);
 
     let next: HTMLVideoElement | null = null;
@@ -38,6 +45,7 @@ function createPlayback() {
 
     for (const video of nearby) {
       const visible = visibleHeight(video);
+
       if (visible > height) {
         next = video;
         height = visible;
@@ -64,9 +72,9 @@ function createPlayback() {
     },
     { rootMargin: "160px" },
   );
-
   const listeners = new AbortController();
   const { signal } = listeners;
+
   motion.addEventListener("change", sync, { signal });
   document.addEventListener("visibilitychange", sync, { signal });
   window.addEventListener("resize", sync, { signal });
@@ -81,8 +89,11 @@ function createPlayback() {
       nearby.delete(video);
 
       if (manual === video) manual = null;
+
       if (active === video) activate(null);
+
       count--;
+
       if (count > 0) return sync();
 
       observer.disconnect();
@@ -114,7 +125,9 @@ export function useVideoPlayback() {
 
   useEffect(() => {
     if (!ref.current) return;
+
     playback ??= createPlayback();
+
     return playback.observe(ref.current);
   }, []);
 

@@ -12,7 +12,6 @@ export function createHeroCompositionChildren(
   createQubixNode: CreateQubixNodeFromCatalog,
 ): QubixNode[] {
   const create = createQubixNode as CreateQubixNodeFromCatalog<WebsiteAppQubixNode>;
-
   const overview = withLayerTitle(
     create("box", {
       children: [
@@ -25,7 +24,6 @@ export function createHeroCompositionChildren(
     }),
     "Overview",
   );
-
   const layout = withLayerTitle(
     create("box", {
       props: { gap: ["16"] },
@@ -43,7 +41,6 @@ export function createHeroCompositionChildren(
     }),
     "Layout",
   );
-
   const media = withLayerTitle(
     create("box", {
       props: { gap: ["16"] },

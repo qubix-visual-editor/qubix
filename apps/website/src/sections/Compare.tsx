@@ -43,7 +43,6 @@ const rowsDefaults = [
     detail: "No iframe between your styles, your data, and the canvas.",
   },
 ] as const;
-
 const rowItemSchema = createSchemaFromFields({
   icon: field.select({
     label: "Icon",

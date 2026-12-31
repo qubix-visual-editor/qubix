@@ -28,7 +28,6 @@ export function Tabs({
     parentBlockType: "tabs",
     titleOverrides: panelTitles,
   });
-
   const itemKeys = useMemo(() => items.map((item) => item.key), [items]);
   const [activeKey, setActiveKey] = useSlotActiveKey(editorSlotBlockId, itemKeys);
   const rootProps = getQubixRootProps(layout, { type: "tabs" });
@@ -38,6 +37,7 @@ export function Tabs({
       <div className="flex flex-wrap gap-2" role="tablist" aria-label={ariaLabel}>
         {items.map((item) => {
           const isActive = item.key === activeKey;
+
           return (
             <button
               key={item.key}

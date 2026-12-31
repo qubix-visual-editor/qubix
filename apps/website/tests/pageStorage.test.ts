@@ -11,6 +11,7 @@ const draft = { version: 3 };
 describe("demo page storage", () => {
   beforeEach(() => {
     const entries = new Map<string, string>();
+
     vi.stubGlobal("localStorage", {
       getItem: (key: string) => entries.get(key) ?? null,
       setItem: (key: string, value: string) => entries.set(key, value),

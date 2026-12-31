@@ -15,7 +15,6 @@ const variants = {
     "border border-site-line bg-transparent text-site-ink hover:border-[#09090b47] hover:bg-site-hover",
   ghost: "border border-transparent bg-transparent text-site-ink hover:bg-site-hover",
 };
-
 const sizes = {
   md: "h-[50px] rounded-[10px] px-6 text-base",
   sm: "h-10 rounded-[9px] px-4 text-[15px]",

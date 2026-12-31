@@ -54,7 +54,6 @@ export function CTASection({
   className,
 }: CTASectionComponentProps) {
   const rootProps = getQubixRootProps(layout, { type: "docCTASection" });
-
   const primaryUrl = primaryButtonHref?.href ?? "#";
   const secondaryUrl = secondaryButtonHref?.href ?? "#";
   const isPrimaryExternal = primaryUrl.startsWith("http");

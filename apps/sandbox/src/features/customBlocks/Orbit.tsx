@@ -11,9 +11,11 @@ type Section = {
   className?: string;
   onClick?: React.MouseEventHandler<HTMLDivElement>;
 };
+
 function root(type: string, { layout, className, onClick }: Section) {
   return { ...getQubixRootProps(layout, { type }), className, onClick };
 }
+
 export function Schedule(props: Section) {
   return (
     <div {...root("orbitFlights", props)}>
@@ -21,6 +23,7 @@ export function Schedule(props: Section) {
     </div>
   );
 }
+
 export function TestFlight(props: Section) {
   return (
     <div {...root("orbitQuiz", props)}>
@@ -28,6 +31,7 @@ export function TestFlight(props: Section) {
     </div>
   );
 }
+
 export function Orbit(
   props: Section & { description: string; destination: string; image: string },
 ) {

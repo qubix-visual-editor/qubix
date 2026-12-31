@@ -10,10 +10,10 @@
     "build": "node ./scripts/ensureEditorCss.mjs && vite build",
     "analyze": "node ./scripts/ensureEditorCss.mjs && ANALYZE=true vite build",
     "preview": "vite preview",
-    "test:lint": "eslint .",
+    "test:lint": "eslint . && prettier --check \"src/**/*.{ts,tsx,js,jsx,json,scss,css}\"",
     "test:tsc": "tsc --noEmit --project tsconfig.app.json",
     "test:code": "echo \"No code tests yet\"",
-    "format": "prettier --write \"src/**/*.{ts,tsx,js,jsx,json,scss,css}\""
+    "format": "eslint . --fix && prettier --write \"src/**/*.{ts,tsx,js,jsx,json,scss,css}\""
   },
   "dependencies": {
     "@qubix-editor/editor": "*",
