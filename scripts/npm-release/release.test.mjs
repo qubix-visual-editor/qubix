@@ -72,6 +72,18 @@ test("manifest is bound to the run, tag and commit", () => {
   for (const key of ["GITHUB_RUN_ID", "GITHUB_SHA", "GITHUB_REF"])
     assert.throws(() => verifyRun(manifest, { ...env, [key]: env[key] + "1" }));
 });
+test("npm receives explicit local tarball paths, never GitHub shorthand", async () => {
+  const { services } = fixture();
+  const files = [];
+  await publishAll(manifest, env, {
+    ...services,
+    send(file) {
+      files.push(file);
+      services.send(file);
+    },
+  });
+  assert.deepEqual(files, keys.map((key) => `./release/qubix-editor-${key}-1.2.3.tgz`));
+});
 test("resume after editor and skip a completed release", async () => {
   const { services, calls } = fixture();
   await assert.rejects(

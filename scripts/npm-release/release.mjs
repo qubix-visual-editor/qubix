@@ -75,7 +75,8 @@ export async function publishAll(manifest, env, { digest, lookup, send, wait }) 
   const pending = [];
   for (const key of Object.keys(packages)) {
     const name = nameOf(key);
-    const file = "release/qubix-editor-" + key + "-" + version + ".tgz";
+    // npm treats an unprefixed owner/name as a GitHub repository.
+    const file = "./release/qubix-editor-" + key + "-" + version + ".tgz";
     assert.equal(digest(file), archives[key], name + " archive changed");
     const matches = async () => inspect(await lookup(name), name, version, archives[key]);
     if (await matches()) console.log(name, version, "already verified");
