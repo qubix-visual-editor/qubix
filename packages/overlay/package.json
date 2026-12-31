@@ -1,0 +1,51 @@
+{
+  "name": "@qubix-editor/overlay",
+  "version": "1.0.0",
+  "type": "module",
+  "license": "Elastic-2.0",
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "cd ../qubix && yarn vite build --config vite.overlay.ts",
+    "test:tsc": "tsc -p tsconfig.json",
+    "test:lint": "eslint . && prettier --check package.json eslint.config.mjs src tsconfig.json",
+    "format": "eslint . --fix && prettier --write package.json eslint.config.mjs src tsconfig.json"
+  },
+  "dependencies": {
+    "@qubix-editor/locale": "*"
+  },
+  "peerDependencies": {},
+  "devDependencies": {
+    "@qubix-editor/editor": "1.0.0",
+    "@heroui/react": "3.2.9",
+    "@heroui/styles": "3.2.9",
+    "@tiptap/extension-color": "^3.27.4",
+    "@tiptap/extension-link": "^3.27.4",
+    "@tiptap/extension-table": "^3.27.4",
+    "@tiptap/extension-text-style": "^3.27.4",
+    "@tiptap/extension-underline": "^3.27.4",
+    "@tiptap/react": "^3.27.4",
+    "@tiptap/starter-kit": "^3.27.4",
+    "clsx": "^2.1.1",
+    "jsonc-parser": "^3.3.1",
+    "lucide-react": "^1.17.0",
+    "react-aria": "^3.54.0",
+    "react-aria-components": "^1.23.0",
+    "use-sync-external-store": "^1.6.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "@qubix-editor/realtime-client": "*",
+    "eslint": "^9.39.1",
+    "prettier": "^3.7.4"
+  }
+}

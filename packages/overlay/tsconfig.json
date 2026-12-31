@@ -1,0 +1,5 @@
+{
+  "extends": "../qubix/tsconfig.app.json",
+  "compilerOptions": { "preserveSymlinks": false },
+  "include": ["src/index.tsx", "../qubix/src/vite-env.d.ts", "../realtime-client/src/vite-env.d.ts"]
+}
