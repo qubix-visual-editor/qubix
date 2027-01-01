@@ -44,3 +44,6 @@ demo
 !.env.example
 !.env.*.example
 *.sqlite*
+
+# Local production database dumps
+/qubix-realtime-*.sql

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { previousTag, render } from "./notes.mjs";
+import { overview, previousTag, render } from "./notes.mjs";
 
 const editor = "packages/qubix/src/editor.ts";
 const mcp = "packages/mcp/src/index.ts";
@@ -92,4 +92,11 @@ test("the first nine-package release retains the last complete legacy baseline",
   assert.match(text, /Upgrading from 1\.0\.x[\s\S]*Vue · Angular[\s\S]*Render saved pages/);
   assert.equal(text.match(/npmjs.com\/package\//g).length, 9);
   assert(!notes().includes("Upgrading from"));
+});
+
+test("the overview heading becomes the release title without duplicating it in the notes", () => {
+  const { title } = overview("1.1.0");
+  assert.equal(title, "Qubix 1.1.0 — Native React, Vue & Angular Support");
+  assert(!render("1.1.0", "v1.0.2", []).includes(title));
+  assert.equal(overview("1.0.4").title, "Qubix v1.0.4");
 });

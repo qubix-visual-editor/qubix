@@ -67,6 +67,7 @@ jobs:
         if: github.run_attempt == 1
         run: |
           version=$(node -p 'require("./release/manifest.json").version')
+          node scripts/npm-release/notes.mjs "$version" --title > release/title.txt
           node scripts/npm-release/notes.mjs "$version" > release/notes.md
       - uses: actions/upload-artifact@v4
         if: github.run_attempt == 1
@@ -95,7 +96,9 @@ jobs:
           JS
 
       - name: Preview GitHub release
-        run: cat release/notes.md >> "$GITHUB_STEP_SUMMARY"
+        run: |
+          printf '# %s\n\n' "$(cat release/title.txt)" >> "$GITHUB_STEP_SUMMARY"
+          cat release/notes.md >> "$GITHUB_STEP_SUMMARY"
 
   publish:
     needs: verify
@@ -154,10 +157,8 @@ jobs:
           test "v$(jq -r .version release/manifest.json)" = "$tag"
           test "$(gh api "repos/$GH_REPO/commits/$tag" --jq .sha)" = "$GITHUB_SHA"
           if ! gh release view "$tag" > /dev/null 2>&1; then
-            title="Qubix $tag"
-            if [[ "$tag" == v1.1.0 ]]; then
-              title="Qubix 1.1.0 — Native React, Vue & Angular Support"
-            fi
+            title="$(cat release/title.txt)"
+            test -n "$title"
             gh release create "$tag" --verify-tag --title "$title" --notes-file release/notes.md
           fi
           gh release view "$tag" --json isDraft,isPrerelease,tagName,url |

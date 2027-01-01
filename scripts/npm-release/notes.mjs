@@ -128,12 +128,23 @@ function entry({ subject, body, paths, sha }) {
   };
 }
 
+export function overview(version) {
+  parts(version);
+  const file = new URL("./overviews/" + version + ".md", import.meta.url);
+  const text = existsSync(file) ? readFileSync(file, "utf8").trim() : "";
+  const heading = /^#[ \t]+(.+)/.exec(text);
+  return {
+    title: heading?.[1].trim() || "Qubix v" + version,
+    body: heading ? text.slice(heading[0].length).trimStart() : text,
+  };
+}
+
 export function render(version, base, commits, ref = "v" + version) {
   parts(version);
   const items = commits.map(entry).filter(Boolean);
   const blocks = [];
-  const overview = new URL("./overviews/" + version + ".md", import.meta.url);
-  if (existsSync(overview)) blocks.push(readFileSync(overview, "utf8").trim(), "---");
+  const { body } = overview(version);
+  if (body) blocks.push(body, "---");
   for (const [section, heading] of Object.entries(sections)) {
     const groups = new Map();
     for (const item of items.filter((item) => item.section === section)) {
@@ -171,8 +182,12 @@ export function render(version, base, commits, ref = "v" + version) {
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const version = process.argv[2];
   parts(version);
-  const base = process.argv[3] ?? (await baseline(version));
-  const ref =
-    process.env.GITHUB_EVENT_NAME === "push" ? "v" + version : git("rev-parse", "HEAD").trim();
-  process.stdout.write(render(version, base, history(base), ref));
+  if (process.argv[3] === "--title") {
+    console.log(overview(version).title);
+  } else {
+    const base = process.argv[3] ?? (await baseline(version));
+    const ref =
+      process.env.GITHUB_EVENT_NAME === "push" ? "v" + version : git("rev-parse", "HEAD").trim();
+    process.stdout.write(render(version, base, history(base), ref));
+  }
 }

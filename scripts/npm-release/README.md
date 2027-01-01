@@ -29,7 +29,10 @@ commit with all packages for that tag present on npm. For 1.0.x only editor, loc
 publication does not hide changes. Without a baseline, the preview covers
 the reachable package history.
 
-Add an optional English overview in `scripts/npm-release/overviews/<version>.md` before tagging. The preview and release prepend this file to the generated sections.
+Add an optional English overview in `scripts/npm-release/overviews/<version>.md` before tagging. Start it with `# Your release title` to override the default `Qubix v<version>`.
+The preview and GitHub Release use the same `title.txt` and `notes.md`. The overview body
+appears above the generated sections. Run `node scripts/npm-release/notes.mjs 1.1.0 --title`
+to preview the title offline.
 
 Use short, user-facing commit subjects. The generator groups `feat`, `fix`
 and `perf` separately. A `!` or `BREAKING CHANGE:` footer takes priority.
