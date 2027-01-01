@@ -9,19 +9,24 @@ await realtime.listen();
 
 try {
   const host = "127.0.0.1";
-  const port = 5175;
-  const response = await fetch(realtime.httpURL + "/realtime/admin/projects", {
-    method: "POST",
-    headers: { authorization: "Bearer " + adminKey, "content-type": "application/json" },
-    body: JSON.stringify({
-      origins: [`http://${host}:${port}`, `http://localhost:${port}`],
-      room: "website",
-    }),
-  });
-  if (!response.ok) throw new Error(`Cannot issue demo token (HTTP ${response.status})`);
-  const { token } = await response.json();
+  const port = Number(process.env.DEMO_PORT ?? 5175);
+  async function issueToken(room) {
+    const response = await fetch(realtime.httpURL + "/realtime/admin/projects", {
+      method: "POST",
+      headers: { authorization: "Bearer " + adminKey, "content-type": "application/json" },
+      body: JSON.stringify({
+        origins: [`http://${host}:${port}`, `http://localhost:${port}`],
+        room,
+      }),
+    });
+    if (!response.ok) throw new Error(`Cannot issue demo token (HTTP ${response.status})`);
+    const { token } = await response.json();
+    return token;
+  }
+
   process.env.VITE_COLLAB_ENDPOINT = realtime.httpURL;
-  process.env.VITE_DEMO_TOKEN = token;
+  process.env.VITE_DEMO_TOKEN = await issueToken("website");
+  process.env.VITE_FRAMEWORKS_TOKEN = await issueToken("frameworks");
   const vite = await createVite({ server: { host, port, strictPort: true } });
   await vite.listen();
   vite.printUrls();

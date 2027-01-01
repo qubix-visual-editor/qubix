@@ -12,7 +12,12 @@
     },
     "website#build": {
       "dependsOn": ["^build"],
-      "env": ["VITE_COLLAB_ENDPOINT", "VITE_DEMO_TOKEN", "VITE_DEMO_EDITABLE"],
+      "env": [
+        "VITE_COLLAB_ENDPOINT",
+        "VITE_DEMO_TOKEN",
+        "VITE_FRAMEWORKS_TOKEN",
+        "VITE_DEMO_EDITABLE"
+      ],
       "inputs": ["$TURBO_DEFAULT$", ".env*"],
       "outputs": ["dist/**"]
     },
@@ -50,7 +55,12 @@
       "outputLogs": "full"
     },
     "test:lint": {
-      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/eslint-spacing.mjs"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/eslint-spacing.mjs",
+        "$TURBO_ROOT$/packages/qubix/eslint.shared.mjs",
+        "$TURBO_ROOT$/.prettierrc.json"
+      ],
       "outputLogs": "new-only"
     },
     "test:tsc": {
