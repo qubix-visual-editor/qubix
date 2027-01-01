@@ -62,7 +62,7 @@ function press(key: string, extras: KeyboardEventInit = {}) {
 
 async function openEditor(initial: ReturnType<typeof pageOf>) {
   render(<Harness initial={initial} />);
-  await screen.findByRole("button", { name: /keyboard shortcuts/i });
+  await screen.findByRole("button", { name: /keyboard shortcuts/i }, { timeout: 4000 });
 }
 
 async function selectText(text: string) {

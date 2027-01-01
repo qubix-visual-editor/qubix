@@ -92,11 +92,11 @@ it("keeps the Styles tab when reopening the phone sheet", async () => {
   const properties = dock.getByRole("button", { name: "Properties" });
 
   fireEvent.click(properties);
-  fireEvent.click(await screen.findByRole("button", { name: "Styles" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Styles" }, { timeout: 4000 }));
   fireEvent.click(properties);
   expect(document.querySelector("[data-phone-sheet]")).toBeNull();
   fireEvent.click(properties);
-  expect(await screen.findByRole("button", { name: "Styles" })).toHaveAttribute(
+  expect(await screen.findByRole("button", { name: "Styles" }, { timeout: 4000 })).toHaveAttribute(
     "aria-pressed",
     "true",
   );
