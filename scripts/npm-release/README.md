@@ -1,14 +1,14 @@
 # Qubix npm releases
 
-[The release workflow](../../.github/workflows/npm-release.yml) handles only
-`@qubix-editor/{locale,editor,cli,mcp}`. It is independent of the website and
+[The release workflow](../../.github/workflows/npm-release.yml) handles
+`@qubix-editor/{locale,editor,core,overlay,react,vue,angular,cli,mcp}`. It is independent of the website and
 server workflows. Keep `NPM_PUBLISH_ENABLED` unset or false for verification.
 
 ## Verify without publishing
 
 Run **Actions → npm release → Run workflow** on main. Supply a stable version
 such as `1.2.3`. Manual runs never publish, even with publishing enabled.
-Inspect the four tarballs and manifest in the checked-npm artifact. The
+Inspect the nine tarballs and manifest in the checked-npm artifact. The
 workflow tests clean installations, CLI help and MCP initialization without
 a collaboration server. The separate `yarn test:integration` suite needs the
 private server submodule. See [MCP tests](../../packages/mcp/README.md).
@@ -19,15 +19,17 @@ or a disposable checkout. A release must satisfy the CLI editor peer range.
 
 ## Automatic GitHub release notes
 
-After all four packages are verified on npm, a separate job creates a GitHub
+After all nine packages are verified on npm, a separate job creates a GitHub
 Release for the existing tag. Manual runs and checks-only tags show a preview
 in the Actions summary. The checked artifact includes the same `notes.md`.
 A retry preserves existing release notes, including manual edits.
 
 The baseline is the highest earlier stable tag reachable from the release
-commit with all four versions present on npm. A skipped tag or a partial
+commit with all packages for that tag present on npm. For 1.0.x only editor, locale, CLI and MCP count. A skipped tag or a partial
 publication does not hide changes. Without a baseline, the preview covers
 the reachable package history.
+
+Add an optional English overview in `scripts/npm-release/overviews/<version>.md` before tagging. The preview and release prepend this file to the generated sections.
 
 Use short, user-facing commit subjects. The generator groups `feat`, `fix`
 and `perf` separately. A `!` or `BREAKING CHANGE:` footer takes priority.
@@ -40,7 +42,7 @@ For example, `feat(editor): Add keyboard navigation to the block picker`
 appears under Features → Editor. Preview the next version from the repo root.
 
 ```sh
-node scripts/npm-release/notes.mjs 1.0.3
+node scripts/npm-release/notes.mjs 1.1.0
 ```
 
 Pass a second argument such as `v1.0.2` to preview offline from a specific
@@ -50,7 +52,7 @@ tag. The preview reads committed files only. It never writes to GitHub or npm.
 
 1. Restrict creation of stable release tags to maintainers and prevent
    updates and deletions. Review the workflow on main.
-2. Check ownership and public visibility of all four npm names. A registry
+2. Check ownership and public visibility of all nine npm names. A registry
    404 blocks the whole release. A new name without package settings needs
    a separately authorized first publication before this workflow can resume.
 3. Configure [npm trusted publishing](https://docs.npmjs.com/trusted-publishers/)

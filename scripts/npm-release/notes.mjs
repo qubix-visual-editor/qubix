@@ -1,12 +1,24 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
+import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { nameOf, packages, parts } from "./release.mjs";
 
 const repo = "https://github.com/qubix-visual-editor/qubix";
-const labels = { editor: "Editor", locale: "Locale", cli: "CLI", mcp: "MCP" };
-const keys = Object.keys(labels);
+const labels = {
+  editor: "Editor",
+  locale: "Locale",
+  cli: "CLI",
+  mcp: "MCP",
+  core: "Core",
+  overlay: "Overlay",
+  react: "React",
+  vue: "Vue",
+  angular: "Angular",
+};
+const legacyKeys = ["editor", "locale", "cli", "mcp"];
+const keys = [...legacyKeys, ...Object.keys(labels).filter((key) => !legacyKeys.includes(key))];
 const sections = {
   breaking: "⚠️ Breaking changes",
   feat: "✨ Features",
@@ -28,7 +40,14 @@ export function previousTag(version, tags, registries) {
     const diff = parts(candidate)
       .map((part, i) => part - target[i])
       .find(Boolean);
-    return diff < 0 && registries.every((versions) => Object.hasOwn(versions, candidate));
+    // The five adapters and shared packages joined the release in 1.1.
+    const legacy = /^1\.0\./.test(candidate);
+    return (
+      diff < 0 &&
+      registries.every(
+        (versions, i) => (legacy && i >= legacyKeys.length) || Object.hasOwn(versions, candidate),
+      )
+    );
   });
 }
 
@@ -42,6 +61,7 @@ async function baseline(version) {
       const result = await fetch("https://registry.npmjs.org/" + name.replace("/", "%2f"), {
         signal: AbortSignal.timeout(15000),
       });
+      if (result.status === 404 && version === "1.1.0" && !legacyKeys.includes(key)) return {};
       assert(result.ok, name + " version lookup failed: " + result.status);
       const metadata = await result.json();
       assert.equal(metadata.name, name);
@@ -112,6 +132,8 @@ export function render(version, base, commits, ref = "v" + version) {
   parts(version);
   const items = commits.map(entry).filter(Boolean);
   const blocks = [];
+  const overview = new URL("./overviews/" + version + ".md", import.meta.url);
+  if (existsSync(overview)) blocks.push(readFileSync(overview, "utf8").trim(), "---");
   for (const [section, heading] of Object.entries(sections)) {
     const groups = new Map();
     for (const item of items.filter((item) => item.section === section)) {

@@ -41,7 +41,8 @@ for (const [key, folder] of Object.entries(packages)) {
     if (name.startsWith("@qubix-editor/"))
       assert(Object.keys(packages).map(nameOf).includes(name), name);
   }
-  if (key === "editor") assert.equal(pkg.dependencies[nameOf("locale")], run.version);
+  for (const [name, range] of Object.entries(pkg.dependencies ?? {}))
+    if (name.startsWith("@qubix-editor/")) assert.equal(range, run.version, name);
   archives[key] = integrity(dir + "/" + pack.filename);
   assert.equal(archives[key], pack.integrity);
   console.log(pack.id, pack.filename, pack.size, "bytes");

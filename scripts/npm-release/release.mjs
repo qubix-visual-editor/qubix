@@ -2,7 +2,17 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 
-export const packages = { locale: "locale", editor: "qubix", cli: "cli", mcp: "mcp" };
+export const packages = {
+  locale: "locale",
+  editor: "qubix",
+  core: "core",
+  overlay: "overlay",
+  react: "react",
+  vue: "vue",
+  angular: "angular",
+  cli: "cli",
+  mcp: "mcp",
+};
 export const nameOf = (key) => "@qubix-editor/" + key;
 export const read = (path) => JSON.parse(readFileSync(path, "utf8"));
 export const write = (path, value) => writeFileSync(path, JSON.stringify(value, null, 2) + "\n");
@@ -39,7 +49,10 @@ export function prepare(version) {
     assert.equal(pkg.name, nameOf(key));
     assert(!pkg.private && pkg.publishConfig?.access === "public");
     pkg.version = version;
-    if (key === "editor") pkg.dependencies[nameOf("locale")] = version;
+    for (const deps of [pkg.dependencies, pkg.devDependencies]) {
+      for (const internal of Object.keys(packages).map(nameOf))
+        if (Object.hasOwn(deps ?? {}, internal)) deps[internal] = version;
+    }
     write(path, pkg);
   }
 }

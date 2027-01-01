@@ -102,7 +102,7 @@ test("resume after editor and skip a completed release", async () => {
   assert.deepEqual(calls, ["locale", "editor"]);
   await publishAll(manifest, env, services);
   await publishAll(manifest, env, services);
-  assert.deepEqual(calls, ["locale", "editor", "cli", "mcp"]);
+  assert.deepEqual(calls, keys);
 });
 test("preflight blocks every upload on registry or archive errors", async () => {
   for (const change of [

@@ -25,6 +25,7 @@ try {
   const cwd = install(
     archive("locale"),
     archive("editor"),
+    archive("react"),
     archive("cli"),
     "react@19",
     "react-dom@19",
@@ -46,7 +47,36 @@ try {
         "import * as p" + i + ' from "@qubix-editor/' + key + '"; console.log(p' + i + ");",
     )
     .join("\n");
-  writeFileSync(cwd + "/consumer.ts", source);
+  writeFileSync(cwd + "/consumer.ts", source + '\nexport * from "@qubix-editor/react/runtime";');
+  for (const adapter of ["vue", "angular"]) {
+    const peers =
+      adapter === "vue"
+        ? ["vue@3.5"]
+        : ["@angular/core@20.3", "@angular/common@20.3", "@angular/platform-browser@20.3"];
+    const app = install(...["locale", "core", "overlay", adapter].map(archive), "zod@4", ...peers);
+    for (const entry of ["runtime", "renderer"]) {
+      const result = await build({
+        absWorkingDir: app,
+        stdin: {
+          contents: 'export * from "@qubix-editor/' + adapter + "/" + entry + '";',
+          resolveDir: app,
+        },
+        bundle: true,
+        format: "esm",
+        splitting: true,
+        outdir: "out",
+        write: false,
+        metafile: true,
+      });
+      const inputs = Object.keys(result.metafile.inputs);
+      assert.equal(
+        inputs.some((path) => path.includes("@qubix-editor/overlay/")),
+        entry === "runtime",
+        adapter + " " + entry,
+      );
+      assert(!inputs.some((path) => path.includes("node_modules/react/")), adapter);
+    }
+  }
   execFileSync(
     resolve("node_modules/.bin/tsc"),
     [
@@ -109,7 +139,7 @@ try {
   } finally {
     await client.close();
   }
-  console.log("Verified all four installed packages", version);
+  console.log("Verified all nine installed packages", version);
 } finally {
   for (const dir of dirs) rmSync(dir, { recursive: true, force: true });
 }

@@ -76,3 +76,20 @@ test("commit subjects cannot inject markdown links, images or mentions", () => {
   const text = notes(change("fix: [read](https://example.org) ![image](x) @everyone <img>"));
   assert.doesNotMatch(text, /\[read\]\(|!\[image\]|@everyone|<img>/);
 });
+
+test("the first nine-package release retains the last complete legacy baseline", () => {
+  const versions = { "1.0.2": {}, "1.1.0": {} };
+  const registries = [...Array(4).fill(versions), ...Array(5).fill({})];
+  const tags = ["v1.1.0", "v1.0.2"];
+  assert.equal(previousTag("1.1.1", tags, registries), "v1.0.2");
+  assert.equal(previousTag("1.1.1", tags, Array(9).fill(versions)), "v1.1.0");
+  const text = render("1.1.0", "v1.0.2", [
+    change("feat: Render saved pages", [
+      "packages/vue/src/index.ts",
+      "packages/angular/src/index.ts",
+    ]),
+  ]);
+  assert.match(text, /Upgrading from 1\.0\.x[\s\S]*Vue · Angular[\s\S]*Render saved pages/);
+  assert.equal(text.match(/npmjs.com\/package\//g).length, 9);
+  assert(!notes().includes("Upgrading from"));
+});

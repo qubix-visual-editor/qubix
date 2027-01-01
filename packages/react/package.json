@@ -3,6 +3,12 @@
   "version": "1.0.0",
   "type": "module",
   "license": "Elastic-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/qubix-visual-editor/qubix.git",
+    "directory": "packages/react"
+  },
+  "homepage": "https://docs.qubix-editor.dev/guides/frameworks",
   "publishConfig": {
     "access": "public"
   },

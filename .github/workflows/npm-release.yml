@@ -54,8 +54,8 @@ jobs:
           test "$(yarn --version)" = 1.22.22
           yarn install --frozen-lockfile
           node --input-type=module -e 'import {identity,prepare} from "./scripts/npm-release/release.mjs"; prepare(identity(process.env).version)'
-          yarn turbo run build --force --filter=@qubix-editor/{locale,editor,cli,mcp}
-          yarn turbo run test:lint test:tsc test:code --filter=@qubix-editor/{locale,editor,cli,mcp}
+          yarn turbo run build --force --filter=@qubix-editor/{locale,editor,core,overlay,react,vue,angular,cli,mcp}
+          yarn turbo run test:lint test:tsc test:code --filter=@qubix-editor/{locale,editor,core,overlay,react,vue,angular,cli,mcp}
           yarn workspace @qubix-editor/editor test:package
       - name: Pack and test clean installs
         if: github.run_attempt == 1
@@ -100,7 +100,7 @@ jobs:
     needs: verify
     if: github.event_name == 'push' && vars.NPM_PUBLISH_ENABLED == 'true' && needs.verify.outputs.publish == 'true'
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 25
     permissions:
       contents: read
       id-token: write
@@ -153,7 +153,11 @@ jobs:
           test "v$(jq -r .version release/manifest.json)" = "$tag"
           test "$(gh api "repos/$GH_REPO/commits/$tag" --jq .sha)" = "$GITHUB_SHA"
           if ! gh release view "$tag" > /dev/null 2>&1; then
-            gh release create "$tag" --verify-tag --title "Qubix $tag" --notes-file release/notes.md
+            title="Qubix $tag"
+            if [[ "$tag" == v1.1.0 ]]; then
+              title="Qubix 1.1.0 — Native React, Vue & Angular Support"
+            fi
+            gh release create "$tag" --verify-tag --title "$title" --notes-file release/notes.md
           fi
           gh release view "$tag" --json isDraft,isPrerelease,tagName,url |
             jq -er --arg tag "$tag" 'select(.tagName == $tag and (.isDraft or .isPrerelease | not)) | .url' >> "$GITHUB_STEP_SUMMARY"

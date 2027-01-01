@@ -26,7 +26,7 @@ Open two demos and launch the editor in both. Change the rich text in one tab an
 
 For public routes, `createRendererFromCatalog({ catalog })` returns `validateConfig` and `renderPage`. Import it and `builtInCatalog` from `@qubix-editor/react/runtime`, `@qubix-editor/vue/renderer` or `@qubix-editor/angular/renderer`. The two `/renderer` entries omit the editor launcher and overlay.
 
-See the [framework guide](./apps/docs/guides/frameworks.md), [published page examples](https://docs.qubix-editor.dev/guides/page-runtime.html#basic-usage) and [collaboration setup](./apps/docs/guides/collaboration.md). Use workspace builds until your adapter is published. To scaffold a block, run `npx @qubix-editor/cli create block Hero --framework vue` with `react`, `vue` or `angular`.
+See the [framework guide](./apps/docs/guides/frameworks.md), [published page examples](https://docs.qubix-editor.dev/guides/page-runtime.html#basic-usage) and [collaboration setup](./apps/docs/guides/collaboration.md). To scaffold a block, run `npx @qubix-editor/cli create block Hero --framework vue` with `react`, `vue` or `angular`.
 
 ### Run the demos locally
 
