@@ -1,0 +1,69 @@
+{
+  "name": "@qubix-editor/vue",
+  "version": "1.0.0",
+  "type": "module",
+  "license": "Elastic-2.0",
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    "./core": {
+      "types": "./dist/core.d.ts",
+      "import": "./dist/core.js"
+    },
+    "./catalog": {
+      "types": "./dist/catalog.d.ts",
+      "import": "./dist/catalog.js"
+    },
+    "./integration": {
+      "types": "./dist/integration.d.ts",
+      "import": "./dist/integration.js"
+    },
+    "./renderer": {
+      "types": "./dist/published.d.ts",
+      "import": "./dist/published.js"
+    },
+    "./runtime": {
+      "types": "./dist/runtime.d.ts",
+      "import": "./dist/runtime.js"
+    },
+    "./editor": {
+      "types": "./dist/editor.d.ts",
+      "import": "./dist/editor.js"
+    },
+    "./validation": {
+      "types": "./dist/validation.d.ts",
+      "import": "./dist/validation.js"
+    },
+    "./schema": {
+      "types": "./dist/schema.d.ts",
+      "import": "./dist/schema.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test:lint": "eslint . && prettier --check package.json eslint.config.mjs src tsconfig.json",
+    "format": "eslint . --fix && prettier --write package.json eslint.config.mjs src tsconfig.json"
+  },
+  "dependencies": {
+    "@qubix-editor/core": "1.0.0",
+    "@qubix-editor/overlay": "1.0.0"
+  },
+  "peerDependencies": {
+    "vue": "^3.5.0"
+  },
+  "devDependencies": {
+    "vue": "^3.5.0",
+    "typescript": "~5.9.3",
+    "eslint": "^9.39.1",
+    "prettier": "^3.7.4"
+  },
+  "sideEffects": [
+    "**/*.css",
+    "./dist/runtime.js",
+    "./dist/published.js"
+  ]
+}
