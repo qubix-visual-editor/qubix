@@ -1,6 +1,6 @@
 # Qubix
 
-**A visual editor for React with real-time collaboration.** Turn your React components into editable blocks. Writers can drag sections into place and edit the same paragraph together. Your app controls access, saves the page as JSON and renders the published version.
+**A visual editor for React, Vue and Angular with real-time collaboration.** Turn your components into editable blocks. Writers can drag sections into place and edit the same paragraph together. Your app controls access, saves the page as JSON and renders the published version.
 
 [Try the editor](https://qubix-editor.dev/) · [Quick start](https://docs.qubix-editor.dev/overview/getting-started.html) · [Watch collaboration](https://qubix-editor.dev/#collaboration) · [Edit through MCP](https://docs.qubix-editor.dev/guides/mcp.html) · [Self-host the server](./apps/self-hosted/README.md) · [API reference](https://docs.qubix-editor.dev/api/runtime.html) · [npm](https://www.npmjs.com/package/@qubix-editor/editor)
 
@@ -10,7 +10,31 @@
   <img src="./.github/assets/03-drag-and-drop.gif" width="720" alt="Dragging a block from the Qubix catalog onto the page. The surrounding blocks move to preview where it will land." />
 </p>
 
-## Quick start
+## Try the same page in three frameworks
+
+[React](https://qubix-editor.dev/react/) · [Vue](https://qubix-editor.dev/vue/) · [Angular](https://qubix-editor.dev/angular/)
+
+Open two demos and launch the editor in both. Change the rich text in one tab and watch it update in the other. The three demos share a public room when configured. The page resets after the last participant leaves. Use sample content only.
+
+| Host | Import `createQubix` and `builtInCatalog` from | Demo source |
+| --- | --- | --- |
+| React | `@qubix-editor/react/runtime` | [React](apps/website/src/frameworks/react.tsx) |
+| Vue | `@qubix-editor/vue/runtime` | [Vue](apps/website/src/frameworks/vue.ts) |
+| Angular | `@qubix-editor/angular/runtime` | [Angular](apps/website/src/frameworks/angular.ts) |
+
+`const qubix = createQubix({ catalog: builtInCatalog })` registers Box, Text, RichText and Image. Render the same JSON with your framework’s page component, including during SSR. Mount the editor in the browser for authors. Vue and Angular load the editor as a Web Component and require no React packages in your app. Existing `@qubix-editor/editor` imports keep working.
+
+For public routes, `createRendererFromCatalog({ catalog })` returns `validateConfig` and `renderPage`. Import it and `builtInCatalog` from `@qubix-editor/react/runtime`, `@qubix-editor/vue/renderer` or `@qubix-editor/angular/renderer`. The two `/renderer` entries omit the editor launcher and overlay.
+
+See the [framework guide](./apps/docs/guides/frameworks.md), [published page examples](https://docs.qubix-editor.dev/guides/page-runtime.html#basic-usage) and [collaboration setup](./apps/docs/guides/collaboration.md). Use workspace builds until your adapter is published. To scaffold a block, run `npx @qubix-editor/cli create block Hero --framework vue` with `react`, `vue` or `angular`.
+
+### Run the demos locally
+
+With the realtime server workspace available, run `yarn workspace website dev:demo` and visit `http://127.0.0.1:5175/vue/`. Switch frameworks in a second tab. The local Free server allows two participants in one active room. The homepage uses a separate room.
+
+For a website build, set the GitHub Actions variable `VITE_FRAMEWORKS_TOKEN` to a public demo token restricted to the `frameworks` room and the website origin. Set `VITE_COLLAB_ENDPOINT` for a custom server. Never embed an admin key. Without the token the demos work locally in each tab. To test a running local demo, use `QUBIX_DEMO_URL=http://127.0.0.1:5175 yarn test:frameworks`.
+
+## Quick start for React
 
 In a React 18+ application, install the editor and Zod.
 
@@ -59,7 +83,7 @@ The editor supplies `api`. Everyone in the same project and room sees the shared
 
 ## Self-host collaboration
 
-Run the collaboration server alongside your React app with Docker Compose on Linux AMD64 or ARM64. Free supports one room with two people. A Pro key enables configurable limits and optional LiveKit voice. Your app keeps responsibility for saving documents.
+Run the collaboration server alongside your app with Docker Compose on Linux AMD64 or ARM64. Free supports one room with two people. A Pro key enables configurable limits and optional LiveKit voice. Your app keeps responsibility for saving documents.
 
 1. Download the server ZIP and `SHA256SUMS` from the same [Qubix Server release](https://github.com/qubix-visual-editor/qubix/releases). The ZIP includes the configuration. Docker Compose downloads the [prebuilt server image](https://github.com/orgs/qubix-visual-editor/packages/container/package/qubix-server) automatically.
 2. Follow the [setup guide](./apps/self-hosted/README.md) to create a private `.env` and start the server on `127.0.0.1:1234`.
@@ -165,6 +189,11 @@ For server-side updates, [Editor Core](./apps/docs/api/core.md) runs document co
 
 | Package or app | Purpose |
 | --- | --- |
+| [`@qubix-editor/react`](./packages/react) | React entry points compatible with the original package |
+| [`@qubix-editor/vue`](./packages/vue) | Vue page renderer, blocks and editor controls |
+| [`@qubix-editor/angular`](./packages/angular) | Angular page renderer, blocks and editor controls |
+| [`@qubix-editor/core`](./packages/core) | Shared document, validation, catalog and commands |
+| [`@qubix-editor/overlay`](./packages/overlay) | Standalone editor Web Component |
 | [`@qubix-editor/editor`](./packages/qubix) | Visual editor, page renderer, block catalog and document core |
 | [`@qubix-editor/realtime-client`](./packages/realtime-client) | React component for shared editing, cursors and participants |
 | [`@qubix-editor/mcp`](./packages/mcp) | Local MCP server for live edits in a collaboration room |

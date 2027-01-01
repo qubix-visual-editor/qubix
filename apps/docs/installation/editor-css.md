@@ -5,6 +5,10 @@ description: Overlay styles ship with @qubix-editor/editor/editor. Built-in Box 
 
 # Editor CSS
 
+Vue imports block styles through its runtime. Angular embeds them in `QubixPage`. See [CSS in an SSR build](/guides/frameworks#css-in-a-vite-ssr-build) for React and Vue.
+
+## React
+
 Importing `@qubix-editor/editor/editor` injects overlay styles and built-in Box CSS. Importing `@qubix-editor/editor/runtime` injects built-in Box CSS for published pages.
 
 Host apps do not import a separate editor stylesheet.

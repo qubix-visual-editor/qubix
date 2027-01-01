@@ -1,12 +1,13 @@
 # Qubix
 
-> Embed a visual editor in a React page. Writers change live components; the host stores the page as JSON. The same catalog can drive server automation without React. Optional collaboration lets several people edit one document together.
+> Render the same page JSON with native React, Vue or Angular components on the server and in the browser. Visual editing runs in the browser. Writers change live components; the host stores the page as JSON. The same catalog can drive server automation without React. Optional collaboration lets several people edit one document together.
 
 The host application controls permissions, persistence and publishing.
 
 Choose a catalog based on where the code runs.
 
-- React only: `defineBlock` from `/runtime` with `component`, then `createQubix`.
+- [React, Vue, Angular and SSR](https://docs.qubix-editor.dev/guides/frameworks)
+- Native components: `defineBlock` from `/runtime` with `component`, then `createQubix`.
 - Server Core: data-only `defineBlock` in `catalog.ts`, `createEditorCore` in `server.ts`, `withCatalogComponents` in `runtime.tsx`.
 
 Standard fields (`field.text`, `field.select`, `field.color`, `field.list`, …) work without custom UI. Custom fields and `withCatalogProps` are optional. Use `withCatalogProps` only to extend an existing definition.

@@ -1,104 +1,71 @@
 ---
-description: Embed a visual editor in a React page. Define a catalog, store the page as JSON, then render or edit it with Qubix.
+description: Render one Qubix page document in React, Vue or Angular on the server and in the browser. Enable visual editing for authors.
 ---
 
-# Introduction
+# Qubix for React, Vue and Angular
 
-Qubix is an embeddable visual editor for a React page. Writers change live components in place. Your app owns the page JSON, permissions and publishing.
+Qubix stores a page as JSON. **Render it on the server or in the browser** with your framework’s own components. **Editing runs in the browser** and loads on demand for authors.
 
 <div class="intro-actions">
 
-[Quick start →](/overview/getting-started) [Explore the API](/api/runtime) [Edit through MCP](/guides/mcp) [Self-host collaboration](/self-hosted/setup)
+[Quick start →](/overview/getting-started) [Frameworks & SSR](/guides/frameworks)
 
 </div>
 
-## How it works
+## Try the editor
 
-1. **Define a catalog.** List the block types writers can insert and the fields they can edit.
-2. **Store the page.** Keep block order, content and layout in JSON. Your app decides when to save or publish it.
-3. **Render and edit.** The same runtime draws the page for readers. The editor loads when a writer opens it.
+<!--@include: @/snippets/framework-demos.md-->
 
-## Make the three pieces
+## One document, three renderers
 
-These snippets follow one path: define a catalog, create a runtime, then open the editor or render the published page.
+A page saved in Vue can open in Angular or React. The JSON contains block types, content and layout. Each app registers a native component for every type it uses. Box, Text, RichText and Image come with all three adapters.
 
-### Catalog
+`qubix` is a local variable. You create it with `createQubix({ catalog: builtInCatalog })`. The catalog supplies the components. The document below supplies the text “Hello!”. Replace the object passed to `validateConfig` with your saved JSON.
 
-A catalog describes each block type and its editable fields. In a React-only app, pass the component on `defineBlock` from `/runtime`.
+<!--@include: @/snippets/published-page.md-->
 
-`Hero` is a normal React component. Qubix passes the field values from the catalog as props.
+For a public route in any of the three frameworks, you can also [call `renderPage` directly](/guides/page-runtime#basic-usage) with `createRendererFromCatalog`.
 
-```tsx
-export function Hero({ title }: { title: string }) {
-  return <h1>{title}</h1>;
-}
+The renderer produces HTML without the inspector or editing toolbar. After hydration, the browser measures the container and handles links, actions and modals. Vue and Angular sites do not need to install React.
+
+## Enable editing for authors
+
+Keep the runtime above. Start `draft` with `page` using React `useState`, Vue `shallowRef` or Angular `signal`. In Vue, take `Editor` from `qubix`. In Angular, add `QubixEditor` from the same runtime import to the component imports. See [the complete setup](/overview/getting-started#minimal-working-example). Your app supplies `save` and `publish` and checks permissions on the server.
+
+::: code-group
+
+```tsx [React]
+<qubix.Page config={draft} onChange={setDraft}>
+  {canEdit && <qubix.Editor onSave={save} onPublish={publish} />}
+</qubix.Page>
 ```
 
-```tsx
-import {
-  createQubix,
-  defineBlock,
-  defineCatalog,
-} from "@qubix-editor/editor/runtime";
-import { field } from "@qubix-editor/editor/schema";
-
-import { Hero } from "./Hero";
-
-const catalog = defineCatalog([
-  defineBlock({
-    type: "hero",
-    name: "Hero",
-    component: Hero,
-    props: {
-      title: field.text({ label: "Title", default: "Hello world" }),
-    },
-  }),
-]);
-
-const qubix = createQubix({ catalog });
+```vue [Vue]
+<Page v-model:config="draft">
+  <Editor v-if="canEdit" :on-save="save" :on-publish="publish" />
+</Page>
 ```
 
-If Node.js also updates the same JSON, keep definitions in `/catalog` and attach components later. See [Catalog & custom blocks](/guides/catalog).
-
-### Editor
-
-`qubix.validateConfig` fills missing `version` and `modals`. `qubix.createBlock("hero")` uses the catalog defaults, including `title: "Hello world"`. Pass the validated page and its state setter to `qubix.Page`. Mount `qubix.Editor` for writers. Check permissions on the server before saving.
-
-```tsx
-import { useState } from "react";
-
-const initial = qubix.validateConfig({
-  blocks: [qubix.createBlock("hero")],
-});
-
-export default function App() {
-  const [page, setPage] = useState(initial.success ? initial.data : undefined);
-  if (!page) return null;
-  return (
-    <qubix.Page config={page} onChange={setPage}>
-      <qubix.Editor />
-    </qubix.Page>
-  );
-}
+```html [Angular]
+<qubix-page [runtime]="qubix" [config]="draft()" (configChange)="draft.set($event)">
+  @if (canEdit) {
+    <qubix-editor-controls [onSave]="save" [onPublish]="publish" />
+  }
+</qubix-page>
 ```
 
-An empty page is `{ blocks: [] }`. See [Page config JSON](/guides/page-config).
+:::
 
-`@qubix-editor/editor/runtime` injects built-in Box CSS. Opening `qubix.Editor` loads overlay styles. The package supplies those styles. See [Editor CSS](/installation/editor-css).
+## Where each part runs
 
-See [Editor runtime](/guides/editor-runtime).
+| Task | Server | Browser |
+| --- | --- | --- |
+| Validate or update page JSON with `@qubix-editor/core` | Yes | Yes |
+| Render the published page with native blocks | HTML via SSR | Client render or hydration |
+| Measure the container, open a dialog or run an action | — | Yes |
+| Select, drag, edit rich text and undo changes | — | On demand |
 
-### Renderer
-
-Published pages use the same runtime. Pass the same validated `page` config. Omit `onChange` and the editor.
-
-```tsx
-<qubix.Page config={page} />
-```
-
-Public routes that need `actions` or a standalone renderer can use `createRendererFromCatalog`. See [Page runtime](/guides/page-runtime).
-
-The [quick start](/overview/getting-started) includes install, built-in blocks and a working first page.
+Start with [installation and a working page](/overview/getting-started). For server rendering, see [SSR setup and CSS handling](/guides/frameworks#server-rendering). Existing React projects can keep `@qubix-editor/editor/*` imports.
 
 ## Optional next
 

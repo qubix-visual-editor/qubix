@@ -1,6 +1,34 @@
 # Packages & peer dependencies
 
-## Main package
+## Choose a framework
+
+Install one adapter for the host app. These examples target the workspace packages. Use local builds until the corresponding versions are released.
+
+::: code-group
+
+```bash [React]
+npm install @qubix-editor/react zod@^4.1.5
+```
+
+```bash [Vue]
+npm install @qubix-editor/vue zod@^4.1.5
+```
+
+```bash [Angular]
+npm install @qubix-editor/angular zod@^4.1.5
+```
+
+:::
+
+| Adapter | Framework peers |
+| --- | --- |
+| `@qubix-editor/react` | React and React DOM 18+ |
+| `@qubix-editor/vue` | Vue 3.5.x or later 3.x |
+| `@qubix-editor/angular` | Angular core, common and platform-browser 20.3.x |
+
+The shared schema uses Zod `^4.1.5`. Vue and Angular do not require React peers. The self-contained editing overlay includes its own React runtime. See [framework examples and SSR](/guides/frameworks).
+
+## Existing React package
 
 ```bash
 npm install @qubix-editor/editor
@@ -10,7 +38,7 @@ Published on npm as [`@qubix-editor/editor`](https://www.npmjs.com/package/@qubi
 
 ## Required peer dependencies
 
-Install these in your host app:
+For `@qubix-editor/editor` and `@qubix-editor/react`, install these peers in the React app.
 
 | Package | Purpose |
 | --- | --- |

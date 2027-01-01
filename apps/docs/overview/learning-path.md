@@ -1,6 +1,6 @@
 # Learning path
 
-Recommended reading order for integrating Qubix into a React app. You can follow it top to bottom or jump to a section that matches your current task.
+Start with [React, Vue and Angular](/guides/frameworks) for native components and server rendering. The detailed guides below use React for most examples.
 
 ## 1. Understand the model
 

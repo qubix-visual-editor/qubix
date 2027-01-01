@@ -7,7 +7,13 @@ description: Production-style Qubix integration with marketing sections as edita
 
 The website app (`apps/website`) demonstrates a production-style integration with marketing sections as editable blocks.
 
-## What it demonstrates
+## Framework demos
+
+<!--@include: @/snippets/framework-demos.md-->
+
+Run `yarn workspace website dev:demo` from the repository root to start the site and a temporary collaboration server. Open [React](http://127.0.0.1:5175/react/), [Vue](http://127.0.0.1:5175/vue/) or [Angular](http://127.0.0.1:5175/angular/). The landing page uses a separate room.
+
+## What the landing page demonstrates
 
 - Live editor demo embedded in the marketing site
 - Tailwind + SCSS hybrid styling that follows the named `qubix` page container
@@ -19,7 +25,7 @@ The website app (`apps/website`) demonstrates a production-style integration wit
 - Temporary edits held in React state for one session
 - Feature videos for inline editing, drag and drop, grouping, styling, collaboration and MCP
 
-## Run locally
+## Run the landing page locally
 
 From the monorepo root:
 
