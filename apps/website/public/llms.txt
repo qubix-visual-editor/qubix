@@ -1,8 +1,10 @@
 # Qubix
 
-> Qubix embeds a visual editor in a React page. Developers register components as blocks, writers edit them on the page, and the host application stores and publishes the resulting JSON.
+> Qubix renders JSON pages with React, Vue or Angular, including server-side rendering. The visual editor runs in the browser. Developers register components as blocks, writers edit them on the page, and the host application stores and publishes the resulting JSON.
 
 ## Explore Qubix
+
+- Framework demos in one room — [React](https://qubix-editor.dev/react/) · [Vue](https://qubix-editor.dev/vue/) · [Angular](https://qubix-editor.dev/angular/)
 
 - [Live editor](https://qubix-editor.dev/): choose Start for free to edit the homepage. Closing the demo restores the original page.
 - [Website walkthrough](https://docs.qubix-editor.dev/examples/website-demo): see how the demo registers blocks and manages temporary edits.

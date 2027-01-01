@@ -41,7 +41,7 @@ export const landingCatalog = defineCatalog([
   defineBlock({
     type: "landingArchitecture",
     name: "Architecture",
-    description: "How the React page and headless editor core work together",
+    description: "How native renderers and the editor core work together",
     layerIcon: <span aria-hidden>{"</>"}</span>,
     getLayerName: (block) => String(block.props.heading || "Architecture"),
     component: ArchitectureSection,

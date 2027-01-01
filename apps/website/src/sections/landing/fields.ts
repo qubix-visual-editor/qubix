@@ -59,12 +59,12 @@ export const introFields = {
     getOptionLabel: optionLabel,
     default: [demoButton, { label: "Read the docs", href: { href: LINKS.docs }, style: "link" }],
   }),
-  heading: text("Headline", "The visual editor for"),
-  highlight: text("Highlight", "your React app"),
+  heading: text("Headline", "One visual editor for"),
+  highlight: text("Highlight", "three frameworks"),
   description: field.textarea({
     label: "Description",
     default:
-      "Edit text, move blocks and style pages with your own React components. The free editor works out of the box without a token, license key or collaboration server.",
+      "Build pages with your own React, Vue or Angular components. Edit together in the browser, then render the same JSON on the server or the client.",
   }),
 };
 
@@ -84,9 +84,9 @@ export const featureFields = {
 export const architectureFields = {
   heading: text("Heading", "One core, two ways to edit"),
   page: field.textarea({
-    label: "React page",
+    label: "Page renderer",
     default:
-      "Qubix renders your React components from a JSON page. The visual editor loads when you open it.",
+      "React, Vue and Angular render the same JSON with native components. The visual editor loads when you open it.",
   }),
   core: field.textarea({
     label: "Editor core",
@@ -123,7 +123,7 @@ const defaultLinks = [
 export const footerFields = {
   message: field.text({
     label: "Footer message",
-    default: "A visual editor for building pages with your own React components.",
+    default: "A visual editor for building pages with React, Vue and Angular.",
   }),
   links: field.list({
     label: "Footer links",

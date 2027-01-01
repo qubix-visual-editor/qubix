@@ -271,3 +271,39 @@
 .editor-install a:hover {
   text-decoration: underline;
 }
+
+.framework-demos {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 24px;
+  font-size: 14px;
+  color: #656369;
+}
+.framework-demos button {
+  padding: 8px 15px;
+  border: 1px solid #dedde3;
+  color: var(--ink);
+  border-radius: 24px;
+  font-weight: 600;
+  background: white;
+  cursor: pointer;
+}
+.framework-demos button:hover {
+  border-color: #ab98e9;
+}
+.framework-demos button[aria-pressed="true"] {
+  color: #5132a3;
+  background: #eee9ff;
+  border-color: #bfb0f4;
+}
+.framework-demos a {
+  color: #5132a3;
+  font-weight: 650;
+  padding: 8px;
+}
+.framework-demos a:hover {
+  text-decoration: underline;
+}

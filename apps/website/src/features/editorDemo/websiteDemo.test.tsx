@@ -1,10 +1,10 @@
 // @vitest-environment happy-dom
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { SharedDemoContext, useDemoSession } from "./useDemoSession";
 import { websiteDemoPageConfig } from "./demoPageConfig";
 import { renderHook, act } from "@testing-library/react";
-import { version } from "../../../../../packages/qubix/package.json";
+import { version } from "../../../../../packages/react/package.json";
 import { qubix } from "./websiteRuntime";
 
 afterEach(() => {
@@ -47,11 +47,30 @@ it("offers one-click shared editing only when configured and shows the installed
 
   expect(screen.queryByText("Edit together")).toBeNull();
   expect(screen.getByText("v" + version).getAttribute("href")).toContain(
-    "npmjs.com/package/@qubix-editor/editor",
+    "npmjs.com/package/@qubix-editor/react",
   );
   view.rerender(<SharedDemoContext.Provider value={launch}>{page}</SharedDemoContext.Provider>);
   fireEvent.click(screen.getByText("Edit together"));
   expect(launch).toHaveBeenCalledOnce();
+});
+
+it("keeps the demo, install command and package link in sync", () => {
+  render(<qubix.Page config={websiteDemoPageConfig} />);
+
+  const picker = within(screen.getByRole("group", { name: "Choose a framework" }));
+
+  for (const name of ["React", "Vue", "Angular"]) {
+    const button = picker.getByRole("button", { name });
+    const adapter = name.toLowerCase();
+
+    fireEvent.click(button);
+    expect(button.getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByText(`Open ${name} demo →`).getAttribute("href")).toBe(`/${adapter}/`);
+    expect(screen.getByText(`npm install @qubix-editor/${adapter} zod@^4.1.5`)).toBeTruthy();
+    expect(screen.getByTitle("Adapter version").getAttribute("href")).toBe(
+      `https://www.npmjs.com/package/@qubix-editor/${adapter}`,
+    );
+  }
 });
 
 it("bypasses the tour only for shared editing and resets on close", () => {

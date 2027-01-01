@@ -67,7 +67,7 @@ it("keeps header buttons in menu order and independent from the intro buttons", 
   fireEvent.click(toggle);
   expect(toggle.getAttribute("aria-expanded")).toBe("true");
 
-  const links = screen.getByRole("navigation").querySelectorAll("a");
+  const links = screen.getByRole("navigation", { name: "Main" }).querySelectorAll("a");
 
   expect(Array.from(links, (link) => link.textContent)).toEqual(["Overview", "Support", "Learn"]);
   expect(links[1].getAttribute("href")).toBe("modal://help");

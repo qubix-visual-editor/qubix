@@ -4,14 +4,18 @@ import { MousePointer2 } from "lucide-react";
 
 import inlineEditingVideo from "../../assets/demos/01-inline-editing.mp4";
 
-import { useContext } from "react";
-import { version } from "../../../../../packages/qubix/package.json";
-import { INSTALL_COMMAND, LINKS } from "../../lib/links";
+import { useContext, useState } from "react";
+import { version as reactVersion } from "../../../../../packages/react/package.json";
+import { version as vueVersion } from "../../../../../packages/vue/package.json";
+import { version as angularVersion } from "../../../../../packages/angular/package.json";
+
 import { SharedDemoContext } from "../../features/editorDemo/useDemoSession";
 import { DemoVideo } from "./DemoVideo";
 import type { IntroProps } from "./fields";
 import { IntroLinks } from "./LandingActions";
 import { Navigation } from "./Navigation";
+
+const versions = { React: reactVersion, Vue: vueVersion, Angular: angularVersion };
 
 export function IntroSection({
   menu,
@@ -23,6 +27,8 @@ export function IntroSection({
   layout,
   className,
 }: IntroProps) {
+  const [framework, setFramework] = useState<keyof typeof versions>("React");
+  const adapter = framework.toLowerCase();
   const shared = useContext(SharedDemoContext);
 
   return (
@@ -55,10 +61,26 @@ export function IntroSection({
             </button>
           )}
         </div>
+        <div className="framework-demos" role="group" aria-label="Choose a framework">
+          {(Object.keys(versions) as (keyof typeof versions)[]).map((name) => (
+            <button
+              type="button"
+              key={name}
+              aria-pressed={name === framework}
+              onClick={() => setFramework(name)}
+            >
+              {name}
+            </button>
+          ))}
+          <a href={`/${adapter}/`}>Open {framework} demo →</a>
+        </div>
         <div className="editor-install">
-          <code>{INSTALL_COMMAND}</code>
-          <a href={LINKS.npm} title="Editor version used on this site">
-            v{version}
+          <code>npm install @qubix-editor/{adapter} zod@^4.1.5</code>
+          <a
+            href={`https://www.npmjs.com/package/@qubix-editor/${adapter}`}
+            title="Adapter version"
+          >
+            v{versions[framework]}
           </a>
         </div>
       </div>

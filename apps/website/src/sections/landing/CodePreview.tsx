@@ -1,10 +1,7 @@
-import { Braces, CodeXml } from "lucide-react";
 import { useState } from "react";
 
 const examples = {
-  "Page.tsx": {
-    icon: CodeXml,
-    language: "React",
+  React: {
     code: (
       <>
         <span>{"<qubix.Page"}</span>
@@ -13,9 +10,23 @@ const examples = {
       </>
     ),
   },
-  "Core.ts": {
-    icon: Braces,
-    language: "Node.js",
+  Vue: {
+    code: (
+      <span>{`<Page v-model:config="page">
+  <Editor />
+</Page>`}</span>
+    ),
+  },
+  Angular: {
+    code: (
+      <span>{`<qubix-page
+  [runtime]="qubix"
+  [(config)]="page">
+  <qubix-editor-controls />
+</qubix-page>`}</span>
+    ),
+  },
+  "Node.js": {
     code: (
       <>
         <b>const</b>
@@ -37,15 +48,13 @@ const examples = {
 type ExampleName = keyof typeof examples;
 
 export function CodePreview() {
-  const [selected, setSelected] = useState<ExampleName>("Page.tsx");
+  const [selected, setSelected] = useState<ExampleName>("React");
   const example = examples[selected];
 
   return (
     <div className="code-preview">
       <div className="code-files" role="group" aria-label="Code example">
         {(Object.keys(examples) as ExampleName[]).map((name) => {
-          const Icon = examples[name].icon;
-
           return (
             <button
               key={name}
@@ -53,12 +62,10 @@ export function CodePreview() {
               aria-pressed={selected === name}
               onClick={() => setSelected(name)}
             >
-              <Icon size={16} />
               {name}
             </button>
           );
         })}
-        <span>{example.language}</span>
       </div>
 
       <pre aria-live="polite">
