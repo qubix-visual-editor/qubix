@@ -24,15 +24,18 @@
     "qubix": "node packages/cli/dist/index.js",
     "build": "turbo run build",
     "analyze": "turbo run analyze",
-    "test:lint": "turbo run test:lint",
+    "test:lint": "turbo run test:lint && cd tests/frameworks && eslint . && prettier --check \"*.{js,mjs,ts,html}\"",
     "test:tsc": "turbo run test:tsc",
     "test:code": "turbo run test:code",
+    "test:frameworks": "turbo run build --filter=@qubix-editor/vue --filter=@qubix-editor/angular --filter=@qubix-editor/react && node tests/frameworks/run.mjs",
     "test:integration": "yarn workspace @qubix-editor/mcp test:integration",
-    "format": "turbo run format"
+    "format": "turbo run format && cd tests/frameworks && eslint . --fix && prettier --write \"*.{js,mjs,ts,html}\""
   },
   "devDependencies": {
     "rollup-plugin-visualizer": "6.0.11",
-    "turbo": "^2.3.3"
+    "turbo": "^2.3.3",
+    "eslint": "^9.39.1",
+    "prettier": "^3.7.4"
   },
   "engines": {
     "node": ">=18"
