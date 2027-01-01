@@ -6,6 +6,7 @@ function renderStylesImport(blockName: string, style: StyleVariant): string {
   }
 
   const extension = style === "scss" ? "scss" : "css";
+
   return `import styles from "./${blockName}.module.${extension}";\n`;
 }
 

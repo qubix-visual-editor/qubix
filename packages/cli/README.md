@@ -1,13 +1,27 @@
 # @qubix-editor/cli
 
-Command-line tools for [Qubix](https://github.com/qubix-visual-editor/qubix) projects. Scaffolds custom editor blocks that work with `@qubix-editor/editor`.
+Generate a custom React, Vue or Angular block in an existing app. The CLI reads the nearest `package.json`. It selects Vue or Angular when only that framework is detected. Mixed and unknown projects default to React. Use `--framework` to choose explicitly.
 
-This package is separate from `@qubix-editor/editor`. Install the editor in your app for runtime; use the CLI only at dev time to generate block files.
+```bash
+npx @qubix-editor/cli create block Hero --framework react --style css
+npx @qubix-editor/cli create block Hero --framework vue --style css
+npx @qubix-editor/cli create block Hero --framework angular --style css
+```
+
+Each command creates `Hero.config.ts`, a native component and a stylesheet. The CLI prints the matching `defineBlock` registration snippet. Register the component in the catalog you pass to `createQubix`.
+
+| Target | Component | Root bindings | Runtime package |
+| --- | --- | --- | --- |
+| React | `Hero.tsx` | `getQubixRootProps` | `@qubix-editor/editor` |
+| Vue | `Hero.vue` | `v-bind="props.rootProps"` | `@qubix-editor/vue` |
+| Angular | `Hero.component.ts` | `[qubixRoot]="rootProps()"` | `@qubix-editor/angular` |
+
+Vue and Angular scope `Hero.css` or `Hero.scss` to the component. Tailwind skips the stylesheet. The editor supplies root props for selection and layout.
 
 ## Requirements
 
 - Node.js 18+
-- `@qubix-editor/editor` in the project where generated blocks will live
+- The corresponding runtime package in your app
 
 ## Installation
 
@@ -54,13 +68,14 @@ When the block name is passed on the command line, default fields (`heading`, `d
 
 | Flag | Description |
 |------|-------------|
+| `--framework <name>` | `react`, `vue` or `angular` |
 | `-s, --style <style>` | `scss`, `css`, or `tailwind` (default: `scss`) |
 | `-o, --output <dir>` | Output directory (default: `./src/blocks`) |
 | `--node-type <type>` | Catalog node type, e.g. `docFeatureGridSection` |
 | `--dry-run` | Print generated files without writing |
 | `-f, --force` | Overwrite an existing block directory |
 
-## Generated output
+## React output
 
 The CLI scaffolds a **minimal leaf section** with `text` / `textarea` fields only. Add richer field types (`list`, `select`, `url`, …) or container patterns manually — see the editor field schema docs and the sandbox custom blocks.
 
@@ -137,7 +152,7 @@ const mode = useDevice();
 
 For responsive **props** (different values per device in the schema), use tuple defaults with `getValueForMode()` — see `PrimaryButton` in the sandbox for a `field.select` example.
 
-## Register the block
+## Register the React block
 
 The CLI prints a catalog snippet after generation. Wire the block into your app manually:
 

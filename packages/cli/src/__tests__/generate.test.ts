@@ -94,3 +94,27 @@ describe("toRegistrationImportBase", () => {
     );
   });
 });
+
+describe.each(["vue", "angular"] as const)("%s block", (framework) => {
+  it.each(["css", "scss", "tailwind"] as const)(
+    "generates native %s files and registration",
+    (style) => {
+      const { files, registrationSnippet } = generateBlock({ ...defaultOptions, framework, style });
+      const vue = framework === "vue";
+      const component = files[1]!;
+
+      expect(files).toHaveLength(style === "tailwind" ? 2 : 3);
+      expect(component.relativePath).toMatch(vue ? /\.vue$/ : /\.component\.ts$/);
+      expect(component.content).toContain(
+        vue ? 'v-bind="props.rootProps"' : '[qubixRoot]="rootProps()"',
+      );
+      expect(component.content).toContain('data-editable-text="heading"');
+      expect(files[0]!.content).toContain(`@qubix-editor/${framework}/schema`);
+      expect(registrationSnippet).toContain(`@qubix-editor/${framework}/runtime`);
+      expect(registrationSnippet).toContain(vue ? "TestBlock.vue" : "TestBlock.component");
+      expect(files.map(({ content }) => content).join("") + registrationSnippet).not.toMatch(
+        /@qubix-editor\/editor|layerIcon|from "react"/,
+      );
+    },
+  );
+});

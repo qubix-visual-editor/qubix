@@ -27,8 +27,8 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "dev": "tsc -p tsconfig.json --watch",
-    "format": "prettier --write \"src/**/*.{ts,json}\"",
-    "test:lint": "eslint .",
+    "format": "eslint . --fix && prettier --write \"src/**/*.{ts,json}\"",
+    "test:lint": "eslint . && prettier --check \"src/**/*.{ts,json}\"",
     "test:tsc": "tsc --noEmit -p tsconfig.json",
     "test:code": "vitest run"
   },

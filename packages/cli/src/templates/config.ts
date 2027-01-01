@@ -21,12 +21,16 @@ function renderFieldDefinition(field: BlockField): string {
   }),`;
 }
 
-export function renderConfigTemplate(blockName: string, fields: BlockField[]): string {
+export function renderConfigTemplate(
+  blockName: string,
+  fields: BlockField[],
+  adapter = "editor",
+): string {
   const catalogPropsName = `${toCamelCase(blockName)}CatalogProps`;
   const propsTypeName = `${blockName}Props`;
   const fieldLines = fields.map(renderFieldDefinition).join("\n");
 
-  return `import { field, type InferPropsFromFieldDefinitions } from "@qubix-editor/editor/schema";
+  return `import { field, type InferPropsFromFieldDefinitions } from "@qubix-editor/${adapter}/schema";
 
 export const ${catalogPropsName} = {
 ${fieldLines}

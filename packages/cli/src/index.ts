@@ -7,7 +7,7 @@ import { confirm, input, select } from "@inquirer/prompts";
 import { Command } from "commander";
 
 import { generateBlock } from "./generate.js";
-import type { BlockField, BlockGeneratorOptions, StyleVariant } from "./types.js";
+import type { BlockField, BlockGeneratorOptions, Framework, StyleVariant } from "./types.js";
 import { createDefaultFields, validateFields } from "./utils/fields.js";
 import {
   isValidNodeType,
@@ -27,6 +27,7 @@ createCommand
   .command("block")
   .description("Generate a Qubix custom block")
   .argument("[name]", "Block name in PascalCase, e.g. FeatureGridSection")
+  .option("--framework <name>", "Target framework: react, vue, angular")
   .option("-s, --style <style>", "Style variant: scss, css, tailwind", "scss")
   .option("-o, --output <dir>", "Output directory", "./src/blocks")
   .option("--node-type <type>", "Qubix node type id, e.g. docFeatureGridSection")
@@ -45,12 +46,14 @@ createCommand
       }
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
+
       console.error(`Error: ${message}`);
       process.exitCode = 1;
     }
   });
 
 type CliOptions = {
+  framework?: string;
   style?: string;
   output?: string;
   nodeType?: string;
@@ -62,14 +65,12 @@ async function resolveGeneratorOptions(
   name: string | undefined,
   options: CliOptions,
 ): Promise<BlockGeneratorOptions> {
+  const framework = await resolveFramework(options.framework);
   const nonInteractive = Boolean(name);
-
   const blockName = nonInteractive ? resolveBlockNameFromArg(name!) : await resolveBlockName(name);
-
   const nodeType = nonInteractive
     ? resolveNodeTypeFromOption(options.nodeType, blockName)
     : await resolveNodeType(options.nodeType, blockName);
-
   const style = nonInteractive
     ? resolveStyle(options.style)
     : await resolveStyleInteractive(options.style);
@@ -81,6 +82,7 @@ async function resolveGeneratorOptions(
   const fields = nonInteractive ? createDefaultFields() : await resolveFields();
 
   return {
+    framework,
     blockName,
     nodeType,
     style,
@@ -91,19 +93,57 @@ async function resolveGeneratorOptions(
   };
 }
 
+async function resolveFramework(requested?: string): Promise<Framework> {
+  if (requested !== undefined) {
+    if (requested === "vue" || requested === "angular" || requested === "react") return requested;
+
+    throw new Error("Invalid framework. Use react, vue, or angular.");
+  }
+
+  let dir = process.cwd();
+
+  while (true) {
+    try {
+      const pkg = JSON.parse(await fs.readFile(path.join(dir, "package.json"), "utf8"));
+      const deps = { ...pkg.dependencies, ...pkg.devDependencies, ...pkg.peerDependencies };
+      const react = deps.react || deps["@qubix-editor/react"] || deps["@qubix-editor/editor"];
+      const vue = deps.vue || deps["@qubix-editor/vue"];
+      const angular = deps["@angular/core"] || deps["@qubix-editor/angular"];
+
+      if (!react && vue && !angular) return "vue";
+
+      if (!react && angular && !vue) return "angular";
+
+      return "react";
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+    }
+
+    const parent = path.dirname(dir);
+
+    if (parent === dir) return "react";
+
+    dir = parent;
+  }
+}
+
 function resolveBlockNameFromArg(name: string): string {
   const blockName = toPascalCase(name.trim());
+
   if (!isValidPascalCase(blockName)) {
     throw new Error(`Invalid block name "${name}". Use PascalCase like FeatureGridSection.`);
   }
+
   return blockName;
 }
 
 function resolveNodeTypeFromOption(nodeType: string | undefined, blockName: string): string {
   const normalized = (nodeType ?? toNodeType(blockName)).trim();
+
   if (!isValidNodeType(normalized)) {
     throw new Error(`Invalid node type "${normalized}". Use camelCase like docFeatureGridSection.`);
   }
+
   return normalized;
 }
 
@@ -115,11 +155,12 @@ async function resolveBlockName(name: string | undefined): Promise<string> {
       default: "MySection",
       validate: (value) => {
         const normalized = toPascalCase(value.trim());
+
         return isValidPascalCase(normalized) ? true : "Use PascalCase like FeatureGridSection.";
       },
     }));
-
   const blockName = toPascalCase(rawName.trim());
+
   if (!isValidPascalCase(blockName)) {
     throw new Error(`Invalid block name "${rawName}". Use PascalCase like FeatureGridSection.`);
   }
@@ -136,8 +177,8 @@ async function resolveNodeType(nodeType: string | undefined, blockName: string):
       validate: (value) =>
         isValidNodeType(value.trim()) ? true : "Use camelCase like docFeatureGridSection.",
     }));
-
   const normalized = rawNodeType.trim();
+
   if (!isValidNodeType(normalized)) {
     throw new Error(
       `Invalid node type "${rawNodeType}". Use camelCase like docFeatureGridSection.`,
@@ -149,6 +190,7 @@ async function resolveNodeType(nodeType: string | undefined, blockName: string):
 
 function resolveStyle(style: string | undefined): StyleVariant {
   const normalized = (style ?? "scss").trim().toLowerCase();
+
   if (normalized === "scss" || normalized === "css" || normalized === "tailwind") {
     return normalized;
   }
@@ -194,16 +236,18 @@ async function resolveFields(): Promise<BlockField[]> {
       message: fields.length === 0 ? "Field name (camelCase)" : "Next field name (camelCase)",
       validate: (value) => {
         const trimmed = value.trim();
+
         if (!isValidPropName(trimmed)) {
           return 'Use camelCase like "heading".';
         }
+
         if (fields.some((field) => field.name === trimmed)) {
           return `Field "${trimmed}" already exists.`;
         }
+
         return true;
       },
     });
-
     const type = await select({
       message: "Field type",
       choices: [
@@ -211,12 +255,10 @@ async function resolveFields(): Promise<BlockField[]> {
         { name: "Textarea", value: "textarea" as const },
       ],
     });
-
     const label = await input({
       message: "Field label",
       default: name.charAt(0).toUpperCase() + name.slice(1),
     });
-
     const defaultValue = await input({
       message: "Default value",
       default: type === "text" ? "Section heading" : "Add a short description for this section.",
@@ -230,6 +272,7 @@ async function resolveFields(): Promise<BlockField[]> {
     });
 
     const validationError = validateFields(fields);
+
     if (validationError) {
       throw new Error(validationError);
     }
@@ -253,6 +296,7 @@ async function writeGeneratedBlock(
 ): Promise<void> {
   try {
     const stats = await fs.stat(generated.blockDir);
+
     if (stats.isDirectory() && !force) {
       throw new Error(
         `Directory already exists: ${generated.blockDir}. Use --force to overwrite files.`,

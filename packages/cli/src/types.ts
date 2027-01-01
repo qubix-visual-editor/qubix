@@ -1,3 +1,5 @@
+export type Framework = "react" | "vue" | "angular";
+
 export type StyleVariant = "scss" | "css" | "tailwind";
 
 export type FieldType = "text" | "textarea";
@@ -10,6 +12,7 @@ export type BlockField = {
 };
 
 export type BlockGeneratorOptions = {
+  framework?: Framework;
   blockName: string;
   nodeType: string;
   style: StyleVariant;
