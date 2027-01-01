@@ -29,7 +29,9 @@ jobs:
 
       - name: Build
         env:
+          VITE_COLLAB_ENDPOINT: ${{ vars.VITE_COLLAB_ENDPOINT }}
           VITE_DEMO_TOKEN: ${{ vars.VITE_DEMO_TOKEN }}
+          VITE_FRAMEWORKS_TOKEN: ${{ vars.VITE_FRAMEWORKS_TOKEN }}
         run: yarn build
 
       - name: Lint
@@ -41,10 +43,17 @@ jobs:
       - name: Unit tests
         run: yarn test:code
 
+      - name: React, Vue and Angular integration tests
+        timeout-minutes: 10
+        env:
+          QUBIX_WEBSITE_DIST: apps/website/dist
+        run: yarn test:frameworks
+
       - name: Package website and docs
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         run: |
           test -s apps/website/dist/index.html
+          for demo in react vue angular; do test -s "apps/website/dist/$demo/index.html"; done
           test -s apps/docs/.vitepress/dist/index.html
           tar -czf static.tar.gz apps/website/dist apps/docs/.vitepress/dist
 
@@ -70,6 +79,7 @@ jobs:
         run: |
           tar -xzf static.tar.gz
           test -s apps/website/dist/index.html
+          for demo in react vue angular; do test -s "apps/website/dist/$demo/index.html"; done
           test -s apps/docs/.vitepress/dist/index.html
 
       - name: Setup SSH
