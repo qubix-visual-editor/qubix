@@ -17,27 +17,62 @@ Want to run the server yourself? [Set up Docker Compose](/self-hosted/setup), [c
 
 ## Connect your editor
 
-After the [quick start](/overview/getting-started), add the [realtime client package](/api/realtime-client#add-the-package) and import its React component.
+Start with the [working example](/overview/getting-started#minimal-working-example). Keep the page and its draft state. Give every participant the same endpoint and stable room ID for that document. React uses the [client component](/api/realtime-client#add-the-package). Vue and Angular pass the connection settings to the embedded editor, which includes the client.
 
-```tsx
+::: code-group
+
+```tsx [React]
 import { Collaboration } from "@qubix-editor/realtime-client";
+
+// Inside your component
+<qubix.Page config={draft} onChange={setDraft}>
+  <qubix.Editor
+    collaboration={(api) => (
+      <Collaboration
+        api={api}
+        room="travel/home"
+        endpoint="https://realtime.qubix-editor.dev"
+      />
+    )}
+  />
+</qubix.Page>
 ```
 
-Replace the editor inside `qubix.Page`. The editor supplies `api`. Your app supplies a stable room for the document and the address of the server.
-
-```tsx
-<qubix.Editor
-  collaboration={(api) => (
-    <Collaboration
-      api={api}
-      room="travel/home"
-      endpoint="https://realtime.qubix-editor.dev"
+```vue [Vue]
+<template>
+  <Page v-model:config="draft">
+    <Editor
+      :collaboration="{
+        room: 'travel/home',
+        endpoint: 'https://realtime.qubix-editor.dev',
+      }"
     />
-  )}
-/>
+  </Page>
+</template>
 ```
 
-See the [complete React example](/api/realtime-client#react-example), [component props](/api/realtime-client#component-props) and [lazy loading](/api/realtime-client#load-the-client-on-demand).
+```ts [Angular]
+// Replace the template in @Component
+template: `
+  <qubix-page [runtime]="qubix" [config]="draft()" (configChange)="draft.set($event)">
+    <qubix-editor-controls
+      [collaboration]="{ room: 'travel/home', endpoint: 'https://realtime.qubix-editor.dev' }"
+    />
+  </qubix-page>
+`
+```
+
+:::
+
+Open the editor and enter your project token to join. Your app still controls saving and publishing. See the [complete React example](/api/realtime-client#react-example) and [lazy loading](/api/realtime-client#load-the-client-on-demand).
+
+## Try a shared page across frameworks
+
+[React](https://qubix-editor.dev/react/) · [Vue](https://qubix-editor.dev/vue/) · [Angular](https://qubix-editor.dev/angular/)
+
+Open two different demos. Launch both editors, then double-click the paragraph in one and type. Each app renders the same Box, Text, RichText and Image blocks. Everyone in the public room can see edits. When the last participant leaves, the next session starts with the original page.
+
+The demos pass `initialPage` and a public, room-scoped `autoJoinToken` to join automatically. Anyone can read a browser token. Reserve this setup for a public demo and keep admin keys on the server. If the demo says **Local preview**, edits stay in that tab.
 
 ## Try the sandbox {#enable-collaboration}
 

@@ -3,6 +3,10 @@ import { computed } from "vue";
 import { useData, withBase } from "vitepress";
 import DefaultTheme, { type DefaultTheme as Theme } from "vitepress/theme";
 
+import { useFrameworkTabs } from "./useFrameworkTabs";
+
+useFrameworkTabs();
+
 const { Layout } = DefaultTheme;
 
 const DEMO_URL = "https://qubix-editor.dev/";

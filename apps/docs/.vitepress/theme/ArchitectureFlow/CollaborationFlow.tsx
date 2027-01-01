@@ -1,4 +1,3 @@
-import { useEffect, useRef, useState } from "react";
 import {
   Handle,
   MarkerType,
@@ -19,6 +18,7 @@ import {
   Sun,
   Users,
 } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import "@xyflow/react/dist/style.css";
 import "./collaboration-flow.css";
 
@@ -79,6 +79,7 @@ type Card = { id: Part; selected: boolean; select: (id: Part) => void };
 
 function PartButton({ id, selected, select }: Card) {
   const { title, icon: Icon, sub } = parts[id];
+
   return (
     <button
       type="button"
@@ -123,17 +124,24 @@ export function CollaborationFlow() {
 
   useEffect(() => {
     const el = host.current;
+
     if (!el) return;
+
     const update = () => setWidth(Math.floor(el.getBoundingClientRect().width));
+
     update();
+
     const observer = new ResizeObserver(update);
+
     observer.observe(el);
+
     return () => observer.disconnect();
   }, []);
 
   function toggle(feature: keyof typeof initial) {
     const wasOn = enabled[feature];
     const next = feature === "Realtime" && wasOn ? initial : { ...enabled, [feature]: !wasOn };
+
     setEnabled(next);
     select(!wasOn ? focusPart[feature] : next.Realtime ? "room" : "editor");
   }
@@ -142,8 +150,10 @@ export function CollaborationFlow() {
   const edges: Edge[] = [];
   const desktop = width >= 560;
   const cardWidth = desktop ? Math.min(178, Math.floor((width - 108) / 3)) : width;
+
   function add(id: Part, column: number, y: number) {
     const x = 16 + (column * (width - 32 - cardWidth)) / 2;
+
     nodes.push({
       id,
       type: "part",
@@ -153,10 +163,12 @@ export function CollaborationFlow() {
       data: { id, selected: id === selected, select },
     });
   }
+
   function link(source: Part, target: Part, from = "right", to = "left", label?: string) {
     const active = selected === source || selected === target;
     const color = active ? "var(--cf-brand)" : "var(--cf-line)";
     const arrow = { type: MarkerType.ArrowClosed, color, width: 15, height: 15 };
+
     edges.push({
       id: source + "-" + target,
       source,
@@ -174,20 +186,24 @@ export function CollaborationFlow() {
       labelBgPadding: [5, 3],
     });
   }
+
   add("catalog", 0, 46);
   add("editor", 1, 46);
   add("storage", 2, 46);
   link("catalog", "editor");
   link("editor", "storage");
+
   if (Realtime) {
     add("client", 1, 180);
     add("room", 1, 400);
     link("editor", "client", "bottom", "top", "Edits");
     link("client", "room", "bottom", "top", "WebSocket");
+
     if (Voice) {
       add("voice", 2, 400);
       link("client", "voice", "right", "top", "WebRTC");
     }
+
     if (MCP) {
       add("agent", 0, 400);
       link("agent", "room");

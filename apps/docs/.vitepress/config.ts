@@ -4,12 +4,15 @@ import { withMermaid } from "vitepress-plugin-mermaid";
 
 const SITE_URL = "https://docs.qubix-editor.dev";
 const SITE_TITLE = "Qubix";
-const SITE_DESCRIPTION = "Embed a visual page editor in your React app";
+const SITE_DESCRIPTION =
+  "Render and edit JSON pages with React, Vue or Angular. SSR for readers and browser editing for authors.";
 const OG_IMAGE = `${SITE_URL}/og.png`;
 
 function getCanonicalPath(relativePath: string): string {
   if (relativePath === "overview/introduction.md") return "/";
+
   const path = relativePath.replace(/(^|\/)index\.md$/, "$1").replace(/\.md$/, "");
+
   return path ? `/${path.replace(/^\//, "")}` : "/";
 }
 
@@ -20,6 +23,7 @@ const unifiedSidebar = [
     items: [
       { text: "Introduction", link: "/" },
       { text: "Quick start", link: "/overview/getting-started" },
+      { text: "Frameworks & SSR", link: "/guides/frameworks" },
       { text: "Learning path", link: "/overview/learning-path" },
     ],
   },
@@ -132,7 +136,7 @@ export default withMermaid(
     description: SITE_DESCRIPTION,
     lang: "en-US",
     appearance: false,
-    srcExclude: ["README.md"],
+    srcExclude: ["README.md", "snippets/**/*.md"],
     vite: {
       plugins: [react()],
       optimizeDeps: {
@@ -149,6 +153,7 @@ export default withMermaid(
     },
     transformHead({ pageData }) {
       const canonicalUrl = `${SITE_URL}${getCanonicalPath(pageData.relativePath)}`;
+
       return [
         ["link", { rel: "canonical", href: canonicalUrl }],
         ["meta", { property: "og:url", content: canonicalUrl }],

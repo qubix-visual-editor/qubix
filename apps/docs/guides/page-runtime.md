@@ -1,32 +1,26 @@
 # Page runtime
 
-`createRendererFromCatalog` from `@qubix-editor/editor/runtime` renders published pages without editor chrome.
+Choose the rendering API that fits your route.
+
+| Route | What to use |
+| --- | --- |
+| Public or editable page in React, Vue or Angular | [`createQubix` and a page component](/overview/architecture#from-json-to-a-page). Omit the editor on public routes. |
+| Public page with a function-based API | `createRendererFromCatalog({ catalog })` → `validateConfig` and `renderPage` |
+| Server job that only processes JSON | [`@qubix-editor/core`](/guides/server-automation) |
 
 ## Basic usage
 
-```tsx
-import { createRendererFromCatalog } from "@qubix-editor/editor/runtime";
+| Framework | Import from | `renderPage(page)` returns |
+| --- | --- | --- |
+| React | `@qubix-editor/react/runtime` | React element or `null` |
+| Vue | `@qubix-editor/vue/renderer` | Vue VNode |
+| Angular | `@qubix-editor/angular/renderer` | `{ component, inputs }` for `NgComponentOutlet` |
 
-const { renderPage, validateConfig } = createRendererFromCatalog({
-  catalog: appQubixNodesCatalog,
-});
+<!--@include: @/snippets/standalone-renderer.md-->
 
-const result = validateConfig(savedPageConfig);
+For Vue and Angular, import both the catalog helpers and the factory from `/renderer` to keep the editor controls and overlay out of the build. The factory is also available from `/runtime` for apps that support editing. Existing React apps can keep using `@qubix-editor/editor/runtime`.
 
-function PublishedPage() {
-  if (!result.success) return null;
-
-  return renderPage(result.data, {
-    mode: "desktop",
-    providerData: { products },
-    actions: {
-      addToCart: (ctx) => {
-        console.log("addToCart", ctx.nodeId, ctx.node);
-      },
-    },
-  });
-}
-```
+For [SSR](/guides/frameworks#server-rendering), pass the React element to React DOM Server or the Vue VNode to Vue’s `renderToString`. In Angular, use the same outlet in the component rendered by `renderApplication`. Keep request-specific documents and provider data inside the request.
 
 ## Parameters
 
@@ -34,13 +28,15 @@ function PublishedPage() {
 | --- | --- |
 | `catalog` | Merged catalog (same blocks as the editor) |
 | `mode` | Default device mode: `"mobile"` or `"desktop"` |
-| `className` | Optional wrapper class on the page root |
-| `renderModal` | Custom modal host for published pages |
+| `className` | React wrapper class on the page root |
+| `renderModal` | React modal host |
+| `modalComponent` | Vue or Angular modal component |
+| `providerData` | Default data for Vue or Angular blocks |
 
 ## renderPage options
 
 ```tsx
-renderPage(pageConfig, {
+renderPage(result.data, {
   mode: "desktop",
   providerData: { user, products },
   actions: {
@@ -49,11 +45,13 @@ renderPage(pageConfig, {
 });
 ```
 
-The renderer wraps output in `QubixProvider` and recursively renders the block tree with your catalog components.
+All three renderers support these options. In React, `QubixProvider` supplies the page context.
 
 When a block link is configured as `action://addToCart`, the matching handler from `actions` is invoked.
 
 ## Editor vs page runtime
+
+The table below uses the React package paths.
 
 | | Editor | Page |
 | --- | --- | --- |
@@ -62,7 +60,7 @@ When a block link is configured as `action://addToCart`, the matching handler fr
 | Output | On-page editor overlay | Block tree only |
 | [Page variables](/guides/variables) | Edit references such as <code v-pre>{{city}}</code> | `renderPage` substitutes values from `pageConfig.vars` in block props |
 | CSS | Overlay + Box styles ship with `/editor` | Built-in Box CSS ships with `/runtime`; host catalog CSS stays in the app |
-| `action://` | Use `actionNames` for the link picker and pass `actions` to the page for live handlers | Real handlers via `renderPage({ actions })` |
+| `action://` | Use `actionNames` for the link picker and pass `actions` to the page for live handlers | Real handlers via `renderPage(page, { actions })` |
 | Use case | Content authoring | Public routes |
 
 Use the **same catalog** in both runtimes so blocks render identically in the editor preview and on published pages.
@@ -78,7 +76,7 @@ On published pages, responsive layout follows the named `qubix` container (see [
 
 ## Modal and action links
 
-`QubixProvider` inside `renderPage` captures clicks on `modal://` and `action://` anchors automatically. Pass handlers via `renderPage({ actions })` and optionally `renderModal` — block components only need a normal `<a href={...}>`.
+The page handles clicks on `modal://` and `action://` links. Pass handlers via `renderPage(page, { actions })`. For dialogs, supply `renderModal` in React or `modalComponent` in Vue and Angular when creating the renderer.
 
 See [Modals & modal links](/guides/modals).
 

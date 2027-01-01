@@ -1,73 +1,100 @@
 ---
 title: Architecture
-description: How Qubix catalogs, page JSON, the React editor, and server-side Core fit together. Choose a React-only catalog or a shared catalog when JSON is also edited on the server.
+description: How React, Vue and Angular render shared page JSON on the server and in the browser.
 ---
 
 # Architecture
 
-The host supplies a block catalog and a JSON page config. A single `createQubix` instance renders the page and can attach an editor on demand.
+React, Vue and Angular render the same JSON with native components. The renderer can run on a server or in the browser. Only the browser mounts the visual editor. See [framework examples and SSR](/guides/frameworks).
 
-You choose how to assemble that catalog. Both paths are valid. The only difference is whether the same JSON is also updated on the server.
+## From JSON to a page
+
+A **catalog** maps a type like `"text"` to a component and its field definitions. A **document** supplies the actual content, layout and block order. You can use one catalog for many documents.
+
+1. Import `createQubix` and `builtInCatalog` from your framework’s `/runtime`.
+2. Call `const qubix = createQubix({ catalog: builtInCatalog })` once for that catalog. `qubix` is the name you give the return value.
+3. For each page, pass the saved JSON to `qubix.validateConfig`. On success, give `result.data` to the page component.
+
+Choose a tab for a complete example. Each one renders **Hello!** using the built-in Text block. Replace the object passed to `validateConfig` with a document from your API.
+
+<!--@include: @/snippets/published-page.md-->
+
+React and Vue expose `Page` on the runtime. Angular exports `QubixPage` separately and takes the runtime as an input. All three render a published page without mounting editor controls. [Add editing later](/overview/getting-started#minimal-working-example) with the same catalog.
+
+## Standalone renderer
+
+<!--@include: @/snippets/standalone-renderer.md-->
+
+See [page runtime options](/guides/page-runtime) and [SSR setup](/guides/frameworks#server-rendering).
+
+## How the catalog reaches the page
+
+The diagram follows the React `createQubix` path. Choose whether to keep components with the field definitions or share the definitions with a server job. Both paths support SSR. The page JSON goes to validation and rendering. The editor is optional.
 
 <ArchitectureFlow />
-
-`createQubix` prepares the catalog and validator once. Each `Page` keeps its own canvas, responsive layout and modal state in the page runtime. The canvas renders through `QubixProvider` in both modes.
-
-The optional `Editor` loads `QubixEditorProvider`, selection, history and controls on first activation. The editor runs alongside the canvas. Opening and closing it keeps the same block elements, including local form values. See [the React examples](/guides/editor-runtime).
 
 ## Choose a catalog path
 
 ### React-only: `/runtime`
 
-If the page is only rendered and edited in the browser, keep definitions and components together. Import `defineBlock` from `@qubix-editor/editor/runtime` and pass `component` in the same call.
+If only your React app needs the catalog, keep the component and its fields together. Here is a custom Hero in place of the built-in catalog.
 
 ```tsx
-import { defineBlock, defineCatalog, createQubix } from "@qubix-editor/editor/runtime";
+import { createQubix, defineBlock, defineCatalog } from "@qubix-editor/react/runtime";
+import { field } from "@qubix-editor/react/schema";
 
 const catalog = defineCatalog([
   defineBlock({
     type: "hero",
     name: "Hero",
-    component: Hero,
-    props: heroProps,
+    props: { title: field.text({ label: "Title", default: "Welcome" }) },
+    component: ({ title, rootProps }) => <h1 {...rootProps}>{title}</h1>,
   }),
 ]);
 
-const qubix = createQubix({ catalog });
+export const qubix = createQubix({ catalog });
 ```
 
-`qubix.Page` renders the page. `qubix.Editor` opens the visual editor.
+Use a document with a `hero` block for this catalog. To keep Text and the other built-ins too, use [`mergeQubixNodeCatalogs`](/guides/frameworks#custom-blocks).
 
 ### Server Core: split catalog and components
 
-If Node.js also needs to insert, update or validate blocks, keep field definitions in a module with no React imports. Core reads that catalog. The browser attaches components later.
+If Node.js also needs to insert, update or validate blocks, keep field definitions in a module with no React imports. Core reads that catalog. Your rendering app attaches the native components for SSR and the browser.
 
 ```ts
 // catalog.ts
-import { defineBlock, defineCatalog } from "@qubix-editor/editor/catalog";
+import { defineBlock, defineCatalog } from "@qubix-editor/core/catalog";
+import { field } from "@qubix-editor/core/schema";
 
 export const catalog = defineCatalog([
   defineBlock({
     type: "hero",
     name: "Hero",
-    props: heroProps,
+    props: { title: field.text({ label: "Title", default: "Welcome" }) },
   }),
 ]);
 ```
 
 ```ts
 // server.ts
-import { createEditorCore } from "@qubix-editor/editor/core";
+import { createEditorCore } from "@qubix-editor/core";
 import { catalog } from "./catalog";
 
-const editor = createEditorCore({ catalog, config });
+const editor = createEditorCore({ catalog, config: { blocks: [] } });
+editor.insert("hero", { title: "Welcome" });
+const page = editor.getConfig();
+editor.dispose();
 ```
 
 ```tsx
 // runtime.tsx
 import { createQubix, withCatalogComponents } from "@qubix-editor/editor/runtime";
 import { catalog } from "./catalog";
-import { Hero } from "./Hero";
+import type { QubixRootProps } from "@qubix-editor/editor/integration";
+
+function Hero({ title, rootProps }: { title: string; rootProps: QubixRootProps }) {
+  return <h1 {...rootProps}>{title}</h1>;
+}
 
 const reactCatalog = withCatalogComponents(catalog, {
   hero: Hero,
@@ -76,7 +103,7 @@ const reactCatalog = withCatalogComponents(catalog, {
 export const qubix = createQubix({ catalog: reactCatalog });
 ```
 
-The same `qubix.Page` and `qubix.Editor` API works after `withCatalogComponents`.
+Save the `page` returned by `editor.getConfig()` in your storage. Validate that JSON with the runtime in `runtime.tsx` before rendering. The same `qubix.Page` and `qubix.Editor` API works after `withCatalogComponents`.
 
 Standard fields such as `field.text`, `field.select`, `field.color` and `field.list` work without extra UI. Custom React controls are optional. `withCatalogProps` is only needed when you extend an existing definition, for example by adding `variant` to Text or RichText.
 
@@ -160,14 +187,16 @@ Start with a page in your app. Your backend controls who can save and publish th
 
 ## Page runtime
 
-`createRendererFromCatalog` returns:
-
-- `renderPage(pageConfig, options)` — renders blocks without editor chrome
-- `validateConfig(input)` — same validation as the editor path
-
-Use this on public-facing routes. `createQubix().Page` without `onChange` is the same published render.
+| Host | Public page | Optional editing controls |
+| --- | --- | --- |
+| React | `<qubix.Page config={page} />` | `<qubix.Editor />` |
+| Vue | `<Page :config="page" />` | `<Editor />` from `qubix` |
+| Angular | `<qubix-page [runtime]="qubix" [config]="page" />` | `<qubix-editor-controls />` |
+| [Standalone renderer](#standalone-renderer) | `renderPage(page)` | Use the component path to enable editing |
 
 ## Import paths
+
+The table uses the original React imports. `@qubix-editor/react/*` re-exports them. See [Vue and Angular import paths](/guides/frameworks) for the other adapters.
 
 | Path | Use for |
 | --- | --- |
@@ -189,7 +218,7 @@ React-only:
 
 1. Define blocks with `/runtime` `defineBlock`, including `component`
 2. `createQubix` → `Page` and optional `Editor`
-3. Persist JSON, then publish the same catalog
+3. Publish the JSON and render it with the same catalog
 
 Split for server Core:
 

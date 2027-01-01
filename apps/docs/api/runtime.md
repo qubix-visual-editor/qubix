@@ -1,11 +1,12 @@
 # @qubix-editor/editor/runtime
 
-Page renderer, validators, and React catalogs.
+Page renderer, validators, and React catalogs. The same exports are available from `@qubix-editor/react/runtime`. For Vue and Angular see [the native page examples](/overview/architecture#from-json-to-a-page).
 
 ## Functions
 
 | Export | Description |
 | --- | --- |
+| `builtInCatalog` | Ready-to-use catalog with Box, Text, RichText and Image |
 | `createQubix(options)` | Returns `Page`, `Editor`, `validateConfig` and `createBlock` |
 | `createRendererFromCatalog(params)` | Returns `{ renderPage, validateConfig }` |
 | `createPageConfigValidatorFromCatalog(params)` | Standalone validator factory |
@@ -39,6 +40,14 @@ To reuse a [shared data catalog](/guides/catalog#split-catalog-for-server-core),
 
 ## createQubix
 
+`qubix` is a local runtime that you create once per catalog.
+
+```ts
+import { builtInCatalog, createQubix } from "@qubix-editor/react/runtime";
+
+const qubix = createQubix({ catalog: builtInCatalog });
+```
+
 Pass `catalog` or `catalogGroups`. You can supply `actionNames`, `providerData` and `renderModal` up front and load editor options with `loadEditorOptions`. The same factory supports public and editable pages. See [the React examples](/guides/editor-runtime) and [what ships in the initial bundle](/guides/editor-runtime#what-ships-in-the-initial-bundle).
 
 | Component | Props |
@@ -64,25 +73,15 @@ For custom blocks, pass the resolved `styles` prop to [getQubixRootProps](/api/i
 
 ## createRendererFromCatalog
 
-Importing `@qubix-editor/editor/runtime` injects built-in Box CSS. Host apps do not import a separate editor stylesheet.
+All three frameworks expose `validateConfig` and `renderPage` independently of `createQubix`. Vue returns a VNode and Angular returns a component and inputs for `NgComponentOutlet`. Use [the dedicated Vue and Angular entry points](/guides/page-runtime#basic-usage) for public builds.
 
-```tsx
-import { createRendererFromCatalog } from "@qubix-editor/editor/runtime";
+The following React example returns a React element or `null`.
 
-const { renderPage, validateConfig } = createRendererFromCatalog({
-  catalog: fullCatalog,
-  mode: "desktop",
-});
+<<< @/snippets/PublishedPage.tsx
 
-renderPage(pageConfig, {
-  providerData: { products },
-  actions: {
-    addToCart: (ctx) => cart.add(ctx.nodeId),
-  },
-});
-```
+See [Page runtime](/guides/page-runtime) for actions and provider data. The runtime includes the built-in block CSS.
 
-### Factory params
+### React factory params
 
 | Param | Type | Description |
 | --- | --- | --- |

@@ -1,4 +1,3 @@
-import { useEffect, useRef, useState } from "react";
 import {
   BaseEdge,
   Handle,
@@ -22,6 +21,7 @@ import {
   Sun,
   AppWindow,
 } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import "@xyflow/react/dist/style.css";
 import "./catalog-flow.css";
 
@@ -45,7 +45,7 @@ const parts = {
     icon: FileJson,
     sub: "Blocks, props, layout",
     detail:
-      "The host owns the page document. createQubix renders those blocks and can attach an editor on demand. Server Core reads and writes the same JSON.",
+      "Load the saved JSON, call qubix.validateConfig(json), then pass the successful result’s data to the page.",
   },
   bind: {
     title: "withCatalogComponents",
@@ -64,9 +64,9 @@ const parts = {
   qubix: {
     title: "createQubix",
     icon: Package,
-    sub: "Catalog and validator",
+    sub: "Create the runtime",
     detail:
-      "createQubix prepares the catalog and validator once. Each Page keeps its own canvas, layout and modal state.",
+      "const qubix = createQubix({ catalog }) prepares the runtime once. Each page receives its own document.",
   },
   editor: {
     title: "qubix.Editor",
@@ -80,7 +80,7 @@ const parts = {
     icon: AppWindow,
     sub: "Page runtime",
     detail:
-      "Page renders the canvas through QubixProvider. Without onChange this is the published view.",
+      "Pass the validated document to qubix.Page. Public React routes can also use createRendererFromCatalog({ catalog }) and call renderPage(page).",
   },
 };
 
@@ -102,6 +102,7 @@ const lanes: Record<Part, Lane> = {
 
 function PartButton({ id, selected, dimmed, select }: Card) {
   const { title, icon: Icon, sub } = parts[id];
+
   return (
     <button
       type="button"
@@ -138,6 +139,7 @@ function CatalogCoreEdge({ sourceX, sourceY, targetX, targetY, style, markerEnd 
   const laneX = sourceX + 16;
   const bendY = sourceY + 58;
   const path = `M${sourceX} ${sourceY} L${laneX} ${sourceY} L${laneX} ${bendY} L${targetX - 16} ${bendY} L${targetX - 16} ${targetY} L${targetX} ${targetY}`;
+
   return <BaseEdge path={path} style={style} markerEnd={markerEnd} />;
 }
 
@@ -148,7 +150,6 @@ const paths = [
   { id: "react", label: "React-only" },
   { id: "server", label: "Server Core" },
 ] as const;
-
 const order: Part[] = [
   "reactCatalog",
   "dataCatalog",
@@ -169,35 +170,46 @@ export function ArchitectureFlow() {
 
   useEffect(() => {
     const el = host.current;
+
     if (!el) return;
+
     const update = () => setWidth(Math.floor(el.getBoundingClientRect().width));
+
     update();
+
     const observer = new ResizeObserver(update);
+
     observer.observe(el);
+
     return () => observer.disconnect();
   }, []);
 
   function onPath(next: Path) {
     setPath(next);
+
     if (next === "react" && lanes[selected] === "server") setSelected("reactCatalog");
+
     if (next === "server" && lanes[selected] === "react") setSelected("dataCatalog");
   }
 
   function select(id: Part) {
     setSelected(id);
+
     if (path === "react" && lanes[id] === "server") setPath("all");
+
     if (path === "server" && lanes[id] === "react") setPath("all");
   }
 
   const desktop = width >= 620;
   const cardWidth = desktop ? Math.min(176, Math.floor((width - 72) / 3)) : width;
-  const dim = (lane: Lane) => path !== "all" && lane !== "shared" && lane !== path;
 
+  const dim = (lane: Lane) => path !== "all" && lane !== "shared" && lane !== path;
   const nodes: Node<Card>[] = [];
   const edges: Edge[] = [];
 
   function add(id: Part, column: number, y: number) {
     const x = 16 + (column * (width - 32 - cardWidth)) / 2;
+
     nodes.push({
       id,
       type: "part",
@@ -207,6 +219,7 @@ export function ArchitectureFlow() {
       data: { id, selected: id === selected, dimmed: dim(lanes[id]), select },
     });
   }
+
   function link(
     source: Part,
     target: Part,
@@ -220,6 +233,7 @@ export function ArchitectureFlow() {
     const active = !inactive && (selected === source || selected === target);
     const color = active ? "var(--af-brand)" : "var(--af-line)";
     const arrow = { type: MarkerType.ArrowClosed, color, width: 15, height: 15 };
+
     edges.push({
       id: source + "-" + target,
       source,
@@ -255,11 +269,13 @@ export function ArchitectureFlow() {
   link("dataCatalog", "core", "right", "left", "server", undefined, "catalogCore");
   link("config", "core", "bottom", "top", "server", "JSON");
   link("bind", "qubix", "bottom", "top", "server");
-  link("config", "qubix", "left", "right", "shared");
+  link("config", "page", "right", "right", "shared", "config");
   link("qubix", "editor", "bottom", "top");
   link("qubix", "page", "bottom", "top");
 
-  const visible = order.filter((id) => path === "all" || lanes[id] === "shared" || lanes[id] === path);
+  const visible = order.filter(
+    (id) => path === "all" || lanes[id] === "shared" || lanes[id] === path,
+  );
   const detail = (
     <div className="af-detail" aria-live="polite">
       <strong>{parts[selected].title}</strong>
@@ -339,12 +355,7 @@ export function ArchitectureFlow() {
           {visible.map((id) => (
             <div key={id}>
               <div className="af-route">{routes[id]}</div>
-              <PartButton
-                id={id}
-                selected={selected === id}
-                dimmed={false}
-                select={select}
-              />
+              <PartButton id={id} selected={selected === id} dimmed={false} select={select} />
               {selected === id && detail}
             </div>
           ))}

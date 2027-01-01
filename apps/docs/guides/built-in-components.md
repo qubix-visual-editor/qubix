@@ -1,13 +1,15 @@
 # Built-in components
 
-`@qubix-editor/editor/integration` ships four core block components: **Box**, **Text**, **RichText**, and **Image**. Bind them to the core data catalog with `withCatalogComponents`. The same attach step works for a React-only app and for a split `catalog.ts` / `runtime.tsx` setup.
+React, Vue and Angular ship native **Box**, **Text**, **RichText** and **Image** components. Use `builtInCatalog` for all four, or bind them explicitly to customize the mapping. See the [quick start](/overview/getting-started).
 
 ## Wiring core blocks
 
-```tsx
-import { coreQubixNodesCatalog } from "@qubix-editor/editor/catalog";
-import { Box, Image, RichText, Text } from "@qubix-editor/editor/integration";
-import { withCatalogComponents } from "@qubix-editor/editor/runtime";
+::: code-group
+
+```ts [React]
+import { coreQubixNodesCatalog } from "@qubix-editor/react/catalog";
+import { Box, Image, RichText, Text } from "@qubix-editor/react/integration";
+import { withCatalogComponents } from "@qubix-editor/react/runtime";
 
 const basicCatalog = withCatalogComponents(coreQubixNodesCatalog, {
   box: Box,
@@ -16,6 +18,36 @@ const basicCatalog = withCatalogComponents(coreQubixNodesCatalog, {
   image: Image,
 });
 ```
+
+```ts [Vue]
+import { coreQubixNodesCatalog } from "@qubix-editor/vue/catalog";
+import { Box, Image, RichText, Text } from "@qubix-editor/vue/integration";
+import { withCatalogComponents } from "@qubix-editor/vue/runtime";
+
+const basicCatalog = withCatalogComponents(coreQubixNodesCatalog, {
+  box: Box,
+  text: Text,
+  richText: RichText,
+  image: Image,
+});
+```
+
+```ts [Angular]
+import { coreQubixNodesCatalog } from "@qubix-editor/angular/catalog";
+import { Box, Image, RichText, Text } from "@qubix-editor/angular/integration";
+import { withCatalogComponents } from "@qubix-editor/angular/runtime";
+
+const basicCatalog = withCatalogComponents(coreQubixNodesCatalog, {
+  box: Box,
+  text: Text,
+  richText: RichText,
+  image: Image,
+});
+```
+
+:::
+
+The detailed examples below use the original React API. The same document fields determine layout and content in all three frameworks.
 
 ## Box
 
