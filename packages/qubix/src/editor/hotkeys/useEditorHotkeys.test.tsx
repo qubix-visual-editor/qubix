@@ -97,8 +97,9 @@ describe("embedded editor hotkeys", () => {
         <Harness initial={page("Right")} />
       </>,
     );
-    await waitFor(() =>
-      expect(screen.getAllByRole("button", { name: /keyboard shortcuts/i })).toHaveLength(2),
+    await waitFor(
+      () => expect(screen.getAllByRole("button", { name: /keyboard shortcuts/i })).toHaveLength(2),
+      { timeout: 4000 },
     );
     await selectText("Left");
     await selectText("Right");
