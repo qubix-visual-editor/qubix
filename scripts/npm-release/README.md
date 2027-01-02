@@ -1,14 +1,14 @@
 # Qubix npm releases
 
 [The release workflow](../../.github/workflows/npm-release.yml) handles
-`@qubix-editor/{locale,editor,core,overlay,react,vue,angular,cli,mcp}`. It is independent of the website and
+`@qubix-editor/{locale,editor,core,overlay,react,vue,angular,svelte,cli,mcp}`. It is independent of the website and
 server workflows. Keep `NPM_PUBLISH_ENABLED` unset or false for verification.
 
 ## Verify without publishing
 
 Run **Actions → npm release → Run workflow** on main. Supply a stable version
 such as `1.2.3`. Manual runs never publish, even with publishing enabled.
-Inspect the nine tarballs and manifest in the checked-npm artifact. The
+Inspect the ten tarballs and manifest in the checked-npm artifact. The
 workflow tests clean installations, CLI help and MCP initialization without
 a collaboration server. The separate `yarn test:integration` suite needs the
 private server submodule. See [MCP tests](../../packages/mcp/README.md).
@@ -19,7 +19,7 @@ or a disposable checkout. A release must satisfy the CLI editor peer range.
 
 ## Automatic GitHub release notes
 
-After all nine packages are verified on npm, a separate job creates a GitHub
+After all ten packages are verified on npm, a separate job creates a GitHub
 Release for the existing tag. Manual runs and checks-only tags show a preview
 in the Actions summary. The checked artifact includes the same `notes.md`.
 A retry preserves existing release notes, including manual edits.
@@ -55,7 +55,7 @@ tag. The preview reads committed files only. It never writes to GitHub or npm.
 
 1. Restrict creation of stable release tags to maintainers and prevent
    updates and deletions. Review the workflow on main.
-2. Check ownership and public visibility of all nine npm names. A registry
+2. Check ownership and public visibility of all ten npm names. A registry
    404 blocks the whole release. A new name without package settings needs
    a separately authorized first publication before this workflow can resume.
 3. Configure [npm trusted publishing](https://docs.npmjs.com/trusted-publishers/)

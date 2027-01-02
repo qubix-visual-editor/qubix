@@ -16,6 +16,7 @@ const labels = {
   react: "React",
   vue: "Vue",
   angular: "Angular",
+  svelte: "Svelte",
 };
 const legacyKeys = ["editor", "locale", "cli", "mcp"];
 const keys = [...legacyKeys, ...Object.keys(labels).filter((key) => !legacyKeys.includes(key))];
@@ -40,12 +41,15 @@ export function previousTag(version, tags, registries) {
     const diff = parts(candidate)
       .map((part, i) => part - target[i])
       .find(Boolean);
-    // The five adapters and shared packages joined the release in 1.1.
+    // The 1.1.0 release predates the Svelte adapter.
     const legacy = /^1\.0\./.test(candidate);
     return (
       diff < 0 &&
       registries.every(
-        (versions, i) => (legacy && i >= legacyKeys.length) || Object.hasOwn(versions, candidate),
+        (versions, i) =>
+          (legacy && i >= legacyKeys.length) ||
+          (candidate === "1.1.0" && keys[i] === "svelte") ||
+          Object.hasOwn(versions, candidate),
       )
     );
   });
@@ -159,6 +163,7 @@ export function render(version, base, commits, ref = "v" + version) {
   blocks.push(
     "## 📦 Packages\n\n" +
       keys
+        .filter((key) => version !== "1.1.0" || key !== "svelte")
         .map(
           (key) =>
             "[" +

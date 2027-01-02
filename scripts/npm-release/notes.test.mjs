@@ -100,3 +100,14 @@ test("the overview heading becomes the release title without duplicating it in t
   assert(!render("1.1.0", "v1.0.2", []).includes(title));
   assert.equal(overview("1.0.4").title, "Qubix v1.0.4");
 });
+
+test("Svelte joins after the nine-package release", () => {
+  const versions = { "1.1.0": {}, "1.1.1": {} };
+  const registries = [...Array(9).fill(versions), {}];
+  assert.equal(previousTag("1.1.2", ["v1.1.1", "v1.1.0"], registries), "v1.1.0");
+  const text = render("1.1.1", "v1.1.0", [
+    change("feat: Support Svelte", ["packages/svelte/src/runtime.ts"]),
+  ]);
+  assert.match(text, /### Svelte/);
+  assert.equal(text.match(/npmjs.com\/package\//g).length, 10);
+});

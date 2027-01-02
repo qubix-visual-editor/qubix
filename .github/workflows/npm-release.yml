@@ -54,9 +54,9 @@ jobs:
           test "$(yarn --version)" = 1.22.22
           yarn install --frozen-lockfile
           node --input-type=module -e 'import {identity,prepare} from "./scripts/npm-release/release.mjs"; prepare(identity(process.env).version)'
-          yarn turbo run build --force --filter=@qubix-editor/{locale,editor,core,overlay,react,vue,angular,cli,mcp}
-          yarn turbo run test:lint test:tsc --filter=@qubix-editor/{locale,editor,core,overlay,react,vue,angular,cli,mcp}
-          yarn turbo run test:code --filter=@qubix-editor/{locale,editor,core,overlay,react,vue,angular,cli,mcp}
+          yarn turbo run build --force --filter=@qubix-editor/{locale,editor,core,overlay,react,vue,angular,svelte,cli,mcp}
+          yarn turbo run test:lint test:tsc --filter=@qubix-editor/{locale,editor,core,overlay,react,vue,angular,svelte,cli,mcp}
+          yarn turbo run test:code --filter=@qubix-editor/{locale,editor,core,overlay,react,vue,angular,svelte,cli,mcp}
           yarn workspace @qubix-editor/editor test:package
       - name: Pack and test clean installs
         if: github.run_attempt == 1

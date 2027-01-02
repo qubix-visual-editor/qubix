@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { copyFileSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, readFileSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { resolve } from "node:path";
 import { build } from "esbuild";
@@ -48,15 +48,34 @@ try {
     )
     .join("\n");
   writeFileSync(cwd + "/consumer.ts", source + '\nexport * from "@qubix-editor/react/runtime";');
-  for (const adapter of ["vue", "angular"]) {
+  for (const adapter of ["vue", "angular", "svelte"]) {
     const peers =
-      adapter === "vue"
-        ? ["vue@3.5"]
-        : ["@angular/core@20.3", "@angular/common@20.3", "@angular/platform-browser@20.3"];
+      adapter === "svelte"
+        ? ["svelte@5"]
+        : adapter === "vue"
+          ? ["vue@3.5"]
+          : ["@angular/core@20.3", "@angular/common@20.3", "@angular/platform-browser@20.3"];
     const app = install(...["locale", "core", "overlay", adapter].map(archive), "zod@4", ...peers);
     for (const entry of ["runtime", "renderer"]) {
       const result = await build({
         absWorkingDir: app,
+        conditions: ["browser"],
+        plugins:
+          adapter === "svelte"
+            ? [
+                {
+                  name: "compile-svelte",
+                  setup(builder) {
+                    builder.onLoad({ filter: /\.svelte$/ }, async ({ path }) => {
+                      const { compile } = await import("svelte/compiler");
+                      return {
+                        contents: compile(readFileSync(path, "utf8"), { filename: path }).js.code,
+                      };
+                    });
+                  },
+                },
+              ]
+            : [],
         stdin: {
           contents: 'export * from "@qubix-editor/' + adapter + "/" + entry + '";',
           resolveDir: app,
@@ -139,7 +158,7 @@ try {
   } finally {
     await client.close();
   }
-  console.log("Verified all nine installed packages", version);
+  console.log("Verified all ten installed packages", version);
 } finally {
   for (const dir of dirs) rmSync(dir, { recursive: true, force: true });
 }

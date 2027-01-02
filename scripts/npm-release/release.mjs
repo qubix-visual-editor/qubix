@@ -9,6 +9,7 @@ export const packages = {
   overlay: "overlay",
   react: "react",
   vue: "vue",
+  svelte: "svelte",
   angular: "angular",
   cli: "cli",
   mcp: "mcp",
