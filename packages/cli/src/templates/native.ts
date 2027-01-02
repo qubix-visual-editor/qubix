@@ -16,11 +16,38 @@ export function renderNativeComponent({
     .map(({ name, type }) => {
       const tag = type === "text" ? "h2" : "p";
       const classes = tailwind ? (type === "text" ? "text-2xl font-semibold" : "text-base") : name;
+
+      if (framework === "svelte") {
+        const attr = tailwind ? JSON.stringify(classes) : `{styles.${name}}`;
+
+        return `      <${tag} class=${attr} data-editable-text="${name}">{props.${name}}</${tag}>`;
+      }
+
       const value = vue ? `props.${name}` : `${name}()`;
 
       return `      <${tag} class="${classes}" data-editable-text="${name}">{{ ${value} }}</${tag}>`;
     })
     .join("\n");
+
+  if (framework === "svelte") {
+    const styles = tailwind ? "" : `import styles from "./${blockName}.module.${style}";\n`;
+    const root = tailwind ? section : "qubix-layout-root {styles.root}";
+    const body = tailwind ? container : "qubix-layout-container {styles.container}";
+
+    return `<script lang="ts">
+  import type { RootProps } from "@qubix-editor/svelte/integration";
+  import type { ${blockName}Props } from "./${blockName}.config";
+  ${styles}
+  let props: ${blockName}Props & { rootProps: RootProps } = $props();
+</script>
+
+<section {...props.rootProps} class="${root}">
+  <div class="${body}">
+${content}
+  </div>
+</section>
+`;
+  }
 
   if (vue) {
     const styles = tailwind

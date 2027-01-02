@@ -1,4 +1,4 @@
-export type Framework = "react" | "vue" | "angular";
+export type Framework = "react" | "vue" | "angular" | "svelte";
 
 export type StyleVariant = "scss" | "css" | "tailwind";
 

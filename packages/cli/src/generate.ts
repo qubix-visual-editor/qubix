@@ -18,12 +18,14 @@ export function generateBlock(options: BlockGeneratorOptions): GeneratedBlock {
 
   const framework = options.framework ?? "react";
   const react = framework === "react";
-  const extension = react ? "tsx" : framework === "vue" ? "vue" : "component.ts";
+  const extension = react ? "tsx" : framework === "angular" ? "component.ts" : framework;
 
   if (
     !react &&
-    options.fields.some(({ name }) =>
-      ["rootProps", "layout", "styles", "children", "device", "blockProps"].includes(name),
+    options.fields.some(
+      ({ name }) =>
+        (framework === "svelte" && name === "renderChildren") ||
+        ["rootProps", "layout", "styles", "children", "device", "blockProps"].includes(name),
     )
   ) {
     throw new Error("Choose a field name that does not conflict with a Qubix block input.");
@@ -54,7 +56,10 @@ export function generateBlock(options: BlockGeneratorOptions): GeneratedBlock {
 
   if (!react && options.style !== "tailwind") {
     files.push({
-      relativePath: path.join(blockDir, `${options.blockName}.${options.style}`),
+      relativePath: path.join(
+        blockDir,
+        `${options.blockName}.${framework === "svelte" ? "module." : ""}${options.style}`,
+      ),
       content: renderCssStylesTemplate(options.fields),
     });
   }
@@ -107,8 +112,8 @@ function renderRegistrationSnippet(options: BlockGeneratorOptions): string {
 
   if (options.framework && options.framework !== "react") {
     const componentImport =
-      options.framework === "vue"
-        ? `import ${options.blockName} from "${importBase}.vue";`
+      options.framework === "vue" || options.framework === "svelte"
+        ? `import ${options.blockName} from "${importBase}.${options.framework}";`
         : `import { ${options.blockName} } from "${importBase}.component";`;
 
     return `import { defineBlock, defineCatalog } from "@qubix-editor/${options.framework}/runtime";

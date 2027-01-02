@@ -27,7 +27,7 @@ createCommand
   .command("block")
   .description("Generate a Qubix custom block")
   .argument("[name]", "Block name in PascalCase, e.g. FeatureGridSection")
-  .option("--framework <name>", "Target framework: react, vue, angular")
+  .option("--framework <name>", "Target framework: react, vue, angular, svelte")
   .option("-s, --style <style>", "Style variant: scss, css, tailwind", "scss")
   .option("-o, --output <dir>", "Output directory", "./src/blocks")
   .option("--node-type <type>", "Qubix node type id, e.g. docFeatureGridSection")
@@ -95,9 +95,15 @@ async function resolveGeneratorOptions(
 
 async function resolveFramework(requested?: string): Promise<Framework> {
   if (requested !== undefined) {
-    if (requested === "vue" || requested === "angular" || requested === "react") return requested;
+    if (
+      requested === "svelte" ||
+      requested === "vue" ||
+      requested === "angular" ||
+      requested === "react"
+    )
+      return requested;
 
-    throw new Error("Invalid framework. Use react, vue, or angular.");
+    throw new Error("Invalid framework. Use react, vue, angular, or svelte.");
   }
 
   let dir = process.cwd();
@@ -109,10 +115,13 @@ async function resolveFramework(requested?: string): Promise<Framework> {
       const react = deps.react || deps["@qubix-editor/react"] || deps["@qubix-editor/editor"];
       const vue = deps.vue || deps["@qubix-editor/vue"];
       const angular = deps["@angular/core"] || deps["@qubix-editor/angular"];
+      const svelte = deps.svelte || deps["@qubix-editor/svelte"];
 
-      if (!react && vue && !angular) return "vue";
+      if (!react && svelte && !angular && !vue) return "svelte";
 
-      if (!react && angular && !vue) return "angular";
+      if (!react && vue && !angular && !svelte) return "vue";
+
+      if (!react && angular && !vue && !svelte) return "angular";
 
       return "react";
     } catch (error) {

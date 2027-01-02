@@ -1,6 +1,6 @@
 # qubix create block
 
-Generate a custom React, Vue or Angular block in an existing app. The CLI reads the nearest `package.json`. It selects Vue or Angular when only that framework is detected. Mixed and unknown projects default to React. Use `--framework` to choose explicitly.
+Generate a custom React, Vue, Angular or Svelte block in an existing app. The CLI reads the nearest `package.json`. It selects Vue, Angular or Svelte when only that framework is detected. Mixed and unknown projects default to React. Use `--framework` to choose explicitly.
 
 ::: code-group
 
@@ -10,6 +10,10 @@ npx @qubix-editor/cli create block Hero --framework react --style css
 
 ```bash [Vue]
 npx @qubix-editor/cli create block Hero --framework vue --style css
+```
+
+```bash [Svelte]
+npx @qubix-editor/cli create block Hero --framework svelte --style css
 ```
 
 ```bash [Angular]
@@ -24,9 +28,10 @@ Each command creates `Hero.config.ts`, a native component and a stylesheet. The 
 | --- | --- | --- | --- |
 | React | `Hero.tsx` | `getQubixRootProps` | `@qubix-editor/editor` |
 | Vue | `Hero.vue` | `v-bind="props.rootProps"` | `@qubix-editor/vue` |
+| Svelte | `Hero.svelte` | `{...props.rootProps}` | `@qubix-editor/svelte` |
 | Angular | `Hero.component.ts` | `[qubixRoot]="rootProps()"` | `@qubix-editor/angular` |
 
-Vue and Angular scope `Hero.css` or `Hero.scss` to the component. Tailwind skips the stylesheet. The editor supplies root props for selection and layout.
+Svelte uses CSS modules. Vue and Angular scope `Hero.css` or `Hero.scss` to the component. Tailwind skips the stylesheet. The editor supplies root props for selection and layout.
 
 ## Requirements
 
@@ -88,7 +93,7 @@ When the block name is passed on the command line, default fields (`heading`, `d
 
 | Flag | Description |
 | --- | --- |
-| `--framework <name>` | `react`, `vue` or `angular` |
+| `--framework <name>` | `react`, `vue`, `angular` or `svelte` |
 | `-s, --style <style>` | `scss`, `css`, or `tailwind` (default: `scss`) |
 | `-o, --output <dir>` | Output directory (default: `./src/blocks`) |
 | `--node-type <type>` | Catalog node type, e.g. `docFeatureGridSection` |
