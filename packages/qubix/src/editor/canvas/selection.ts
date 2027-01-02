@@ -2,6 +2,8 @@ import { useLayoutEffect, type RefObject } from "react";
 
 import { canvasScale } from "../../integration/qubixContainer";
 
+import { positionLinkHint } from "./linkHint";
+
 const marker = "[data-qubix-node-id][data-qubix-node-scope]";
 
 export function findTarget(scope: string, id: string): HTMLElement | null {
@@ -58,6 +60,9 @@ function bounds(
 }
 
 function measureOverlayRoot(root: Element, observed: Element[]) {
+  // Rich Text wraps its prose in a fit-content container for text alignment.
+  if (root.matches('[data-qubix-root][data-type="richText"]')) return root.getBoundingClientRect();
+
   const container = Array.from(root.children).find(
     (child) =>
       !child.matches(marker) &&
@@ -231,6 +236,9 @@ export function useOverlayPositions(scope: string, rootRef: RefObject<HTMLDivEle
 
     if (!root) return;
 
+    const hint = root.querySelector<HTMLElement>("[data-qubix-link-overlay]");
+
+    let hoveredLink: Element | null = null;
     let request = 0;
     let idle = 0;
     let fullMeasure = true;
@@ -246,6 +254,21 @@ export function useOverlayPositions(scope: string, rootRef: RefObject<HTMLDivEle
       if (!onlySelected) fullMeasure = true;
 
       if (!request) request = requestAnimationFrame(measure);
+    };
+
+    const onLinkHover = (event: PointerEvent) => {
+      if (!hint || event.pointerType === "touch") return;
+
+      const target = event.type === "pointerout" ? event.relatedTarget : event.target;
+      const link =
+        target instanceof Element && targetAt(target, scope)
+          ? target.closest('a[href]:not([href=""], [href="#"], [data-ignore])')
+          : null;
+
+      if (hoveredLink === link) return;
+
+      hoveredLink = link;
+      schedule(true);
     };
 
     const syncScroll = (dx: number, dy: number) => {
@@ -281,6 +304,8 @@ export function useOverlayPositions(scope: string, rootRef: RefObject<HTMLDivEle
       const onlySelected = !fullMeasure;
 
       fullMeasure = false;
+
+      if (hint) positionLinkHint(hint, hoveredLink);
 
       const selectedFrame = root.querySelector<HTMLElement>("[data-selected-frame]");
       const frames = Array.from(
@@ -379,6 +404,8 @@ export function useOverlayPositions(scope: string, rootRef: RefObject<HTMLDivEle
     };
 
     measure();
+    window.addEventListener("pointerover", onLinkHover, true);
+    window.addEventListener("pointerout", onLinkHover, true);
     window.addEventListener("scroll", onScroll, true);
     window.addEventListener("scrollend", finishScroll, true);
     window.addEventListener("resize", onResize);
@@ -390,6 +417,8 @@ export function useOverlayPositions(scope: string, rootRef: RefObject<HTMLDivEle
       resize?.disconnect();
       cancelAnimationFrame(request);
       window.clearTimeout(idle);
+      window.removeEventListener("pointerover", onLinkHover, true);
+      window.removeEventListener("pointerout", onLinkHover, true);
       window.removeEventListener("scroll", onScroll, true);
       window.removeEventListener("scrollend", finishScroll, true);
       window.removeEventListener("resize", onResize);

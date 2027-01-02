@@ -139,7 +139,11 @@ describe("Qubix Page", () => {
         defineBlock({
           type: "help",
           name: "Help",
-          component: () => <a href="modal://promo">Show help</a>,
+          component: ({ children }: Record<string, unknown>) => (
+            <a href="modal://promo">
+              <RenderBlockChildren>{children as QubixNode[]}</RenderBlockChildren>
+            </a>
+          ),
           props: {},
         }),
       ]),
@@ -147,7 +151,11 @@ describe("Qubix Page", () => {
     });
     const config = {
       version: "1.0.0",
-      blocks: [q.createBlock("tabs"), q.createBlock("cta"), q.createBlock("help")],
+      blocks: [
+        q.createBlock("tabs"),
+        q.createBlock("cta"),
+        q.createBlock("help", { children: [q.createBlock("tabs")] }),
+      ],
       modals: { promo: { title: "Promo", blocks: [] } },
     };
 
@@ -158,7 +166,7 @@ describe("Qubix Page", () => {
     );
     await close();
 
-    const tabs = screen.getByText("Tab 1");
+    const tabs = screen.getAllByText("Tab 1")[0]!;
     const tabsId = tabs.closest("[data-qubix-node-id]")?.getAttribute("data-qubix-node-id");
 
     fireEvent.click(tabs);
@@ -172,8 +180,16 @@ describe("Qubix Page", () => {
     fireEvent.click(screen.getByText("Open docs"));
     expect(onLinkClick).not.toHaveBeenCalled();
 
-    fireEvent.click(screen.getByText("Show help"));
-    expect(screen.getByText("Modal promo")).toBeTruthy();
+    fireEvent.click(screen.getByText("Tab 1"));
+
+    const linkedChildId = config.blocks[2]!.children![0]!.id;
+
+    await waitFor(() =>
+      expect(
+        document.querySelector("[data-selected-frame]")?.getAttribute("data-overlay-for"),
+      ).toBe(linkedChildId),
+    );
+    expect(screen.queryByText("Modal promo")).toBeNull();
   });
   it("keeps an empty editor canvas measurable for dropping the first block", async () => {
     const q = createQubix({ catalog });

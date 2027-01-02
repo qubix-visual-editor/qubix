@@ -295,6 +295,7 @@ export const ru: Record<MessageKey, string> = {
   "link.typeAria": "Тип ссылки",
   "link.apply": "Применить",
   "link.remove": "Убрать ссылку",
+  "link.modalMissing": "Модалка не найдена ({id})",
   "link.invalidHref": "Это не похоже на ссылку. Укажите URL, путь или #якорь.",
   "richText.heading.label": "Стиль текста",
   "richText.heading.paragraph": "Абзац",

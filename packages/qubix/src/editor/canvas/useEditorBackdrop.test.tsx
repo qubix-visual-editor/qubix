@@ -17,6 +17,9 @@ it("isolates the editor, updates portals and restores host state", async () => {
   host.addEventListener("click", clicked);
 
   const first = renderHook(() => useEditorBackdrop("a"));
+  const rect = new DOMRect(20, 25, 100, 100);
+
+  vi.spyOn(canvas, "getBoundingClientRect").mockReturnValue(rect);
 
   expect(aside).toHaveAttribute("inert");
   expect(other).toHaveAttribute("inert");
@@ -37,6 +40,9 @@ it("isolates the editor, updates portals and restores host state", async () => {
 
   portal.innerHTML = '<div data-qubix-popover="a"></div>';
   document.body.append(portal);
+  vi.spyOn(portal.firstElementChild!, "getBoundingClientRect").mockReturnValue(
+    new DOMRect(200, 200, 100, 100),
+  );
   await waitFor(() =>
     expect(document.querySelector("mask path")?.getAttribute("d")?.match(/M/g)).toHaveLength(2),
   );
@@ -49,6 +55,52 @@ it("isolates the editor, updates portals and restores host state", async () => {
   expect(header).toHaveAttribute("inert");
   host.remove();
   portal.remove();
+});
+
+it("extends visible backdrop cutouts by 16px and ignores empty bounds", async () => {
+  const host = document.createElement("main");
+  const canvas = document.createElement("section");
+  const popup = document.createElement("div");
+
+  canvas.setAttribute("data-qubix-canvas", "a");
+  popup.setAttribute("data-qubix-popover", "a");
+  host.append(canvas, popup);
+  document.body.append(host);
+  vi.spyOn(canvas, "getBoundingClientRect").mockReturnValue({
+    left: 20,
+    top: 25,
+    right: 180,
+    bottom: 225,
+    width: 160,
+    height: 200,
+    x: 20,
+    y: 25,
+    toJSON: () => ({}),
+  } as DOMRect);
+  vi.spyOn(popup, "getBoundingClientRect").mockReturnValue({
+    left: 1000,
+    top: 750,
+    right: 1040,
+    bottom: 780,
+    width: 40,
+    height: 30,
+    x: 1000,
+    y: 750,
+    toJSON: () => ({}),
+  } as DOMRect);
+
+  const { unmount } = renderHook(() => useEditorBackdrop("a"));
+
+  try {
+    await waitFor(() =>
+      expect(document.querySelector("mask path")?.getAttribute("d")?.trim()).toBe(
+        `M4 9H196V241H4Z M984 734H${window.innerWidth}V${window.innerHeight}H984Z`,
+      ),
+    );
+  } finally {
+    unmount();
+    host.remove();
+  }
 });
 
 it("does not remeasure the canvas for portal open, scroll or close", async () => {

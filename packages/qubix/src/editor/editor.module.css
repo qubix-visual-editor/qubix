@@ -395,6 +395,10 @@
   min-width: 1ch;
   min-height: 1em;
 }
+/* On phones the selection frame is hidden while editing Rich Text. */
+:global([data-qubix-canvas][data-editor-editing] [data-has-selection-frame] .ProseMirror) {
+  outline: none;
+}
 
 :global(
   [data-qubix-canvas][data-editor-editing]

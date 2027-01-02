@@ -97,6 +97,21 @@ describe("canvas overlay bounds", () => {
     expect(overlayRect(target, [])).toMatchObject({ left: 610, width: 400 });
   });
 
+  it("uses the Rich Text block bounds instead of its fit-content text width", () => {
+    const target = document.createElement("div");
+    const root = box(target, 10, 600);
+    const container = box(root, 30, 100);
+
+    target.style.display = "contents";
+    root.dataset.qubixRoot = "";
+    root.dataset.type = "richText";
+    root.style.paddingInline = "20px";
+    container.style.setProperty("--qubix-overlay-container", "1");
+    document.body.append(target);
+
+    expect(overlayRect(target, [])).toMatchObject({ left: 10, width: 600 });
+  });
+
   it("preserves narrower layouts and unrestricted blocks", () => {
     expect(overlayRect(block(390).target, [])?.width).toBe(390);
 

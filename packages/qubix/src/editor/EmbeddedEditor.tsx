@@ -77,6 +77,7 @@ export default function EmbeddedEditor({ options, onClose }: Props) {
             selectBlock={session.selectBlock}
           />
         )}
+        <div data-qubix-link-overlay="" aria-hidden="true" />
       </div>
 
       <Panel {...{ commands, editing, drag, options, onClose, overlay }} />
@@ -87,6 +88,7 @@ export default function EmbeddedEditor({ options, onClose }: Props) {
             key={commands.block.id}
             collaboration={session.api.richText(commands.block.id)}
             edit={editing.rich}
+            hasSelectionFrame={!session.phone}
             value={String((commands.block.props as { content?: unknown }).content ?? "")}
             presets={session.environment.colorPresets}
             environment={session.environment}

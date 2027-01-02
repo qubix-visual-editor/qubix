@@ -10,6 +10,7 @@ const markers = [
   "popover",
 ].map((name) => "data-qubix-" + name);
 const launcher = "data-qubix-launcher";
+const backdropGap = 16;
 const selector = [...markers, launcher].map((name) => "[" + name + "]").join(",");
 
 let fading: Element | undefined;
@@ -70,7 +71,16 @@ function mountBackdrop() {
     // Same winding for each cutout keeps overlapping portals transparent.
     const path = regions
       .map((node) => {
-        const { left, top, right, bottom } = node.getBoundingClientRect();
+        const rect = node.getBoundingClientRect();
+
+        if (rect.right <= rect.left || rect.bottom <= rect.top) return "";
+
+        const left = Math.max(0, rect.left - backdropGap);
+        const top = Math.max(0, rect.top - backdropGap);
+        const right = Math.min(window.innerWidth, rect.right + backdropGap);
+        const bottom = Math.min(window.innerHeight, rect.bottom + backdropGap);
+
+        if (left >= right || top >= bottom) return "";
 
         return `M${left} ${top}H${right}V${bottom}H${left}Z`;
       })

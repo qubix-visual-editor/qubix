@@ -2,11 +2,7 @@ import { Input } from "@heroui/react";
 import { t } from "@qubix-editor/locale";
 import { ArrowUpRight } from "lucide-react";
 
-import {
-  getModalLinkDisplayValue,
-  linkTypeOptions,
-  type LinkInputType,
-} from "../../document/links/linkTypeOptions";
+import { linkTypeOptions, type LinkInputType } from "../../document/links/linkTypeOptions";
 import { variableToken } from "../../document/variables";
 
 import { HeroSelect } from "./HeroSelect";
@@ -60,10 +56,17 @@ export function LinkField({
   } = linkTypeOptions(literalHref, environment.pageConfig.modals ?? {}, environment.actionNames);
   const warning = selectedType === "url" && !isValidLinkHref(literalHref);
   const newTabDisabled = field.isDisabled || !href;
+  const isMissingModal =
+    isModalSelected && !modalOptions.some((option) => option.id === selectedModalId);
+  const displayModalOptions = isMissingModal
+    ? [{ id: selectedModalId, title: selectedModalId }, ...modalOptions]
+    : modalOptions;
 
   function selectType(type: LinkInputType) {
+    if (type === selectedType) return;
+
     if (type === "url") {
-      onChange(isModalSelected || isActionSelected ? { href: "", isNewTab: false } : link);
+      onChange(field.isOptional ? undefined : { href: "", isNewTab: false });
 
       return;
     }
@@ -81,7 +84,7 @@ export function LinkField({
 
   return (
     <div className={styles.linkField}>
-      {hasModalOptions || hasActionOptions ? (
+      {hasModalOptions || hasActionOptions || isModalSelected || isActionSelected ? (
         <div
           className={styles.linkTypes}
           data-link-types=""
@@ -98,7 +101,7 @@ export function LinkField({
           >
             {t("link.urlShort")}
           </button>
-          {hasModalOptions ? (
+          {hasModalOptions || isModalSelected ? (
             <button
               type="button"
               role="radio"
@@ -151,15 +154,19 @@ export function LinkField({
         </div>
       ) : null}
 
-      {selectedType === "modal" && hasModalOptions ? (
+      {isMissingModal ? (
+        <small role="status">{t("link.modalMissing", { id: selectedModalId })}</small>
+      ) : null}
+
+      {selectedType === "modal" ? (
         <div className={styles.linkValue} data-link-value="">
           <HeroSelect
             label={t("preview.modalFallbackTitle")}
-            value={selectedModalId || firstModalId}
+            value={selectedModalId}
             disabled={field.isDisabled}
-            options={modalOptions.map((option) => ({
+            options={displayModalOptions.map((option) => ({
               id: option.id,
-              label: getModalLinkDisplayValue(environment.pageConfig.modals ?? {}, option.id),
+              label: option.title,
             }))}
             onChange={(id) => id && onChange({ href: `modal://${id}`, isNewTab: false })}
           />
@@ -179,6 +186,17 @@ export function LinkField({
       ) : null}
 
       {warning ? <small role="alert">{t("link.invalidHref")}</small> : null}
+
+      {field.isOptional && href ? (
+        <button
+          type="button"
+          className={styles.removeLinkButton}
+          disabled={field.isDisabled}
+          onClick={() => onChange(undefined)}
+        >
+          {t("link.remove")}
+        </button>
+      ) : null}
     </div>
   );
 }

@@ -62,6 +62,8 @@ export type BaseEditorFieldMetadata = {
   visibility?: boolean;
   /** Default for block creation and editor UI fallback — not applied during validation parse. */
   defaultValue?: unknown;
+  /** Whether the schema allows this property to be omitted. */
+  isOptional?: boolean;
   /**
    * Prop is stored as a device tuple `[T]` or `[T, T]` in JSON (`DeviceTuple`).
    * Maps to Characteristics field config `responsive` and persisted `DeviceTuple` values.

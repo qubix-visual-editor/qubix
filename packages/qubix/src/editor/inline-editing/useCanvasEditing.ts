@@ -29,6 +29,8 @@ export function useCanvasEditing(session: Session) {
   });
 
   useLayoutEffect(() => {
+    // Choose once per editing session. Resizing must not override a manual preview.
+    setPreview(latest.current.phone ? "mobile" : "desktop");
     setEditing(true);
 
     return () => {

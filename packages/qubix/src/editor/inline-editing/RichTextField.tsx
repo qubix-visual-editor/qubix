@@ -19,6 +19,7 @@ type Props = {
   onChange: (html: string) => void;
   onExit: () => void;
   edit: RichEdit;
+  hasSelectionFrame: boolean;
   presets?: readonly string[];
   environment: EmbeddedEnvironment;
 };
@@ -29,6 +30,7 @@ export default function RichTextField({
   onChange,
   onExit,
   edit: { target, tap },
+  hasSelectionFrame,
   presets,
   environment,
 }: Props) {
@@ -147,7 +149,13 @@ export default function RichTextField({
 
   return (
     <>
-      {createPortal(<EditorContent editor={editor} />, mount)}
+      {createPortal(
+        <EditorContent
+          editor={editor}
+          data-has-selection-frame={hasSelectionFrame ? "" : undefined}
+        />,
+        mount,
+      )}
       {toolbarHost && marks
         ? createPortal(
             <RichTextFormatToolbar

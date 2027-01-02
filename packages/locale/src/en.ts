@@ -293,6 +293,7 @@ export const en = {
   "link.typeAria": "Link type",
   "link.apply": "Apply",
   "link.remove": "Remove link",
+  "link.modalMissing": "Modal not found ({id})",
   "link.invalidHref": "This does not look like a link. Use a URL, path, or #anchor.",
   "richText.heading.label": "Text style",
   "richText.heading.paragraph": "Paragraph",

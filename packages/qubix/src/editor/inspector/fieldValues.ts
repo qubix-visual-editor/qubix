@@ -23,11 +23,16 @@ export function fieldValues(
   write: (key: string, value: unknown) => void,
 ) {
   const shape = getSchemaShape(schema);
-  const fields = Object.entries(shape).map(([name, definition]) => ({
-    name,
-    definition,
-    field: readFieldMetadata(definition),
-  }));
+  const fields = Object.entries(shape).map(([name, definition]) => {
+    const field = readFieldMetadata(definition);
+
+    return {
+      name,
+      definition,
+      field:
+        field?.type === "link" ? { ...field, isOptional: isZodOptionalSchema(definition) } : field,
+    };
+  });
 
   function resolve(value: unknown, responsive?: boolean) {
     return responsive && Array.isArray(value) ? getValueForMode(value, mode) : value;

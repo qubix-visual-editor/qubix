@@ -159,6 +159,7 @@ describe("rich text canvas editing", () => {
 
     const prose = await openRichText();
 
+    expect(prose.closest("[data-has-selection-frame]")).toBeTruthy();
     expect(document.querySelector("[data-rich-text-format-toolbar]")).toBeTruthy();
 
     act(() => {
@@ -193,9 +194,16 @@ describe("rich text canvas editing", () => {
 
   it("finishes plain text and clears selection on Escape", async () => {
     await openEditor();
-    fireEvent.doubleClick(screen.getByText("Other"));
+    click(screen.getByText("Other"));
 
-    const input = document.querySelector<HTMLElement>("[data-inline-input]")!;
+    const input = await waitFor(() => {
+      const node = document.querySelector<HTMLElement>("[data-inline-input]");
+
+      expect(node).toBeTruthy();
+      expect(document.activeElement).toBe(node);
+
+      return node!;
+    });
 
     input.innerText = "Updated";
     fireEvent.input(input);
@@ -276,6 +284,11 @@ it("on phones selects first, then edits without opening the sheet", async () => 
 
     expect(toolbar).toHaveAttribute("data-phone-toolbar");
     expect(toolbar.parentElement).toBe(panel);
+
+    const phoneProse = document.querySelector<HTMLElement>(".ProseMirror");
+
+    expect(phoneProse).toBeTruthy();
+    expect(phoneProse?.closest("[data-has-selection-frame]")).toBeNull();
     expect(document.querySelector("[data-selected-frame]")).toBeNull();
     expect(screen.getByRole("button", { name: "Text style" })).toHaveTextContent("Paragraph");
     view.unmount();

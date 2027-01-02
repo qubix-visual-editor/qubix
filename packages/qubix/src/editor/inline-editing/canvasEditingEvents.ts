@@ -1,5 +1,4 @@
 import { locate } from "../../document/canvas";
-import { parseModalIdFromHref } from "../../integration/modalLinkHref";
 import { targetAt } from "../canvas/selection";
 
 import { startInlineEdit } from "./inlineTextEdit";
@@ -12,9 +11,6 @@ const isEditorChrome = (element: Element) =>
       "[data-qubix-embedded-ui], [data-rich-text-format-toolbar], [data-rich-text-link-overlay]",
     ),
   );
-
-const isModalLink = (element: Element) =>
-  Boolean(parseModalIdFromHref(element.closest("a")?.getAttribute("href") ?? undefined));
 
 const isCanvasLink = (element: Element) => Boolean(element.closest("a"));
 
@@ -39,12 +35,6 @@ export const pickBlock = (event: MouseEvent, session: InlineEditSession) => {
   const id = node?.dataset.qubixNodeId;
 
   if (!id) {
-    return;
-  }
-
-  if (isModalLink(target)) {
-    session.latest.current.select(undefined);
-
     return;
   }
 
@@ -78,18 +68,13 @@ export const pickBlock = (event: MouseEvent, session: InlineEditSession) => {
     current.selectTab("edit");
   }
 
-  if (event.metaKey || event.ctrlKey) {
+  if (event.metaKey || event.ctrlKey || (event.type !== "click" && event.type !== "dblclick")) {
     return;
   }
 
-  // Desktop enters TipTap immediately. Phone selection is handled above.
   const prose = target.closest<HTMLElement>("[data-rich-text]");
 
-  if (
-    (event.type === "click" || event.type === "dblclick") &&
-    prose &&
-    locate(current.environment.pageConfig, id)?.block.type === "richText"
-  ) {
+  if (prose && locate(current.environment.pageConfig, id)?.block.type === "richText") {
     if (current.phone) current.collapse(true);
 
     const rect = current.phone && event.detail ? prose.getBoundingClientRect() : null;
@@ -99,10 +84,6 @@ export const pickBlock = (event: MouseEvent, session: InlineEditSession) => {
       tap: rect ? { x: event.clientX - rect.left, y: event.clientY - rect.top } : undefined,
     });
 
-    return;
-  }
-
-  if (!current.phone && event.type !== "dblclick") {
     return;
   }
 

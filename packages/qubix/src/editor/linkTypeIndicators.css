@@ -1,132 +1,60 @@
 /* Keep hints inside editing canvases, including the embedded editor. */
 main[data-preview-area][data-editor-editing] [data-qubix-root],
 [data-qubix-canvas][data-editor-editing] {
-  [data-editable-text]:not([data-ignore]) {
+  [data-editable-text]:not([data-ignore], a[href], a[href] *) {
     box-shadow: inset 0 0 0 100vmax color-mix(in srgb, currentColor 7%, transparent);
   }
 
-  /* ---------- Rich text ---------- */
+  a[href]:not([href=""], [href="#"], [data-ignore]) {
+    --qubix-link-tone: #64748b;
+    pointer-events: auto;
 
-  :is([data-rich-text], .ProseMirror) a:not([data-ignore]) {
-    text-underline-offset: 0.12em;
-
-    &::before {
-      content: "";
-      display: inline-block;
-      width: 0.28em;
-      height: 0.28em;
-      margin-right: 0.2em;
-      border-radius: 999px;
-      background: var(--qubix-link-accent, var(--accent));
-      vertical-align: 0.15em;
-      speak: none;
+    &:is([href^="modal://"], [href^="action://"]) {
+      box-shadow: inset 0 0 0 100vmax color-mix(in srgb, var(--qubix-link-tone) 6%, transparent);
     }
 
     &[href^="modal://"] {
-      background-color: color-mix(
-        in oklch,
-        var(--qubix-link-success, var(--success)) 16%,
-        transparent
-      );
-      color: var(--qubix-link-success, var(--success));
-      border-radius: 0.15em;
-      box-decoration-break: clone;
-      -webkit-box-decoration-break: clone;
-
-      &::before {
-        content: "\25A3";
-        display: inline;
-        width: auto;
-        height: auto;
-        margin-right: 0.2em;
-        border-radius: 0;
-        background: none;
-        font-size: 0.72em;
-        line-height: 1;
-        vertical-align: baseline;
-      }
+      --qubix-link-tone: #9554ed;
     }
-
     &[href^="action://"] {
-      background-color: color-mix(
-        in oklch,
-        var(--qubix-link-warning, var(--warning)) 16%,
-        transparent
-      );
-      color: var(--qubix-link-warning, var(--warning));
-      border-radius: 0.15em;
-      box-decoration-break: clone;
-      -webkit-box-decoration-break: clone;
-
-      &::before {
-        content: "\2691";
-        display: inline;
-        width: auto;
-        height: auto;
-        margin-right: 0.2em;
-        border-radius: 0;
-        background: none;
-        font-size: 0.72em;
-        line-height: 1;
-        vertical-align: baseline;
-      }
+      --qubix-link-tone: #eda116;
     }
   }
 
-  /* ---------- Component anchors: inline markers ---------- */
+  :is([data-rich-text], .ProseMirror)
+    a:is([href^="modal://"], [href^="action://"]):not([data-ignore]) {
+    border-radius: 0.22em;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+}
 
-  a[href]:not([href=""]):not([href="#"]):not([data-ignore]):not(
-      :where([data-rich-text] *, .ProseMirror *)
-    ) {
-    --qubix-link-badge: var(--qubix-link-accent, var(--accent));
+/* The active hint lives beside the selection frame, outside the canvas stacking context. */
+[data-qubix-link-overlay] {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
 
-    position: relative;
-    pointer-events: auto;
+  &:is([data-href^="modal://"], [data-href^="action://"]) > span {
+    position: absolute;
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--qubix-link-tone) 5%, transparent);
+  }
 
-    &[href^="modal://"] {
-      --qubix-link-badge: var(--qubix-link-success, var(--success));
-      --qubix-link-symbol: "\25A3";
-    }
-
-    &[href^="action://"] {
-      --qubix-link-badge: var(--qubix-link-warning, var(--warning));
-      --qubix-link-symbol: "\2691";
-    }
-
-    &:is([href^="modal://"], [href^="action://"])::before {
-      content: var(--qubix-link-symbol);
-      display: inline-block;
-      flex: none;
-      margin-inline-end: 0.2em;
-      color: currentColor;
-      font-size: 0.8em;
-      line-height: 1;
-      pointer-events: none;
-      speak: none;
-    }
-
-    &:hover::after {
-      content: attr(href);
-      position: absolute;
-      top: 0;
-      left: 0;
-      z-index: 2;
-      box-sizing: border-box;
-      width: max-content;
-      max-width: min(20rem, 70vw);
-      padding: 0.2rem 0.4rem;
-      border-radius: 0.25rem;
-      background: color-mix(in oklch, var(--qubix-link-badge) 16%, var(--surface, white));
-      color: var(--qubix-link-badge);
-      font-size: 0.7rem;
-      font-weight: 500;
-      line-height: 1.25;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      transform: translateY(calc(-100% - 0.3rem));
-      pointer-events: none;
-      speak: none;
-    }
+  &[data-href]::after {
+    content: attr(data-href);
+    position: absolute;
+    top: var(--hint-top);
+    left: var(--hint-left);
+    max-width: min(20rem, 70vw);
+    padding: 3px 7px;
+    border-radius: 5px;
+    background: color-mix(in srgb, var(--qubix-link-tone) 6%, white);
+    color: color-mix(in srgb, var(--qubix-link-tone) 58%, black);
+    font-size: 12px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    box-shadow: 0 1px 5px #0002;
   }
 }
