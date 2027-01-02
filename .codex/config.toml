@@ -1,0 +1,17 @@
+model = "gpt-6.3-astra"
+model_reasoning_effort = "medium"
+
+[agents]
+enabled = true
+max_concurrent_threads_per_session = 4
+max_depth = 1
+default_subagent_model = "gpt-6-luna"
+default_subagent_reasoning_effort = "low"
+
+[agents.explorer]
+description = "Fast codebase search, file reading, and context gathering across packages."
+config_file = "agents/explorer.toml"
+
+[agents.worker]
+description = "Writing boilerplate code, tests, porting templates and adapters across frameworks."
+config_file = "agents/worker.toml"
