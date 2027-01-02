@@ -17,6 +17,14 @@ Run `node --test scripts/npm-release/*.test.mjs` locally for offline
 policy checks. Version stamping modifies working manifests, so keep it in CI
 or a disposable checkout. A release must satisfy the CLI editor peer range.
 
+## Published versions on main
+
+After npm confirms all ten archives, the sync-versions job commits the package
+versions and internal dependency pins to main. It requires contents write
+access. If the push fails, rerun only the failed job after resolving the
+branch conflict or permission issue. It skips unchanged manifests and refuses
+to downgrade a newer release. Manual verification never writes to main.
+
 ## Automatic GitHub release notes
 
 After all ten packages are verified on npm, a separate job creates a GitHub

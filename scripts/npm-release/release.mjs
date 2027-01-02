@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 
 export const packages = {
   locale: "locale",
@@ -42,20 +43,25 @@ export function enabled(env) {
   return env.GITHUB_EVENT_NAME === "push" && env.NPM_PUBLISH_ENABLED === "true";
 }
 
-export function prepare(version) {
+export function prepare(version, root = ".", checkVersion = () => {}) {
   parts(version);
+  const updates = new Map();
   for (const [key, folder] of Object.entries(packages)) {
     const path = "packages/" + folder + "/package.json";
-    const pkg = read(path);
+    const pkg = read(join(root, path));
     assert.equal(pkg.name, nameOf(key));
     assert(!pkg.private && pkg.publishConfig?.access === "public");
+    checkVersion(pkg.version);
+    const before = JSON.stringify(pkg);
     pkg.version = version;
     for (const deps of [pkg.dependencies, pkg.devDependencies]) {
       for (const internal of Object.keys(packages).map(nameOf))
         if (Object.hasOwn(deps ?? {}, internal)) deps[internal] = version;
     }
-    write(path, pkg);
+    if (JSON.stringify(pkg) !== before) updates.set(path, pkg);
   }
+  for (const [path, pkg] of updates) write(join(root, path), pkg);
+  return [...updates.keys()];
 }
 
 export function verifyRun(manifest, env) {

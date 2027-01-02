@@ -66,6 +66,7 @@ async function baseline(version) {
         signal: AbortSignal.timeout(15000),
       });
       if (result.status === 404 && version === "1.1.0" && !legacyKeys.includes(key)) return {};
+      if (result.status === 404 && version === "1.2.0" && key === "svelte") return {};
       assert(result.ok, name + " version lookup failed: " + result.status);
       const metadata = await result.json();
       assert.equal(metadata.name, name);

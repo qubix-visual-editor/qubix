@@ -133,6 +133,37 @@ jobs:
           node scripts/npm-release/publish.mjs | tee -a "$GITHUB_STEP_SUMMARY"
         shell: bash
 
+  sync-versions:
+    needs: publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Record published versions on main
+        shell: bash
+        run: |
+          set -euo pipefail
+          git merge-base --is-ancestor HEAD origin/main
+          git switch --detach origin/main
+          node --input-type=module <<'JS'
+          import { execFileSync } from "node:child_process";
+          import { syncVersions } from "./scripts/npm-release/sync.mjs";
+          const paths = await syncVersions(".", process.env.GITHUB_REF_NAME.slice(1));
+          if (paths.length) execFileSync("git", ["add", "--", ...paths]);
+          JS
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "chore(release): sync package versions for $GITHUB_REF_NAME"
+          git push origin HEAD:refs/heads/main
+
   github-release:
     needs: publish
     if: github.event_name == 'push' && needs.publish.result == 'success'
