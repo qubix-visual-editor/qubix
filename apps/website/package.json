@@ -6,7 +6,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev:demo": "turbo run build --filter=realtime-server --filter=@qubix-editor/react --filter=@qubix-editor/vue --filter=@qubix-editor/angular && node ./scripts/demo.mjs",
+    "dev:demo": "turbo run build --filter=realtime-server --filter=@qubix-editor/react --filter=@qubix-editor/vue --filter=@qubix-editor/angular --filter=@qubix-editor/svelte && node ./scripts/demo.mjs",
     "dev": "node ./scripts/ensureEditorBuilt.mjs && vite",
     "build": "node ./scripts/ensureEditorBuilt.mjs && vite build && node ./scripts/prerender.mjs",
     "build:standalone": "node ./scripts/ensureEditorBuilt.mjs && vite build --config vite.standalone.config.ts",
@@ -44,7 +44,9 @@
     "@angular/core": "^20.3.0",
     "@angular/platform-browser": "^20.3.0",
     "vue": "^3.5.0",
-    "rxjs": "^7.8.2"
+    "rxjs": "^7.8.2",
+    "@qubix-editor/svelte": "*",
+    "svelte": "^5.46.4"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -63,6 +65,7 @@
     "typescript-eslint": "^8.59.2",
     "vite": "^8.0.12",
     "vite-plugin-singlefile": "^2.3.0",
-    "vitest": "^4.0.16"
+    "vitest": "^4.0.16",
+    "@sveltejs/vite-plugin-svelte": "^7.0.0"
   }
 }

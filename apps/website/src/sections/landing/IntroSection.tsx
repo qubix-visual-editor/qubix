@@ -5,9 +5,6 @@ import { MousePointer2 } from "lucide-react";
 import inlineEditingVideo from "../../assets/demos/01-inline-editing.mp4";
 
 import { useContext, useState } from "react";
-import { version as reactVersion } from "../../../../../packages/react/package.json";
-import { version as vueVersion } from "../../../../../packages/vue/package.json";
-import { version as angularVersion } from "../../../../../packages/angular/package.json";
 
 import { SharedDemoContext } from "../../features/editorDemo/useDemoSession";
 import { DemoVideo } from "./DemoVideo";
@@ -15,7 +12,7 @@ import type { IntroProps } from "./fields";
 import { IntroLinks } from "./LandingActions";
 import { Navigation } from "./Navigation";
 
-const versions = { React: reactVersion, Vue: vueVersion, Angular: angularVersion };
+const frameworks = ["React", "Vue", "Angular", "Svelte"] as const;
 
 export function IntroSection({
   menu,
@@ -27,8 +24,9 @@ export function IntroSection({
   layout,
   className,
 }: IntroProps) {
-  const [framework, setFramework] = useState<keyof typeof versions>("React");
+  const [framework, setFramework] = useState<(typeof frameworks)[number]>("React");
   const adapter = framework.toLowerCase();
+  const editorVersion = import.meta.env.VITE_EDITOR_VERSION;
   const shared = useContext(SharedDemoContext);
 
   return (
@@ -62,7 +60,7 @@ export function IntroSection({
           )}
         </div>
         <div className="framework-demos" role="group" aria-label="Choose a framework">
-          {(Object.keys(versions) as (keyof typeof versions)[]).map((name) => (
+          {frameworks.map((name) => (
             <button
               type="button"
               key={name}
@@ -77,10 +75,15 @@ export function IntroSection({
         <div className="editor-install">
           <code>npm install @qubix-editor/{adapter} zod@^4.1.5</code>
           <a
-            href={`https://www.npmjs.com/package/@qubix-editor/${adapter}`}
-            title="Adapter version"
+            href="https://www.npmjs.com/package/@qubix-editor/editor"
+            title="Editor version"
+            aria-label={
+              editorVersion
+                ? `@qubix-editor/editor v${editorVersion}`
+                : "@qubix-editor/editor on npm"
+            }
           >
-            v{versions[framework]}
+            {editorVersion ? `v${editorVersion}` : "npm"}
           </a>
         </div>
       </div>

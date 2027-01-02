@@ -64,7 +64,7 @@ export const introFields = {
   description: field.textarea({
     label: "Description",
     default:
-      "Build pages with your own React, Vue or Angular components. Edit together in the browser, then render the same JSON on the server or the client.",
+      "Build pages with your own React, Vue, Angular or Svelte components. Edit together in the browser, then render the same JSON on the server or the client.",
   }),
 };
 
@@ -86,7 +86,7 @@ export const architectureFields = {
   page: field.textarea({
     label: "Page renderer",
     default:
-      "React, Vue and Angular render the same JSON with native components. The visual editor loads when you open it.",
+      "React, Vue, Angular and Svelte render the same JSON with native components. The visual editor loads when you open it.",
   }),
   core: field.textarea({
     label: "Editor core",
@@ -123,7 +123,7 @@ const defaultLinks = [
 export const footerFields = {
   message: field.text({
     label: "Footer message",
-    default: "A visual editor for building pages with React, Vue and Angular.",
+    default: "A visual editor for building pages with React, Vue, Angular and Svelte.",
   }),
   links: field.list({
     label: "Footer links",

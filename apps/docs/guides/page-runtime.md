@@ -4,7 +4,7 @@ Choose the rendering API that fits your route.
 
 | Route | What to use |
 | --- | --- |
-| Public or editable page in React, Vue or Angular | [`createQubix` and a page component](/overview/architecture#from-json-to-a-page). Omit the editor on public routes. |
+| Public or editable page in React, Vue, Angular or Svelte | [`createQubix` and a page component](/overview/architecture#from-json-to-a-page). Omit the editor on public routes. |
 | Public page with a function-based API | `createRendererFromCatalog({ catalog })` → `validateConfig` and `renderPage` |
 | Server job that only processes JSON | [`@qubix-editor/core`](/guides/server-automation) |
 
@@ -14,11 +14,12 @@ Choose the rendering API that fits your route.
 | --- | --- | --- |
 | React | `@qubix-editor/react/runtime` | React element or `null` |
 | Vue | `@qubix-editor/vue/renderer` | Vue VNode |
+| Svelte | `@qubix-editor/svelte/renderer` | `{ component, props }` for `<page.component {...page.props} />` |
 | Angular | `@qubix-editor/angular/renderer` | `{ component, inputs }` for `NgComponentOutlet` |
 
 <!--@include: @/snippets/standalone-renderer.md-->
 
-For Vue and Angular, import both the catalog helpers and the factory from `/renderer` to keep the editor controls and overlay out of the build. The factory is also available from `/runtime` for apps that support editing. Existing React apps can keep using `@qubix-editor/editor/runtime`.
+For Vue, Angular and Svelte, import both the catalog helpers and the factory from `/renderer` to keep the editor controls and overlay out of the build. The factory is also available from `/runtime` for apps that support editing. Existing React apps can keep using `@qubix-editor/editor/runtime`.
 
 For [SSR](/guides/frameworks#server-rendering), pass the React element to React DOM Server or the Vue VNode to Vue’s `renderToString`. In Angular, use the same outlet in the component rendered by `renderApplication`. Keep request-specific documents and provider data inside the request.
 
@@ -30,8 +31,8 @@ For [SSR](/guides/frameworks#server-rendering), pass the React element to React 
 | `mode` | Default device mode: `"mobile"` or `"desktop"` |
 | `className` | React wrapper class on the page root |
 | `renderModal` | React modal host |
-| `modalComponent` | Vue or Angular modal component |
-| `providerData` | Default data for Vue or Angular blocks |
+| `modalComponent` | Vue, Angular or Svelte modal component |
+| `providerData` | Default data for Vue, Angular or Svelte blocks |
 
 ## renderPage options
 
@@ -45,7 +46,7 @@ renderPage(result.data, {
 });
 ```
 
-All three renderers support these options. In React, `QubixProvider` supplies the page context.
+All four renderers support these options. In React, `QubixProvider` supplies the page context.
 
 When a block link is configured as `action://addToCart`, the matching handler from `actions` is invoked.
 
@@ -76,7 +77,7 @@ On published pages, responsive layout follows the named `qubix` container (see [
 
 ## Modal and action links
 
-The page handles clicks on `modal://` and `action://` links. Pass handlers via `renderPage(page, { actions })`. For dialogs, supply `renderModal` in React or `modalComponent` in Vue and Angular when creating the renderer.
+The page handles clicks on `modal://` and `action://` links. Pass handlers via `renderPage(page, { actions })`. For dialogs, supply `renderModal` in React or `modalComponent` in Vue, Angular and Svelte when creating the renderer.
 
 See [Modals & modal links](/guides/modals).
 

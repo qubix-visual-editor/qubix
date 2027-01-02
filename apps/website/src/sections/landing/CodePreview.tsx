@@ -26,6 +26,14 @@ const examples = {
 </qubix-page>`}</span>
     ),
   },
+  Svelte: {
+    code: (
+      <span>{`<Page {config}
+  onChange={(page) => config = page}>
+  <Editor />
+</Page>`}</span>
+    ),
+  },
   "Node.js": {
     code: (
       <>

@@ -177,6 +177,9 @@ body [data-qubix-launcher]:hover {
     padding: 16px;
     gap: 16px;
   }
+  .demo-header nav a {
+    padding-inline: 8px;
+  }
   .demo-header nav {
     position: static;
     transform: none;

@@ -43,7 +43,7 @@ jobs:
       - name: Unit tests
         run: yarn test:code
 
-      - name: React, Vue and Angular integration tests
+      - name: React, Vue, Angular and Svelte integration tests
         timeout-minutes: 10
         env:
           QUBIX_WEBSITE_DIST: apps/website/dist
@@ -53,7 +53,7 @@ jobs:
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         run: |
           test -s apps/website/dist/index.html
-          for demo in react vue angular; do test -s "apps/website/dist/$demo/index.html"; done
+          for demo in react vue angular svelte; do test -s "apps/website/dist/$demo/index.html"; done
           test -s apps/docs/.vitepress/dist/index.html
           tar -czf static.tar.gz apps/website/dist apps/docs/.vitepress/dist
 
@@ -79,7 +79,7 @@ jobs:
         run: |
           tar -xzf static.tar.gz
           test -s apps/website/dist/index.html
-          for demo in react vue angular; do test -s "apps/website/dist/$demo/index.html"; done
+          for demo in react vue angular svelte; do test -s "apps/website/dist/$demo/index.html"; done
           test -s apps/docs/.vitepress/dist/index.html
 
       - name: Setup SSH

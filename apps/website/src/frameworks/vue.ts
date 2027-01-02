@@ -1,7 +1,7 @@
 import { createApp, h, shallowRef } from "vue";
 import { builtInCatalog, createQubix } from "@qubix-editor/vue/runtime";
 
-import { collaboration, initialPage } from "./shared";
+import { collaboration, initialPage, uploadFile } from "./shared";
 
 import type { PageConfig } from "@qubix-editor/vue/validation";
 
@@ -18,6 +18,6 @@ createApp({
           page.value = config;
         },
       },
-      () => h(Editor, { collaboration }),
+      () => h(Editor, { collaboration, uploadFile }),
     ),
 }).mount("main");

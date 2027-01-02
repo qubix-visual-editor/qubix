@@ -1,6 +1,14 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { readFileSync, writeFileSync, mkdtempSync, mkdirSync, copyFileSync, rmSync } from "node:fs";
+import {
+  cpSync,
+  readFileSync,
+  writeFileSync,
+  mkdtempSync,
+  mkdirSync,
+  copyFileSync,
+  rmSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { resolve, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -23,7 +31,7 @@ try {
 
   const archives = {};
 
-  for (const name of ["core", "locale", "overlay", "vue", "angular", "qubix", "react"]) {
+  for (const name of ["core", "locale", "overlay", "vue", "svelte", "angular", "qubix", "react"]) {
     const file = execFileSync(
       "npm",
       ["pack", "--silent", "--ignore-scripts", "--pack-destination", temp],
@@ -36,7 +44,7 @@ try {
   install(temp, "playwright-core@1.55.0");
   copyFileSync(join(fixtures, "check.mjs"), join(temp, "check.mjs"));
 
-  for (const name of ["vue", "angular", "react"]) {
+  for (const name of ["vue", "svelte", "angular", "react"]) {
     const cwd = join(temp, name);
 
     mkdirSync(cwd);
@@ -47,16 +55,23 @@ try {
     const peers =
       name === "react"
         ? [archives.qubix, "react@19", "react-dom@19", "zod@4"]
-        : name === "vue"
-          ? ["vue@3.5"]
-          : [
-              "@angular/core@20.3",
-              "@angular/common@20.3",
-              "@angular/compiler@20.3",
-              "@angular/platform-browser@20.3",
-              "@angular/platform-server@20.3",
-              "rxjs@7",
-            ];
+        : name === "svelte"
+          ? [
+              "svelte@5",
+              "@sveltejs/vite-plugin-svelte@6",
+              "@sveltejs/kit@2",
+              "@sveltejs/adapter-static@3",
+            ]
+          : name === "vue"
+            ? ["vue@3.5"]
+            : [
+                "@angular/core@20.3",
+                "@angular/common@20.3",
+                "@angular/compiler@20.3",
+                "@angular/platform-browser@20.3",
+                "@angular/platform-server@20.3",
+                "rxjs@7",
+              ];
 
     install(
       cwd,
@@ -72,6 +87,11 @@ try {
 
     for (const file of ["ssr.js", entry, "vite.ssr.js"])
       copyFileSync(join(fixtures, file), join(cwd, file));
+
+    if (name === "svelte") {
+      for (const file of ["App.svelte", "Hero.svelte", "Modal.svelte", "published.js"])
+        copyFileSync(join(fixtures, file), join(cwd, file));
+    }
 
     const useVite = name !== "angular";
 
@@ -119,6 +139,19 @@ try {
     ]);
 
     run("vite", ["build", "--logLevel", "error"]);
+
+    if (name === "svelte") {
+      const file = join(cwd, "index.html");
+
+      writeFileSync(
+        file,
+        readFileSync(file, "utf8").replace(
+          "<main></main>",
+          "<main>" + readFileSync(join(cwd, "published.html"), "utf8") + "</main>",
+        ),
+      );
+    }
+
     copyFileSync(join(fixtures, name + ".published.js"), join(cwd, "app.js"));
     run("vite", [
       "build",
@@ -131,6 +164,25 @@ try {
       "--logLevel",
       "error",
     ]);
+
+    if (name === "svelte") {
+      cpSync(join(fixtures, "kit"), cwd, { recursive: true });
+      execFileSync(
+        process.execPath,
+        [
+          join(workspace, "packages/cli/dist/index.js"),
+          "create",
+          "block",
+          "Hero",
+          "--style",
+          "css",
+        ],
+        { cwd },
+      );
+      run("vite", ["build", "--logLevel", "error"]);
+      assert.match(readFileSync(join(cwd, "build/index.html"), "utf8"), /Generated hero/);
+      console.log("SvelteKit prerender with CLI block OK");
+    }
   }
 
   const checks = ["check.mjs"];

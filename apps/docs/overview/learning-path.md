@@ -1,6 +1,6 @@
 # Learning path
 
-Start with [React, Vue and Angular](/guides/frameworks) for native components and server rendering. The detailed guides below use React for most examples.
+Start with [React, Vue, Angular and Svelte](/guides/frameworks) for native components and server rendering. The detailed guides below use React for most examples.
 
 ## 1. Understand the model
 

@@ -1,6 +1,6 @@
 # Built-in components
 
-React, Vue and Angular ship native **Box**, **Text**, **RichText** and **Image** components. Use `builtInCatalog` for all four, or bind them explicitly to customize the mapping. See the [quick start](/overview/getting-started).
+React, Vue, Angular and Svelte ship native **Box**, **Text**, **RichText** and **Image** components. Use `builtInCatalog` for all four, or bind them explicitly to customize the mapping. See the [quick start](/overview/getting-started).
 
 ## Wiring core blocks
 
@@ -32,6 +32,19 @@ const basicCatalog = withCatalogComponents(coreQubixNodesCatalog, {
 });
 ```
 
+```ts [Svelte]
+import { coreQubixNodesCatalog } from "@qubix-editor/svelte/catalog";
+import { Box, Image, RichText, Text } from "@qubix-editor/svelte/integration";
+import { withCatalogComponents } from "@qubix-editor/svelte/runtime";
+
+const basicCatalog = withCatalogComponents(coreQubixNodesCatalog, {
+  box: Box,
+  text: Text,
+  richText: RichText,
+  image: Image,
+});
+```
+
 ```ts [Angular]
 import { coreQubixNodesCatalog } from "@qubix-editor/angular/catalog";
 import { Box, Image, RichText, Text } from "@qubix-editor/angular/integration";
@@ -47,7 +60,7 @@ const basicCatalog = withCatalogComponents(coreQubixNodesCatalog, {
 
 :::
 
-The detailed examples below use the original React API. The same document fields determine layout and content in all three frameworks.
+The detailed examples below use the original React API. The same document fields determine layout and content in all four frameworks.
 
 ## Box
 

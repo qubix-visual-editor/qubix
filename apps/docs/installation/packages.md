@@ -14,6 +14,10 @@ npm install @qubix-editor/react zod@^4.1.5
 npm install @qubix-editor/vue zod@^4.1.5
 ```
 
+```bash [Svelte]
+npm install @qubix-editor/svelte zod@^4.1.5
+```
+
 ```bash [Angular]
 npm install @qubix-editor/angular zod@^4.1.5
 ```
@@ -24,9 +28,10 @@ npm install @qubix-editor/angular zod@^4.1.5
 | --- | --- |
 | `@qubix-editor/react` | React and React DOM 18+ |
 | `@qubix-editor/vue` | Vue 3.5.x or later 3.x |
+| `@qubix-editor/svelte` | Svelte 5 |
 | `@qubix-editor/angular` | Angular core, common and platform-browser 20.3.x |
 
-The shared schema uses Zod `^4.1.5`. Vue and Angular do not require React peers. The self-contained editing overlay includes its own React runtime. See [framework examples and SSR](/guides/frameworks).
+The shared schema uses Zod `^4.1.5`. Vue, Angular and Svelte do not require React peers. The self-contained editing overlay includes its own React runtime. See [framework examples and SSR](/guides/frameworks).
 
 ## Existing React package
 

@@ -17,7 +17,7 @@ Want to run the server yourself? [Set up Docker Compose](/self-hosted/setup), [c
 
 ## Connect your editor
 
-Start with the [working example](/overview/getting-started#minimal-working-example). Keep the page and its draft state. Give every participant the same endpoint and stable room ID for that document. React uses the [client component](/api/realtime-client#add-the-package). Vue and Angular pass the connection settings to the embedded editor, which includes the client.
+Start with the [working example](/overview/getting-started#minimal-working-example). Keep the page and its draft state. Give every participant the same endpoint and stable room ID for that document. React uses the [client component](/api/realtime-client#add-the-package). Vue, Angular and Svelte pass the connection settings to the embedded editor, which includes the client.
 
 ::: code-group
 
@@ -51,6 +51,12 @@ import { Collaboration } from "@qubix-editor/realtime-client";
 </template>
 ```
 
+```svelte [Svelte]
+<Page config={draft} onChange={(page) => (draft = page)}>
+  <Editor collaboration={{ room: "travel/home", endpoint: "https://realtime.qubix-editor.dev" }} />
+</Page>
+```
+
 ```ts [Angular]
 // Replace the template in @Component
 template: `
@@ -68,7 +74,7 @@ Open the editor and enter your project token to join. Your app still controls sa
 
 ## Try a shared page across frameworks
 
-[React](https://qubix-editor.dev/react/) · [Vue](https://qubix-editor.dev/vue/) · [Angular](https://qubix-editor.dev/angular/)
+[React](https://qubix-editor.dev/react/) · [Vue](https://qubix-editor.dev/vue/) · [Angular](https://qubix-editor.dev/angular/) · [Svelte](https://qubix-editor.dev/svelte/)
 
 Open two different demos. Launch both editors, then double-click the paragraph in one and type. Each app renders the same Box, Text, RichText and Image blocks. Everyone in the public room can see edits. When the last participant leaves, the next session starts with the original page.
 

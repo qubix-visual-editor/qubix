@@ -5,7 +5,7 @@ import { withMermaid } from "vitepress-plugin-mermaid";
 const SITE_URL = "https://docs.qubix-editor.dev";
 const SITE_TITLE = "Qubix";
 const SITE_DESCRIPTION =
-  "Render and edit JSON pages with React, Vue or Angular. SSR for readers and browser editing for authors.";
+  "Render and edit JSON pages with React, Vue, Angular or Svelte. SSR for readers and browser editing for authors.";
 const OG_IMAGE = `${SITE_URL}/og.png`;
 
 function getCanonicalPath(relativePath: string): string {

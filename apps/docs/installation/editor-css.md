@@ -5,7 +5,7 @@ description: Overlay styles ship with @qubix-editor/editor/editor. Built-in Box 
 
 # Editor CSS
 
-Vue imports block styles through its runtime. Angular embeds them in `QubixPage`. See [CSS in an SSR build](/guides/frameworks#css-in-a-vite-ssr-build) for React and Vue.
+Vue and Svelte import block styles through their runtimes. Angular embeds them in `QubixPage`. See [CSS in an SSR build](/guides/frameworks#css-in-a-vite-ssr-build) for React and Vue.
 
 ## React
 

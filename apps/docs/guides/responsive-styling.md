@@ -54,6 +54,8 @@ return (
 - container `<= 1024px` → mobile layout
 - container `>= 1025px` → desktop layout
 
+Opening the editor starts a Mobile preview on phones and a Desktop preview elsewhere. Resizing the window keeps the selected preview. Closing the editor restores the natural container width.
+
 The editor Mobile and Desktop buttons change canvas width. They do not force a layout independent of that width. A Desktop preview on a parent narrower than 1025px keeps a 1025px canvas and scales it to the available width. CSS and React both read the width before that visual scale.
 
 The floating editor panel overlays the page. Its width is not subtracted from the canvas.

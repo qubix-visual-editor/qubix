@@ -1,6 +1,6 @@
 # Qubix
 
-> Render the same page JSON with native React, Vue or Angular components on the server and in the browser. Visual editing runs in the browser. Writers change live components; the host stores the page as JSON. The same catalog can drive server automation without React. Optional collaboration lets several people edit one document together.
+> Render the same page JSON with native React, Vue, Angular or Svelte components on the server and in the browser. Visual editing runs in the browser. Writers change live components; the host stores the page as JSON. The same catalog can drive server automation without React. Optional collaboration lets several people edit one document together.
 
 The host application controls permissions, persistence and publishing.
 

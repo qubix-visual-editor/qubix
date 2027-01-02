@@ -34,6 +34,20 @@ const { Page } = qubix;
 </template>
 ```
 
+```svelte [Svelte]
+<script lang="ts">
+  import { builtInCatalog, createQubix } from "@qubix-editor/svelte/runtime";
+
+  const runtime = createQubix({ catalog: builtInCatalog });
+  const result = runtime.validateConfig({
+    blocks: [{ id: "welcome", type: "text", props: { text: "Hello!" }, layout: {} }],
+  });
+  if (!result.success) throw result.error;
+</script>
+
+<runtime.Page config={result.data} />
+```
+
 ```ts [Angular]
 import { Component } from "@angular/core";
 import { builtInCatalog, createQubix, QubixPage } from "@qubix-editor/angular/runtime";

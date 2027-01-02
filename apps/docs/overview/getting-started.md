@@ -1,6 +1,6 @@
 ---
 title: Quick start
-description: Install the React, Vue or Angular adapter, render a page and enable browser editing.
+description: Install the React, Vue, Angular or Svelte adapter, render a page and enable browser editing.
 ---
 
 # Quick start
@@ -9,7 +9,7 @@ Choose your framework in each example. You’ll create a page with one text bloc
 
 ## Installation
 
-In an existing React 18+, Vue 3.5 or Angular 20.3 app, install the matching adapter and Zod. These examples target the multi-framework workspace. Use local builds until the corresponding packages are published.
+In an existing React 18+, Vue 3.5, Angular 20.3 or Svelte 5 app, install the matching adapter and Zod. These examples target the multi-framework workspace. Use local builds until the corresponding packages are published.
 
 ::: code-group
 
@@ -19,6 +19,10 @@ npm install @qubix-editor/react zod@^4.1.5
 
 ```bash [Vue]
 npm install @qubix-editor/vue zod@^4.1.5
+```
+
+```bash [Svelte]
+npm install @qubix-editor/svelte zod@^4.1.5
 ```
 
 ```bash [Angular]
@@ -43,6 +47,12 @@ export const qubix = createQubix({ catalog: builtInCatalog });
 
 ```ts [Vue]
 import { builtInCatalog, createQubix } from "@qubix-editor/vue/runtime";
+
+export const qubix = createQubix({ catalog: builtInCatalog });
+```
+
+```ts [Svelte]
+import { builtInCatalog, createQubix } from "@qubix-editor/svelte/runtime";
 
 export const qubix = createQubix({ catalog: builtInCatalog });
 ```
@@ -103,6 +113,20 @@ const draft = shallowRef(initialPage);
 </template>
 ```
 
+```svelte [Svelte]
+<script lang="ts">
+  import type { PageConfig } from "@qubix-editor/svelte/validation";
+  import { initialPage, qubix } from "./qubix";
+
+  const { Page, Editor } = qubix;
+  let draft = $state.raw<PageConfig>(initialPage);
+</script>
+
+<Page config={draft} onChange={(page) => (draft = page)}>
+  <Editor />
+</Page>
+```
+
 ```ts [Angular]
 // app.component.ts
 import { Component, signal } from "@angular/core";
@@ -145,13 +169,17 @@ Load the saved JSON, validate it with `qubix.validateConfig` and pass the succes
 </template>
 ```
 
+```svelte [Svelte]
+<qubix.Page config={page} />
+```
+
 ```html [Angular]
 <qubix-page [runtime]="qubix" [config]="page" />
 ```
 
 :::
 
-For a public route in React, Vue or Angular, [`createRendererFromCatalog`](/guides/page-runtime#basic-usage) also lets you validate and render JSON without creating `qubix`.
+For a public route in React, Vue, Angular or Svelte, [`createRendererFromCatalog`](/guides/page-runtime#basic-usage) also lets you validate and render JSON without creating `qubix`.
 
 The same page component works in an [SSR build](/guides/frameworks#server-rendering). Use the same serialized document on the server and client. Creating new blocks during hydration generates different IDs.
 

@@ -1,8 +1,8 @@
 ---
-description: Render one Qubix page document in React, Vue or Angular on the server and in the browser. Enable visual editing for authors.
+description: Render one Qubix page document in React, Vue, Angular or Svelte on the server and in the browser. Enable visual editing for authors.
 ---
 
-# Qubix for React, Vue and Angular
+# Qubix for React, Vue, Angular and Svelte
 
 Qubix stores a page as JSON. **Render it on the server or in the browser** with your framework’s own components. **Editing runs in the browser** and loads on demand for authors.
 
@@ -18,7 +18,7 @@ Qubix stores a page as JSON. **Render it on the server or in the browser** with 
 
 ## One document, three renderers
 
-A page saved in Vue can open in Angular or React. The JSON contains block types, content and layout. Each app registers a native component for every type it uses. Box, Text, RichText and Image come with all three adapters.
+A page saved in Vue can open in Angular or React. The JSON contains block types, content and layout. Each app registers a native component for every type it uses. Box, Text, RichText and Image come with all four adapters.
 
 `qubix` is a local variable. You create it with `createQubix({ catalog: builtInCatalog })`. The catalog supplies the components. The document below supplies the text “Hello!”. Replace the object passed to `validateConfig` with your saved JSON.
 
@@ -26,11 +26,11 @@ A page saved in Vue can open in Angular or React. The JSON contains block types,
 
 For a public route in any of the three frameworks, you can also [call `renderPage` directly](/guides/page-runtime#basic-usage) with `createRendererFromCatalog`.
 
-The renderer produces HTML without the inspector or editing toolbar. After hydration, the browser measures the container and handles links, actions and modals. Vue and Angular sites do not need to install React.
+The renderer produces HTML without the inspector or editing toolbar. After hydration, the browser measures the container and handles links, actions and modals. Vue, Angular and Svelte sites do not need to install React.
 
 ## Enable editing for authors
 
-Keep the runtime above. Start `draft` with `page` using React `useState`, Vue `shallowRef` or Angular `signal`. In Vue, take `Editor` from `qubix`. In Angular, add `QubixEditor` from the same runtime import to the component imports. See [the complete setup](/overview/getting-started#minimal-working-example). Your app supplies `save` and `publish` and checks permissions on the server.
+Keep the runtime above. Start `draft` with `page` using React `useState`, Vue `shallowRef`, Angular `signal` or Svelte `$state.raw`. In Vue, take `Editor` from `qubix`. In Angular, add `QubixEditor` from the same runtime import to the component imports. See [the complete setup](/overview/getting-started#minimal-working-example). Your app supplies `save` and `publish` and checks permissions on the server.
 
 ::: code-group
 
@@ -44,6 +44,12 @@ Keep the runtime above. Start `draft` with `page` using React `useState`, Vue `s
 <Page v-model:config="draft">
   <Editor v-if="canEdit" :on-save="save" :on-publish="publish" />
 </Page>
+```
+
+```svelte [Svelte]
+<qubix.Page config={draft} onChange={(page) => (draft = page)}>
+  {#if canEdit}<qubix.Editor onSave={save} onPublish={publish} />{/if}
+</qubix.Page>
 ```
 
 ```html [Angular]

@@ -22,6 +22,21 @@ export default defineComponent({
 });
 ```
 
+```svelte [Svelte]
+<script lang="ts">
+  import { builtInCatalog, createRendererFromCatalog } from "@qubix-editor/svelte/renderer";
+
+  const runtime = createRendererFromCatalog({ catalog: builtInCatalog });
+  const result = runtime.validateConfig({
+    blocks: [{ id: "welcome", type: "text", props: { text: "Hello!" }, layout: {} }],
+  });
+  if (!result.success) throw result.error;
+  const page = runtime.renderPage(result.data);
+</script>
+
+<page.component {...page.props} />
+```
+
 ```ts [Angular]
 import { NgComponentOutlet } from "@angular/common";
 import { Component } from "@angular/core";

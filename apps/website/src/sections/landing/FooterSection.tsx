@@ -36,7 +36,7 @@ export function FooterSection({ message, links, layout, className }: FooterProps
             <a href="#/architecture">Architecture</a>
             <a href={LINKS.selfHosted}>Self-hosted server</a>
             <a href={LINKS.docs + "/overview/getting-started.html"}>Getting started</a>
-            <a href={LINKS.docs + "/guides/frameworks.html"}>React, Vue & Angular</a>
+            <a href={LINKS.docs + "/guides/frameworks.html"}>React, Vue, Angular & Svelte</a>
             <a href={LINKS.docs + "/guides/catalog.html"}>Custom blocks</a>
             <a href={LINKS.docs + "/api/editor.html"}>Editor API</a>
             <a href={LINKS.docs + "/api/runtime.html"}>Runtime API</a>

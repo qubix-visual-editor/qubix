@@ -27,7 +27,7 @@
     "test:lint": "turbo run test:lint && cd tests/frameworks && eslint . && prettier --check \"*.{js,mjs,ts,html}\"",
     "test:tsc": "turbo run test:tsc",
     "test:code": "turbo run test:code",
-    "test:frameworks": "turbo run build --filter=@qubix-editor/vue --filter=@qubix-editor/angular --filter=@qubix-editor/react && node tests/frameworks/run.mjs",
+    "test:frameworks": "turbo run build --filter=@qubix-editor/vue --filter=@qubix-editor/angular --filter=@qubix-editor/svelte --filter=@qubix-editor/cli --filter=@qubix-editor/react && node tests/frameworks/run.mjs",
     "test:integration": "yarn workspace @qubix-editor/mcp test:integration",
     "format": "turbo run format && cd tests/frameworks && eslint . --fix && prettier --write \"*.{js,mjs,ts,html}\""
   },

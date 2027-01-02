@@ -4,11 +4,11 @@ import { afterEach, expect, it, vi } from "vitest";
 import { SharedDemoContext, useDemoSession } from "./useDemoSession";
 import { websiteDemoPageConfig } from "./demoPageConfig";
 import { renderHook, act } from "@testing-library/react";
-import { version } from "../../../../../packages/react/package.json";
 import { qubix } from "./websiteRuntime";
 
 afterEach(() => {
   cleanup();
+  vi.unstubAllEnvs();
   vi.restoreAllMocks();
 });
 
@@ -41,25 +41,35 @@ it("opens a Qubix modal from a landing button and closes it with Escape or the c
 });
 
 it("offers one-click shared editing only when configured and shows the installed version", () => {
+  vi.stubEnv("VITE_EDITOR_VERSION", "2.3.4-test");
+
   const launch = vi.fn();
   const page = <qubix.Page config={websiteDemoPageConfig} />;
   const view = render(page);
 
   expect(screen.queryByText("Edit together")).toBeNull();
-  expect(screen.getByText("v" + version).getAttribute("href")).toContain(
-    "npmjs.com/package/@qubix-editor/react",
+
+  const editorVersionLink = screen.getByRole("link", {
+    name: "@qubix-editor/editor v2.3.4-test",
+  });
+
+  expect(editorVersionLink.textContent).toBe("v2.3.4-test");
+  expect(screen.queryByText("v1.0.0")).toBeNull();
+  expect(editorVersionLink.getAttribute("href")).toBe(
+    "https://www.npmjs.com/package/@qubix-editor/editor",
   );
   view.rerender(<SharedDemoContext.Provider value={launch}>{page}</SharedDemoContext.Provider>);
   fireEvent.click(screen.getByText("Edit together"));
   expect(launch).toHaveBeenCalledOnce();
 });
 
-it("keeps the demo, install command and package link in sync", () => {
+it("switches the demo and install command while keeping the editor version", () => {
+  vi.stubEnv("VITE_EDITOR_VERSION", "2.3.4-test");
   render(<qubix.Page config={websiteDemoPageConfig} />);
 
   const picker = within(screen.getByRole("group", { name: "Choose a framework" }));
 
-  for (const name of ["React", "Vue", "Angular"]) {
+  for (const name of ["React", "Vue", "Angular", "Svelte"]) {
     const button = picker.getByRole("button", { name });
     const adapter = name.toLowerCase();
 
@@ -67,10 +77,31 @@ it("keeps the demo, install command and package link in sync", () => {
     expect(button.getAttribute("aria-pressed")).toBe("true");
     expect(screen.getByText(`Open ${name} demo →`).getAttribute("href")).toBe(`/${adapter}/`);
     expect(screen.getByText(`npm install @qubix-editor/${adapter} zod@^4.1.5`)).toBeTruthy();
-    expect(screen.getByTitle("Adapter version").getAttribute("href")).toBe(
-      `https://www.npmjs.com/package/@qubix-editor/${adapter}`,
+
+    const editorVersionLink = screen.getByRole("link", {
+      name: "@qubix-editor/editor v2.3.4-test",
+    });
+
+    expect(editorVersionLink.textContent).toBe("v2.3.4-test");
+    expect(editorVersionLink.getAttribute("href")).toBe(
+      "https://www.npmjs.com/package/@qubix-editor/editor",
     );
   }
+});
+
+it("links to npm without showing a stale version when the editor version is empty", () => {
+  vi.stubEnv("VITE_EDITOR_VERSION", "");
+  render(<qubix.Page config={websiteDemoPageConfig} />);
+
+  const editorVersionLink = screen.getByRole("link", {
+    name: "@qubix-editor/editor on npm",
+  });
+
+  expect(editorVersionLink.textContent).toBe("npm");
+  expect(screen.queryByText("v1.0.0")).toBeNull();
+  expect(editorVersionLink.getAttribute("href")).toBe(
+    "https://www.npmjs.com/package/@qubix-editor/editor",
+  );
 });
 
 it("bypasses the tour only for shared editing and resets on close", () => {

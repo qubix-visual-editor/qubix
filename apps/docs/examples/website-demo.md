@@ -11,7 +11,7 @@ The website app (`apps/website`) demonstrates a production-style integration wit
 
 <!--@include: @/snippets/framework-demos.md-->
 
-Run `yarn workspace website dev:demo` from the repository root to start the site and a temporary collaboration server. Open [React](http://127.0.0.1:5175/react/), [Vue](http://127.0.0.1:5175/vue/) or [Angular](http://127.0.0.1:5175/angular/). The landing page uses a separate room.
+Run `yarn workspace website dev:demo` from the repository root to start the site and a temporary collaboration server. Open [React](http://127.0.0.1:5175/react/), [Vue](http://127.0.0.1:5175/vue/), [Svelte](http://127.0.0.1:5175/svelte/) or [Angular](http://127.0.0.1:5175/angular/). The landing page uses a separate room.
 
 ## What the landing page demonstrates
 

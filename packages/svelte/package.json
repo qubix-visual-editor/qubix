@@ -1,0 +1,94 @@
+{
+  "name": "@qubix-editor/svelte",
+  "version": "1.0.0",
+  "type": "module",
+  "license": "Elastic-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/qubix-visual-editor/qubix.git",
+    "directory": "packages/svelte"
+  },
+  "homepage": "https://docs.qubix-editor.dev/guides/frameworks",
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    "./core": {
+      "types": "./dist/core.d.ts",
+      "svelte": "./dist/core.js",
+      "default": "./dist/core.js"
+    },
+    "./catalog": {
+      "types": "./dist/catalog.d.ts",
+      "svelte": "./dist/catalog.js",
+      "default": "./dist/catalog.js"
+    },
+    "./integration": {
+      "types": "./dist/integration.d.ts",
+      "svelte": "./dist/integration.js",
+      "default": "./dist/integration.js"
+    },
+    "./renderer": {
+      "types": "./dist/published.d.ts",
+      "svelte": "./dist/published.js",
+      "default": "./dist/published.js"
+    },
+    "./runtime": {
+      "types": "./dist/runtime.d.ts",
+      "svelte": "./dist/runtime.js",
+      "default": "./dist/runtime.js"
+    },
+    "./editor": {
+      "types": "./dist/editor.d.ts",
+      "svelte": "./dist/editor.js",
+      "default": "./dist/editor.js"
+    },
+    "./validation": {
+      "types": "./dist/validation.d.ts",
+      "svelte": "./dist/validation.js",
+      "default": "./dist/validation.js"
+    },
+    "./schema": {
+      "types": "./dist/schema.d.ts",
+      "svelte": "./dist/schema.js",
+      "default": "./dist/schema.js"
+    }
+  },
+  "scripts": {
+    "build": "svelte-package -i src",
+    "test:lint": "eslint src && prettier --plugin prettier-plugin-svelte --check package.json eslint.config.mjs src tsconfig.json",
+    "format": "eslint src --fix && prettier --plugin prettier-plugin-svelte --write package.json eslint.config.mjs src tsconfig.json",
+    "test:tsc": "svelte-check --tsconfig ./tsconfig.json"
+  },
+  "dependencies": {
+    "@qubix-editor/core": "1.0.0",
+    "@qubix-editor/overlay": "1.0.0",
+    "linkedom": "^0.18.12"
+  },
+  "peerDependencies": {
+    "svelte": "^5.0.0"
+  },
+  "devDependencies": {
+    "svelte": "^5.46.4",
+    "typescript": "~5.9.3",
+    "eslint": "^9.39.1",
+    "prettier": "^3.7.4",
+    "@sveltejs/package": "^2.5.0",
+    "svelte-check": "^4.3.0",
+    "prettier-plugin-svelte": "^3.4.0"
+  },
+  "sideEffects": [
+    "**/*.css",
+    "./dist/runtime.js",
+    "./dist/published.js"
+  ],
+  "imports": {
+    "#parser": {
+      "browser": "./dist/parser.js",
+      "default": "./dist/parser.server.js"
+    }
+  }
+}

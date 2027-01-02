@@ -1,6 +1,6 @@
 # @qubix-editor/editor/runtime
 
-Page renderer, validators, and React catalogs. The same exports are available from `@qubix-editor/react/runtime`. For Vue and Angular see [the native page examples](/overview/architecture#from-json-to-a-page).
+Page renderer, validators, and React catalogs. The same exports are available from `@qubix-editor/react/runtime`. For Vue, Angular and Svelte see [the native page examples](/overview/architecture#from-json-to-a-page).
 
 ## Functions
 
@@ -73,7 +73,7 @@ For custom blocks, pass the resolved `styles` prop to [getQubixRootProps](/api/i
 
 ## createRendererFromCatalog
 
-All three frameworks expose `validateConfig` and `renderPage` independently of `createQubix`. Vue returns a VNode and Angular returns a component and inputs for `NgComponentOutlet`. Use [the dedicated Vue and Angular entry points](/guides/page-runtime#basic-usage) for public builds.
+All four frameworks expose `validateConfig` and `renderPage` independently of `createQubix`. Svelte returns a component and props. Vue returns a VNode and Angular returns a component and inputs for `NgComponentOutlet`. Use [the dedicated Vue, Angular and Svelte entry points](/guides/page-runtime#basic-usage) for public builds.
 
 The following React example returns a React element or `null`.
 

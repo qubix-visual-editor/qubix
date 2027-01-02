@@ -1,7 +1,14 @@
+import { existsSync } from "node:fs";
+
 import { defineConfig } from "vite";
+
+const plugins = existsSync("App.svelte")
+  ? [(await import("@sveltejs/vite-plugin-svelte")).svelte()]
+  : [];
 
 export default defineConfig(({ mode }) => ({
   plugins: [
+    ...plugins,
     {
       name: "check-public-page",
       generateBundle(_, bundle) {
@@ -15,7 +22,7 @@ export default defineConfig(({ mode }) => ({
           for (const id of Object.keys(chunk.modules)) {
             if (
               mode === "published" &&
-              /\/(?:adapter\/editorHost|(?:vue|angular)\/dist\/editor)\.js$/.test(id)
+              /\/(?:adapter\/editorHost|(?:vue|angular|svelte)\/dist\/editor)\.js$/.test(id)
             )
               throw Error("Editor controls in published build: " + id);
 

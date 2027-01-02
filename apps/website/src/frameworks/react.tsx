@@ -2,7 +2,7 @@ import { useState, lazy, Suspense } from "react";
 import { createRoot } from "react-dom/client";
 import { builtInCatalog, createQubix } from "@qubix-editor/react/runtime";
 
-import { collaboration, initialPage } from "./shared";
+import { collaboration, initialPage, uploadFile } from "./shared";
 
 const Collaboration = lazy(async () => ({
   default: (await import("@qubix-editor/realtime-client")).Collaboration,
@@ -16,6 +16,7 @@ export function Demo() {
   return (
     <qubix.Page config={page} onChange={setPage}>
       <qubix.Editor
+        uploadFile={uploadFile}
         collaboration={
           room
             ? (api) => (

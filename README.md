@@ -1,6 +1,6 @@
 # Qubix
 
-**A visual editor for React, Vue and Angular with real-time collaboration.** Turn your components into editable blocks. Writers can drag sections into place and edit the same paragraph together. Your app controls access, saves the page as JSON and renders the published version.
+**A visual editor for React, Vue, Angular and Svelte with real-time collaboration.** Turn your components into editable blocks. Writers can drag sections into place and edit the same paragraph together. Your app controls access, saves the page as JSON and renders the published version.
 
 [Try the editor](https://qubix-editor.dev/) · [Quick start](https://docs.qubix-editor.dev/overview/getting-started.html) · [Watch collaboration](https://qubix-editor.dev/#collaboration) · [Edit through MCP](https://docs.qubix-editor.dev/guides/mcp.html) · [Self-host the server](./apps/self-hosted/README.md) · [API reference](https://docs.qubix-editor.dev/api/runtime.html) · [npm](https://www.npmjs.com/package/@qubix-editor/editor)
 
@@ -12,7 +12,7 @@
 
 ## Try the same page in three frameworks
 
-[React](https://qubix-editor.dev/react/) · [Vue](https://qubix-editor.dev/vue/) · [Angular](https://qubix-editor.dev/angular/)
+[React](https://qubix-editor.dev/react/) · [Vue](https://qubix-editor.dev/vue/) · [Angular](https://qubix-editor.dev/angular/) · [Svelte](https://qubix-editor.dev/svelte/)
 
 Open two demos and launch the editor in both. Change the rich text in one tab and watch it update in the other. The three demos share a public room when configured. The page resets after the last participant leaves. Use sample content only.
 
@@ -20,13 +20,14 @@ Open two demos and launch the editor in both. Change the rich text in one tab an
 | --- | --- | --- |
 | React | `@qubix-editor/react/runtime` | [React](apps/website/src/frameworks/react.tsx) |
 | Vue | `@qubix-editor/vue/runtime` | [Vue](apps/website/src/frameworks/vue.ts) |
+| Svelte | `@qubix-editor/svelte/runtime` | [Svelte](apps/website/src/frameworks/Demo.svelte) |
 | Angular | `@qubix-editor/angular/runtime` | [Angular](apps/website/src/frameworks/angular.ts) |
 
-`const qubix = createQubix({ catalog: builtInCatalog })` registers Box, Text, RichText and Image. Render the same JSON with your framework’s page component, including during SSR. Mount the editor in the browser for authors. Vue and Angular load the editor as a Web Component and require no React packages in your app. Existing `@qubix-editor/editor` imports keep working.
+`const qubix = createQubix({ catalog: builtInCatalog })` registers Box, Text, RichText and Image. Render the same JSON with your framework’s page component, including during SSR. Mount the editor in the browser for authors. Vue, Angular and Svelte load the editor as a Web Component and require no React packages in your app. Existing `@qubix-editor/editor` imports keep working.
 
-For public routes, `createRendererFromCatalog({ catalog })` returns `validateConfig` and `renderPage`. Import it and `builtInCatalog` from `@qubix-editor/react/runtime`, `@qubix-editor/vue/renderer` or `@qubix-editor/angular/renderer`. The two `/renderer` entries omit the editor launcher and overlay.
+For public routes, `createRendererFromCatalog({ catalog })` returns `validateConfig` and `renderPage`. Import it and `builtInCatalog` from `@qubix-editor/react/runtime`, `@qubix-editor/vue/renderer`, `@qubix-editor/angular/renderer` or `@qubix-editor/svelte/renderer`. The three `/renderer` entries omit the editor launcher and overlay.
 
-See the [framework guide](./apps/docs/guides/frameworks.md), [published page examples](https://docs.qubix-editor.dev/guides/page-runtime.html#basic-usage) and [collaboration setup](./apps/docs/guides/collaboration.md). To scaffold a block, run `npx @qubix-editor/cli create block Hero --framework vue` with `react`, `vue` or `angular`.
+See the [framework guide](./apps/docs/guides/frameworks.md), [published page examples](https://docs.qubix-editor.dev/guides/page-runtime.html#basic-usage) and [collaboration setup](./apps/docs/guides/collaboration.md). To scaffold a block, run `npx @qubix-editor/cli create block Hero --framework vue` with `react`, `vue`, `angular` or `svelte`.
 
 ### Run the demos locally
 
@@ -191,6 +192,7 @@ For server-side updates, [Editor Core](./apps/docs/api/core.md) runs document co
 | --- | --- |
 | [`@qubix-editor/react`](./packages/react) | React entry points compatible with the original package |
 | [`@qubix-editor/vue`](./packages/vue) | Vue page renderer, blocks and editor controls |
+| [`@qubix-editor/svelte`](./packages/svelte) | Svelte 5 page renderer, blocks and editor controls |
 | [`@qubix-editor/angular`](./packages/angular) | Angular page renderer, blocks and editor controls |
 | [`@qubix-editor/core`](./packages/core) | Shared document, validation, catalog and commands |
 | [`@qubix-editor/overlay`](./packages/overlay) | Standalone editor Web Component |

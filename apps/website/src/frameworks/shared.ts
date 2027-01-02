@@ -46,6 +46,12 @@ export const collaboration = token
     }
   : undefined;
 
+// The draft survives closing the editor. Its blob URLs live until the document unloads.
+// Shared rooms need URLs that other participants can load.
+export const uploadFile = collaboration
+  ? undefined
+  : async (file: File) => URL.createObjectURL(file);
+
 const framework = document.querySelector('[aria-current="page"]')!.textContent;
 const guide = document.querySelector(".guide")!;
 
@@ -66,7 +72,7 @@ const room = guide.querySelector(".room")!;
 if (collaboration) {
   room.innerHTML = `
     <strong>Try live sync</strong>
-    <p>Open a second tab and start the editor in both. Everyone can see changes until the last person leaves.</p>
+    <p>Open a second tab and start the editor in both. Everyone can see changes until the last person leaves. Use a public image URL to share a photo.</p>
   `;
 
   for (const link of document.querySelectorAll<HTMLAnchorElement>(
@@ -80,5 +86,6 @@ if (collaboration) {
     room.append(tab);
   }
 } else {
-  room.textContent = "Changes stay in this tab. Reload the page to start over.";
+  room.textContent =
+    "Click the thumbnail in Image properties to choose a photo. Files stay in this tab. Reload to start over.";
 }

@@ -40,6 +40,12 @@ try {
   await edit(vue, react, " from Vue");
   await vue.close();
 
+  const svelte = await join("svelte");
+
+  await svelte.locator("[data-rich-text]").filter({ hasText: "from Vue" }).waitFor();
+  await edit(svelte, react, " from Svelte");
+  await svelte.close();
+
   const angular = await join("angular");
 
   await angular.locator("[data-rich-text]").filter({ hasText: "from Vue" }).waitFor();
@@ -55,7 +61,7 @@ try {
 
   assert.doesNotMatch(
     await next.locator("[data-rich-text]").innerText(),
-    /from (Vue|Angular|React)/,
+    /from (Vue|Angular|Svelte|React)/,
   );
   console.log("New session restored the original page");
 } finally {

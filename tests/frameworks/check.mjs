@@ -11,7 +11,7 @@ const browser = await chromium.launch({ channel: "chrome", headless: true });
 
 try {
   const website = process.argv[2];
-  const targets = ["vue", "angular"];
+  const targets = ["vue", "svelte", "angular"];
 
   if (website) targets.push("website");
 
@@ -62,7 +62,7 @@ try {
 
     try {
       if (framework === "website") {
-        for (const name of ["react", "vue", "angular"]) {
+        for (const name of ["react", "vue", "svelte", "angular"]) {
           await page.goto(`http://127.0.0.1:${server.address().port}/${name}/index.html`);
           await page.locator("[data-qubix-launcher]").waitFor();
           await page.locator("[data-rich-text] strong").waitFor();
@@ -70,6 +70,69 @@ try {
             (await page.locator('[aria-current="page"]').innerText()).toLowerCase(),
             name,
           );
+
+          const canvas = page.locator("[data-qubix-container]");
+
+          const preview = (device) => page.locator(`[data-preview-device="${device}"]`).waitFor();
+
+          // A narrow host and its custom breakpoint must not select the phone preview.
+          await canvas.evaluate((el) => el.style.setProperty("--qubix-desktop-min", "1150px"));
+          await page.locator("[data-qubix-launcher]").click();
+          await preview("desktop");
+
+          if ((await page.locator(".mode").innerText()) === "Local demo") {
+            await canvas.locator('[data-type="image"] img').click();
+
+            const chooser = page.waitForEvent("filechooser");
+
+            await page.getByRole("button", { name: "Upload file" }).click();
+            await (
+              await chooser
+            ).setFiles({
+              name: "photo.svg",
+              mimeType: "image/svg+xml",
+              buffer: Buffer.from(
+                '<svg xmlns="http://www.w3.org/2000/svg" width="60" height="40"/>',
+              ),
+            });
+            await page.waitForFunction(() => {
+              const image = document.querySelector('[data-type="image"] img');
+
+              return image?.src.startsWith("blob:") && image.naturalWidth === 60;
+            });
+          }
+
+          await page.setViewportSize({ width: 390, height: 840 });
+          await page.waitForFunction(() => {
+            const root = document.querySelector("[data-qubix-container]");
+
+            return root.offsetWidth >= 1150 && root.getBoundingClientRect().width <= 390;
+          });
+          await preview("desktop");
+          await page.getByTitle("Mobile", { exact: true }).click();
+          await preview("mobile");
+          await page.setViewportSize({ width: 1360, height: 840 });
+          await preview("mobile");
+          await page.locator('header [aria-label="Close"]').click();
+          await page.locator("[data-qubix-embedded-ui]").waitFor({ state: "detached" });
+          assert.equal(await canvas.getAttribute("data-preview-device"), null);
+          assert(await canvas.evaluate((el) => el.offsetWidth === el.parentElement.clientWidth));
+
+          const phone = await browser.newPage({
+            viewport: { width: 390, height: 840 },
+            isMobile: true,
+            hasTouch: true,
+          });
+
+          try {
+            phone.setDefaultTimeout(4500);
+            await phone.goto(page.url());
+            await phone.locator("[data-qubix-launcher]").click();
+            await phone.locator('[data-preview-device="mobile"]').waitFor();
+          } finally {
+            await phone.close();
+          }
+
           assert.deepEqual(errors, []);
           console.log(name, "website demo OK");
         }
@@ -78,6 +141,9 @@ try {
       }
 
       await page.goto("http://127.0.0.1:" + server.address().port + "/published/index.html");
+
+      if (framework === "svelte") await page.locator("main[data-hydrated]").waitFor();
+
       await page.getByText("Published page", { exact: true }).waitFor();
       assert.equal(await page.locator("[data-qubix-launcher], qubix-editor").count(), 0);
       assert.deepEqual(errors, []);
@@ -105,7 +171,11 @@ try {
 
       if (transferred) {
         assert.match(await page.locator("[data-rich-text]").innerText(), /native/);
-        console.log(framework, "loaded published Vue document");
+
+        if (framework === "angular")
+          assert.match(await page.locator("[data-rich-text]").innerText(), /svelte/);
+
+        console.log(framework, "loaded transferred document");
       }
 
       const photos = page.locator(".qubix-native-image");
@@ -149,6 +219,23 @@ try {
       await page.getByText("Close", { exact: true }).click();
       await page.locator("aside").waitFor({ state: "detached" });
       console.log(framework, "modal and actions OK");
+
+      if (framework === "svelte") {
+        await page.evaluate(() => {
+          const define = customElements.define.bind(customElements);
+
+          customElements.define = (name, ...args) => {
+            customElements.define = define;
+
+            if (name === "qubix-editor") throw new Error("Simulated registration failure");
+
+            return define(name, ...args);
+          };
+        });
+        await page.locator("[data-qubix-launcher]").click();
+        await page.getByText("Retry loading editor").waitFor();
+      }
+
       await page.locator("[data-qubix-launcher]").click();
       await page.locator("[data-qubix-embedded-ui]").waitFor({ state: "attached" });
       await page.locator("[data-rich-text] strong").click();
@@ -158,7 +245,7 @@ try {
       await content.waitFor();
       await content.press("End");
 
-      const suffix = transferred ? " angular" : " native";
+      const suffix = transferred ? " " + framework : " native";
 
       await page.keyboard.type(suffix);
       await page

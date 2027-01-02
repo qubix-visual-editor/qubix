@@ -2,7 +2,7 @@ Choose a demo and select **Open editor**. Click the headline to rename the plane
 
 <div class="intro-actions">
 
-[React demo](https://qubix-editor.dev/react/) [Vue demo](https://qubix-editor.dev/vue/) [Angular demo](https://qubix-editor.dev/angular/)
+[React demo](https://qubix-editor.dev/react/) [Vue demo](https://qubix-editor.dev/vue/) [Svelte demo](https://qubix-editor.dev/svelte/) [Angular demo](https://qubix-editor.dev/angular/)
 
 </div>
 

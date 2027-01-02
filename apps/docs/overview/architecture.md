@@ -1,11 +1,11 @@
 ---
 title: Architecture
-description: How React, Vue and Angular render shared page JSON on the server and in the browser.
+description: How React, Vue, Angular and Svelte render shared page JSON on the server and in the browser.
 ---
 
 # Architecture
 
-React, Vue and Angular render the same JSON with native components. The renderer can run on a server or in the browser. Only the browser mounts the visual editor. See [framework examples and SSR](/guides/frameworks).
+React, Vue, Angular and Svelte render the same JSON with native components. The renderer can run on a server or in the browser. Only the browser mounts the visual editor. See [framework examples and SSR](/guides/frameworks).
 
 ## From JSON to a page
 
@@ -19,7 +19,7 @@ Choose a tab for a complete example. Each one renders **Hello!** using the built
 
 <!--@include: @/snippets/published-page.md-->
 
-React and Vue expose `Page` on the runtime. Angular exports `QubixPage` separately and takes the runtime as an input. All three render a published page without mounting editor controls. [Add editing later](/overview/getting-started#minimal-working-example) with the same catalog.
+React, Vue and Svelte expose `Page` on the runtime. Angular exports `QubixPage` separately and takes the runtime as an input. All four render a published page without mounting editor controls. [Add editing later](/overview/getting-started#minimal-working-example) with the same catalog.
 
 ## Standalone renderer
 
@@ -191,12 +191,13 @@ Start with a page in your app. Your backend controls who can save and publish th
 | --- | --- | --- |
 | React | `<qubix.Page config={page} />` | `<qubix.Editor />` |
 | Vue | `<Page :config="page" />` | `<Editor />` from `qubix` |
+| Svelte | `<qubix.Page config={page} />` | `<qubix.Editor />` |
 | Angular | `<qubix-page [runtime]="qubix" [config]="page" />` | `<qubix-editor-controls />` |
 | [Standalone renderer](#standalone-renderer) | `renderPage(page)` | Use the component path to enable editing |
 
 ## Import paths
 
-The table uses the original React imports. `@qubix-editor/react/*` re-exports them. See [Vue and Angular import paths](/guides/frameworks) for the other adapters.
+The table uses the original React imports. `@qubix-editor/react/*` re-exports them. See [Vue, Angular and Svelte import paths](/guides/frameworks) for the other adapters.
 
 | Path | Use for |
 | --- | --- |
